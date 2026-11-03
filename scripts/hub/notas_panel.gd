@@ -11,9 +11,8 @@
 ##   «Actualización: n/3 · Falta: …» (update_progress_text; paso 6 del hub 4-6).
 ## - Opciones Guardar, Álbum, Apodo y Volver. Guardar sin cambios pendientes
 ##   dice «Todo esta guardado» (no escribe); con cambios pide confirmacion
-##   (Si / No) y al confirmar llama a GameState.save_game_and_rest() (guardar es
-##   punto de descanso: repone las vidas, 2026-10-31; con vidas perdidas tambien
-##   se puede guardar sin otros cambios): mensaje y destello
+##   (Si / No) y al confirmar llama a GameState.save_game() (guarda las vidas
+##   actuales; desde el 2026-11-03 guardar ya no las repone): mensaje y destello
 ##   cian en el monitor (senal saved). Álbum y Apodo los abre la estacion
 ##   (senales album_requested y nickname_requested).
 ## - Iconos junto a cada opcion (2026-10-26, peticion del usuario; notas.option_icons):
@@ -185,7 +184,7 @@ func save_now() -> bool:
 		refresh()
 		set_message(String(texts.get("message_nothing_to_save", "")), String(colors.get("message", "texto_claro")))
 		return true
-	var ok: bool = GameState.save_game_and_rest()
+	var ok: bool = GameState.save_game()
 	if ok:
 		_save_count += 1
 	refresh()
@@ -226,9 +225,10 @@ func _on_cancel() -> void:
 		close_requested.emit()
 
 
-## Cambios sin guardar o vidas que reponer (guardar es punto de descanso).
+## Cambios sin guardar. Las vidas perdidas no cuentan: ya van a la copia de disco
+## al perderlas y guardar no las repone (2026-11-03).
 func _has_something_to_save() -> bool:
-	return GameState.has_unsaved_changes() or GameState.lives_need_rest()
+	return GameState.has_unsaved_changes()
 
 
 func _back_to_summary() -> void:

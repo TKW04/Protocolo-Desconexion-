@@ -4,7 +4,7 @@ extends GutTest
 # scenes/main.tscn: en cada nivel (1-1 ... 5-boss) se pierde una vida por dano y
 # otra por caida, se vuelve al hub por cada camino (completar, «Salir al hub»,
 # R desde el hub) y se entra a otro nivel; las vidas nunca se reponen salvo
-# game over, partida nueva y guardar en Notas. Ademas: cerrar y abrir el juego
+# game over y partida nueva (guardar en Notas no, 2026-11-03). Ademas: cerrar y abrir el juego
 # sin guardar tras perder vidas no las rellena (lives se apunta en el guardado
 # al perderlas).
 
@@ -184,7 +184,7 @@ func test_exit_to_hub_and_restart_from_hub_in_every_level_keep_lives() -> void:
 func test_closing_and_reopening_without_saving_keeps_lost_lives() -> void:
 	_veteran(3)
 	GameState.mark_level_completed(&"1-1")
-	assert_true(GameState.save_game_and_rest(), "Copia con las vidas llenas")
+	assert_true(GameState.save_game(), "Copia con las vidas llenas")
 	await _boot("1-1")
 	await _die_by_damage()
 	_assert_lives(2, "1-1 tras morir")
@@ -217,7 +217,7 @@ func test_losing_a_life_without_a_save_file_does_not_create_one() -> void:
 # Un game over sigue reponiendo y deja la copia con las vidas llenas.
 func test_game_over_refills_and_disk_matches() -> void:
 	_veteran(3)
-	assert_true(GameState.save_game_and_rest())
+	assert_true(GameState.save_game())
 	await _boot("1-1")
 	await _die_by_damage()
 	await _die_by_damage()
@@ -239,7 +239,7 @@ func _game_over_with_saved_max(lives_max: int, reopen_before: bool) -> void:
 	for i: int in lives_max - GameState.LIVES_MAX_DEFAULT:
 		assert_true(GameState.collect_extra_life(&"1-1", StringName("vida_%d" % i)), "Vida extra %d" % i)
 	assert_eq(GameState.lives_max, lives_max)
-	assert_true(GameState.save_game_and_rest(), "Copia con lives_max %d" % lives_max)
+	assert_true(GameState.save_game(), "Copia con lives_max %d" % lives_max)
 	if reopen_before:
 		GameState.reset_progress()
 		GameState.use_save_path(PATH, false)
@@ -275,7 +275,7 @@ func test_game_over_refills_to_saved_max_5_after_reopen() -> void:
 func test_game_over_loses_unsaved_extra_life_but_keeps_saved_ones() -> void:
 	_veteran(3)
 	assert_true(GameState.collect_extra_life(&"1-1", &"vida_guardada"))
-	assert_true(GameState.save_game_and_rest())
+	assert_true(GameState.save_game())
 	assert_true(GameState.collect_extra_life(&"1-2", &"vida_sin_guardar"))
 	assert_eq(GameState.lives_max, 5)
 	await _boot("1-1")
@@ -334,7 +334,7 @@ func _reenter_1_1() -> void:
 func test_unsaved_real_extra_life_is_lost_on_game_over_and_reappears() -> void:
 	_veteran(3)
 	GameState.mark_level_completed(&"1-1")
-	assert_true(GameState.save_game_and_rest(), "Copia con lives_max 3")
+	assert_true(GameState.save_game(), "Copia con lives_max 3")
 	await _boot("1-1")
 	await _collect_real_extra_life()
 	assert_eq(GameState.lives_max, 4, "Con la vida extra: 4")
@@ -363,7 +363,7 @@ func test_saved_real_extra_life_survives_game_over_and_does_not_reappear() -> vo
 	assert_eq(GameState.lives_max, 4)
 	assert_true(_main.request_exit_to_hub(), "Salir al hub")
 	await _settle()
-	assert_true(GameState.save_game_and_rest(), "Guardar en Notas con la vida extra")
+	assert_true(GameState.save_game(), "Guardar en Notas con la vida extra")
 	assert_true(GameState.has_unsaved_changes() == false)
 	await _reenter_1_1()
 	assert_null(_extra_life_pickup(), "Guardada: la vida extra no esta en el 1-1")

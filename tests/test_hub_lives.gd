@@ -4,8 +4,8 @@ extends GutTest
 # entra con 5, pierde 2, vuelve con 3) y el HUD del hub muestra las vidas
 # actuales (antes ocultas en el hub). Tambien al ENTRAR a otro nivel (2026-10-31,
 # segundo pedido: entra con 5, pierde 2, hub con 3, entra a otro nivel con 3) y
-# con la tecla R. Solo las reponen el game over (apply_rollback), una partida
-# nueva y guardar en Notas (punto de descanso). Las vidas van al guardado (campo
+# con la tecla R. Solo las reponen el game over (apply_rollback) y una partida
+# nueva (desde el 2026-11-03 guardar en Notas ya no). Las vidas van al guardado (campo
 # lives; sin el campo, llenas): cerrar y abrir no las rellena. Perder vidas no
 # marca «sin guardar» y el rollback no cambia.
 
@@ -188,28 +188,63 @@ func test_restart_with_r_keeps_the_remaining_lives() -> void:
 	assert_eq(GameState.lives, 2, "R sigue con las vidas que quedan")
 
 
-func test_saving_in_notas_refills_lives_and_the_hud() -> void:
+func test_saving_in_notas_keeps_the_current_lives() -> void:
 	EcoProgress.meet_eco_with_pulse()
 	EcoProgress.meet_notas()
 	await _start()
 	await _lose_one_life_in_level()
 	_complete_level()
 	_main.advance(LONG_STEP_S)
-	assert_true(GameState.save_game(), "Copia previa: no queda nada sin guardar")
-	assert_false(GameState.has_unsaved_changes())
-	assert_true(GameState.lives_need_rest(), "Con vidas perdidas hay algo que reponer")
+	GameState.attention_points += 1
+	assert_true(GameState.has_unsaved_changes(), "Algo pendiente")
 	var hub: HubRoom = _main.get_hub()
 	var notas: NotasStation = hub.get_notas()
 	assert_true(notas.is_powered(), "Notas encendida")
 	assert_true(notas.open(hub.get_isak()), "Se abre Notas")
-	assert_true(notas.get_notas_panel().save_now(), "Notas guarda aunque solo falten vidas")
+	assert_true(notas.get_notas_panel().save_now(), "Notas guarda")
 	notas.close(true)
-	assert_eq(GameState.lives, GameState.lives_max, "Guardar repone las vidas")
-	_assert_hub_shows_lives(GameState.lives_max)
-	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), GameState.lives_max, "En disco, llenas")
+	assert_eq(GameState.lives, 2, "Guardar NO repone las vidas (2026-11-03)")
+	_assert_hub_shows_lives(2)
+	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 2, "En disco, las vidas actuales")
+	assert_eq(int(SaveFile.read(PATH).get("lives_max", -1)), GameState.lives_max, "Y lives_max")
 
 
-func test_saving_does_not_refill_with_the_trash_pending() -> void:
+func test_lost_lives_alone_are_not_something_to_save() -> void:
+	EcoProgress.meet_eco_with_pulse()
+	EcoProgress.meet_notas()
+	await _start()
+	await _lose_one_life_in_level()
+	_complete_level()
+	_main.advance(LONG_STEP_S)
+	assert_true(GameState.save_game(), "Copia previa")
+	GameState.lose_life()
+	assert_eq(GameState.lives, 1)
+	assert_false(GameState.has_unsaved_changes(), "Perder vidas no marca «sin guardar»")
+	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 1, "Ya estan apuntadas en disco")
+	var hub: HubRoom = _main.get_hub()
+	var notas: NotasStation = hub.get_notas()
+	assert_true(notas.open(hub.get_isak()), "Se abre Notas")
+	assert_true(notas.get_notas_panel().save_now(), "Nada que guardar: «Todo esta guardado»")
+	notas.close(true)
+	assert_eq(GameState.lives, 1, "Ni se reponen")
+
+
+func test_game_over_after_saving_with_one_life_refills_to_the_saved_max() -> void:
+	EcoProgress.meet_eco_with_pulse()
+	EcoProgress.meet_notas()
+	GameState.lives_max = 4
+	GameState.lives = 1
+	assert_true(GameState.save_game(), "Copia con 1 vida y lives_max 4")
+	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 1)
+	GameState.lives_max = 5
+	assert_true(GameState.lose_life(), "La ultima vida: game over")
+	GameState.apply_rollback()
+	assert_eq(GameState.lives_max, 4, "lives_max de la copia")
+	assert_eq(GameState.lives, 4, "Rellena hasta el lives_max guardado, no carga con 1")
+	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 4, "Y lo apunta en disco")
+
+
+func test_saving_does_nothing_with_the_trash_pending() -> void:
 	EcoProgress.meet_notas()
 	GameState.lose_life()
 	GameState.power_banks = 1
@@ -217,8 +252,8 @@ func test_saving_does_not_refill_with_the_trash_pending() -> void:
 	if not GameState.has_trash_pending():
 		pending("La papelera no quedo con contenido")
 		return
-	assert_false(GameState.save_game_and_rest(), "Con la papelera llena no se guarda")
-	assert_eq(GameState.lives, 2, "Ni se reponen las vidas")
+	assert_false(GameState.save_game(), "Con la papelera llena no se guarda")
+	assert_eq(GameState.lives, 2, "Las vidas siguen igual")
 
 
 func test_losing_the_last_life_after_carrying_lives_is_still_game_over() -> void:
@@ -284,7 +319,7 @@ func test_lives_survive_closing_and_opening_the_game() -> void:
 	EcoProgress.meet_notas()
 	GameState.lose_life()
 	assert_eq(GameState.lives, 2)
-	assert_true(GameState.save_game(), "Guardar sin descanso (p. ej. el aviso al salir)")
+	assert_true(GameState.save_game(), "Guardar")
 	GameState.reset_progress()
 	assert_eq(GameState.lives, 3, "Partida nueva: llenas")
 	assert_true(GameState.load_game())

@@ -21,7 +21,7 @@
 #   vuelta (lap), secretos encontrados, tutorial del hub, fecha y tiempo de juego.
 # - Vidas (intentos; 2026-10-16): lives hasta lives_max (ambas se guardan desde
 #   el 2026-10-31); ver are_lives_active, refill_lives, keep_lives_for_attempt,
-#   save_game_and_rest y lose_life. Game over y papelera:
+#   lose_life y add_max_life. Game over y papelera:
 #   apply_rollback (regla unica, tambien para el futuro rollback del jefe
 #   final), discard_to_trash, recover_trash y has_trash_pending
 #   (docs/propuesta-asistentes-y-vidas.md §5).
@@ -265,9 +265,9 @@ var learned_help: Dictionary[StringName, bool] = {}
 var lives_max: int = LIVES_MAX_DEFAULT
 ## Vidas (intentos) actuales (2026-10-31): se conservan entre niveles y hub
 ## (entrar a un nivel o la tecla R no las reponen); lose_life resta una. Solo
-## se reponen con el game over (apply_rollback), una partida nueva y al guardar
-## en Notas (save_game_and_rest). Van al guardado (campo lives; sin el campo,
-## llenas). Solo cuentan con are_lives_active() (desde la primera llegada al hub).
+## se reponen con el game over (apply_rollback) y una partida nueva (desde el
+## 2026-11-03 guardar en Notas ya no las repone). Van al guardado (campo lives;
+## sin el campo, llenas). Solo cuentan con are_lives_active() (desde la primera llegada al hub).
 var lives: int = LIVES_MAX_DEFAULT
 ## Papelera (propuesta §2.5 y §5.2): lo que Eco desecho en el ultimo rollback y
 ## aun no se ha recuperado (claves TRASH_*). Vive en memoria: el disco conserva
@@ -1745,10 +1745,11 @@ func are_lives_active() -> bool:
 	return has_met_ally(ALLY_NOTAS)
 
 
-## Repone las vidas a lives_max. Desde el 2026-10-31 solo lo hacen el game
-## over (apply_rollback), una partida nueva (reset_progress) y guardar en Notas
-## (save_game_and_rest); entrar a un nivel, la tecla R y los puntos de
-## sincronizacion NO las reponen.
+## Repone las vidas a lives_max. Desde el 2026-11-03 solo lo hacen el game
+## over (apply_rollback: rellena hasta el lives_max de la copia cargada) y una
+## partida nueva (reset_progress); guardar en Notas (save_game) guarda las vidas
+## actuales sin reponerlas, y entrar a un nivel, la tecla R y los puntos de
+## sincronizacion tampoco las reponen.
 func refill_lives() -> void:
 	lives = lives_max
 	_store_lives_on_disk()
@@ -1764,26 +1765,6 @@ func keep_lives_for_attempt() -> void:
 	if lives <= 0:
 		lives = lives_max
 	_emit_lives()
-
-
-## Verdadero si guardar en Notas repondria vidas (vidas activas y alguna perdida).
-func lives_need_rest() -> bool:
-	return are_lives_active() and lives < lives_max
-
-
-## Guardar en Notas = punto de descanso (2026-10-31): repone las vidas al maximo
-## y guarda (save_game). Si no se pudo guardar (papelera llena o error de
-## escritura) las vidas quedan como estaban. Verdadero si se escribio.
-func save_game_and_rest() -> bool:
-	if has_trash_pending():
-		return false
-	var previous: int = lives
-	lives = lives_max
-	if not save_game():
-		lives = previous
-		return false
-	_emit_lives()
-	return true
 
 
 ## Resta una vida al morir (Sync Rate 0). Sin vidas activas no cambia nada.

@@ -643,8 +643,8 @@ func enter_level(level_id: String) -> bool:
 
 ## Las vidas NO se reponen al volver al hub (2026-10-31): llegan las que quedan
 ## tras el nivel (completar o «Salir al hub») y el HUD del hub las muestra. Solo
-## las reponen el game over (apply_rollback), una partida nueva y guardar en
-## Notas (GameState.save_game_and_rest); tampoco start_level ni la tecla R.
+## las reponen el game over (apply_rollback) y una partida nueva; tampoco
+## guardar en Notas (2026-11-03), start_level ni la tecla R.
 func _show_hub(level_id: String, attention_points: int, rollback_report: Dictionary = {}) -> void:
 	_notices.stop()
 	_clear_level()
