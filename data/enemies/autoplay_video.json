@@ -26,7 +26,7 @@
 	"deflect_s": 0.25,
 	"help_id": "autoplay_video",
 	"level_params": {
-		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params), con su rango [min, max], sus valores o string (texto: clip = wave, ray o count).",
+		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params), con su rango [min, max], sus valores o string (texto: clip = wave, ray o count). Desde el 2026-11-03 (paso 3 de docs/propuesta-mundo-6.md): optimized (true/false, solo en niveles del Mundo 6: copia optimizada, seccion optimized de data/world6_objects.json) y pre_trigger_tiles (Copia de Feed: el clip empieza con la tarjeta a esos tiles de la vista; 0 = el de siempre).",
 		"clip": {"string": true},
 		"facing": {"values": [-1, 1]},
 		"clip_s": {"min": 2.0, "max": 3.0},
@@ -35,6 +35,8 @@
 		"wave_row_offset": {"min": -6, "max": 6, "int": true},
 		"ray_tiles": {"min": 1, "max": 12, "int": true},
 		"ray_top_offset": {"min": -10, "max": 10, "int": true},
-		"health": {"min": 1, "max": 6, "int": true}
+		"health": {"min": 1, "max": 6, "int": true},
+		"pre_trigger_tiles": {"min": 0, "max": 5, "int": true},
+		"optimized": {"bool": true}
 	}
 }

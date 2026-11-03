@@ -84,6 +84,15 @@ const EDGE_PROBE_INSET_PX: float = 2.0
 			_health.reset(value)
 
 var speed_px_s: float
+## Copia de Notificacion del Mundo 6 (2026-11-03, docs/propuesta-mundo-6.md §3.3;
+## params.optimized del nivel): OptimizedCopy (x1,25, sin sonido, plata con filo cian
+## que destella en el aviso de anticipate). No busca a Isak: la zona sin senal no la
+## cambia. Por defecto false: nada cambia.
+var optimized: bool = false:
+	set(value):
+		optimized = value
+		if value and _ready_ok:
+			apply_optimized.call_deferred()
 var gravity: float
 var max_fall_speed_px_s: float
 var edge_probe_depth_px: float
@@ -127,6 +136,7 @@ var _ready_ok: bool = false
 var _health: EnemyHealth
 var _flash_left: float = 0.0
 var _query: PhysicsShapeQueryParameters2D
+var _opt: OptimizedCopy
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _body_shape: CollisionShape2D = $BodyShape
@@ -151,6 +161,8 @@ func _ready() -> void:
 	EventBus.pulse_fired.connect(_on_pulse_fired)
 	_ready_ok = true
 	_change_state(STATE_PATROL)
+	if optimized:
+		apply_optimized.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -164,6 +176,8 @@ func step(delta: float) -> void:
 	var dt: float = WorldTime.scaled_delta(delta)
 	_sprite.speed_scale = WorldTime.scale()
 	_update_flash(dt)
+	if _opt != null:
+		_opt.update(dt)
 	match _state:
 		STATE_PATROL:
 			_move(dt, _direction * speed_px_s)
@@ -181,6 +195,24 @@ func step(delta: float) -> void:
 				queue_free()
 			return
 	_check_player(delta)
+
+
+# --- Copia optimizada (Mundo 6) ---
+
+## Aplica OptimizedCopy una sola vez (tras los params del nivel). Publico para las pruebas.
+func apply_optimized() -> void:
+	if _opt != null or not _ready_ok or not optimized:
+		return
+	_opt = OptimizedCopy.attach(self, "alert_bubble")
+
+
+func get_optimized_copy() -> OptimizedCopy:
+	return _opt
+
+
+## No se dibuja el filo reventada.
+func is_copy_drawn() -> bool:
+	return _state != STATE_POPPED
 
 
 # --- Consultas ---
@@ -312,6 +344,8 @@ func reset_patrol() -> void:
 	_world_velocity = Vector2.ZERO
 	_direction = 1.0 if start_direction >= 0.0 else -1.0
 	_has_prev = false
+	if _opt != null:
+		_opt.reset()
 	_change_state(STATE_PATROL)
 
 

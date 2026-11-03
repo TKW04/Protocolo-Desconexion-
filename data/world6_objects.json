@@ -1,5 +1,5 @@
 {
-	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1), server_node y session_node (paso 2); los demas llegan en los pasos 3-4.",
+	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1), server_node y session_node (paso 2); los demas llegan en el paso 4. Seccion optimized (paso 3): las copias optimizadas (parametro optimized de cinco enemigos de los Mundos 1-5).",
 	"tile_size": 64,
 	"types": {
 		"airplane_switch": {
@@ -182,6 +182,85 @@
 		"active_label": "Sesión activa",
 		"renewed_label": "Sesión renovada",
 		"closed_label": "Sesión cerrada por inactividad"
+	},
+	"optimized": {
+		"_notes": "Copias optimizadas (paso 3 de docs/propuesta-mundo-6.md §11, reglas de §3.3 y efecto 2 de §3.1; OptimizedCopy). No son tipos: un enemigo de types con params.optimized = true (solo en niveles del Mundo 6; lo exige el esquema) va speed_scale veces mas rapido (speed_fields x 1,25; time_fields / 1,25), no suena (AudioManager no reproduce las senales de sus nodos ni de lo que lanza), conserva su aviso visual de al menos min_warn_frames cuadros, se pinta en plata (silver, silver_strength) con un filo de edge_px del Debug de su mundo de origen (edge_colors = debug_colors de data/hud.json; regla 5 de tools/palette_mundo6_provisional.py) que DESTELLA (flash_px, flash_hz) mientras avisa (warn_states; la Oferta, mientras tira) (accesibilidad: no suena), y sus textos no tienen chistes ni la Copia de Vitrina suelta corazones (overrides: propiedades que se sustituyen). Las que persiguen o apuntan (tracks) pierden el rastro con Isak dentro de una zona sin senal: se paran copy_lost_s (seccion airplane_switch) con un «?» y no lo vuelven a buscar hasta que sale o la zona se cierra; siguen danando por contacto y lo ya lanzado sigue. Que es buscar en cada una: alert_bubble no busca (solo patrulla); autoplay_video no apunta el rayo a la columna de Isak (cae en la de delante de la tarjeta); influencer_bot no empieza a cargar; ghost no detecta (y si estaba esfumado vuelve visible a su sitio); offer_sign no tira ni quita Sync. Parametros propios por instancia (level_params de cada enemigo): autoplay_video.pre_trigger_tiles (empieza el clip con la tarjeta a esos tiles de la vista), ghost.appear (behind o front), offer_sign.pull_scale y no_blink. Valores PROPUESTOS, ajustables jugando.",
+		"speed_scale": 1.25,
+		"min_warn_frames": 6,
+		"silver": "plata_clara",
+		"silver_strength": 0.8,
+		"edge_px": 2,
+		"flash_px": 4,
+		"flash_hz": 10.0,
+		"edge_colors": {
+			"1": "#3dfff5",
+			"2": "#ffa858",
+			"3": "#a6ff2e",
+			"4": "#ff9f7a",
+			"5": "#ffffff"
+		},
+		"types": {
+			"alert_bubble": {
+				"name": "Copia de Notificación",
+				"world": 1,
+				"tracks": false,
+				"speed_fields": [
+					"speed_px_s"
+				],
+				"warn_states": [
+					"anticipate"
+				]
+			},
+			"autoplay_video": {
+				"name": "Copia de Feed",
+				"world": 2,
+				"tracks": true,
+				"speed_fields": [
+					"shot_speed_px_s"
+				],
+				"warn_states": [
+					"warn"
+				]
+			},
+			"influencer_bot": {
+				"name": "Copia de Vitrina",
+				"world": 3,
+				"tracks": true,
+				"time_fields": [
+					"cooldown_s"
+				],
+				"warn_states": [
+					"charge"
+				],
+				"overrides": {
+					"speech": "",
+					"countdown_text": [
+						"3",
+						"2",
+						"1"
+					],
+					"heart_drops": 0
+				}
+			},
+			"ghost": {
+				"name": "Copia de Chat",
+				"world": 4,
+				"tracks": true,
+				"speed_fields": [
+					"speed_px_s",
+					"charge_speed_px_s"
+				],
+				"warn_states": [
+					"warn",
+					"ready"
+				]
+			},
+			"offer_sign": {
+				"name": "Copia de Tienda",
+				"world": 5,
+				"tracks": true
+			}
+		}
 	},
 	"palette": {
 		"_notes": "Variante B «Cielo de servidor» (tools/palette_mundo6_provisional.py; no editar a mano): colores del Mundo 6 por nombre. La variante y debug_lavanda (#b7a2ff) los decidio el usuario el 2026-11-03; los demas hex son de desarrollo.",

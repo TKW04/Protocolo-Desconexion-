@@ -1,0 +1,117 @@
+{
+	"_notes": "NIVEL DE PRUEBA (no es del juego ni se enlaza desde el hub; paso 3 de docs/propuesta-mundo-6.md §11, 2026-11-03): sala de 56x12 de las COPIAS OPTIMIZADAS del Mundo 6 (§3.3; seccion optimized de data/world6_objects.json): plata con el filo del color de su mundo, x1,25 y sin sonido. Isak llega por la izquierda (P, fila 9) con el pulso, el laser, el golpe al suelo, Deslizar y la Combinacion. Copia de Notificacion (Burbuja, columna 8), cargador en la 12, Copia de Feed (video con rayo que empieza 3 tiles antes de verse entero, tarjeta en la 18-19), Copia de Vitrina (Influencer en la 27, sin bocadillo ni corazones), Copia de Chat (Fantasma que reaparece DELANTE, columna 36) con el interruptor Modo Avion a 4 tiles (columna 40: pulso al interruptor y la copia pierde el rastro), Copia de Tienda (Oferta x1,5 sin latido, columna 49) y la terminal al final. La valida el esquema; el validador del Mundo 6 llega en el paso 6.",
+	"id": "copias_test",
+	"name": "Copias (prueba)",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"ground_pound": true,
+		"dash": true,
+		"combo": true
+	},
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [
+		{
+			"id": "copia_notificacion",
+			"type": "alert_bubble",
+			"x": 8,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_feed",
+			"type": "autoplay_video",
+			"x": 18,
+			"y": 6,
+			"params": {
+				"clip": "ray",
+				"facing": -1,
+				"ray_tiles": 5,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_vitrina",
+			"type": "influencer_bot",
+			"x": 27,
+			"y": 9,
+			"params": {
+				"facing": -1,
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_chat",
+			"type": "ghost",
+			"x": 36,
+			"y": 9,
+			"params": {
+				"start_direction": -1,
+				"patrol_range_px": 256,
+				"appear": "front",
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_tienda",
+			"type": "offer_sign",
+			"x": 49,
+			"y": 9,
+			"params": {
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"optimized": true
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "airplane_switch",
+			"x": 40,
+			"y": 9,
+			"params": {
+				"id": "modo_avion_copias"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 12,
+			"y": 9,
+			"params": {
+				"id": "cargador_1"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 53,
+			"y": 8,
+			"params": {
+				"id": "terminal_copias"
+			}
+		}
+	],
+	"unlocks": [],
+	"grid": [
+		"########################################################",
+		"#......................................................#",
+		"#......................................................#",
+		"#......................................................#",
+		"#......................................................#",
+		"#......................................................#",
+		"#.................E....................................#",
+		"#......................................................#",
+		"#......................................................#",
+		"#.P.....E..................E........E............E...G.#",
+		"########################################################",
+		"########################################################"
+	]
+}

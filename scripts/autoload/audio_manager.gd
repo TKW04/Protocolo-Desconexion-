@@ -5,7 +5,9 @@
 ## tocar la logica del juego:
 ## - event_bus: senales de EventBus.
 ## - nodes: senales de los nodos de una clase al entrar en el arbol
-##   (SceneTree.node_added), con filtro por argumentos y sonido posicional.
+##   (SceneTree.node_added), con filtro por argumentos y sonido posicional. Un nodo
+##   con el metadato OptimizedCopy.SILENCED_META (copias optimizadas del Mundo 6 y lo
+##   que lanzan) no suena.
 ## - ambience: bucle mientras un nodo de esa clase esta en el arbol (hub).
 ##   UN SOLO ambiente de fondo a la vez (arreglo 2026-10-23 tras la prueba del
 ##   usuario del Mundo 2: «la musica del ambiente de cada mapa se esta
@@ -899,6 +901,10 @@ func _on_node_signal(...args: Array) -> void:
 	var node: Variant = args.pop_back()
 	var signal_name: String = String(args.pop_back())
 	if not is_instance_valid(node):
+		return
+	# Copias optimizadas del Mundo 6 (2026-11-03, docs/propuesta-mundo-6.md §3.3): sin
+	# sonido propio; su aviso visual se mantiene.
+	if OptimizedCopy.is_silenced(node):
 		return
 	var script: Script = (node as Node).get_script() as Script
 	if script == null:

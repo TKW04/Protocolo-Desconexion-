@@ -21,11 +21,13 @@
 	"body_size": [40.0, 56.0],
 	"deflect_s": 0.25,
 	"level_params": {
-		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params), con su rango [min, max] o sus valores.",
+		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params), con su rango [min, max] o sus valores. Desde el 2026-11-03 (paso 3 de docs/propuesta-mundo-6.md): optimized (true/false, solo en niveles del Mundo 6: copia optimizada, seccion optimized de data/world6_objects.json) y appear (behind, el de siempre, o front: reaparece delante de Isak, Copia de Chat).",
 		"start_direction": {"values": [-1, 1]},
 		"patrol_speed_px_s": {"min": 0, "max": 160},
 		"patrol_range_px": {"min": 0, "max": 768},
 		"detect_tiles": {"min": 2, "max": 5},
-		"health": {"min": 1, "max": 6, "int": true}
+		"health": {"min": 1, "max": 6, "int": true},
+		"appear": {"choices": ["behind", "front"]},
+		"optimized": {"bool": true}
 	}
 }

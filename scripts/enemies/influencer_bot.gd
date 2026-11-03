@@ -83,6 +83,16 @@ var outline_px: float = 3.0
 var speech: String = "No olviden suscribirse"
 var countdown_text: Array = ["3", "2", "1", "¡Sonríe!"]
 var drops: Dictionary = {}
+## Copia de Vitrina del Mundo 6 (2026-11-03, docs/propuesta-mundo-6.md §3.3;
+## params.optimized del nivel): OptimizedCopy (enfriamiento / 1,25, sin sonido, plata con
+## filo verde acido que destella en la carga, sin bocadillo ni «¡Sonrie!» y sin soltar
+## corazones: no pierde likes). Con Isak en una zona sin senal no empieza a cargar (se
+## para con un «?»); la carga ya empezada sigue. Por defecto false: nada cambia.
+var optimized: bool = false:
+	set(value):
+		optimized = value
+		if value and _ready_ok:
+			apply_optimized.call_deferred()
 var max_health: float = 2.0:
 	set(value):
 		max_health = maxf(value, 1.0)
@@ -103,6 +113,7 @@ var _flashes: int = 0
 var _ready_ok: bool = false
 var _health: EnemyHealth
 var _body: StaticBody2D
+var _opt: OptimizedCopy
 
 
 func _ready() -> void:
@@ -125,6 +136,8 @@ func _ready() -> void:
 	EventBus.pulse_fired.connect(_on_pulse_fired)
 	_ready_ok = true
 	reset_patrol()
+	if optimized:
+		apply_optimized.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -140,9 +153,11 @@ func step(delta: float) -> void:
 	_state_t += dt
 	if _deflect_left > 0.0:
 		_deflect_left = maxf(_deflect_left - dt, 0.0)
+	if _opt != null:
+		_opt.update(dt)
 	match _state:
 		STATE_IDLE:
-			if can_see_isak():
+			if (_opt == null or _opt.can_track()) and can_see_isak():
 				_change_state(STATE_CHARGE)
 				charge_started.emit()
 		STATE_CHARGE:
@@ -231,6 +246,23 @@ func get_lens_point() -> Vector2:
 
 ## Ve a Isak: su caja corta la franja de la lente, esta a <= sight_tiles en
 ## horizontal (hacia facing si no es 0) y el rayo de la lente no cruza terreno.
+# --- Copia optimizada (Mundo 6) ---
+
+## Aplica OptimizedCopy una sola vez (tras los params del nivel). Publico para las pruebas.
+func apply_optimized() -> void:
+	if _opt != null or not _ready_ok or not optimized:
+		return
+	_opt = OptimizedCopy.attach(self, "influencer_bot")
+
+
+func get_optimized_copy() -> OptimizedCopy:
+	return _opt
+
+
+func is_copy_drawn() -> bool:
+	return _state != STATE_DEFEATED
+
+
 func can_see_isak() -> bool:
 	var isak: Isak = _find_player()
 	if isak == null or isak.is_dead() or not is_inside_tree():
@@ -302,6 +334,8 @@ func reset_patrol() -> void:
 	_stun_left = 0.0
 	_deflect_left = 0.0
 	_flashes = 0
+	if _opt != null:
+		_opt.reset()
 	if facing != 0:
 		_look = facing
 	if _state != STATE_DEFEATED:

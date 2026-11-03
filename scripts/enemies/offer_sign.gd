@@ -67,6 +67,21 @@ var discount_pct: float = 50.0:
 		discount_pct = clampf(float(value), 1.0, 99.0)
 		queue_redraw()
 var drops: Dictionary = {}
+## Multiplica la fuerza del tiron (param del nivel; 2026-11-03, Copia de Tienda del
+## Mundo 6, docs/propuesta-mundo-6.md §3.3: 1,5). El tope de la suma de TemptationField
+## no cambia. 1 por defecto: la Oferta de siempre.
+var pull_scale: float = 1.0
+## Sin el latido del cartel (param del nivel; Copia de Tienda). false por defecto.
+var no_blink: bool = false
+## Copia de Tienda (params.optimized del nivel): OptimizedCopy (sin sonido, plata con
+## filo blanco que destella mientras tira: sustituye al latido si no_blink). Con Isak en
+## una zona sin senal no tira de el ni le quita Sync (pierde el rastro, «?»). Por defecto
+## false: nada cambia.
+var optimized: bool = false:
+	set(value):
+		optimized = value
+		if value and _ready_ok:
+			apply_optimized.call_deferred()
 var max_health: float = 2.0:
 	set(value):
 		max_health = maxf(value, 1.0)
@@ -86,6 +101,7 @@ var _ready_ok: bool = false
 var _health: EnemyHealth
 var _body: StaticBody2D
 var _shape: CollisionShape2D
+var _opt: OptimizedCopy
 
 
 func _ready() -> void:
@@ -107,6 +123,8 @@ func _ready() -> void:
 	EventBus.pulse_fired.connect(_on_pulse_fired)
 	_ready_ok = true
 	_change_state(STATE_AWAKE)
+	if optimized:
+		apply_optimized.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -141,6 +159,8 @@ func step(delta: float) -> void:
 	_time += dt
 	if _deflect_left > 0.0:
 		_deflect_left = maxf(_deflect_left - dt, 0.0)
+	if _opt != null:
+		_opt.update(dt)
 	if _state == STATE_STUNNED:
 		_stun_left -= dt
 		if _stun_left <= 0.0:
@@ -173,7 +193,7 @@ func _is_damage_leader() -> bool:
 
 ## Despierta y con `point` en su zona (el dano de la tentacion; tambien justo encima).
 func is_tempting_point(point: Vector2) -> bool:
-	return _ready_ok and _state == STATE_AWAKE and get_zone_rect().has_point(point)
+	return _ready_ok and _state == STATE_AWAKE and _can_track() and get_zone_rect().has_point(point)
 
 
 ## Dano de un golpe de esta Oferta mientras tira (TemptationField.damage_for_discount).
@@ -241,12 +261,12 @@ func get_zone_rect() -> Rect2:
 ## +strength hacia la derecha, -strength hacia la izquierda, 0 despierto fuera de la
 ## zona, a menos de `dead_zone_px` en horizontal, aturdido o derrotado.
 func get_pull_weight(point: Vector2, dead_zone_px: float = 4.0) -> float:
-	if not _ready_ok or _state != STATE_AWAKE or not get_zone_rect().has_point(point):
+	if not _ready_ok or _state != STATE_AWAKE or not _can_track() or not get_zone_rect().has_point(point):
 		return 0.0
 	var dx: float = get_body_rect().get_center().x - point.x
 	if absf(dx) < dead_zone_px:
 		return 0.0
-	return signf(dx) * strength
+	return signf(dx) * strength * pull_scale
 
 
 ## 0 (borde de la zona o fuera) .. 1 (encima): lo rapido que late el cartel.
@@ -335,8 +355,36 @@ func reset_patrol() -> void:
 		return
 	_stun_left = 0.0
 	_deflect_left = 0.0
+	if _opt != null:
+		_opt.reset()
 	_change_state(STATE_AWAKE)
 	queue_redraw()
+
+
+# --- Copia optimizada (Mundo 6) ---
+
+## Aplica OptimizedCopy una sola vez (tras los params del nivel). Publico para las pruebas.
+func apply_optimized() -> void:
+	if _opt != null or not _ready_ok or not optimized:
+		return
+	_opt = OptimizedCopy.attach(self, "offer_sign")
+
+
+func get_optimized_copy() -> OptimizedCopy:
+	return _opt
+
+
+func is_copy_drawn() -> bool:
+	return _state != STATE_DEFEATED
+
+
+## Su aviso: mientras tira de Isak.
+func is_copy_warning() -> bool:
+	return _pulling
+
+
+func _can_track() -> bool:
+	return _opt == null or _opt.can_track()
 
 
 # --- Interno ---
@@ -395,7 +443,7 @@ func _draw() -> void:
 	var body := Rect2(Vector2(-size.x * 0.5, -size.y), size)
 	var stunned_now: bool = _state == STATE_STUNNED
 	# Latido: mas deprisa cuanto mas cerca esta Isak (aviso visual de §3.3).
-	var glow: float = 0.0 if stunned_now else 0.5 + 0.5 * sin(_beat * TAU)
+	var glow: float = 0.0 if stunned_now or no_blink else 0.5 + 0.5 * sin(_beat * TAU)
 	var frame: Color = _c("gris_etiqueta", "#7a7488") if stunned_now else _c("magenta_neon", "#ff3df0")
 	if mount == MOUNT_FLOOR:
 		# Pie del cartel.

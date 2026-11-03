@@ -35,6 +35,8 @@ const STATE_STUNNED: StringName = &"stunned"
 const STATE_DEFEATED: StringName = &"defeated"
 
 const DEFAULT_DATA_PATH: String = "res://data/enemies/ghost.json"
+const APPEAR_BEHIND: String = "behind"
+const APPEAR_FRONT: String = "front"
 const GROUP: StringName = &"enemy"
 const TILE: float = 64.0
 const LAYER_WORLD: int = 1
@@ -50,6 +52,19 @@ var start_direction: int = 1:
 			_direction = float(start_direction)
 ## Velocidad de patrulla (param del nivel patrol_speed_px_s).
 var speed_px_s: float = 60.0
+## Donde reaparece (param del nivel appear; 2026-11-03, Copia de Chat del Mundo 6,
+## docs/propuesta-mundo-6.md §3.3): APPEAR_BEHIND (por defecto: detras de donde mira
+## Isak, el Fantasma de siempre) o APPEAR_FRONT (delante, «sin trucos»).
+var appear: String = APPEAR_BEHIND
+## Copia de Chat (params.optimized del nivel): OptimizedCopy (x1,25 en la patrulla y la
+## embestida, sin sonido, plata con filo coral que destella en el aviso). Con Isak en una
+## zona sin senal no lo detecta y, si estaba esfumado, vuelve a su sitio visible con un
+## «?»; lo ya avisado (warn, ready, charge) sigue. Por defecto false: nada cambia.
+var optimized: bool = false:
+	set(value):
+		optimized = value
+		if value and _ready_ok:
+			apply_optimized.call_deferred()
 var patrol_range_px: float = 256.0
 var detect_tiles: float = 3.0
 var vanish_s: float = 0.3
@@ -90,6 +105,7 @@ var _charge_left: float = 0.0
 var _ready_ok: bool = false
 var _health: EnemyHealth
 var _body: StaticBody2D
+var _opt: OptimizedCopy
 var _trail: _GhostTrail
 var _dark: DarkOverlay
 
@@ -122,6 +138,8 @@ func _ready() -> void:
 	_ready_ok = true
 	reset_patrol()
 	_attach_dark.call_deferred()
+	if optimized:
+		apply_optimized.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -138,6 +156,8 @@ func step(delta: float) -> void:
 		_deflect_left = maxf(_deflect_left - dt, 0.0)
 	if _cooldown_left > 0.0:
 		_cooldown_left = maxf(_cooldown_left - dt, 0.0)
+	if _opt != null and _opt.update(dt):
+		_lose_track()
 	match _state:
 		STATE_DEFEATED:
 			pass
@@ -147,8 +167,10 @@ func step(delta: float) -> void:
 				_stun_left = 0.0
 				_begin_patrol_here()
 		STATE_PATROL:
-			_patrol(dt)
-			if _cooldown_left <= 0.0 and _isak_distance() <= detect_tiles * TILE:
+			if _opt == null or not _opt.is_confused():
+				_patrol(dt)
+			if _cooldown_left <= 0.0 and (_opt == null or _opt.can_track()) \
+					and _isak_distance() <= detect_tiles * TILE:
 				_vanish_from = global_position
 				_t = 0.0
 				_change_state(STATE_VANISH)
@@ -264,12 +286,15 @@ func is_trail_visible() -> bool:
 
 
 ## Punto de reaparicion para el Isak de ahora: behind_tiles detras de donde mira, a
-## la altura de sus pies; si ahi hay terreno, delante.
+## la altura de sus pies; si ahi hay terreno, delante. Con appear = front, al reves
+## (delante y, si hay terreno, detras).
 func compute_appear_point() -> Vector2:
 	var isak: Isak = _find_player()
 	if isak == null:
 		return global_position
 	var face: float = float(isak.facing) if isak.facing != 0 else 1.0
+	if appear == APPEAR_FRONT:
+		face = -face
 	var behind: Vector2 = isak.global_position + Vector2(-face * behind_tiles * TILE, 0.0)
 	if not _solid_at(behind):
 		return behind
@@ -340,8 +365,37 @@ func reset_patrol() -> void:
 	_cooldown_left = 0.0
 	_vanish_from = _spawn
 	_appear_at = _spawn
+	if _opt != null:
+		_opt.reset()
 	_change_state(STATE_PATROL)
 	queue_redraw()
+
+
+# --- Copia optimizada (Mundo 6) ---
+
+## Aplica OptimizedCopy una sola vez (tras los params del nivel). Publico para las pruebas.
+func apply_optimized() -> void:
+	if _opt != null or not _ready_ok or not optimized:
+		return
+	_opt = OptimizedCopy.attach(self, "ghost")
+
+
+func get_optimized_copy() -> OptimizedCopy:
+	return _opt
+
+
+func is_copy_drawn() -> bool:
+	return _state != STATE_DEFEATED
+
+
+## Pierde el rastro (Isak entra en una zona sin senal): esfumado o escondido, vuelve
+## visible a donde se esfumo y patrulla desde ahi (parado con el «?» lo que dure).
+func _lose_track() -> void:
+	if _state in [STATE_VANISH, STATE_HIDDEN]:
+		global_position = _vanish_from
+		_appear_at = _vanish_from
+		_t = 0.0
+		_begin_patrol_here()
 
 
 # --- Interno ---

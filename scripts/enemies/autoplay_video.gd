@@ -98,6 +98,21 @@ var max_health: float = 2.0:
 		if _health != null and _health.health >= _health.max_health:
 			_health.reset(max_health)
 
+## Tiles de margen alrededor de la vista con los que ya cuenta como «entera a la vista»
+## (2026-11-03, Copia de Feed del Mundo 6, docs/propuesta-mundo-6.md §3.3: empieza su
+## clip antes de verse entero; la miniatura asoma por el borde). 0 por defecto: el video
+## de siempre.
+var pre_trigger_tiles: int = 0
+## Copia de Feed (params.optimized del nivel): OptimizedCopy (proyectiles x1,25, sin
+## sonido —tampoco la ola, el rayo ni los proyectiles que lanza—, plata con filo ambar que
+## destella en la miniatura). Con Isak en una zona sin senal el rayo no apunta a su
+## columna (cae en la de delante de la tarjeta) y se ve un «?»; lo ya lanzado sigue.
+## Por defecto false: nada cambia.
+var optimized: bool = false:
+	set(value):
+		optimized = value
+		if value and _ready_ok:
+			apply_optimized.call_deferred()
 ## Isak al que dana y cuya columna sigue el rayo (si es null se busca en el nivel).
 var target: Isak
 ## Vista de la camara en coordenadas globales para las pruebas (Rect2() = la del viewport).
@@ -111,6 +126,7 @@ var _delay_left: float = 0.0
 var _deflect_left: float = 0.0
 var _ready_ok: bool = false
 var _health: EnemyHealth
+var _opt: OptimizedCopy
 var _banner: SpamBanner
 var _bell: AlarmBell
 var _shots: Array[NotificationShot] = []
@@ -153,6 +169,8 @@ func _ready() -> void:
 	EventBus.pulse_fired.connect(_on_pulse_fired)
 	_ready_ok = true
 	reset_patrol()
+	if optimized:
+		apply_optimized.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -168,6 +186,8 @@ func step(delta: float) -> void:
 	var clips_before: int = _clips
 	if _deflect_left > 0.0:
 		_deflect_left = maxf(_deflect_left - dt, 0.0)
+	if _opt != null:
+		_opt.update(dt)
 	match _state:
 		STATE_BROKEN:
 			pass
@@ -337,9 +357,9 @@ func get_view_rect() -> Rect2:
 	return viewport.get_canvas_transform().affine_inverse() * view
 
 
-## La tarjeta entera dentro de la vista.
+## La tarjeta entera dentro de la vista (ampliada pre_trigger_tiles por cada lado).
 func is_fully_in_view() -> bool:
-	return get_view_rect().encloses(get_card_rect())
+	return get_view_rect().grow(float(pre_trigger_tiles) * TILE).encloses(get_card_rect())
 
 
 # --- Acciones ---
@@ -396,9 +416,31 @@ func reset_patrol() -> void:
 	_deflect_left = 0.0
 	_t = 0.0
 	_delay_left = start_delay_s
+	if _opt != null:
+		_opt.reset()
 	if _state != STATE_BROKEN:
 		_change_state(STATE_IDLE)
 	queue_redraw()
+
+
+# --- Copia optimizada (Mundo 6) ---
+
+## Aplica OptimizedCopy una sola vez (tras los params del nivel) y silencia la ola y el
+## rayo (los proyectiles, al lanzarlos). Publico para las pruebas.
+func apply_optimized() -> void:
+	if _opt != null or not _ready_ok or not optimized:
+		return
+	_opt = OptimizedCopy.attach(self, "autoplay_video")
+	OptimizedCopy.silence(_banner)
+	OptimizedCopy.silence(_bell)
+
+
+func get_optimized_copy() -> OptimizedCopy:
+	return _opt
+
+
+func is_copy_drawn() -> bool:
+	return _state != STATE_BROKEN
 
 
 # --- Interno ---
@@ -443,7 +485,7 @@ func _place_banner() -> void:
 func _place_bell() -> void:
 	var col: int = card_tiles.x + 1 if facing > 0 else -2
 	var isak: Isak = _find_player()
-	if isak != null:
+	if isak != null and (_opt == null or _opt.can_track()):
 		col = int(floor((isak.global_position.x - get_card_rect().position.x) / TILE))
 	var left: float = get_card_rect().position.x
 	var top_row_y: float = get_card_rect().position.y + float(ray_top_offset) * TILE
@@ -475,6 +517,8 @@ func _fire_fan() -> void:
 		shot.target = _find_player()
 		shot.hit_player.connect(_on_child_hit)
 		shot.auto_process = false
+		if _opt != null:
+			OptimizedCopy.silence(shot)
 		host.add_child(shot)
 		shot.global_position = origin
 		_shots.append(shot)

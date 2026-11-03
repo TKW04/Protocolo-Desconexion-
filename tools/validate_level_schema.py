@@ -521,6 +521,10 @@ class LevelValidator:
             data = None
             if isinstance(kind, str) and os.path.isfile(os.path.join(self.root, "data", "enemies", "%s.json" % kind)):
                 data = self._load_json("data/enemies/%s.json" % kind)
+            if "optimized" in params:
+                # Copias optimizadas del Mundo 6 (2026-11-03, docs/propuesta-mundo-6.md §3.3).
+                self._check_optimized(entry, params["optimized"])
+                params = {k: v for k, v in params.items() if k != "optimized"}
             spec = data.get("level_params") if isinstance(data, dict) else None
             if isinstance(spec, dict):
                 self._check_enemy_params(entry, params, spec)
@@ -659,6 +663,22 @@ class LevelValidator:
             self.error("video '%s': clip_s %.2f menor que aviso + ataque + reposo minimo (%.2f s)"
                        % (eid, float(clip_s), need))
 
+    def _check_optimized(self, entry, value):
+        """params.optimized (2026-11-03, paso 3 de docs/propuesta-mundo-6.md): true / false, solo
+        en los tipos de la seccion optimized.types de data/world6_objects.json y solo en un nivel
+        del Mundo 6."""
+        eid = entry.get("id")
+        if not isinstance(value, bool):
+            self.error("enemigo '%s': params.optimized debe ser true o false" % eid)
+            return
+        objects = self._load_json("data/world6_objects.json")
+        types = objects.get("optimized", {}).get("types", {}) if isinstance(objects, dict) else {}
+        if entry.get("type") not in types:
+            self.error("enemigo '%s': %s no tiene copia optimizada (admiten optimized: %s)"
+                       % (eid, entry.get("type"), ", ".join(k for k in sorted(types) if not k.startswith("_"))))
+        if value and self.level.get("world") != 6:
+            self.error("enemigo '%s': las copias optimizadas (optimized) solo van en niveles del Mundo 6" % eid)
+
     def _check_enemy_params(self, entry, params, spec):
         """Params por instancia segun level_params del JSON del enemigo (2026-10-16: punto rojo y
         banner): solo los listados, numericos, en [min, max], enteros si int, o en values."""
@@ -676,6 +696,11 @@ class LevelValidator:
             if rule.get("string"):
                 if not isinstance(value, str):
                     self.error("enemigo '%s': params.%s debe ser un texto" % (eid, key))
+                continue
+            if "choices" in rule:
+                # Texto de una lista (2026-11-03: ghost.appear = behind / front).
+                if value not in rule["choices"]:
+                    self.error("enemigo '%s': params.%s debe ser uno de %s" % (eid, key, rule["choices"]))
                 continue
             if rule.get("zone"):
                 # Rectangulo de celdas [columna, fila, ancho, alto] dentro del grid (2026-10-26, paso 6).
