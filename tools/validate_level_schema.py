@@ -663,6 +663,39 @@ class LevelValidator:
             self.error("video '%s': clip_s %.2f menor que aviso + ataque + reposo minimo (%.2f s)"
                        % (eid, float(clip_s), need))
 
+    def _check_remix_zones(self, zones):
+        """Zonas remix del Mundo 6 (2026-11-03, paso 4 de docs/propuesta-mundo-6.md §3.4): zone =
+        [columna, fila, ancho, alto] dentro del grid, con (x, y) del objeto en su esquina de arriba
+        a la izquierda, y sin solaparse (solo existen en el catalogo del Mundo 6)."""
+        rects = []
+        for what, x, y, zone in zones:
+            if not _is_zone(zone):
+                self.error("%s: zone debe ser [columna, fila, ancho, alto] (enteros, ancho y alto >= 1)" % what, y, x)
+                continue
+            if not (self.in_bounds(zone[0], zone[1]) and self.in_bounds(zone[0] + zone[2] - 1, zone[1] + zone[3] - 1)):
+                self.error("%s: zone %s se sale del grid" % (what, zone), y, x)
+            if (zone[0], zone[1]) != (x, y):
+                self.error("%s: (x, y) debe ser la esquina de arriba a la izquierda de su zone" % what, y, x)
+            for other, rect in rects:
+                if zone[0] < rect[0] + rect[2] and rect[0] < zone[0] + zone[2] \
+                        and zone[1] < rect[1] + rect[3] and rect[1] < zone[1] + zone[3]:
+                    self.error("%s: se solapa con %s" % (what, other), y, x)
+            rects.append((what, zone))
+
+    def _check_gallery_photo(self, what, x, y, params, defaults):
+        """Foto de la galeria (paso 4 de docs/propuesta-mundo-6.md §3.5): sus width_tiles celdas
+        dentro del grid y sin terreno."""
+        width = params.get("width_tiles", defaults.get("width_tiles", 3))
+        if not _is_int(width):
+            return
+        for i in range(int(width)):
+            if not self.in_bounds(x + i, y):
+                self.error("%s: la foto (%d celdas) se sale del grid" % (what, width), y, x + i)
+                return
+            if self.cell(x + i, y) == "#":
+                self.error("%s: celda solida bajo la foto" % what, y, x + i)
+                return
+
     def _check_optimized(self, entry, value):
         """params.optimized (2026-11-03, paso 3 de docs/propuesta-mundo-6.md): true / false, solo
         en los tipos de la seccion optimized.types de data/world6_objects.json y solo en un nivel
@@ -896,6 +929,7 @@ class LevelValidator:
         self._bubble_cfg = catalog.get("chat_bubble", {})
         flashlights = []
         waves = []
+        remix_zones = []
         types = catalog.get("types", {})
         bridges = set()
         receivers = []
@@ -951,6 +985,10 @@ class LevelValidator:
                                % (what, field, params[field], ", ".join(allowed)), y, x)
             if kind == "charger":
                 self._check_charger(what, x, y, params)
+            if kind == "remix_zone":
+                remix_zones.append((what, x, y, params.get("zone")))
+            if kind == "gallery_photo":
+                self._check_gallery_photo(what, x, y, params, entry.get("defaults", {}))
             if kind == "glitch_wall" and not isinstance(params.get("visible_only_with_debug", False), bool):
                 self.error("%s: visible_only_with_debug debe ser true o false" % what, y, x)
             if kind == "glitch_wall" and "cover" in params:
@@ -1086,6 +1124,7 @@ class LevelValidator:
             self.error("%s: una sola Linterna (flashlight_pickup) por nivel" % what, fy, fx)
         if len(waves) > 1:
             self.error("%s: una sola ola de «Visto» (seen_wave) por nivel" % waves[1])
+        self._check_remix_zones(remix_zones)
         if encounters and self.level.get("abilities_available", {}).get("pulse", False):
             what, x, y = encounters[0]
             self.error("%s: el encuentro con Eco da el pulso; el nivel debe empezar sin el "

@@ -29,6 +29,7 @@ func _ready() -> void:
 	_material.set_shader_parameter(&"vignette_shade", _config.vignette_shade)
 	_material.set_shader_parameter(&"tint_gain", _config.tint_gain)
 	EventBus.world_changed.connect(_on_world_changed)
+	EventBus.remix_world_changed.connect(_on_remix_world_changed)
 	_on_world_changed(GameState.current_world)
 	set_intensity(_intensity)
 
@@ -50,10 +51,17 @@ func is_effect_visible() -> bool:
 	return _rect.visible
 
 
+## Color del tinte: el del Debug del mundo actual o, dentro de una zona remix del Mundo 6
+## (2026-11-03, docs/propuesta-mundo-6.md §3.4), el del mundo de esa zona.
 func get_tint_color() -> Color:
-	return HudConfig.shared().debug_color_for_world(_world)
+	var remix: int = RemixZone.debug_world()
+	return HudConfig.shared().debug_color_for_world(remix if remix > 0 else _world)
 
 
 func _on_world_changed(world: int) -> void:
 	_world = world
+	_material.set_shader_parameter(&"tint_color", get_tint_color())
+
+
+func _on_remix_world_changed(_remix: int) -> void:
 	_material.set_shader_parameter(&"tint_color", get_tint_color())

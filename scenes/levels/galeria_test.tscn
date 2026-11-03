@@ -1,0 +1,115 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/generated_level.gd" id="1_generated_level"]
+[ext_resource type="PackedScene" path="res://scenes/levels/world1_background.tscn" id="2_world1_background"]
+[ext_resource type="TileSet" path="res://assets/tilesets/mundo1.tres" id="3_mundo1"]
+[ext_resource type="PackedScene" path="res://scenes/levels/hidden_platform.tscn" id="4_hidden_platform"]
+[ext_resource type="PackedScene" path="res://scenes/levels/remix_zone.tscn" id="5_remix_zone"]
+[ext_resource type="PackedScene" path="res://scenes/levels/gallery_photo.tscn" id="6_gallery_photo"]
+[ext_resource type="PackedScene" path="res://scenes/levels/exit_terminal.tscn" id="7_exit_terminal"]
+[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="8_isak"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="10_eco_text_box"]
+[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="11_help_system"]
+
+[node name="Level_galeria_test" type="Node2D"]
+script = ExtResource("1_generated_level")
+level_id = "galeria_test"
+level_name = "Galería (prueba)"
+world = 6
+tile_size = 64
+size_tiles = Vector2i(44, 12)
+debug_color = "lavanda"
+abilities_available = {"combo": true, "dash": true, "debug": true, "ground_pound": true, "laser": true, "pulse": true}
+source_path = "res://data/levels/galeria_test.json"
+
+[node name="Background" parent="." instance=ExtResource("2_world1_background")]
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 5, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 7, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 10, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 11, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 13, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 14, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 15, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 16, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 17, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 18, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 19, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 20, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 21, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 22, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 23, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 24, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 25, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 26, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 27, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 28, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 29, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 30, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 31, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 32, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 33, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 34, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 35, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 36, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 37, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 38, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 39, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 40, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 41, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 42, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 43, 0, 0, 0, 0, 0, 4, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 1, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 2, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 3, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 4, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 5, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 6, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 7, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 8, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 5, 0, 1, 0, 0, 0, 43, 0, 9, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 2, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 3, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 4, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 5, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 6, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 7, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 8, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 9, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 10, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 11, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 12, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 13, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 14, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 15, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 16, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 17, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 18, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 19, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 20, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 21, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 22, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 23, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 24, 0, 10, 0, 0, 0, 4, 0, 1, 0, 0, 0, 40, 0, 10, 0, 0, 0, 6, 0, 0, 0, 0, 0, 41, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 42, 0, 10, 0, 0, 0, 6, 0, 1, 0, 0, 0, 43, 0, 10, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 1, 0, 11, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 3, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 4, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 5, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 6, 0, 11, 0, 0, 0, 0, 0, 2, 0, 0, 0, 7, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 8, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 9, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 10, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 11, 0, 11, 0, 0, 0, 0, 0, 2, 0, 0, 0, 12, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 13, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 14, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 15, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 16, 0, 11, 0, 0, 0, 0, 0, 2, 0, 0, 0, 17, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 18, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 19, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 20, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 21, 0, 11, 0, 0, 0, 0, 0, 2, 0, 0, 0, 22, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 23, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 24, 0, 11, 0, 0, 0, 5, 0, 1, 0, 0, 0, 40, 0, 11, 0, 0, 0, 7, 0, 0, 0, 0, 0, 41, 0, 11, 0, 0, 0, 0, 0, 2, 0, 0, 0, 42, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0, 43, 0, 11, 0, 0, 0, 7, 0, 1, 0, 0, 0)
+tile_set = ExtResource("3_mundo1")
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="HiddenPlatforms" type="Node2D" parent="."]
+
+[node name="Hidden_9_6" parent="HiddenPlatforms" instance=ExtResource("4_hidden_platform")]
+position = Vector2(608, 416)
+
+[node name="Hidden_10_6" parent="HiddenPlatforms" instance=ExtResource("4_hidden_platform")]
+position = Vector2(672, 416)
+
+[node name="AttentionPoints" type="Node2D" parent="."]
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="Secrets" type="Node2D" parent="."]
+
+[node name="Objects" type="Node2D" parent="."]
+
+[node name="remix_m1" parent="Objects" instance=ExtResource("5_remix_zone")]
+position = Vector2(320, 128)
+object_id = &"remix_m1"
+world = 1
+zone = [5, 2, 10, 8]
+
+[node name="remix_m5" parent="Objects" instance=ExtResource("5_remix_zone")]
+position = Vector2(1024, 128)
+object_id = &"remix_m5"
+world = 5
+zone = [16, 2, 8, 8]
+
+[node name="foto_1" parent="Objects" instance=ExtResource("6_gallery_photo")]
+position = Vector2(1600, 640)
+object_id = &"foto_1"
+memory = "boss_w1_l1"
+width_tiles = 3
+
+[node name="foto_2" parent="Objects" instance=ExtResource("6_gallery_photo")]
+position = Vector2(1792, 640)
+object_id = &"foto_2"
+memory = "boss_w2_l1"
+width_tiles = 3
+
+[node name="foto_3" parent="Objects" instance=ExtResource("6_gallery_photo")]
+position = Vector2(1984, 640)
+object_id = &"foto_3"
+memory = "boss_w3_l1"
+width_tiles = 3
+
+[node name="foto_4" parent="Objects" instance=ExtResource("6_gallery_photo")]
+position = Vector2(2176, 640)
+object_id = &"foto_4"
+memory = "boss_w4_l1"
+width_tiles = 3
+
+[node name="foto_5" parent="Objects" instance=ExtResource("6_gallery_photo")]
+position = Vector2(2368, 640)
+object_id = &"foto_5"
+memory = "boss_w5_l1"
+width_tiles = 3
+
+[node name="terminal_protocolo" parent="Objects" instance=ExtResource("7_exit_terminal") groups=["help_target"]]
+position = Vector2(2688, 512)
+height_tiles = 2
+object_id = &"terminal_protocolo"
+skin = &"protocol"
+width_tiles = 1
+level_id = "galeria_test"
+metadata/help_id = "exit_terminal"
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Goal" type="Marker2D" parent="." groups=["goal"]]
+position = Vector2(2720, 640)
+
+[node name="Isak" parent="." instance=ExtResource("8_isak")]
+position = Vector2(160, 640)
+camera_limits = Rect2i(0, 0, 2816, 768)
+
+[node name="Hud" parent="." instance=ExtResource("9_hud")]
+
+[node name="EcoTextBox" parent="." instance=ExtResource("10_eco_text_box")]
+
+[node name="Help" type="Node" parent="."]
+script = ExtResource("11_help_system")

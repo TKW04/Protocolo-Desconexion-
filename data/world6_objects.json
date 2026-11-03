@@ -1,5 +1,5 @@
 {
-	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1), server_node y session_node (paso 2); los demas llegan en el paso 4. Seccion optimized (paso 3): las copias optimizadas (parametro optimized de cinco enemigos de los Mundos 1-5).",
+	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1), server_node y session_node (paso 2); remix_zone y gallery_photo (paso 4; la terminal del Protocolo es exit_terminal con skin protocol, seccion protocol_terminal). Seccion optimized (paso 3): las copias optimizadas (parametro optimized de cinco enemigos de los Mundos 1-5).",
 	"tile_size": 64,
 	"types": {
 		"airplane_switch": {
@@ -113,6 +113,84 @@
 					"id": "sesion_1"
 				}
 			}
+		},
+		"remix_zone": {
+			"scene": "res://scenes/levels/remix_zone.tscn",
+			"help_id": "",
+			"description": "Zona remix (2026-11-03, paso 4 de docs/propuesta-mundo-6.md §11, §3.4; RemixZone). Region logica: zone = [columna, fila, ancho, alto] en celdas (dentro del grid; x, y del objeto = su esquina de arriba a la izquierda) y world (1-5). Con Isak dentro el Debug toma el color de ese mundo (tinte de la pantalla y contorno de lo revelado; EventBus.remix_world_changed) y suena la capa mus_w6_layer_w<n> (senales layer_started / layer_stopped; el audio, paso 25). El fondo deja ver por glitches el de ese mundo (seccion remix_zone: franjas al 30 %). SOLO ESTETICO (A16): nada cambia de comportamiento; las piezas de ese mundo las coloca el nivel (el validador del paso 6 exigira que cada pieza de un mundo este dentro de su zona). No se solapan. Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo.",
+			"required": [
+				"zone",
+				"world"
+			],
+			"fields": {
+				"id": "object_id",
+				"zone": "zone",
+				"world": "world"
+			},
+			"defaults": {},
+			"level_params": {
+				"world": {
+					"min": 1,
+					"max": 5,
+					"int": true
+				}
+			},
+			"example": {
+				"type": "remix_zone",
+				"x": 4,
+				"y": 2,
+				"params": {
+					"id": "remix_1",
+					"zone": [
+						4,
+						2,
+						12,
+						8
+					],
+					"world": 1
+				}
+			}
+		},
+		"gallery_photo": {
+			"scene": "res://scenes/levels/gallery_photo.tscn",
+			"help_id": "",
+			"description": "Foto de la galeria (2026-11-03, paso 4 de docs/propuesta-mundo-6.md §11, §3.5; GalleryPhoto). Plataforma de width_tiles (3) x 1 desde (x, y) = su celda de la IZQUIERDA (la plataforma ocupa la parte de arriba de las celdas; el grid las deja en '.'), con la foto borrosa del recuerdo (memory_art_w<n>_cache). memory = boss_w<n>_l1 (n = 1-5): SOLIDA y encendida, con el marco del color del Debug de su mundo, si el recuerdo esta en GameState.memories; si no, contorno discontinuo y SIN colision. Se enciende al obtener el recuerdo. En Cache, al llegar al Mundo 6, las cinco estan siempre; el validador del paso 6 exigira encendidas las del camino. Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo con la ilustracion real.",
+			"required": [
+				"memory"
+			],
+			"fields": {
+				"id": "object_id",
+				"memory": "memory",
+				"width_tiles": "width_tiles"
+			},
+			"defaults": {
+				"width_tiles": 3
+			},
+			"allowed": {
+				"memory": [
+					"boss_w1_l1",
+					"boss_w2_l1",
+					"boss_w3_l1",
+					"boss_w4_l1",
+					"boss_w5_l1"
+				]
+			},
+			"level_params": {
+				"width_tiles": {
+					"min": 2,
+					"max": 4,
+					"int": true
+				}
+			},
+			"example": {
+				"type": "gallery_photo",
+				"x": 10,
+				"y": 8,
+				"params": {
+					"id": "foto_1",
+					"memory": "boss_w1_l1"
+				}
+			}
 		}
 	},
 	"airplane_switch": {
@@ -182,6 +260,66 @@
 		"active_label": "Sesión activa",
 		"renewed_label": "Sesión renovada",
 		"closed_label": "Sesión cerrada por inactividad"
+	},
+	"remix_zone": {
+		"_notes": "Valores de la zona remix (docs/propuesta-mundo-6.md §3.4; PROPUESTA). glitch_alpha: la capa del fondo de ese mundo (30 %); glitch_bands franjas de glitch_band_px que cambian cada glitch_s (tiempo del mundo). backgrounds: textura (o color, si ese mundo no tiene textura de fondo) del fondo de cada mundo. music_prefix: id de la capa de musica (mus_w6_layer_w<n>, §9.3). z_index: detras de lo jugable.",
+		"glitch_alpha": 0.3,
+		"glitch_bands": 4,
+		"glitch_band_px": 24,
+		"glitch_s": 0.5,
+		"z_index": -40,
+		"music_prefix": "mus_w6_layer_w",
+		"backgrounds": {
+			"1": {
+				"texture": "res://assets/sprites/backgrounds/mundo1_bg_fondo_medio.png"
+			},
+			"2": {
+				"color": "#1f1a52"
+			},
+			"3": {
+				"texture": "res://assets/sprites/backgrounds/mundo3_bg_fotos.png"
+			},
+			"4": {
+				"color": "#141a2e"
+			},
+			"5": {
+				"texture": "res://assets/sprites/backgrounds/mundo5_bg_escaparates.png"
+			}
+		}
+	},
+	"gallery_photo": {
+		"_notes": "Valores de la foto de la galeria (docs/propuesta-mundo-6.md §3.5; PROPUESTA). height_px: alto de la plataforma (arriba de su celda). art_pattern: ilustracion Cache del recuerdo (borrosa). photo_alpha / photo_off_alpha: la foto encendida / apagada. frame_px: marco encendido (color del Debug de su mundo); dash_px / gap_px: contorno discontinuo apagada.",
+		"height_px": 32,
+		"art_pattern": "res://assets/sprites/ui/memories/memory_art_w%d_cache.png",
+		"photo_alpha": 0.85,
+		"photo_off_alpha": 0.15,
+		"frame_px": 3,
+		"dash_px": 10,
+		"gap_px": 6,
+		"colors": {
+			"frame_back": "cielo_medio",
+			"frame_off": "texto_tenue"
+		}
+	},
+	"protocol_terminal": {
+		"_notes": "Terminal del Protocolo (exit_terminal con skin protocol; docs/propuesta-mundo-6.md §3.6, paso 4; PROPUESTA). Tras el giro, protocol_s (3 s, tiempo del mundo) con las cinco ranuras de slot_px encima de la terminal: la ranura i se llena en slot_delay_s + i * slot_s con la foto del recuerdo memories[i] (si se tiene) y, con las cinco, la placa ready_text (texto del sistema). Despues, el vortice de salida.",
+		"protocol_s": 3.0,
+		"slot_delay_s": 0.3,
+		"slot_s": 0.45,
+		"slot_px": 40,
+		"slot_spacing_px": 8,
+		"slots_gap_px": 12,
+		"ready_gap_px": 10,
+		"memories": [
+			"boss_w1_l1",
+			"boss_w2_l1",
+			"boss_w3_l1",
+			"boss_w4_l1",
+			"boss_w5_l1"
+		],
+		"art_pattern": "res://assets/sprites/ui/memories/memory_art_w%d_cache.png",
+		"slot_edge": "texto_tenue",
+		"ready_text": "Protocolo de Desconexión: listo"
 	},
 	"optimized": {
 		"_notes": "Copias optimizadas (paso 3 de docs/propuesta-mundo-6.md §11, reglas de §3.3 y efecto 2 de §3.1; OptimizedCopy). No son tipos: un enemigo de types con params.optimized = true (solo en niveles del Mundo 6; lo exige el esquema) va speed_scale veces mas rapido (speed_fields x 1,25; time_fields / 1,25), no suena (AudioManager no reproduce las senales de sus nodos ni de lo que lanza), conserva su aviso visual de al menos min_warn_frames cuadros, se pinta en plata (silver, silver_strength) con un filo de edge_px del Debug de su mundo de origen (edge_colors = debug_colors de data/hud.json; regla 5 de tools/palette_mundo6_provisional.py) que DESTELLA (flash_px, flash_hz) mientras avisa (warn_states; la Oferta, mientras tira) (accesibilidad: no suena), y sus textos no tienen chistes ni la Copia de Vitrina suelta corazones (overrides: propiedades que se sustituyen). Las que persiguen o apuntan (tracks) pierden el rastro con Isak dentro de una zona sin senal: se paran copy_lost_s (seccion airplane_switch) con un «?» y no lo vuelven a buscar hasta que sale o la zona se cierra; siguen danando por contacto y lo ya lanzado sigue. Que es buscar en cada una: alert_bubble no busca (solo patrulla); autoplay_video no apunta el rayo a la columna de Isak (cae en la de delante de la tarjeta); influencer_bot no empieza a cargar; ghost no detecta (y si estaba esfumado vuelve visible a su sitio); offer_sign no tira ni quita Sync. Parametros propios por instancia (level_params de cada enemigo): autoplay_video.pre_trigger_tiles (empieza el clip con la tarjeta a esos tiles de la vista), ghost.appear (behind o front), offer_sign.pull_scale y no_blink. Valores PROPUESTOS, ajustables jugando.",

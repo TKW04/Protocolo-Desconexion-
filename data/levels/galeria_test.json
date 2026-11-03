@@ -1,0 +1,120 @@
+{
+	"_notes": "NIVEL DE PRUEBA (no es del juego ni se enlaza desde el hub; paso 4 de docs/propuesta-mundo-6.md §11, 2026-11-03): sala de 44x12 de las ZONAS REMIX, la GALERIA y la TERMINAL DEL PROTOCOLO (§3.4-§3.6). Isak llega por la izquierda (P, fila 9). Zona remix del Mundo 1 (columnas 5-14: Debug cian; plataforma oculta en las 9-10, fila 6) y del Mundo 5 (16-23: Debug blanco); fuera, el Lavanda. Foso de las columnas 25-39 con las cinco fotos de la galeria (patron 33; solidas solo con su recuerdo: sin el, se cae) y la terminal del Protocolo al final (pulso: cinco ranuras, «Protocolo de Desconexión: listo» y vortice). La valida el esquema; el validador del Mundo 6 llega en el paso 6.",
+	"id": "galeria_test",
+	"name": "Galería (prueba)",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"ground_pound": true,
+		"dash": true,
+		"combo": true
+	},
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [],
+	"objects": [
+		{
+			"type": "remix_zone",
+			"x": 5,
+			"y": 2,
+			"params": {
+				"id": "remix_m1",
+				"zone": [
+					5,
+					2,
+					10,
+					8
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 16,
+			"y": 2,
+			"params": {
+				"id": "remix_m5",
+				"zone": [
+					16,
+					2,
+					8,
+					8
+				],
+				"world": 5
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 25,
+			"y": 10,
+			"params": {
+				"id": "foto_1",
+				"memory": "boss_w1_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 28,
+			"y": 10,
+			"params": {
+				"id": "foto_2",
+				"memory": "boss_w2_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 31,
+			"y": 10,
+			"params": {
+				"id": "foto_3",
+				"memory": "boss_w3_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 34,
+			"y": 10,
+			"params": {
+				"id": "foto_4",
+				"memory": "boss_w4_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 37,
+			"y": 10,
+			"params": {
+				"id": "foto_5",
+				"memory": "boss_w5_l1"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 42,
+			"y": 8,
+			"params": {
+				"id": "terminal_protocolo",
+				"skin": "protocol"
+			}
+		}
+	],
+	"unlocks": [],
+	"grid": [
+		"############################################",
+		"#..........................................#",
+		"#..........................................#",
+		"#..........................................#",
+		"#..........................................#",
+		"#..........................................#",
+		"#........hh................................#",
+		"#..........................................#",
+		"#..........................................#",
+		"#.P.......................................G#",
+		"#########################...............####",
+		"#########################...............####"
+	]
+}

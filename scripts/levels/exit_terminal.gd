@@ -41,19 +41,28 @@
 ## (tiempo del mundo) con Isak sin control, el campo de respuesta con el cursor
 ## que parpadea (terminal_prompt) y la placa offline_text («Sin conexión») en
 ## lugar de la etiqueta (senal offline_shown); despues, encendido, giro y vortice.
+## PROTOCOLO (2026-11-03, paso 4 de docs/propuesta-mundo-6.md §11, §3.6; cierre del 6-3):
+## con skin = protocol, al acabar el giro (Isak de espaldas, sin control) pasa a PROTOCOL:
+## cinco ranuras sobre la terminal se llenan una a una con las fotos de los cinco recuerdos
+## (la ilustracion Cache de boss_w1_l1 .. boss_w5_l1; sin el recuerdo, la ranura queda
+## vacia) durante protocol_s (3 s, tiempo del mundo; senal protocol_slot_filled) y sale la
+## placa del sistema «Protocolo de Desconexión: listo» (protocol_ready); despues, el vortice
+## de salida. El Protocolo queda listo, no ejecutado. La linea de Eco la pone el nivel.
+## Valores en la seccion protocol_terminal de data/world6_objects.json.
 ## No es solida (Area2D, mascara player: solo detecta la cercania de Isak).
 ## Tiempo del mundo (Debug x0,5; se para con la pausa). El origen del nodo es la
 ## esquina superior izquierda de su primera celda.
 class_name ExitTerminal
 extends Area2D
 
-enum State { OFF, PROMPT, COUNTDOWN, BOOT, TURN, WARP, DONE, OFFLINE }
+enum State { OFF, PROMPT, COUNTDOWN, BOOT, TURN, WARP, DONE, OFFLINE, PROTOCOL }
 
 const GROUP: StringName = &"exit_terminal"
 const ANIM_OFF: StringName = &"terminal_off"
 const ANIM_PROMPT: StringName = &"terminal_prompt"
 const ANIM_BOOT: StringName = &"terminal_boot"
 const ANIM_ON: StringName = &"terminal_on"
+const SKIN_PROTOCOL: StringName = &"protocol"
 
 ## El pulso la ha activado (empieza el encendido).
 signal activated(level_id: String)
@@ -65,6 +74,10 @@ signal powered
 signal countdown_started(seconds: float)
 ## Sale la placa «Sin conexión» (offline_text) al activarla (2026-10-28).
 signal offline_shown(text: String)
+## Terminal del Protocolo (skin protocol): se llena la ranura `index` (0-4) y, con las
+## cinco, «Protocolo de Desconexión: listo».
+signal protocol_slot_filled(index: int, memory_id: StringName)
+signal protocol_ready(text: String)
 
 @export var object_id: StringName = &""
 ## Etiqueta opcional encima de la terminal (vacio = sin etiqueta).
@@ -102,6 +115,9 @@ var _vortex: WarpVortex
 var _had_power: bool = true
 var _label_root: Node2D
 var _offline_root: Node2D
+var _protocol_root: Node2D
+var _protocol_slots: Node2D
+var _protocol_filled: int = 0
 
 
 func _ready() -> void:
@@ -265,6 +281,10 @@ func advance(delta: float) -> void:
 		State.WARP, State.DONE:
 			_loop(ANIM_ON)
 			return
+		State.PROTOCOL:
+			_loop(ANIM_ON)
+			_update_protocol()
+			return
 		State.COUNTDOWN:
 			_loop(ANIM_PROMPT)
 			_set_countdown_text()
@@ -339,7 +359,10 @@ func _start_turn() -> void:
 func _update_turn() -> void:
 	var tick: int = get_turn_tick()
 	if tick >= maxi(int(_config.get("turn_ticks", 3)), 0):
-		_start_warp()
+		if is_protocol():
+			_start_protocol()
+		else:
+			_start_warp()
 		return
 	var flashing: bool = is_turn_flashing()
 	if flashing:
@@ -363,6 +386,124 @@ func _tint_player(on: bool) -> void:
 		var c: Array = _config.get("turn_flash_modulate", [1, 1, 1])
 		color = Color(float(c[0]), float(c[1]), float(c[2]))
 	_player.modulate = Color(color.r, color.g, color.b, _player.modulate.a)
+
+
+# --- Terminal del Protocolo (skin protocol, Mundo 6) ---
+
+func is_protocol() -> bool:
+	return skin == SKIN_PROTOCOL
+
+
+static func protocol_config() -> Dictionary:
+	return World6ObjectsConfig.section("protocol_terminal")
+
+
+## Recuerdos de las cinco ranuras, en orden.
+func get_protocol_memories() -> Array:
+	return protocol_config().get("memories", ["boss_w1_l1", "boss_w2_l1", "boss_w3_l1", "boss_w4_l1", "boss_w5_l1"])
+
+
+## Ranuras llenas (0-5).
+func get_protocol_filled() -> int:
+	return _protocol_filled
+
+
+func is_protocol_ready() -> bool:
+	return _protocol_root != null and _protocol_root.visible
+
+
+func _protocol_s() -> float:
+	return float(protocol_config().get("protocol_s", 3.0))
+
+
+## Segundo en que se llena la ranura `index`: una cada slot_s desde slot_delay_s.
+func _protocol_slot_time(index: int) -> float:
+	var cfg: Dictionary = protocol_config()
+	return float(cfg.get("slot_delay_s", 0.3)) + float(index) * float(cfg.get("slot_s", 0.45))
+
+
+func _start_protocol() -> void:
+	_state = State.PROTOCOL
+	_time = 0.0
+	_protocol_filled = 0
+	_tint_player(false)
+	if _valid(_player) and not _player.is_facing_back():
+		_player.face_back()
+	_ensure_protocol_nodes()
+	_protocol_slots.visible = true
+	_apply_visuals()
+
+
+func _update_protocol() -> void:
+	var memories: Array = get_protocol_memories()
+	while _protocol_filled < memories.size() and _time >= _protocol_slot_time(_protocol_filled):
+		protocol_slot_filled.emit(_protocol_filled, StringName(String(memories[_protocol_filled])))
+		_protocol_filled += 1
+	_protocol_slots.queue_redraw()
+	if _protocol_filled >= memories.size() and not _protocol_root.visible:
+		_protocol_root.visible = true
+		protocol_ready.emit(String(protocol_config().get("ready_text", "Protocolo de Desconexión: listo")))
+	if _time >= _protocol_s():
+		_start_warp()
+
+
+func _ensure_protocol_nodes() -> void:
+	if _protocol_root != null:
+		return
+	var t: float = World1ObjectsConfig.tile_size()
+	var size := Vector2(width_tiles * t, height_tiles * t)
+	var font: Font = load(String(_config["font"])) as Font
+	var cfg: Dictionary = protocol_config()
+	_protocol_slots = _ProtocolSlots.new()
+	_protocol_slots.name = "ProtocolSlots"
+	(_protocol_slots as _ProtocolSlots).terminal = self
+	add_child(_protocol_slots)
+	var slots_bottom: float = -float(cfg.get("slots_gap_px", 12.0))
+	_protocol_root = _plate("Protocol", String(cfg.get("ready_text", "Protocolo de Desconexión: listo")), font,
+		String(_config["label_plate_color"]), String(_config["label_border_color"]),
+		float(_config.get("label_padding_px", 3)), size.x,
+		slots_bottom - float(cfg.get("slot_px", 40.0)) - float(cfg.get("ready_gap_px", 10.0)))
+	_protocol_root.visible = false
+
+
+## Ranuras del Protocolo encima de la terminal (provisional por codigo).
+class _ProtocolSlots:
+	extends Node2D
+	var terminal: ExitTerminal
+	var _textures: Dictionary = {}
+
+	func _draw() -> void:
+		if terminal == null:
+			return
+		var cfg: Dictionary = ExitTerminal.protocol_config()
+		var memories: Array = terminal.get_protocol_memories()
+		var slot: float = float(cfg.get("slot_px", 40.0))
+		var gap: float = float(cfg.get("slot_spacing_px", 8.0))
+		var count: int = memories.size()
+		var width: float = float(count) * slot + float(count - 1) * gap
+		var t: float = World1ObjectsConfig.tile_size()
+		var x0: float = (float(terminal.width_tiles) * t - width) * 0.5
+		var y: float = -float(cfg.get("slots_gap_px", 12.0)) - slot
+		var edge := World6ObjectsConfig.color(String(cfg.get("slot_edge", "texto_tenue")), Color("#7d8698"))
+		for i: int in count:
+			var r := Rect2(Vector2(x0 + float(i) * (slot + gap), y), Vector2(slot, slot))
+			draw_rect(r, World6ObjectsConfig.color("nube_noche", Color("#0b0e15")))
+			var id := StringName(String(memories[i]))
+			var world: int = i + 1
+			if i < terminal.get_protocol_filled() and GameState.has_memory(id):
+				var tex: Texture2D = _texture(world, String(cfg.get("art_pattern",
+					"res://assets/sprites/ui/memories/memory_art_w%d_cache.png")))
+				if tex != null:
+					draw_texture_rect(tex, r.grow(-3.0), false)
+				draw_rect(r, HudConfig.shared().debug_color_for_world(world), false, 2.0)
+			else:
+				draw_rect(r, edge, false, 1.0)
+
+	func _texture(world: int, pattern: String) -> Texture2D:
+		if not _textures.has(world):
+			var path: String = pattern % world
+			_textures[world] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		return _textures[world]
 
 
 func _start_warp() -> void:

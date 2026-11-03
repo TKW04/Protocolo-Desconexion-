@@ -354,3 +354,8 @@ signal boss_defeated(boss_id: StringName)
 ## Eco se atenua dentro (sin cobertura).
 @warning_ignore("unused_signal")
 signal no_signal_changed(inside: bool)
+
+## Mundo 6 (docs/propuesta-mundo-6.md §3.4, paso 4): Isak entra en una zona remix de
+## `world` (1-5) o sale de todas (0). El Debug toma el color de ese mundo (solo estetico).
+@warning_ignore("unused_signal")
+signal remix_world_changed(world: int)

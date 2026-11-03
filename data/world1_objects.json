@@ -106,7 +106,7 @@
 				"offline_s": "offline_s"
 			},
 			"allowed": {
-				"skin": ["lock_screen", "golden_frame", "chat_reply", "checkout"]
+				"skin": ["lock_screen", "golden_frame", "chat_reply", "checkout", "protocol"]
 			},
 			"defaults": {
 				"width_tiles": 1,

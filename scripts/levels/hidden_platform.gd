@@ -65,7 +65,8 @@ func is_shown() -> bool:
 
 
 func get_outline_color() -> Color:
-	var color: Color = HudConfig.shared().debug_color_for_world(GameState.current_world)
+	# Dentro de una zona remix del Mundo 6, el Debug de ese mundo (RemixZone; 2026-11-03).
+	var color: Color = RemixZone.debug_color()
 	if GameState.debug_high_contrast_outline:
 		color = color.lerp(Color.WHITE, _config.high_contrast_lighten)
 	return color
