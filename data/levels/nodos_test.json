@@ -1,0 +1,85 @@
+{
+	"_notes": "NIVEL DE PRUEBA (no es del juego ni se enlaza desde el hub; paso 2 de docs/propuesta-mundo-6.md §11, 2026-11-03): sala de 40x12 de los NODOS del Mundo 6 (§3.2 y patron 32 de §3.8, sin las copias). Isak llega por la izquierda (P, fila 9) con el pulso, el laser, el golpe al suelo, Deslizar y la Combinacion. Nodo de servidor normal en la columna 8 (dos pulsos o golpes; el laser rebota), interruptor Modo Avion en la 18 (a 3 tiles del nodo) y nodo de sesion en la 21 (pulso al interruptor, apartarse sin tocar el nodo y esperar 3 s), nodo de servidor grande en las 29-30 (Embestida desde arriba a la tapa y despues pulso o golpe) y la terminal al final. La valida el esquema; el validador del Mundo 6 llega en el paso 6.",
+	"id": "nodos_test",
+	"name": "Nodos (prueba)",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"ground_pound": true,
+		"dash": true,
+		"combo": true
+	},
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [],
+	"objects": [
+		{
+			"type": "server_node",
+			"x": 8,
+			"y": 7,
+			"params": {
+				"id": "nodo_normal"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 18,
+			"y": 9,
+			"params": {
+				"id": "modo_avion_1"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 21,
+			"y": 7,
+			"params": {
+				"id": "sesion_1"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 29,
+			"y": 5,
+			"params": {
+				"id": "nodo_grande",
+				"size": "large"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 12,
+			"y": 9,
+			"params": {
+				"id": "cargador_1"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 36,
+			"y": 8,
+			"params": {
+				"id": "terminal_nodos"
+			}
+		}
+	],
+	"unlocks": [],
+	"grid": [
+		"########################################",
+		"#......................................#",
+		"#......................................#",
+		"#......................................#",
+		"#......................................#",
+		"#......................................#",
+		"#......................................#",
+		"#......................................#",
+		"#......................................#",
+		"#.Po................................G..#",
+		"########################################",
+		"########################################"
+	]
+}

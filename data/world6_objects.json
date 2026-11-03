@@ -1,5 +1,5 @@
 {
-	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1); los demas llegan en los pasos 2-4.",
+	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1), server_node y session_node (paso 2); los demas llegan en los pasos 3-4.",
 	"tile_size": 64,
 	"types": {
 		"airplane_switch": {
@@ -51,27 +51,69 @@
 					"id": "modo_avion_1"
 				}
 			}
+		},
+		"server_node": {
+			"scene": "res://scenes/levels/server_node.tscn",
+			"help_id": "",
+			"description": "Nodo de servidor (2026-11-03, paso 2 de docs/propuesta-mundo-6.md §11, §3.2; ServerNode). Torre SOLIDA que bloquea el paso desde (x, y) = su celda de ARRIBA: normal 1 x 3 (vida 2) o size 'large' 2 x 5 (vida 3, con TAPA que solo rompe una Embestida). Cada interval_s (3 s) emite una onda de datos horizontal de wave_tiles (2) a cada lado, a ras de su base, durante wave_s, con aviso de warn_frames (9) cuadros (LED en blanco y linea en el suelo); tocarla quita damage (10) de Sync. El PULSO y el GOLPE AL SUELO le quitan 1 de vida (con la tapa puesta rebotan); el LASER rebota. Desconectado: apagado para siempre en el intento, abre el paso y da energy_drop (+10) de energia. Al reaparecer Isak sin desconectarlo, vuelve a su vida, a su tapa y a su ciclo. phase_s: desfase de la onda. Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo.",
+			"required": [],
+			"fields": {
+				"id": "object_id",
+				"size": "size",
+				"phase_s": "phase_s"
+			},
+			"defaults": {
+				"size": "normal"
+			},
+			"allowed": {
+				"size": [
+					"normal",
+					"large"
+				]
+			},
+			"level_params": {
+				"phase_s": {
+					"min": 0,
+					"max": 3
+				}
+			},
+			"example": {
+				"type": "server_node",
+				"x": 10,
+				"y": 7,
+				"params": {
+					"id": "nodo_1"
+				}
+			}
+		},
+		"session_node": {
+			"scene": "res://scenes/levels/session_node.tscn",
+			"help_id": "",
+			"description": "Nodo de sesion (2026-11-03, paso 2 de docs/propuesta-mundo-6.md §11, §3.2 y §3.9; SessionNode). Torre SOLIDA de 1 x height_tiles (3) desde (x, y) = su celda de ARRIBA con un reloj de arena («Sesion activa»). SOLO se cierra dentro de la zona sin senal de un interruptor Modo Avion (airplane_switch): con su centro dentro de una zona abierta cuenta session_close_s (3 s, seccion airplane_switch) y se cierra para siempre en el intento («Sesion cerrada por inactividad»), sin colision. PULSO, GOLPE AL SUELO, LASER y COMBOS (Embestida, Sismo) la RENUEVAN (chispa blanca, «Sesion renovada»): la cuenta vuelve a cero. Si la zona se cierra antes, la cuenta se pierde. El interruptor va a 3-4 tiles del nodo (lo exigira el validador del paso 6). Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo.",
+			"required": [],
+			"fields": {
+				"id": "object_id",
+				"height_tiles": "height_tiles"
+			},
+			"defaults": {
+				"height_tiles": 3
+			},
+			"level_params": {
+				"height_tiles": {
+					"min": 2,
+					"max": 4,
+					"int": true
+				}
+			},
+			"example": {
+				"type": "session_node",
+				"x": 14,
+				"y": 7,
+				"params": {
+					"id": "sesion_1"
+				}
+			}
 		}
-	},
-	"palette": {
-		"_notes": "Variante B «Cielo de servidor» (tools/palette_mundo6_provisional.py; no editar a mano): colores del Mundo 6 por nombre. La variante y debug_lavanda (#b7a2ff) los decidio el usuario el 2026-11-03; los demas hex son de desarrollo.",
-		"nube_noche": "#0b0e15",
-		"cielo_fondo": "#141822",
-		"cielo_medio": "#1e2430",
-		"gris_jugable": "#2a3140",
-		"gris_torre": "#4a5366",
-		"plata": "#8e98ab",
-		"plata_clara": "#c4cbd8",
-		"texto_claro": "#dde3ec",
-		"texto_tenue": "#7d8698",
-		"azul_cable": "#6f9fd8",
-		"azul_sombra": "#3b5a85",
-		"azul_palido": "#a9c6ec",
-		"alerta": "#ff4a2a",
-		"alerta_sombra": "#a3221c",
-		"ambar": "#ffa000",
-		"ambar_sombra": "#a85f00",
-		"debug_lavanda": "#b7a2ff"
 	},
 	"airplane_switch": {
 		"_notes": "Valores del interruptor Modo Avion (docs/propuesta-mundo-6.md §3.1; PROPUESTA, ajustables jugando). radius_tiles, active_s y cooldown_s: por defecto (cada instancia puede cambiarlos con level_params). session_close_s: cuenta de inactividad del nodo de sesion dentro de la zona (lo lee session_node, paso 2). copy_lost_s: lo que se para una copia optimizada con un «?» al perder el rastro (paso 3). segments: segmentos del anillo (uno por segundo con active_s 6). last_blink_hz: parpadeo del ultimo segundo. ready_pulse_s: latido suave del icono listo. hit_rect: [x, y, ancho, alto] en px desde la esquina superior izquierda de la celda de ARRIBA (el pedestal ocupa dos celdas). icon: el del Modo Avion del HUD del hub (icon_airplane() de tools/gen_hub_objects.py), a icon_scale. zone_dim_alpha: oscurece el interior de la zona; dash_px / gap_px: contorno discontinuo. eco_alpha: Eco dentro de una zona (sin cobertura). Colores: nombres de la paleta del Mundo 6.",
@@ -109,5 +151,56 @@
 			"zone_dim": "nube_noche",
 			"bar": "azul_cable"
 		}
+	},
+	"server_node": {
+		"_notes": "Valores del nodo de servidor (docs/propuesta-mundo-6.md §3.2; PROPUESTA, ajustables jugando). Tamanos en tiles [ancho, alto]. warn_frames a anim_fps: aviso de la onda (9 cuadros = 0,15 s; regla fija de 6-12 cuadros). wave_tiles: alcance a cada lado; wave_height_px: alto de la onda a ras de la base. energy_drop: energia al desconectarlo.",
+		"normal_tiles": [
+			1,
+			3
+		],
+		"large_tiles": [
+			2,
+			5
+		],
+		"health": 2,
+		"large_health": 3,
+		"interval_s": 3.0,
+		"warn_frames": 9,
+		"anim_fps": 60.0,
+		"wave_s": 0.4,
+		"wave_tiles": 2,
+		"wave_height_px": 40,
+		"damage": 10.0,
+		"energy_drop": 10.0,
+		"flash_s": 0.2,
+		"deflect_s": 0.25
+	},
+	"session_node": {
+		"_notes": "Valores del nodo de sesion (docs/propuesta-mundo-6.md §3.2; PROPUESTA). La cuenta de inactividad es session_close_s de la seccion airplane_switch. Textos PROPUESTOS.",
+		"renew_flash_s": 0.6,
+		"closed_label_s": 1.5,
+		"active_label": "Sesión activa",
+		"renewed_label": "Sesión renovada",
+		"closed_label": "Sesión cerrada por inactividad"
+	},
+	"palette": {
+		"_notes": "Variante B «Cielo de servidor» (tools/palette_mundo6_provisional.py; no editar a mano): colores del Mundo 6 por nombre. La variante y debug_lavanda (#b7a2ff) los decidio el usuario el 2026-11-03; los demas hex son de desarrollo.",
+		"nube_noche": "#0b0e15",
+		"cielo_fondo": "#141822",
+		"cielo_medio": "#1e2430",
+		"gris_jugable": "#2a3140",
+		"gris_torre": "#4a5366",
+		"plata": "#8e98ab",
+		"plata_clara": "#c4cbd8",
+		"texto_claro": "#dde3ec",
+		"texto_tenue": "#7d8698",
+		"azul_cable": "#6f9fd8",
+		"azul_sombra": "#3b5a85",
+		"azul_palido": "#a9c6ec",
+		"alerta": "#ff4a2a",
+		"alerta_sombra": "#a3221c",
+		"ambar": "#ffa000",
+		"ambar_sombra": "#a85f00",
+		"debug_lavanda": "#b7a2ff"
 	}
 }

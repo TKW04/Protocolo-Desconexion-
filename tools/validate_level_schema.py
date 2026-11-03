@@ -1884,6 +1884,11 @@ class LevelValidator:
             if key.startswith("_") or key not in params or not isinstance(rule, dict):
                 continue
             value = params[key]
+            if rule.get("bool"):
+                # Si / no (2026-11-03, Mundo 6: blocks_attacks del interruptor Modo Avion).
+                if not isinstance(value, bool):
+                    self.error("%s: %s debe ser true o false" % (what, key), y, x)
+                continue
             if not _is_number(value):
                 self.error("%s: %s debe ser un numero" % (what, key), y, x)
                 continue
