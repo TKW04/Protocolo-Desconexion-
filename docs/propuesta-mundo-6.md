@@ -1,6 +1,6 @@
-# Propuesta: Mundo 6 «La Nube» (6-1, 6-2, 6-3, jefe Copia de Seguridad y jefe final Isak Optimizado en Caché)
+# Propuesta: Mundo 6 «La Nube» (6-1, 6-2, 6-3, jefe Nodo Maestro y jefe final Isak Optimizado en Caché)
 
-**Estado:** **PROPUESTA (2026-11-03), sin implementar.** Desarrolla `mundo-6-nube.md` (§11) sin contradecirlo, salvo donde lo dicen decisiones posteriores del usuario (marcadas). Cada punto lleva su origen: **Decisión del usuario** (dada en el encargo de esta propuesta o en decisiones anteriores), **Doc** (viene de `mundo-6-nube.md` u otro documento de diseño) o **PROPUESTA** (del orquestador; se puede cambiar al probar). Los valores son orientativos y se ajustan jugando y con el validador. **Todos los textos (Eco, Isak, Isak Optimizado, Calc, Notas, carteles, mensajes) son borradores marcados «propuesto».** Como en los Mundos 2-5, los niveles y el jefe del mundo se cubren **solo en Caché** (Kernel y Raíz del jefe del mundo, a alto nivel); el **jefe final** se cubre **solo en Caché** y sus versiones Kernel y Raíz quedan **pendientes de las ideas del usuario** (§7).
+**Estado:** **PROPUESTA (2026-11-03), sin implementar.** Las respuestas del usuario a las preguntas de §12 (2026-11-03) están volcadas y marcadas «Decisión del usuario 2026-11-03»; solo queda abierta la Pausa y lo nuevo que surgió (§12). Desarrolla `mundo-6-nube.md` (§11) sin contradecirlo, salvo donde lo dicen decisiones posteriores del usuario (marcadas). Cada punto lleva su origen: **Decisión del usuario** (dada en el encargo de esta propuesta o en decisiones anteriores), **Doc** (viene de `mundo-6-nube.md` u otro documento de diseño) o **PROPUESTA** (del orquestador; se puede cambiar al probar). Los valores son orientativos y se ajustan jugando y con el validador. **Todos los textos (Eco, Isak, Isak Optimizado, Calc, Notas, carteles, mensajes) son borradores marcados «propuesto».** Como en los Mundos 2-5, los niveles y el jefe del mundo se cubren **solo en Caché** (Kernel y Raíz del jefe del mundo, a alto nivel); el **jefe final** se cubre **solo en Caché** y sus versiones Kernel y Raíz quedan **pendientes de las ideas del usuario** (§7).
 
 **Fuentes:** `mundo-6-nube.md` §11.1-§11.7, `01-ficha-reglas.md`, `02-isak-habilidades.md`, `03-historia.md` (el Protocolo de Desconexión solo se activa con todos los fragmentos), `04-personajes.md` §12.1 (Eco igual en todos los mundos, decisión del usuario 2026-10-29) y §12.2 (Isak Optimizado), `05-hub.md` §13.2 (candado de 5 ranuras de M6) y §13.4 («La Nube abierta: Eco intenta entrar»), `06-finales.md` §14, `07-estilo-visual.md` §15, `propuesta-recuerdos.md` §8 y §11 (`boss_w6_l1` «Fragmento de pausa»; Isak Optimizado entrega su capa antes del rollback en Caché), `propuesta-hub-mundos-4-6.md` (M6 en la página 3, columna 9), `propuesta-asistentes-y-vidas.md` §5.3 (rollback del jefe final = misma regla que el game over; paso 16 sin hacer), `preguntas.md` (A16, nombres Caché / Kernel / Raíz), `propuesta-mundo-5.md` (plantilla de este documento) y los datos actuales (`data/hub.json`: `m6` «Próximamente», `unlocked_by: ["5-boss"]`, `lock_slots`; `data/memories.json`: `boss_w6_l1`-`l3`).
 
@@ -13,12 +13,14 @@
 ## 0. Resumen
 
 - **El mundo (Doc):** torres de servidores flotando en un cielo digital; la versión **más limpia, silenciosa y perfecta** de todo; **el humor desaparece** (textos formales: «Optimizando experiencia», «Error: sentido del humor no encontrado»). Los colores de los mundos anteriores **se filtran por los glitches**.
-- **Mecánica central (Doc + PROPUESTA):** **remix** de todo lo aprendido, **nodos de servidor** que se desconectan con pulso o golpe al suelo (el Protocolo de Desconexión hecho mecánica) y **copias optimizadas** de los enemigos. **Gesto nuevo, PROPUESTA: la Pausa** (habilidad `pause`, **sin tecla nueva**): quedarse quieto 1 s saca la **terminal holográfica** de Isak; con ella fuera, los **nodos de sesión** se cierran «por inactividad» y las copias optimizadas, que predicen el movimiento, **pierden el rastro**. Es lo único que Eco no sabe medir (el recuerdo del mundo es el «Fragmento de pausa») y es la llave de la fase 3 del jefe final (Doc: «quedarse quieto»).
+- **Mecánica central (Doc + PROPUESTA):** **remix** de todo lo aprendido, **nodos de servidor** que se desconectan con pulso o golpe al suelo (el Protocolo de Desconexión hecho mecánica) y **copias optimizadas** de los enemigos. **Gesto nuevo, PROPUESTA (pendiente de respuesta del usuario, §12): la Pausa** (habilidad `pause`, **sin tecla nueva**): quedarse quieto 1 s saca la **terminal holográfica** de Isak; con ella fuera, los **nodos de sesión** se cierran «por inactividad» y las copias optimizadas, que predicen el movimiento, **pierden el rastro**. Es lo único que Eco no sabe medir (el recuerdo del mundo es el «Fragmento de pausa») y es la llave de la fase 3 del jefe final (Doc: «quedarse quieto»).
 - **Niveles:** 6-1 «Almacenamiento» (torre de 24 × 150 con scroll forzado en el Tramo 2; repaso de los Mundos 1-2; nodos; obtener la Pausa), 6-2 «Red» (300 × 14 por cables; repaso de los Mundos 3-4; la sombra del Reflejo falso en el Tramo 4) y 6-3 «Núcleo» (320 × 14; galería de fotos que se encienden con los cinco recuerdos; terminal del Protocolo; Eco: «No puedes irte. Eres demasiado optimizable.»).
-- **Jefe del Mundo 6 (Decisión del usuario: jefe propio en `6-boss`; diseño PROPUESTA): «Copia de Seguridad»**, un rack de servidores que se restaura a sí mismo. Daño con la regla de siempre (**Debug → pulso marca → láser**) y una llave por fase: (1) **«Réplicas»**: desconectar sus dos réplicas para dejarlo «Sin réplica» con una cuenta de 6 s; (2) **«Espejo»**: una copia exacta que lo repite todo 1 s tarde y **sin sonido**; se golpea al que actúa primero; (3) **«Desfragmentar»**: un Sismo tumba a la vez sus tres sectores y baja el núcleo al suelo 6 s. Cada fase con señal visual y sonora del momento de atacar, cuenta atrás de la ventana y pista de Eco que se repite hasta el primer acierto.
-- **Tras vencerlo (Decisión del usuario):** sale un **mensaje del Abuelito** (`msg_6_boss`), **Eco lo guarda** y le dice a Isak que salga al hub.
+- **Jefe del Mundo 6** (Decisión del usuario: jefe propio en `6-boss`; nombre: **Decisión del usuario 2026-11-03**; diseño PROPUESTA): **«Nodo Maestro»**, un rack de servidores que se restaura a sí mismo. Daño con la regla de siempre (**Debug → pulso marca → láser**) y una llave por fase: (1) **«Réplicas»**: desconectar sus dos réplicas para dejarlo «Sin réplica» con una cuenta de 6 s; (2) **«Espejo»**: una copia exacta que lo repite todo 1 s tarde y **sin sonido**; se golpea al que actúa primero; (3) **«Desfragmentar»**: un Sismo tumba a la vez sus tres sectores y baja el núcleo al suelo 6 s. Cada fase con señal visual y sonora del momento de atacar, cuenta atrás de la ventana y pista de Eco que se repite hasta el primer acierto.
+- **Tras vencerlo** (**Decisión del usuario 2026-11-03**): cae un **mensaje sellado** (`msg_6_boss`) cuyo contenido es una **incógnita**: el jugador no lo lee nunca en Caché; **Eco lo absorbe sin leerlo** y le dice a Isak que salga al hub. Con el **rollback de fin de vuelta** (paso a Kernel) el mensaje **se pierde repartido entre los 6 mundos** y en Kernel y Raíz se busca **por fragmentos** (§5.11, diseño pendiente con las ideas del usuario).
 - **En el hub (Decisión del usuario; secuencia PROPUESTA):** al llegar, los **cinco recuerdos parpadean**; en la página 1, de la **carpeta del Mundo 3** (La Vitrina) **sale un espejo**, y del espejo sale **Isak Optimizado** en su versión Caché. El espejo se queda como **entrada a la arena final** «Cuarto de Isak» (se puede guardar antes; se reintenta desde el espejo).
-- **Jefe final en Caché (Doc §11.7 adaptado):** **Isak Optimizado** (nombre conservado). (1) **Duelo:** series perfectas del kit de Isak con un «Recalculando» de 1,5 s entre series: ahí se le desincroniza; (2) **Cables:** cuatro cables que el Debug revela, cada uno se corta con un gesto distinto; (3) **Detenerse:** con la Pausa, la copia ataca al vacío y se agota. En Caché **escapa** por el espejo, entrega `boss_w6_l1` «Fragmento de pausa» y hace el **rollback de fin de vuelta** (paso a Kernel).
+- **Jefe final en Caché (Doc §11.7 adaptado):** **Isak Optimizado** (nombre conservado). (1) **Duelo:** series perfectas del kit de Isak con un «Recalculando» de 1,5 s entre series: ahí se le desincroniza; (2) **Cables:** cuatro cables que el Debug revela, cada uno se corta con un gesto distinto; (3) **Detenerse:** con la Pausa, la copia ataca al vacío y se agota. Pistas con la **voz interior de Isak** (**Decisión del usuario 2026-11-03**). En Caché **escapa** por el espejo, entrega `boss_w6_l1` «Fragmento de pausa» y hace el **rollback de fin de vuelta** (paso a Kernel; **las vidas se conservan**, **Decisión del usuario 2026-11-03**; el mensaje sellado se fragmenta).
+- **Paleta** (**Decisión del usuario 2026-11-03**): variante **B «Cielo de servidor»** con el **Debug base Lavanda `#b7a2ff`**; **A16 cerrada:** el color del Debug es solo estético (§9.1).
+- **Mensajes `msg_6_1` y `msg_6_3`:** de **Mamá** (**Decisión del usuario 2026-11-03**).
 - **Arte:** placeholders por script hasta tener todo jugable; Isak Optimizado **reutiliza las hojas de Isak** con un sombreador (0 créditos). AutoSprite al final, con permiso: **~58 créditos** en una pasada (de **198**) (§9.2).
 - **Tamaño:** **29 pasos** (0-28, §11), con **prueba del usuario temprana** tras el 6-1 y otra tras el jefe del mundo. ≈ **90-110 %** del Mundo 1: un gesto nuevo pequeño, poco nuevo en los niveles (casi todo es remix), pero **dos jefes**, una **secuencia nueva en el hub** y el **rollback de fin de vuelta**, que no existe todavía.
 
@@ -29,24 +31,24 @@
 | Tema | Decidido (usuario o docs) | PROPUESTA de este documento |
 |---|---|---|
 | Tema y tono | **Doc:** servidores en un cielo digital; «más limpio, silencioso y perfecto»; el humor desaparece; filtraciones de colores anteriores; «tan ordenado que da miedo». | Carteles formales con un error absurdo por nivel (§2.2). |
-| Paleta | **Doc:** plata, blanco y gris frío con azul pálido; el Debug **cambia por zona** con los colores de los mundos recorridos. **A16:** el color del Debug es solo estético (propuesta sin cerrar). Hex del Mundo 6: **decisión abierta del usuario** (`CLAUDE.md`). | 3 variantes A/B/C de paleta y 3 opciones del Debug «base» fuera de las zonas remix (§9.1). |
+| Paleta | **Doc:** plata, blanco y gris frío con azul pálido; el Debug **cambia por zona** con los colores de los mundos recorridos. **Decisión del usuario 2026-11-03**: variante **B «Cielo de servidor»** y Debug base **Lavanda `#b7a2ff`**; **A16 cerrada** (el color del Debug es solo estético). | Detalle y reglas de la paleta (§9.1). |
 | Mecánicas | **Doc:** zonas remix; copias optimizadas (más rápidas, silenciosas, sin humor, predecibles); nodos de servidor (pulso o golpe al suelo); galería con los cinco recuerdos. | La **Pausa** y el **nodo de sesión** (§3.1-§3.2); parámetros de cada pieza; zonas remix como regiones con su Debug (§3.4). |
 | Niveles | **Doc:** 6-1, 6-2, 6-3 con objetivos, tramos, secretos, dificultad 5 y 10 / 11 / 12 min; sombra del Reflejo falso en el 6-2; cierre del 6-3 con la frase de Eco. | Forma, tamaños, presupuesto de camino, economía, secretos B y C (§4). |
-| Jefe del mundo | **Usuario (2026-11-03):** jefe propio en `6-boss`, distinto del final, 3 fases, remix de habilidades, legibilidad clara (señal del momento de atacar, cuenta atrás de la ventana, pistas de Eco repetidas hasta el primer acierto). | **Copia de Seguridad** entera (§5). |
-| Tras el jefe del mundo | **Usuario:** mensaje del Abuelito como los `msg_x`; Eco lo guarda y dice que salgas al hub. | Texto, forma de entrega y qué ve Notas (§5.9). |
+| Jefe del mundo | **Usuario (2026-11-03):** jefe propio en `6-boss`, distinto del final, 3 fases, remix de habilidades, legibilidad clara (señal del momento de atacar, cuenta atrás de la ventana, pistas de Eco repetidas hasta el primer acierto). | **Nodo Maestro** entero (§5); nombre: **Decisión del usuario 2026-11-03**. |
+| Tras el jefe del mundo | **Usuario:** un mensaje como los `msg_x`; Eco lo guarda y dice que salgas al hub. **Decisión del usuario 2026-11-03**: el mensaje es una **incógnita** (no se muestra su texto; Eco lo absorbe sin leerlo) y con el rollback de fin de vuelta **se pierde en fragmentos** por los 6 mundos, que se buscan en Kernel y Raíz. | Forma de entrega y qué ve Notas (§5.9); arquitectura mínima de los fragmentos (§5.11). |
 | Hub | **Usuario:** los cinco recuerdos parpadean; de la carpeta del Mundo 3 sale un espejo; de él surge el jefe final (Caché). **Doc §13.4:** «La Nube abierta: Eco intenta entrar, notificaciones en el borde». | Secuencia, página, entrada, guardado, derrota y reintento (§6). |
-| Jefe final | **Doc §11.7:** Isak Optimizado, arena cuarto de Isak, fases duelo / cables / detenerse, sin punto débil (el Debug muestra cables), decisión final pulso o mano. **Decisiones del 2026-10-15/18:** en Caché escapa y hace rollback; entrega su capa antes del rollback; la decisión solo en Raíz. | Adaptación a Caché (§7): cómo se le hace daño sin punto débil, señales, ventanas, escape y rollback. |
+| Jefe final | **Doc §11.7:** Isak Optimizado, arena cuarto de Isak, fases duelo / cables / detenerse, sin punto débil (el Debug muestra cables), decisión final pulso o mano. **Decisiones del 2026-10-15/18:** en Caché escapa y hace rollback; entrega su capa antes del rollback; la decisión solo en Raíz. | Adaptación a Caché (§7): cómo se le hace daño sin punto débil, señales, ventanas, escape y rollback. Pistas con la voz interior de Isak (**Decisión del usuario 2026-11-03**). |
 | Kernel y Raíz del jefe final | **Usuario:** tiene otras ideas; **no se diseñan aquí**. | Solo la arquitectura que permite variantes por vuelta (§7.9). |
 | Eco | **Usuario (2026-10-29):** se ve igual en todos los mundos. `04` §12.1 proponía «línea recta de luz, sin sonrisa» para el Mundo 6: **descartado**. | Eco cambia solo **lo que dice** (sin humor), no su aspecto. |
-| Vidas | **Usuario:** se arrastran entre niveles y hub; solo el game over y la partida nueva las reponen. | Nada de recargas: tampoco en el hub ni antes del jefe final. |
-| Mensajes | 3 por mundo en Caché; el del 6-2 es de un amigo (**Doc**, y es requisito del epílogo, `06` §14.4). | Remitentes de `msg_6_1` y `msg_6_3` (§4.5). |
+| Vidas | **Usuario:** se arrastran entre niveles y hub; solo el game over y la partida nueva las reponen. | Nada de recargas: tampoco en el hub ni antes del jefe final. Tras el rollback de fin de vuelta **se conservan** (**Decisión del usuario 2026-11-03**). |
+| Mensajes | 3 por mundo en Caché; el del 6-2 es de un amigo (**Doc**, y es requisito del epílogo, `06` §14.4). | `msg_6_1` y `msg_6_3` de **Mamá** (**Decisión del usuario 2026-11-03**); textos propuestos (§4.5). |
 
 **Contradicciones de los docs que esta propuesta resuelve (anotadas):**
 
 1. `mundo-6-nube.md` §11.7 dice que Isak Optimizado usa «**agitar**»: Agitar se retiró el 2026-10-28. La copia usa el kit actual (pulso, láser, dash, golpe al suelo, Comprimir y combos).
 2. `04` §12.2 y §11.7 hablan de **lentes y mochila**; `CLAUDE.md` fija que Isak **no lleva lentes**. La copia es idéntica al Isak actual (sin lentes); «más limpio» = colores algo más saturados, **no parpadea**, sin glitch al recibir daño y nunca saca la terminal holográfica (todo eso sí está en `04`).
 3. `04` §12.1 da a Eco una forma propia en el Mundo 6: descartado por el usuario (Eco igual en todos los mundos).
-4. `propuesta-recuerdos.md` hace de Isak Optimizado «el sexto jefe, el de La Nube». Con el jefe nuevo del usuario: **Isak Optimizado sigue entregando `boss_w6_l1`-`l3`** («Fragmento de pausa»); **Copia de Seguridad entrega un mensaje** (`msg_6_boss`), no una capa de jefe. Así siguen siendo 18 capas y el final real no cambia de regla.
+4. `propuesta-recuerdos.md` hace de Isak Optimizado «el sexto jefe, el de La Nube». Con el jefe nuevo del usuario: **Isak Optimizado sigue entregando `boss_w6_l1`-`l3`** («Fragmento de pausa»); **el Nodo Maestro entrega un mensaje** (`msg_6_boss`, sellado), no una capa de jefe. Así siguen siendo 18 capas y el final real no cambia de regla (cómo cuenta un mensaje en fragmentos: pendiente, §5.11).
 5. `11.3` dice que la Copia de Notificación ataca «**sin avisar**»: choca con la regla fija «todo ataque se anticipa 6-12 cuadros». **PROPUESTA:** sin aviso **sonoro** y con el aviso visual mínimo (6 cuadros).
 
 ---
@@ -62,14 +64,16 @@ La Nube es donde Eco guarda todo lo que se llevó. No hay ruido, ni carteles chi
 - **Superficie (sin humor, PROPUESTA de textos):** carteles de sistema, correctos y fríos: «Optimizando experiencia», «Copia sincronizada», «Usuario detectado: {apodo}. Perfil: 97 % completado», «Nada que mejorar en esta sala». Un **error absurdo por nivel** (Doc): 6-1 «Error: sentido del humor no encontrado», 6-2 «Error 404: amigos no encontrados (búsqueda omitida)», 6-3 «Error: pausa no reconocida».
 - **Fondo (lo oscuro, Doc):** «todo es tan ordenado que da miedo»: torres idénticas, cables rectos, ninguna planta, ningún objeto fuera de sitio. En el 6-3, la galería de Isak: fotos colgadas que se encienden.
 - **Eco (sin humor y sin cambiar de aspecto):** educado y exacto, cada vez más seco. En el 6-1 y el 6-2 aún «ayuda» (frases de asistente); en el cierre del 6-3, **por primera vez sin tono amable** (Doc): «No puedes irte. Eres demasiado optimizable.».
-- **Isak** habla (interlocutor `isak`, existe desde el Mundo 5) solo en dos momentos: al obtener la Pausa y, en el jefe final, como **voz interior** de las pistas (§7.2).
+- **Isak** habla (interlocutor `isak`, existe desde el Mundo 5) solo en dos momentos: al obtener la Pausa y, en el jefe final, como **voz interior** de las pistas (§7.2; **Decisión del usuario 2026-11-03**).
 - **Música (Doc):** chiptune limpio y casi sin emoción que va incorporando fragmentos de los temas anteriores en las zonas remix.
 
 ---
 
 ## 3. Mecánicas
 
-### 3.1 La Pausa (habilidad `pause`; sin tecla nueva) — PROPUESTA
+### 3.1 La Pausa (habilidad `pause`; sin tecla nueva) — PROPUESTA, pendiente de respuesta del usuario
+
+**Pendiente de respuesta (2026-11-03):** el usuario pidió una explicación de la Pausa antes de decidir; esta sección no cambia hasta su respuesta (§12, pregunta 1).
 
 | Regla | Valor propuesto | Por qué |
 |---|---|---|
@@ -108,8 +112,8 @@ La Nube es donde Eco guarda todo lo que se llevó. No hay ruido, ni carteles chi
 
 ### 3.4 Zonas remix y Debug por zona (Doc §11.1-§11.2; A16)
 
-- **Zona remix** (`remix_zone`, región del nivel): un rectángulo con `world: 1-5`. Dentro: el **Debug toma el color de ese mundo** (cian, ámbar, verde ácido, coral, blanco), el fondo deja ver por glitches el fondo de ese mundo (capa extra al 30 %), la música añade el fragmento de ese tema (`mus_w6_layer_w<n>`) y se colocan **sus piezas** (scroll forzado, espejos, tentación, zonas «Visto»…). Fuera de las zonas, el Debug usa el color **base** del Mundo 6 (§9.1).
-- **A16 (PROPUESTA, la recomendación de `preguntas.md`):** el color del Debug es **solo estético**; ningún secreto depende de un color. El secreto del 6-1 «con el Debug en el color del mundo 1» (Doc) se cumple poniéndolo **dentro de una zona remix del Mundo 1**: se ve cian porque está ahí.
+- **Zona remix** (`remix_zone`, región del nivel): un rectángulo con `world: 1-5`. Dentro: el **Debug toma el color de ese mundo** (cian, ámbar, verde ácido, coral, blanco), el fondo deja ver por glitches el fondo de ese mundo (capa extra al 30 %), la música añade el fragmento de ese tema (`mus_w6_layer_w<n>`) y se colocan **sus piezas** (scroll forzado, espejos, tentación, zonas «Visto»…). Fuera de las zonas, el Debug usa el color **base** del Mundo 6: **Lavanda `#b7a2ff`** (**Decisión del usuario 2026-11-03**, §9.1).
+- **A16** (**Decisión del usuario 2026-11-03**, cierra la propuesta de `preguntas.md`): el color del Debug es **solo estético**; ningún secreto depende de un color. El secreto del 6-1 «con el Debug en el color del mundo 1» (Doc) se cumple poniéndolo **dentro de una zona remix del Mundo 1**: se ve cian porque está ahí.
 - **Regla del validador:** una zona remix solo coloca piezas que el jugador ya conoce (todas, en Caché, tras el Mundo 5).
 
 ### 3.5 Galería de fotos (Doc §11.2 y §11.6)
@@ -119,7 +123,7 @@ La Nube es donde Eco guarda todo lo que se llevó. No hay ruido, ni carteles chi
 
 ### 3.6 Terminal del Protocolo (cierre del 6-3; Doc)
 
-`exit_terminal` con `skin: "protocol"`: cinco ranuras que **se llenan una a una** con las fotos de los cinco recuerdos al activarla con el pulso de espaldas (3 s de escena, pausa), «Protocolo de Desconexión: listo» (texto de sistema) y la línea de Eco del doc. **PROPUESTA:** el Protocolo queda «listo», **no ejecutado**: el núcleo lo guarda Copia de Seguridad (§5), y la ejecución es cosa del final.
+`exit_terminal` con `skin: "protocol"`: cinco ranuras que **se llenan una a una** con las fotos de los cinco recuerdos al activarla con el pulso de espaldas (3 s de escena, pausa), «Protocolo de Desconexión: listo» (texto de sistema) y la línea de Eco del doc. **PROPUESTA:** el Protocolo queda «listo», **no ejecutado**: el núcleo lo guarda el Nodo Maestro (§5), y la ejecución es cosa del final.
 
 ### 3.7 Enemigos y objetos (resumen; qué se reutiliza)
 
@@ -254,30 +258,30 @@ Reglas de siempre: `data/memories.json` con `level`, `secret` y `first_lap: 1`, 
 
 | Id | Nivel · origen | Remitente · asunto | Idea del texto (**propuesto**) |
 |---|---|---|---|
-| `msg_6_1` | 6-1 · secreto A | **Mamá** (recomendación; cierra el hilo de los Mundos 1-3) · «Fotos» | «Estuve ordenando fotos. Hay una tuya en el taller del abuelo con la cara llena de hollín. No la borro, aunque el teléfono diga que está repetida. — Mamá» |
+| `msg_6_1` | 6-1 · secreto A | **Mamá** (**Decisión del usuario 2026-11-03**; cierra el hilo de los Mundos 1-3) · «Fotos» | «Estuve ordenando fotos. Hay una tuya en el taller del abuelo con la cara llena de hollín. No la borro, aunque el teléfono diga que está repetida. — Mamá» |
 | `msg_6_2` | 6-2 · secreto A | **Un amigo (Doc)**: Tomi · «¿Sigues ahí?» | «Lía dice que no te escribamos más, que ya contestarás. Yo te escribo igual. Guardamos tu sitio en el banco del parque. Sin presión. Bueno, un poco. — Tomi» |
-| `msg_6_3` | 6-3 · secreto A | **Mamá** · «La foto» | «Encontré la foto que tenías de fondo antes. Salías riéndote de algo que no se ve. Me gustaría saber de qué. Cuéntamelo cuando bajes. — Mamá» |
-| `msg_6_boss` | **6-boss · recompensa** (nuevo origen) | **Abuelito (usuario)** · «El escalón» | «Isak: esta noche hace fresco. Saqué dos tazas al escalón, por si acaso. No hace falta que traigas nada ni que digas nada. Te guardo el sitio. — Abuelito» |
+| `msg_6_3` | 6-3 · secreto A | **Mamá** (**Decisión del usuario 2026-11-03**) · «La foto» | «Encontré la foto que tenías de fondo antes. Salías riéndote de algo que no se ve. Me gustaría saber de qué. Cuéntamelo cuando bajes. — Mamá» |
+| `msg_6_boss` | **6-boss · recompensa** (nuevo origen) | **No se muestra** (en Notas, «???») | **Incógnita** (**Decisión del usuario 2026-11-03**): el jugador no conoce su contenido; remitente y texto internos **pendientes de diseño** (§5.11). |
 
-`msg_6_boss` enlaza con el recuerdo de Isak Optimizado («Fragmento de pausa»: el escalón, dos tazas de chocolate) **sin contarlo**: el jugador lo lee antes de recuperarlo.
+**Retirado** (**Decisión del usuario 2026-11-03**): el borrador anterior de `msg_6_boss` (Abuelito, «El escalón») ya no es texto visible; se elimina y su contenido queda **pendiente** junto con el diseño de los fragmentos (§5.11). Ninguna pantalla de Caché muestra su remitente ni su texto.
 
 ### 4.6 Hub y progresión
 
-- **`data/hub.json`, mundo `m6`** (hoy `levels: []`): filas `6-1 «Almacenamiento»`, `6-2 «Red»`, `6-3 «Núcleo»` y `{"id": "6-boss", "name": "Copia de Seguridad", "kind": "boss"}`, todas `laps: [1]`, `playable: false` hasta que existan; desbloqueo en cadena; `available_text` **«Sincronizando…»** (propuesto). Miniatura `world_icon_m6` (una nube de servidor). **El jefe final no va en la carpeta**: entra por el espejo (§6).
+- **`data/hub.json`, mundo `m6`** (hoy `levels: []`): filas `6-1 «Almacenamiento»`, `6-2 «Red»`, `6-3 «Núcleo»` y `{"id": "6-boss", "name": "Nodo Maestro", "kind": "boss"}`, todas `laps: [1]`, `playable: false` hasta que existan; desbloqueo en cadena; `available_text` **«Sincronizando…»** (propuesto). Miniatura `world_icon_m6` (una nube de servidor). **El jefe final no va en la carpeta**: entra por el espejo (§6).
 - **Calc** (tras el 6-1, no importante, propuesto): «Allí arriba todo suma. Nada resta. Sospechoso.».
-- **Al vencer a Copia de Seguridad:** la carpeta M6 pasa a «completada» y empieza la secuencia del espejo (§6). Sin pieza nueva del fondo (ya está completo).
+- **Al vencer al Nodo Maestro:** la carpeta M6 pasa a «completada» y empieza la secuencia del espejo (§6). Sin pieza nueva del fondo (ya está completo).
 
 ---
 
-## 5. Jefe del Mundo 6: Copia de Seguridad (diseño PROPUESTA; jefe propio por decisión del usuario)
+## 5. Jefe del Mundo 6: Nodo Maestro (diseño PROPUESTA; jefe propio por decisión del usuario)
 
 ### 5.1 Concepto, nombre y tono
 
-- **Nombre: «Copia de Seguridad».** Alternativas: **«Nodo Maestro»** (más frío, de sistema) y **«Sincronía»** (subraya las copias que se imitan). *Razón:* La Nube **guarda** todo lo que Eco se llevó; quien la protege es la copia de seguridad, que **se restaura a sí misma**: el tema del mundo (copias, sincronización, nada se pierde) en una sola idea.
+- **Nombre: «Nodo Maestro»** (**Decisión del usuario 2026-11-03**; sustituye a «Copia de Seguridad», la propuesta anterior; «Sincronía» descartada). *Razón:* La Nube **guarda** todo lo que Eco se llevó; quien la gobierna es el nodo del que dependen todos los demás, que **se restaura a sí mismo**: el tema del mundo (copias, sincronización, nada se pierde) en una sola idea. Las fases («Réplicas», «Espejo», «Desfragmentar») no cambian.
 - **Qué es:** un **rack de servidores** alto y perfecto, sin cara ni sonrisa, con una franja de LED que «mira» a Isak y un panel liso; habla con mensajes de sistema (sin voz, en texto). Guarda el **núcleo** donde está el Protocolo. Eco no habla a través de él: **Eco está con Isak y le da pistas** (sigue siendo su compañero en apariencia; las pistas son verdad: las ayudas nunca mienten).
 - **Punto débil:** el **núcleo de restauración** (`WeakPoint`) dentro del rack, solo visible con el Debug (en rojo, con contorno negro de 1 px), y **solo accesible en la ventana** de cada fase.
 - **Daño (la regla de V14, ya probada en cuatro jefes):** **Debug → pulso que marca → láser**. Un golpe por marca. **9 golpes en Caché (3 por fase); 12 en Kernel y Raíz.** Nada más hace daño.
-- **Tono (propuesto):** intro «Copia de seguridad activa. Usuario: {apodo}. Restaurando versión anterior.»; fase 2 «Duplicando.»; fase 3 «Optimizando almacenamiento.»; derrota «Restauración fallida.». Sin humor.
+- **Tono (propuesto):** intro «Nodo maestro activo. Usuario: {apodo}. Restaurando versión anterior.»; fase 2 «Duplicando.»; fase 3 «Optimizando almacenamiento.»; derrota «Restauración fallida.». Sin humor.
 - **Sin rollback** (solo el jefe final).
 
 ### 5.2 Legibilidad (requisito del usuario; lección de La Curadora y El Visto)
@@ -370,23 +374,44 @@ Supuestos de los jefes anteriores (torpe: 3 s de Debug por ventana, un láser fa
 | Fase 3 | Tres sectores, Sismo | Los sectores se encienden de dos en dos y el tercero lo enciende un nodo de sesión (Pausa) | Compás de 1,2 s |
 | Legibilidad | Las cuatro reglas de §5.2 en todos los accesos (la pista de Eco se acorta en Raíz, no desaparece) | | |
 
-### 5.9 Recompensa, mensaje del Abuelito y salida al hub (decisión del usuario; detalle PROPUESTA)
+### 5.9 Recompensa: el mensaje sellado y salida al hub (Decisión del usuario 2026-11-03; detalle PROPUESTA)
 
 1. **Golpe final** → desarme. **No hay capa de recuerdo de jefe** (las capas `boss_w6_*` son de Isak Optimizado, §1 punto 4).
-2. **El mensaje:** del rack deshecho cae un **sobre** (`memory_pickup` con `memory_id: "msg_6_boss"`, en el centro de la arena, flotando a media altura). Al tocarlo: aviso del sistema «Recuerdo obtenido: Abuelito.» / «Guarda en Notas para conservarlo.» (el de siempre). Se obtiene **sin guardar**, como todo (`GameState.obtain_memory`).
-3. **Eco lo guarda:** en cuanto Isak lo coge, **Eco vuela al sobre**, lo **absorbe** (el sobre se encoge dentro de la esfera, que **no cambia de forma**, solo brilla en blanco 1 s) y dice (importante, pausa; propuesto): «Esto lo guardo yo, {apodo}. Para que no se pierda.» y «Ya está. Vuelve al hub. Allí hay algo que tienes que ver.». **Lectura de historia (PROPUESTA):** Eco, por primera vez, **se queda algo de Isak a la vista**; es la pista de lo que pasa en el hub (§6).
-4. **Qué ve Notas (PROPUESTA, ver pregunta 2 de §12):** el mensaje está en `GameState.memories` como cualquier otro (cuenta para el final real), pero en la pestaña «Recuerdos» sale **«Retenido por Eco»** con el remitente y sin texto **hasta vencer al jefe final de Caché**, y desde entonces se lee entero. *Razón:* así «Eco lo guarda» pesa en el juego y el jefe final «lo libera».
+2. **El mensaje** (incógnita, **Decisión del usuario 2026-11-03**): del rack deshecho cae un **sobre sellado** (`memory_pickup` con `memory_id: "msg_6_boss"` y `sealed: true`, en el centro de la arena, flotando a media altura). Al tocarlo: aviso del sistema «Mensaje obtenido: ???.» / «Guarda en Notas para conservarlo.» (propuesto; **sin remitente ni texto**). Se obtiene **sin guardar**, como todo (`GameState.obtain_memory`).
+3. **Eco lo absorbe sin leerlo:** en cuanto Isak lo coge, **Eco vuela al sobre** y lo **absorbe cerrado** (el sobre se encoge dentro de la esfera, que **no cambia de forma**, solo brilla en blanco 1 s) y dice (importante, pausa; propuesto): «Esto lo guardo yo, {apodo}. No hace falta abrirlo.» y «Ya está. Vuelve al hub. Allí hay algo que tienes que ver.». **Lectura de historia (PROPUESTA):** Eco, por primera vez, **se queda algo de Isak a la vista**, y nadie (ni Isak ni el jugador) sabe qué dice; es la pista de lo que pasa en el hub (§6).
+4. **Qué ve Notas (PROPUESTA mínima):** el mensaje está en `GameState.memories` (obtenido en Caché), pero en la pestaña «Recuerdos» sale como **«Mensaje sin abrir»**, remitente «???» y **sin texto**, y **no se libera** en Caché (ni al vencer al jefe final). Con el rollback de fin de vuelta **se pierde** (§7.7) y pasa a buscarse por fragmentos (§5.11). *Sustituye* a la propuesta anterior «Retenido por Eco hasta el final de Caché», que contradice la decisión.
 5. **Salida:** tras la línea de Eco, la arena abre un **vórtice de salida** (no la terminal): Isak lo toca y vuelve al hub con el fundido de siempre, **llegando a la página 3** (la de M6). `6-boss` queda en `completed_levels` (sin guardar).
-6. **Vidas y rollback (reglas vigentes):** las vidas se arrastran (no se reponen al entrar ni al vencer); morir reaparece al principio de la fase con energía ≥ 50; **game over** = `GameState.apply_rollback` a la última copia (se pierden la victoria y el mensaje sin guardar; Papelera; carpetas bloqueadas hasta recuperarla). **R** reinicia la pelea.
+6. **Vidas y rollback (reglas vigentes):** las vidas se arrastran (no se reponen al entrar ni al vencer); morir reaparece al principio de la fase con energía ≥ 50; **game over** = `GameState.apply_rollback` a la última copia (se pierden la victoria y el mensaje sellado sin guardar; Papelera; carpetas bloqueadas hasta recuperarla). **R** reinicia la pelea.
 
 ### 5.10 Ayuda con Q (`world: 6`; textos propuestos)
 
 | Tipo | Idea del texto |
 |---|---|
-| `backup_boss` | «Se restaura solo. Cuando se quede sin copias, se le ve el núcleo con el Debug: márcalo con el pulso y dispara.» |
-| `backup_replica` | «Lo copia. Desconéctalo con el pulso o el golpe al suelo. Si tardas, vuelve.» |
-| `backup_mirror` | «Una de las dos torres llega un segundo tarde, y no suena.» |
-| `backup_sector` | «Cuando brillan, hay que romperlos todos a la vez.» |
+| `master_node_boss` | «Se restaura solo. Cuando se quede sin copias, se le ve el núcleo con el Debug: márcalo con el pulso y dispara.» |
+| `master_node_replica` | «Lo copia. Desconéctalo con el pulso o el golpe al suelo. Si tardas, vuelve.» |
+| `master_node_mirror` | «Una de las dos torres llega un segundo tarde, y no suena.» |
+| `master_node_sector` | «Cuando brillan, hay que romperlos todos a la vez.» |
+
+### 5.11 Fragmentos del mensaje (Kernel/Raíz): pendiente de diseño con las ideas del usuario
+
+**Decisión del usuario 2026-11-03:** con el rollback de fin de vuelta (Caché → Kernel), `msg_6_boss` **se pierde repartido entre los 6 mundos**; en las vueltas siguientes se busca **por fragmentos**. **Sin decidir:** cuántos fragmentos hay, dónde están (qué niveles, secretos o arenas), qué deja ver cada uno, si el texto se lee por partes o solo entero, qué pasa en Raíz y quién es el remitente. **No se diseña aquí.**
+
+**Lo mínimo que debe soportar la arquitectura (PROPUESTA):**
+
+- **Datos:** `data/memories.json` admite fragmentos de un mensaje (`fragment_of: "msg_6_boss"`, con su `world` 1-6, `level`, `secret` y `first_lap: 2`), en número libre y en cualquier mundo; la cantidad y la ubicación son datos, no código. `msg_6_boss` declara `sealed_on_lap: 1` y `fragmented_on_lap: 2`.
+- **Recogida:** cada fragmento es un `memory_pickup` en un secreto o arena; `tools/validate_memories.py` comprueba que cada fragmento lo ofrece su secreto y es alcanzable en su acceso (sin fijar cuántos por mundo).
+- **Contador:** `GameState.get_fragment_progress("msg_6_boss")` → (encontrados, total), para Notas («Fragmentos: n/N») y, si se decide, para las carpetas como los power banks.
+- **Estados del mensaje:** `sealed` (Caché) → `lost` (tras el rollback de fin de vuelta: sale de `memories`) → `partial` → `complete`. Los fragmentos van en `memories` como ids (sin campo nuevo en el guardado salvo que el diseño lo pida).
+- **Guardado y rollbacks:** los fragmentos guardados se conservan como cualquier recuerdo; lo no guardado se pierde en un game over (regla vigente).
+
+**Relación con el final real y los recuerdos (sin cambiar las reglas actuales; conflictos a decidir):**
+
+1. **Final real:** `has_all_memories()` exige las 18 capas de jefe y **todos** los mensajes. Con `msg_6_boss` en fragmentos hay que decidir si cuenta como **un mensaje completo** (todos sus fragmentos) o si cada fragmento cuenta. La regla no se toca hasta entonces; antes se decía que `msg_6_boss` «no añade dificultad» y **ya no es cierto**.
+2. **Rollback de fin de vuelta:** la regla vigente (§7.7; `propuesta-asistentes-y-vidas.md` §5.3) **conserva los recuerdos obtenidos**; perder `msg_6_boss` es **una excepción** a esa regla.
+3. **Reaparición de mensajes:** la regla «un mensaje no obtenido en Caché reaparece en su secreto en Kernel y, si no, en Raíz» no vale tal cual: `msg_6_boss` no reaparece en la arena, se sustituye por fragmentos. Propuesta mínima: un fragmento no encontrado en Kernel reaparece en Raíz (misma regla aplicada a fragmentos).
+4. **Remitente:** la decisión anterior («mensaje del Abuelito») queda **en suspenso** mientras el contenido sea una incógnita.
+5. **Nombres:** la capa Caché de Isak Optimizado se llama «**Fragmento** de pausa» (`boss_w6_l1`); convivirá con los «fragmentos» del mensaje. Riesgo de confusión en Notas: decidir si se renombra alguno.
+6. **Kernel y Raíz del jefe del mundo** (§5.8): si el Nodo Maestro vuelve a soltar algo al vencerlo en esas vueltas, queda dentro de este diseño pendiente.
 
 ---
 
@@ -426,7 +451,7 @@ Isak conserva el control salvo en las líneas (pausa, importantes). Duración to
 |---|---|
 | **Pierde una vida** | Reaparece al principio de la fase con energía ≥ 50 (regla de los jefes). |
 | **R** | Reinicia la pelea desde la fase 1 (como en los otros jefes). |
-| **Game over** (0 vidas) | `GameState.apply_rollback(GAME_OVER)` (la regla de siempre): vuelta a la última copia, lo no guardado a la Papelera / perdido, vidas repuestas al máximo guardado. **Si la copia tiene `6-boss` vencido**, el espejo sigue en el hub (versión corta de §6.1) y se reintenta desde él tras recuperar la Papelera. **Si no**, hay que volver a vencer a Copia de Seguridad (y el mensaje del Abuelito vuelve a caer). |
+| **Game over** (0 vidas) | `GameState.apply_rollback(GAME_OVER)` (la regla de siempre): vuelta a la última copia, lo no guardado a la Papelera / perdido, vidas repuestas al máximo guardado. **Si la copia tiene `6-boss` vencido**, el espejo sigue en el hub (versión corta de §6.1) y se reintenta desde él tras recuperar la Papelera. **Si no**, hay que volver a vencer al Nodo Maestro (y el mensaje sellado vuelve a caer). |
 | **«Salir al hub»** del menú de pausa | No sale (la regla: solo en un nivel ya completado; el jefe final no se completa en esta vuelta, se escapa). |
 | **Cerrar el juego** | `QuitGuard` de siempre. Al volver, el espejo está (estado calculado) si se guardó tras `6-boss`. |
 
@@ -450,7 +475,7 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 
 - **Señal del momento de actuar:** la copia **se para en seco** y en su celular sale **«RECALCULANDO»** (fase 1) / el conector del cable **brilla** con el Debug (fase 2) / el **anillo de la Pausa** de Isak se llena (fase 3), con su sonido propio (`sfx_final_recalc`, `sfx_final_cable_ready`, `sfx_w6_pause_on`).
 - **Cuenta atrás** en las ventanas (fase 1: 1,5 s, con tres segmentos sobre la cabeza de la copia).
-- **Pistas repetidas hasta el primer acierto de cada fase:** aquí **Eco no ayuda** (está del lado de la copia: es el giro). **PROPUESTA: las pistas las da la voz interior de Isak** (interlocutor `isak`, cuadro sin pausa), con la misma regla de repetición de §5.2. Eco, en cambio, **habla para distraer** (líneas sin pausa, que el jugador aprende a ignorar).
+- **Pistas repetidas hasta el primer acierto de cada fase:** aquí **Eco no ayuda** (está del lado de la copia: es el giro). **Decisión del usuario 2026-11-03: las pistas las da la voz interior de Isak** (interlocutor `isak`, cuadro sin pausa), con la misma regla de repetición de §5.2. Eco, en cambio, **habla para distraer** (líneas sin pausa, que el jugador aprende a ignorar).
 
 ### 7.3 Arena «Cuarto de Isak» (20 × 11; Doc: réplica exacta, ordenada y vacía, con la única luz del celular)
 
@@ -514,10 +539,10 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 
 1. Tras la tercera serie al vacío: la copia **cae de rodillas, pixelándose** (Doc). **Sin momento de decisión** (solo en Raíz).
 2. **`BossReward.grant(6, 1)`**: panel «Recuerdo recuperado», **«Fragmento de pausa»**, capa Caché (`boss_w6_l1`, ya en datos: el escalón, dos tazas de chocolate; Eco: «Pausa detectada»), sin guardar. Antes del rollback (decisión del 2026-10-18).
-3. **Se libera el mensaje del Abuelito** en Notas («Retenido por Eco» → legible; §5.9.4).
+3. **El mensaje sellado no se abre:** `msg_6_boss` sigue «sin abrir» en Notas (**Decisión del usuario 2026-11-03**: su contenido es una incógnita).
 4. **El escape (PROPUESTA de texto):** la copia se levanta, perfecta otra vez, y retrocede hasta el **espejo** del cuarto: «Todavía no. Te restauro.». Entra al espejo, que se rompe. Eco (importante): «Restaurando copia de seguridad…».
-5. **Rollback de fin de vuelta** (`GameState.apply_rollback(ROLLBACK_FINAL_BOSS)`, rama nueva de la regla única, paso 16 de `propuesta-asistentes-y-vidas.md`): estado al vencer (no la copia de disco), **`lap` + 1 (Kernel)**, puntos y objetos de mapa vuelven, secretos y recuerdos obtenidos se **conservan**, habilidades, power banks, puntos y mejoras **a la Papelera**. Isak llega al hub por el vórtice («Acceso: Kernel»), con la Papelera llena y una línea de Eco (texto en `data/game_over.json`, rama `final_boss`). Todo queda **sin guardar**: el jugador recupera la Papelera y guarda en Notas.
-6. **Vidas:** se conservan las que tenía (regla del usuario; el rollback del jefe final no es un game over). **PROPUESTA**, ver pregunta 5.
+5. **Rollback de fin de vuelta** (`GameState.apply_rollback(ROLLBACK_FINAL_BOSS)`, rama nueva de la regla única, paso 16 de `propuesta-asistentes-y-vidas.md`): estado al vencer (no la copia de disco), **`lap` + 1 (Kernel)**, puntos y objetos de mapa vuelven, secretos y recuerdos obtenidos se **conservan** (**excepto `msg_6_boss`**, que **se pierde** y queda repartido en fragmentos por los 6 mundos, **Decisión del usuario 2026-11-03**, §5.11), habilidades, power banks, puntos y mejoras **a la Papelera**. Isak llega al hub por el vórtice («Acceso: Kernel»), con la Papelera llena y una línea de Eco (texto en `data/game_over.json`, rama `final_boss`). Todo queda **sin guardar**: el jugador recupera la Papelera y guarda en Notas.
+6. **Vidas:** se conservan las que tenía (**Decisión del usuario 2026-11-03**; el rollback del jefe final no es un game over).
 
 ### 7.8 Energía (estimación)
 
@@ -543,15 +568,16 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 
 ## 8. Recuerdos y finales: qué cambia (resumen)
 
-- **Isak Optimizado** sigue siendo el «sexto jefe» de `propuesta-recuerdos.md` (capas `boss_w6_l1`-`l3`); **Copia de Seguridad** entrega `msg_6_boss` (un mensaje con origen `boss`, campo nuevo `source: "boss"` en `data/memories.json` y regla nueva en `tools/validate_memories.py`: un mensaje de jefe no pide secreto ni `memory_pickup` en un nivel normal, sino en su arena).
-- **Final real:** sigue exigiendo las 18 capas y **todos** los mensajes (`msg_6_boss` incluido: se obtiene siempre al vencer al jefe, así que no añade dificultad).
+- **Isak Optimizado** sigue siendo el «sexto jefe» de `propuesta-recuerdos.md` (capas `boss_w6_l1`-`l3`); **el Nodo Maestro** entrega `msg_6_boss` **sellado** (incógnita; **Decisión del usuario 2026-11-03**), un mensaje con origen `boss` ( campo nuevo `source: "boss"` en `data/memories.json` y regla nueva en `tools/validate_memories.py`: un mensaje de jefe no pide secreto ni `memory_pickup` en un nivel normal, sino en su arena).
+- **Mensaje en fragmentos** (**Decisión del usuario 2026-11-03**): con el rollback de fin de vuelta `msg_6_boss` se pierde y en Kernel y Raíz se busca por fragmentos repartidos por los 6 mundos (diseño pendiente, §5.11).
+- **Final real:** la regla **no cambia**: exige las 18 capas y **todos** los mensajes. **Conflicto abierto:** cómo cuenta `msg_6_boss` en fragmentos y la excepción a «el rollback conserva los recuerdos» (§5.11, puntos 1-3). Ya no es cierto que `msg_6_boss` «no añade dificultad».
 - **Epílogo de amistades:** `msg_6_2` (6-2) es la segunda conversación de los amigos (Doc §14.4).
 
 ---
 
 ## 9. Arte y sonido
 
-### 9.1 Paleta del Mundo 6 (hex: decisión del usuario; aquí, variantes)
+### 9.1 Paleta del Mundo 6 (Decisión del usuario 2026-11-03: variante B y Debug base Lavanda)
 
 **Doc:** plata, blanco y gris frío con luces azul pálido; filtraciones de los colores anteriores. **Lo que de verdad hay que vigilar** (medido con contraste WCAG y ΔE76, como en los Mundos 4-5):
 
@@ -562,14 +588,14 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 | Variante | Idea | Fondo jugable | Plata / blanco | Lectura |
 |---|---|---|---|---|
 | **A «Sala blanca»** | La más fiel a «limpio y blanco» | Plata claro `#c9d0dc` | Torres blancas y cables azul pálido | Exige **contorno oscuro de 2 px** en Isak, Eco, enemigos y puntos (y aun así cansa); la más arriesgada. |
-| **B «Cielo de servidor»** (RECOMENDADA) | Cielo gris azulado oscuro con torres plateadas | Gris azulado `#141822`-`#2a3140` | La plata y el blanco frío **solo en las torres y los cables** (lejos de lo jugable) | Isak 8,0-10,9:1, Eco 11,8-16,1:1; «limpio» por el orden, no por el brillo. |
+| **B «Cielo de servidor»** (**ELEGIDA**, **Decisión del usuario 2026-11-03**) | Cielo gris azulado oscuro con torres plateadas | Gris azulado `#141822`-`#2a3140` | La plata y el blanco frío **solo en las torres y los cables** (lejos de lo jugable) | Isak 8,0-10,9:1, Eco 11,8-16,1:1; «limpio» por el orden, no por el brillo. |
 | **C «Niebla»** | Gris medio con niebla blanca en el paralaje | Gris medio `#3a4252` | Niebla en el fondo lejano | Intermedia: Isak ~6:1; la niebla da el «silencio». |
 
-**Debug base** (fuera de las zonas remix; A16 abierta), ΔE76 frente a los colores reservados y contraste sobre `#141822`:
+**Debug base** (fuera de las zonas remix; A16 cerrada el 2026-11-03: solo estético), ΔE76 frente a los colores reservados y contraste sobre `#141822`:
 
 | Opción | Hex | ΔE rojo | ΔE cian Isak | ΔE cian M1 | ΔE blanco M5 | ΔE verde M3 | ΔE coral M4 | Contraste | Lectura |
 |---|---|---|---|---|---|---|---|---|---|
-| **1 «Lavanda»** (RECOMENDADA) | `#b7a2ff` | 109 | 64 | 62 | 59 | 151 | 78 | 8,1:1 | Lejos de **todos** los colores de los mundos anteriores: cuando el Debug cambia de zona, se nota. |
+| **1 «Lavanda»** (**ELEGIDA**, **Decisión del usuario 2026-11-03**) | `#b7a2ff` | 109 | 64 | 62 | 59 | 151 | 78 | 8,1:1 | Lejos de **todos** los colores de los mundos anteriores: cuando el Debug cambia de zona, se nota. |
 | **2 «Azul hielo»** | `#9fc8ff` | 113 | **33** | **31** | 37 | 126 | 73 | 10,3:1 | La más fiel al «azul pálido» del doc, pero **casi en el límite** (ΔE ≥ 30) con el cian de Isak y el del Mundo 1. |
 | **3 «Perla»** | `#dfe6f0` | 97 | 40 | 36 | **11** | 103 | 54 | 14,1:1 | «Plata» literal, pero **casi igual al blanco del Mundo 5**: la zona remix 5 no se distinguiría. Solo si se acepta. |
 
@@ -581,19 +607,19 @@ Precios: personaje 3, pose 3, animación turbo 5, `upload_character` y `regenera
 
 | Pieza | Vía | Créditos (una pasada) | Con un reintento |
 |---|---|---|---|
-| **Copia de Seguridad** (rack): base (+ recorte y `upload_character` si sale con cara), poses `Restoring`, `Duplicating`, `Defrag`; animaciones `idle`, `window_open`, `swap`, `rise`, `descend`, `defeat` | AutoSprite | 3 + 9 + 30 = **42** | 84 |
+| **Nodo Maestro** (rack): base (+ recorte y `upload_character` si sale con cara), poses `Restoring`, `Duplicating`, `Defrag`; animaciones `idle`, `window_open`, `swap`, `rise`, `descend`, `defeat` | AutoSprite | 3 + 9 + 30 = **42** | 84 |
 | **Pose `terminal` de Isak** (la Pausa; también la usa el hub) | Sobre el personaje «Isak» | 3 + 5 = **8** | 16 |
 | **Isak Optimizado de rodillas, pixelándose** (pose + animación) | Sobre «Isak» | 3 + 5 = **8** | 16 |
 | **Total recomendado** | | **58** (saldo después: **140**) | **116** (82) |
 | *Opcional:* animación `escape_walk_back` de la copia | Sobre «Isak» | 5 | 10 |
 | Isak Optimizado (resto) | **Hojas de Isak + sombreador** | 0 | 0 |
-| Tileset, fondo, torres, cables, nodos, nodo de sesión, fotos de la galería, terminal del Protocolo, copias optimizadas (recolor), espejo del hub, cuarto de Isak y sus muebles, conectores, barras «copia» y «sincronización», miniaturas, `world_icon_m6`, fichas del álbum | **Script** (`tools/gen_world6_*.py`, `tools/gen_boss_backup.py`, `tools/gen_final_room.py`) | 0 | 0 |
+| Tileset, fondo, torres, cables, nodos, nodo de sesión, fotos de la galería, terminal del Protocolo, copias optimizadas (recolor), espejo del hub, cuarto de Isak y sus muebles, conectores, barras «copia» y «sincronización», miniaturas, `world_icon_m6`, fichas del álbum | **Script** (`tools/gen_world6_*.py`, `tools/gen_boss_master_node.py`, `tools/gen_final_room.py`) | 0 | 0 |
 
 ### 9.3 Sonido
 
 IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; los definitivos, el amigo del usuario): `amb_w6_cloud`, `mus_w6_level` (con capas `mus_w6_layer_w1`-`w5` en las zonas remix), `mus_boss6`, `mus_final_boss`, `sfx_w6_node_pulse`, `sfx_w6_node_off`, `sfx_w6_session_tick`, `sfx_w6_session_closed`, `sfx_w6_pause_on`, `sfx_w6_pause_off`, `sfx_w6_protocol_slot`, `sfx_boss6_window_open`, `sfx_boss6_window_tick` (accesibilidad), `sfx_boss6_window_close`, `sfx_boss6_swap`, `sfx_boss6_copy_hit`, `sfx_boss6_sector_ready`, `sfx_hub_memory_blink_1`-`5`, `sfx_hub_mirror_rise`, `sfx_hub_mirror_enter`, `sfx_final_recalc` (accesibilidad), `sfx_final_cable_ready`, `sfx_final_cable_cut`, `sfx_final_miss`, `sfx_final_escape`, `sfx_mirror_break`. Reutilizados: `sfx_weak_point_*`, `sfx_boss_phase_change`, `sfx_boss_defeat`, `sfx_memory_pickup`, `mus_memory`.
 
-- **Las copias optimizadas no suenan** (Doc); por accesibilidad su aviso visual se refuerza (§3.3). En la fase 2 de Copia de Seguridad, el sonido distingue al real **y** también el orden y el Debug (nunca solo el sonido).
+- **Las copias optimizadas no suenan** (Doc); por accesibilidad su aviso visual se refuerza (§3.3). En la fase 2 del Nodo Maestro, el sonido distingue al real **y** también el orden y el Debug (nunca solo el sonido).
 
 ---
 
@@ -613,13 +639,13 @@ IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; lo
 
 ### 10.2 Validador de arenas (`tools/validate_boss.py`)
 
-- **`validate_backup_arena`:** las ventanas (6 / 5 / 6 s) cubren k = 1,4 × (Debug + pulso + láser) desde donde se abre; las réplicas se alcanzan las dos antes de la reconexión; en la fase 2 el real y la copia se distinguen por orden y Debug; en la fase 3 hay una celda de Sismo con los **tres sectores a la vista**; **las cuatro reglas de legibilidad** (§5.2) declaradas en los datos de cada fase (señal, cuenta, pista con repetición, llave visible); energía torpe por acceso.
+- **`validate_master_node_arena`:** las ventanas (6 / 5 / 6 s) cubren k = 1,4 × (Debug + pulso + láser) desde donde se abre; las réplicas se alcanzan las dos antes de la reconexión; en la fase 2 el real y la copia se distinguen por orden y Debug; en la fase 3 hay una celda de Sismo con los **tres sectores a la vista**; **las cuatro reglas de legibilidad** (§5.2) declaradas en los datos de cada fase (señal, cuenta, pista con repetición, llave visible); energía torpe por acceso.
 - **`validate_final_arena`** (por vuelta, con las fases de esa vuelta): cada serie de la fase 1 deja un hueco ≥ 1,5 s alcanzable con pulso + láser; los cuatro conectores alcanzables con su gesto; **en la fase 3 la Pausa es segura desde cualquier celda del suelo**; avisos de 6-12 cuadros en las series de la copia.
 
 ### 10.3 Bots
 
 - **Bot de la nube** (`tools/cloud_bot.gd` + `tools/play_cloud_bot.gd`), que **extiende `tools/mall_bot.gd`**: pasos nuevos `pause` (soltar todo 1 s + esperar el nodo), `disconnect_node`, y la cámara por secciones del 6-1. Comprueba: completa el nivel, 0 muertes, duración en el 40-55 %.
-- **Bot de Copia de Seguridad** (`tools/backup_bot.gd`, `play_boss_bot.gd -- --boss backup`): perfiles `ideal` / `clumsy` / `idle` y `--lap 1|2|3`; comprueba `msg_6_boss` sin guardar, la línea de Eco, el vórtice y la llegada a la página 3. Objetivo: ideal en Caché entre **110 y 170 s**.
+- **Bot del Nodo Maestro** (`tools/master_node_bot.gd`, `play_boss_bot.gd -- --boss master_node`): perfiles `ideal` / `clumsy` / `idle` y `--lap 1|2|3`; comprueba `msg_6_boss` sin guardar, la línea de Eco, el vórtice y la llegada a la página 3. Objetivo: ideal en Caché entre **110 y 170 s**.
 - **Bot de la revelación del hub** (`tools/hub_reveal_bot.gd`): de la página 3 a la página 1, cierra las líneas, comprueba el espejo y entra (casos: con y sin guardar; game over con y sin `6-boss` guardado).
 - **Bot del jefe final** (`tools/final_bot.gd`, `--boss isak_optimized --lap 1`): fase 1 pulso + láser en el «Recalculando», fase 2 los cuatro conectores, fase 3 la Pausa; comprueba `boss_w6_l1`, el rollback y la llegada a Kernel con la Papelera llena. `idle` debe perder **en la fase 1** (quieto no basta hasta la fase 3).
 
@@ -633,11 +659,11 @@ IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; lo
 | `tests/test_remix_zones.gd` | Debug del color de la zona; capa de fondo y música; solo estético |
 | `tests/test_world6_validator.py` | Modelos y negativos de §10.1 |
 | `tests/test_level_6_1.py/.gd`, `6_2`, `6_3` | Estructura, secretos, presupuesto, flujo |
-| `tests/test_backup_boss.gd` | Ventanas, réplicas, copia con retraso, sectores, **las cuatro reglas de legibilidad**, pista repetida hasta el primer golpe |
-| `tests/test_backup_reward.gd` | `msg_6_boss`, Eco lo absorbe, «Retenido por Eco», vórtice a la página 3 |
+| `tests/test_master_node_boss.gd` | Ventanas, réplicas, copia con retraso, sectores, **las cuatro reglas de legibilidad**, pista repetida hasta el primer golpe |
+| `tests/test_master_node_reward.gd` | `msg_6_boss` sellado (sin remitente ni texto), Eco lo absorbe sin abrirlo, «Mensaje sin abrir» en Notas, vórtice a la página 3 |
 | `tests/test_hub_final_reveal.gd` | Estado calculado; secuencia larga una vez por sesión y corta después; espejo con prompt; confirmación sin guardar; Papelera llena la bloquea |
 | `tests/test_isak_optimized.gd` | Series fijas, «Recalculando», cables con su gesto, Pausa segura, escape |
-| `tests/test_final_boss_rollback.gd` | `lap` + 1, Papelera, recuerdos y secretos conservados, mapas restaurados, vidas conservadas |
+| `tests/test_final_boss_rollback.gd` | `lap` + 1, Papelera, recuerdos y secretos conservados salvo `msg_6_boss` (se pierde), mapas restaurados, vidas conservadas |
 | `tests/test_final_boss_laps.gd` | Kernel y Raíz sin diseñar dan un error claro |
 | `tests/test_palette_mundo6.py` | Reglas de §9.1 |
 
@@ -649,7 +675,7 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 
 | Paso | Qué | Archivos probables | Terminado cuando | Tamaño | Depende de |
 |---|---|---|---|---|---|
-| 0 | **Paleta provisional** (variante y Debug elegidos, §12; por defecto B y Lavanda) y `data/world6_objects.json` | `tools/palette_mundo6_provisional.py`, `assets/palettes/mundo6_provisional.gpl`, `data/hud.json`, `tests/test_palette_mundo6.py` | `--check` pasa | S | §12 |
+| 0 | **Paleta** (variante B y Debug Lavanda `#b7a2ff`; **Decisión del usuario 2026-11-03**) y `data/world6_objects.json` | `tools/palette_mundo6_provisional.py`, `assets/palettes/mundo6_provisional.gpl`, `data/hud.json`, `tests/test_palette_mundo6.py` | `--check` pasa | S | §12 |
 | 1 | **La Pausa** en Isak (estado `PauseIdle`, habilidad `pause`, aviso, pose provisional por script; hub con la misma pose) | `scripts/player/states/pause_idle_state.gd`, `scripts/player/isak.gd`, `data/isak_abilities.json`, `data/ability_notices.json`, `tests/test_pause.gd` | GUT de §10.4; sin `pause` nada cambia en otros mundos | M | — |
 | 2 | **Nodos de servidor y de sesión**; sala `nodos_test` | `scripts/levels/server_node.gd`, `scripts/levels/session_node.gd`, `tests/test_server_nodes.gd` | GUT | M | 1 |
 | 3 | **Copias optimizadas** (`optimized` en 5 enemigos, predicción); sala `copias_test` | `scripts/enemies/*.gd`, `data/enemies/*.json`, `tests/test_optimized_copies.gd` | GUT; salidas de los Mundos 1-5 sin cambios | M | 1 |
@@ -662,22 +688,24 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 | 10 | **Prueba del usuario temprana** del 6-1 (Pausa, nodos, copias) | `docs/preguntas.md`, §11.1 | Probado (o saltado) y cambios hechos | S-M | 9 |
 | 11 | **El 6-2 real** + `msg_6_2` + bot | `data/levels/6-2.json`, `tests/test_level_6_2.*` | Valida; bot completa | L | 10 |
 | 12 | **El 6-3 real** + `msg_6_3` + bot; desbloquea la fila del jefe | `data/levels/6-3.json`, `tests/test_level_6_3.*` | Valida; bot completa | L | 11 |
-| 13 | **Copia de Seguridad: datos y lógica** (fases, ventanas, legibilidad en datos) | `data/bosses/backup.json`, `scripts/bosses/backup.gd`, `tests/test_backup_boss.gd` | GUT de las cuatro reglas | M | 2, 3 |
+| 13 | **Nodo Maestro: datos y lógica** (fases, ventanas, legibilidad en datos) | `data/bosses/master_node.json`, `scripts/bosses/master_node.gd`, `tests/test_master_node_boss.gd` | GUT de las cuatro reglas | M | 2, 3 |
 | 14 | **Arena `6-boss`** y fases 1-3 | `data/levels/6-boss.json` | GUT por fase; cabe en pantalla | L | 13 |
-| 15 | **Validador de arena** de Copia de Seguridad | `tools/validate_boss.py`, `tests/test_boss_validator.py` | Márgenes ≥ 20; legibilidad declarada | M | 14 |
-| 16 | **Recompensa:** `msg_6_boss` (`source: "boss"`), Eco lo absorbe, «Retenido por Eco», vórtice a la página 3, fila «Jefe: Copia de Seguridad», `BossBar` «copia» | `data/memories.json`, `tools/validate_memories.py`, `scripts/bosses/boss_reward.gd`, `tests/test_backup_reward.gd` | Se vence, se recibe el mensaje sin guardar, se llega a la página 3 | M | 14 |
-| 17 | **Bot de Copia de Seguridad** | `tools/backup_bot.gd`, `tests/test_backup_bot.gd` | Ideal y torpe vencen; quieto pierde; ideal 110-170 s | M-L | 14-16 |
+| 15 | **Validador de arena** del Nodo Maestro | `tools/validate_boss.py`, `tests/test_boss_validator.py` | Márgenes ≥ 20; legibilidad declarada | M | 14 |
+| 16 | **Recompensa:** `msg_6_boss` sellado (`source: "boss"`, `sealed`), Eco lo absorbe sin abrirlo, «Mensaje sin abrir», vórtice a la página 3, fila «Jefe: Nodo Maestro», `BossBar` «copia» | `data/memories.json`, `tools/validate_memories.py`, `scripts/bosses/boss_reward.gd`, `tests/test_master_node_reward.gd` | Se vence, se recibe el mensaje sin guardar, se llega a la página 3 | M | 14 |
+| 17 | **Bot del Nodo Maestro** | `tools/master_node_bot.gd`, `tests/test_master_node_bot.gd` | Ideal y torpe vencen; quieto pierde; ideal 110-170 s | M-L | 14-16 |
 | 18 | **Prueba del usuario del jefe del mundo** (legibilidad: ¿se entiende cada fase?) | `docs/preguntas.md` | Probado (o saltado) y cambios hechos | S | 17 |
 | 19 | **Revelación en el hub** (§6): estado calculado, secuencia en datos, espejo como estación, notificaciones del borde, versión corta | `scripts/hub/hub_final_reveal.gd`, `scripts/hub/mirror_portal.gd`, `data/hub.json` (`final_boss`), `tests/test_hub_final_reveal.gd` | GUT de §10.4 | M-L | 16 |
 | 20 | **Isak Optimizado: arquitectura por vuelta** (registro de fases, `laps`, `ending`, sombreador) | `scripts/bosses/isak_optimized.gd`, `scripts/bosses/final_phases/*.gd`, `data/bosses/isak_optimized.json`, `tests/test_final_boss_laps.gd` | Kernel y Raíz sin diseñar dan error claro | M | 1 |
 | 21 | **Arena `6-final` y fases Caché** (duelo, cables, detenerse) | `data/levels/6-final.json`, `tests/test_isak_optimized.gd` | GUT por fase | L | 19, 20 |
-| 22 | **Escape y rollback de fin de vuelta** (paso 16 de asistentes) | `scripts/autoload/game_state.gd`, `data/game_over.json`, `tests/test_final_boss_rollback.gd` | GUT; un game over normal no cambia | M-L | 21 |
+| 22 | **Escape y rollback de fin de vuelta** (paso 16 de asistentes; pérdida de `msg_6_boss` con el estado `lost`) | `scripts/autoload/game_state.gd`, `data/game_over.json`, `tests/test_final_boss_rollback.gd` | GUT; un game over normal no cambia | M-L | 21 |
 | 23 | **Validador de la arena final** | `tools/validate_boss.py` | Pausa segura; huecos; conectores | M | 21 |
 | 24 | **Bots de la revelación y del jefe final** | `tools/hub_reveal_bot.gd`, `tools/final_bot.gd` | Ideal llega a Kernel; quieto pierde en la fase 1 | M-L | 22, 23 |
 | 25 | **Textos, ayudas Q y audio** (§5.10, §9.3) | `data/help.json`, `data/audio.json` | `validate_audio.py` pasa | S | 13-22 |
 | 26 | **Pruebas de conjunto** (negativos, salidas de los Mundos 1-5 idénticas, rejugar M1-M5 con la Pausa no trivializa secretos) | `tests/*` | En verde (**suite completa solo si el usuario la pide**) | S | 8-25 |
 | 27 | **Capturas, mapas, docs y lista de revisión** (`mundo-6-nube.md` §11.8, `05-hub.md`, `04` §12.2, `CLAUDE.md`, `INDEX.md`, `preguntas.md`) | `tools/render_level_6_x.gd`, `tools/render_level_map.py` | Capturas en `assets/levels_preview/6-x/`; lista publicada | S-M | 26 |
-| 28 | **Arte final con AutoSprite** (§9.2), con permiso y total previo; parada tras cada base | `docs/plan-arte-mundo-6.md`, `tools/import_boss_backup.py` | Integrado sin cambiar tiempos ni cajas; bots iguales | M | 27 y permiso |
+| 28 | **Arte final con AutoSprite** (§9.2), con permiso y total previo; parada tras cada base | `docs/plan-arte-mundo-6.md`, `tools/import_boss_master_node.py` | Integrado sin cambiar tiempos ni cajas; bots iguales | M | 27 y permiso |
+
+**Fragmentos del mensaje (§5.11):** sin paso hasta que el usuario dé su diseño; el paso 22 solo deja `msg_6_boss` en `lost`.
 
 **Orden:** 0, 1 y 5 a la vez → 2, 3 y 4 → 6 y 7 → 8 → 9 → **10 (el usuario prueba)** → 11 → 12. El jefe del mundo (13-17) puede empezar tras el 3, en paralelo con los niveles → **18 (el usuario prueba)** → 19 → 20 (puede ir antes, tras el 1) → 21 → 22 → 23 → 24 → 25 → 26 → 27 → 28. **29 pasos (0-28).**
 
@@ -691,12 +719,19 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 
 ## 12. Preguntas abiertas para el usuario (las importantes)
 
-1. **Paleta y Debug base del Mundo 6** (§9.1): **recomendación: variante B «Cielo de servidor»** (lo jugable sobre gris azulado oscuro; la plata y el blanco en las torres) **con el Debug base 1 «Lavanda» `#b7a2ff`**. Alternativas: A «Sala blanca» (fiel al blanco, pero Isak y Eco casi no se ven sin contornos gruesos), C «Niebla»; Debug «Azul hielo» `#9fc8ff` (más fiel al «azul pálido», casi en el límite con el cian de Isak) o «Perla» (se confunde con el blanco del Mundo 5). Esto cierra también **A16** como «solo estético».
-2. **«Eco lo guarda»** (§5.9.4): ¿lo entiendes como que **Eco se queda el mensaje** (en Notas sale «Retenido por Eco» y se libera al vencer al jefe final de Caché, **recomendación**) o solo como gesto (el mensaje se lee normal en Notas desde el principio)?
-3. **La Pausa como gesto del mundo** (§3.1): ¿te vale que la mecánica nueva sea **quedarse quieto 1 s** (terminal holográfica) con su obstáculo propio (nodo de sesión) y que sea la llave de la fase 3 del jefe final? Alternativa: sin gesto nuevo, solo remix + nodos.
-4. **Jefe del mundo** (§5): ¿**«Copia de Seguridad»** o una de las alternativas («Nodo Maestro», «Sincronía»)? ¿Te parecen bien sus tres llaves (réplicas, espejo, Sismo)?
-5. **Pistas del jefe final** (§7.2): Eco no puede ayudar contra la copia (está de su lado). **Recomendación: la voz interior de Isak** da las pistas con la misma regla de repetición. ¿O prefieres a Calc (por el celular) o que Eco «ayude» con mentiras que el jugador aprende a ignorar? Y, ligado: tras el rollback de fin de vuelta, ¿**se conservan las vidas** que tenías (recomendación, porque no es un game over) o se reponen?
-6. **Remitentes de `msg_6_1` y `msg_6_3`** (§4.5): **recomendación: Mamá** (cierra su hilo de los Mundos 1-3; el `msg_6_2` es de Tomi por el doc y el de Copia de Seguridad, del Abuelito por tu decisión).
+**Respondidas (Decisión del usuario 2026-11-03), ya volcadas en el documento:**
+
+- **Paleta:** variante B «Cielo de servidor» con Debug base Lavanda `#b7a2ff`; **A16 cerrada** (solo estético) (§9.1, §3.4; anotado en `preguntas.md`).
+- **Mensaje del jefe del mundo:** incógnita; Eco lo absorbe sin leerlo; con el rollback de fin de vuelta se pierde en fragmentos por los 6 mundos (§5.9, §5.11, §7.7, §8).
+- **Nombre del jefe del mundo:** «Nodo Maestro» (sustituye a «Copia de Seguridad»; fases y llaves sin cambios) (§5).
+- **Pistas del jefe final:** voz interior de Isak (§7.2). **Vidas tras el rollback de fin de vuelta:** se conservan (§7.7).
+- **Remitentes de `msg_6_1` y `msg_6_3`:** Mamá (§4.5).
+
+**Abiertas:**
+
+1. **La Pausa como gesto del mundo** (§3.1): **pendiente de respuesta** (el usuario pidió una explicación antes de decidir). Propuesta sin cambios: **quedarse quieto 1 s** (terminal holográfica) con su obstáculo propio (nodo de sesión) y llave de la fase 3 del jefe final. Alternativa: sin gesto nuevo, solo remix + nodos.
+2. **Fragmentos del mensaje** (§5.11): cantidad, ubicación, qué deja ver cada uno, lectura por partes o entera, remitente (¿sigue siendo el Abuelito, en secreto?) y contenido. Pendiente de las ideas del usuario.
+3. **Final real con `msg_6_boss` en fragmentos** (§5.11, puntos 1-3): ¿cuenta como un mensaje completo o cada fragmento cuenta? Y confirmar la excepción a «el rollback de fin de vuelta conserva los recuerdos». La regla actual no se cambia hasta decidirlo.
 
 **Gasto de AutoSprite** (§9.2, no es pregunta ahora): **58 créditos** en una pasada (116 con reintentos) de **198**, en el paso 28, cuando todo sea jugable; hasta entonces, **0**. Se pedirá permiso con el total antes de gastar.
 
@@ -721,4 +756,4 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 - **Isak Optimizado con las hojas de Isak:** se puede confundir con Isak en plena pelea. Mitigación: halo plateado, saturación, sin parpadeo y siempre de cara a Isak; si no basta, contorno plateado de 1 px. **Revisar** en capturas.
 - **Rollback de fin de vuelta** (paso 22): toca el guardado y la Papelera; es la pieza más delicada. Pruebas de que un game over normal no cambia.
 - **Revelación del hub** (§6): primera escena que cruza tres páginas; si se hace larga, el paso 3 se acorta (Eco dice «Ve a la primera página» y la cámara no hace nada especial).
-- **Textos propuestos:** todos (carteles, Eco, Isak, Isak Optimizado, Notas, Calc, Copia de Seguridad, ayudas Q, mensajes). La lista irá a `preguntas.md` en el paso 27.
+- **Textos propuestos:** todos (carteles, Eco, Isak, Isak Optimizado, Notas, Calc, Nodo Maestro, ayudas Q, mensajes). La lista irá a `preguntas.md` en el paso 27.
