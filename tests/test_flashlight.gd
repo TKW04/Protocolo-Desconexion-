@@ -293,3 +293,45 @@ func test_oscuro_test_room_loads() -> void:
 	assert_eq(get_tree().get_nodes_in_group(InkOnly.GROUP).size(), 2)
 	var step := level.get_node(^"Objects/tinta_paso") as InkOnly
 	assert_eq(step.kind, "step")
+
+
+## Bug del usuario (2026-11-03, 4-2 junto al mensaje msg_4_2): por encima del velo se
+## veia el RECUADRO del Area de dano de los pinchos. Ahora se dibuja la silueta de cada
+## diente (dos por celda, con la forma del tile) y, bajo la Linterna, nada.
+func test_dark_spikes_draw_teeth_not_hitbox_box() -> void:
+	var zone := _dark(-6.0, -6.0, 20, 7)
+	# Pinchos de suelo como los genera tools/build_level.py: 6 celdas, Area de 32 px
+	# pegada al suelo de la celda (fila -1: y de -64 a 0).
+	var spikes := SpikeHazard.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(6.0 * TILE, 32.0)
+	shape.shape = rect
+	spikes.add_child(shape)
+	spikes.position = Vector2(2.0 * TILE + 3.0 * TILE, -16.0)
+	_world.add_child(spikes)
+	await wait_process_frames(2)
+	zone.refresh()
+	var box: Rect2 = zone.get_hazard_rects()[0]
+	var teeth: Array[PackedVector2Array] = zone.get_hazard_teeth()
+	assert_eq(teeth.size(), 12, "Dos dientes por celda")
+	for tooth: PackedVector2Array in teeth:
+		assert_eq(tooth.size(), 3, "Cada diente es un triangulo, no un rectangulo")
+		var apex: Vector2 = tooth[1]
+		assert_almost_eq(apex.y, -64.0 + 24.0, EPS, "Punta a la altura del dibujo del pincho")
+		assert_lt(apex.y, box.position.y, "La silueta sube por encima del recuadro del Area")
+		assert_almost_eq(tooth[0].y, -64.0 + 56.0, EPS, "Base sobre la placa del tile")
+	# Sin Linterna: todos los dientes a oscuras se dibujan.
+	assert_eq(zone.get_hazard_teeth(true).size(), 12)
+	# Con la Linterna, los dientes bajo la luz no llevan contorno (se ve el pincho).
+	GameState.meet_ally(GameState.ALLY_LINTERNA)
+	zone.refresh()
+	assert_true(zone.is_hole_open())
+	var dark_teeth: int = zone.get_hazard_teeth(true).size()
+	assert_lt(dark_teeth, 12, "Bajo la luz no se dibuja contorno")
+	assert_gt(dark_teeth, 0, "Lo que queda a oscuras sigue delatado")
+	# La capa de contornos nunca vuelve a dibujar el recuadro del Area.
+	var source: String = FileAccess.get_file_as_string("res://scripts/levels/dark_zone.gd")
+	var layer: String = source.substr(source.find("class _DarkOutlines"))
+	assert_false(layer.contains("draw_rect"), "La capa Outlines no dibuja rectangulos")
+	assert_false(layer.contains("get_hazard_rects"), "La capa Outlines no usa el recuadro del Area")

@@ -9,7 +9,8 @@
 ##   (shader del velo: hole_center / hole_radius, borde suave hole_soft_px). Sin
 ##   Linterna (no pasa en el Mundo 4) la zona se recorre igual, a oscuras.
 ## - Legibilidad (la exige el validador): por encima del velo siempre se ven el
-##   contorno rojo de los pinchos (alerta desde el paso 22, dibujado por la capa
+##   silueta roja de los pinchos (alerta desde el paso 22; desde el 2026-11-03 los
+##   dientes, no el recuadro del Area, y solo a oscuras; dibujada por la capa
 ##   Outlines), los puntos del «escribiendo…» y el borde de las burbujas al 30 %
 ##   (ChatBubble crea su DarkOutline) y los checks del «Visto» (SeenZone sube su
 ##   z_index). Lo que la Linterna anade es el texto, el largo exacto y lo escrito «en
@@ -207,6 +208,42 @@ func get_hazard_rects() -> Array[Rect2]:
 	return out
 
 
+## Silueta de los pinchos dentro de la zona (2026-11-03, bug del usuario en el 4-2: por
+## encima del velo se veia el RECUADRO del Area de dano, no el pincho): un triangulo
+## global por diente con la forma del tile (dos dientes de media celda por celda,
+## base a SPIKE_BASE y punta a SPIKE_APEX del alto de la celda, como
+## tools/gen_tileset_mundo1.py; volteados en los de techo). `skip_lit`: sin los
+## dientes que ya ilumina la Linterna (ahi se ve el pincho de verdad).
+const SPIKE_BASE: float = 56.0 / 64.0
+const SPIKE_APEX: float = 24.0 / 64.0
+
+
+func get_hazard_teeth(skip_lit: bool = false) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var zone: Rect2 = get_zone_rect()
+	var t: float = World4ObjectsConfig.tile_size()
+	for rect: Rect2 in get_hazard_rects():
+		# Pinchos de techo: el Area va pegada al techo de su celda.
+		var ceiling: bool = is_zero_approx(fposmod(rect.position.y, t)) \
+				and not is_zero_approx(fposmod(rect.end.y, t))
+		var cell_top: float = floorf(rect.position.y / t) * t
+		var base_y: float = cell_top + (t * (1.0 - SPIKE_BASE) if ceiling else t * SPIKE_BASE)
+		var apex_y: float = cell_top + (t * (1.0 - SPIKE_APEX) if ceiling else t * SPIKE_APEX)
+		var x: float = rect.position.x
+		var half: float = t * 0.5
+		while x + half <= rect.end.x + 0.5:
+			var tooth := PackedVector2Array([Vector2(x, base_y), Vector2(x + half * 0.5, apex_y),
+					Vector2(x + half, base_y)])
+			var center := Vector2(x + half * 0.5, (base_y + apex_y) * 0.5)
+			x += half
+			if not zone.has_point(center):
+				continue
+			if skip_lit and is_lit_at(center):
+				continue
+			out.append(tooth)
+	return out
+
+
 ## Color del contorno de lo que dana por encima del velo: `alerta` (2026-10-28,
 ## paso 22: con alerta_sombra quedaba a 1,6:1 sobre el velo en las capturas; la
 ## regla 5 de tools/palette_mundo4_provisional.py ya media el 3:1 con alerta).
@@ -214,7 +251,8 @@ func get_hazard_outline_color() -> Color:
 	return World4ObjectsConfig.color(String(_cfg.get("hazard_outline_color", "alerta")), Color("#ff4a2a"))
 
 
-## Capa por encima del velo: contorno de lo que dana (alerta), siempre visible.
+## Capa por encima del velo: silueta de los pinchos (alerta) a oscuras; bajo la luz de
+## la Linterna no dibuja nada (se ve el pincho). Nunca el recuadro del Area de dano.
 class _DarkOutlines:
 	extends Node2D
 	var zone: DarkZone
@@ -224,5 +262,9 @@ class _DarkOutlines:
 			return
 		var color: Color = zone.get_hazard_outline_color()
 		var width: float = float(zone._cfg.get("hazard_outline_px", 2.0))
-		for rect: Rect2 in zone.get_hazard_rects():
-			draw_rect(Rect2(rect.position - zone.global_position, rect.size), color, false, width)
+		for tooth: PackedVector2Array in zone.get_hazard_teeth(true):
+			var local := PackedVector2Array()
+			for p: Vector2 in tooth:
+				local.append(p - zone.global_position)
+			local.append(local[0])
+			draw_polyline(local, color, width)
