@@ -1,8 +1,8 @@
 # Propuesta: Mundo 6 «La Nube» (6-1, 6-2, 6-3, jefe Nodo Maestro y jefe final Isak Optimizado en Caché)
 
-**Estado:** **PROPUESTA (2026-11-03), sin implementar.** Las respuestas del usuario a las preguntas de §12 (2026-11-03) están volcadas y marcadas «Decisión del usuario 2026-11-03»; solo queda abierta la Pausa y lo nuevo que surgió (§12). Desarrolla `mundo-6-nube.md` (§11) sin contradecirlo, salvo donde lo dicen decisiones posteriores del usuario (marcadas). Cada punto lleva su origen: **Decisión del usuario** (dada en el encargo de esta propuesta o en decisiones anteriores), **Doc** (viene de `mundo-6-nube.md` u otro documento de diseño) o **PROPUESTA** (del orquestador; se puede cambiar al probar). Los valores son orientativos y se ajustan jugando y con el validador. **Todos los textos (Eco, Isak, Isak Optimizado, Calc, Notas, carteles, mensajes) son borradores marcados «propuesto».** Como en los Mundos 2-5, los niveles y el jefe del mundo se cubren **solo en Caché** (Kernel y Raíz del jefe del mundo, a alto nivel); el **jefe final** se cubre **solo en Caché** y sus versiones Kernel y Raíz quedan **pendientes de las ideas del usuario** (§7).
+**Estado:** **PROPUESTA (2026-11-03), sin implementar.** Las respuestas del usuario a las preguntas de §12 (2026-11-03) están volcadas y marcadas «Decisión del usuario 2026-11-03», también la de la Pausa (**sin habilidad nueva**: su efecto lo da un objeto, el interruptor **Modo Avión**, §3.1); solo queda abierto lo que surgió después (§12). Desarrolla `mundo-6-nube.md` (§11) sin contradecirlo, salvo donde lo dicen decisiones posteriores del usuario (marcadas). Cada punto lleva su origen: **Decisión del usuario** (dada en el encargo de esta propuesta o en decisiones anteriores), **Doc** (viene de `mundo-6-nube.md` u otro documento de diseño) o **PROPUESTA** (del orquestador; se puede cambiar al probar). Los valores son orientativos y se ajustan jugando y con el validador. **Todos los textos (Eco, Isak, Isak Optimizado, Calc, Notas, carteles, mensajes) son borradores marcados «propuesto».** Como en los Mundos 2-5, los niveles y el jefe del mundo se cubren **solo en Caché** (Kernel y Raíz del jefe del mundo, a alto nivel); el **jefe final** se cubre **solo en Caché** y sus versiones Kernel y Raíz quedan **pendientes de las ideas del usuario** (§7).
 
-**Fuentes:** `mundo-6-nube.md` §11.1-§11.7, `01-ficha-reglas.md`, `02-isak-habilidades.md`, `03-historia.md` (el Protocolo de Desconexión solo se activa con todos los fragmentos), `04-personajes.md` §12.1 (Eco igual en todos los mundos, decisión del usuario 2026-10-29) y §12.2 (Isak Optimizado), `05-hub.md` §13.2 (candado de 5 ranuras de M6) y §13.4 («La Nube abierta: Eco intenta entrar»), `06-finales.md` §14, `07-estilo-visual.md` §15, `propuesta-recuerdos.md` §8 y §11 (`boss_w6_l1` «Fragmento de pausa»; Isak Optimizado entrega su capa antes del rollback en Caché), `propuesta-hub-mundos-4-6.md` (M6 en la página 3, columna 9), `propuesta-asistentes-y-vidas.md` §5.3 (rollback del jefe final = misma regla que el game over; paso 16 sin hacer), `preguntas.md` (A16, nombres Caché / Kernel / Raíz), `propuesta-mundo-5.md` (plantilla de este documento) y los datos actuales (`data/hub.json`: `m6` «Próximamente», `unlocked_by: ["5-boss"]`, `lock_slots`; `data/memories.json`: `boss_w6_l1`-`l3`).
+**Fuentes:** `mundo-6-nube.md` §11.1-§11.7, `01-ficha-reglas.md`, `02-isak-habilidades.md`, `03-historia.md` (el Protocolo de Desconexión solo se activa con todos los fragmentos), `04-personajes.md` §12.1 (Eco igual en todos los mundos, decisión del usuario 2026-10-29) y §12.2 (Isak Optimizado), `05-hub.md` §13.2 (candado de 5 ranuras de M6) y §13.4 («La Nube abierta: Eco intenta entrar»), `06-finales.md` §14, `07-estilo-visual.md` §15, `propuesta-recuerdos.md` §8 y §11 (`boss_w6_l1`, hoy «Fragmento de pausa», que esta propuesta renombra a «Sin cobertura», §7.7; Isak Optimizado entrega su capa antes del rollback en Caché), `propuesta-hub-mundos-4-6.md` (M6 en la página 3, columna 9), `propuesta-asistentes-y-vidas.md` §5.3 (rollback del jefe final = misma regla que el game over; paso 16 sin hacer), `preguntas.md` (A16, nombres Caché / Kernel / Raíz), `propuesta-mundo-5.md` (plantilla de este documento) y los datos actuales (`data/hub.json`: `m6` «Próximamente», `unlocked_by: ["5-boss"]`, `lock_slots`; `data/memories.json`: `boss_w6_l1`-`l3`).
 
 **Física de referencia** (la de `propuesta-mundo-5.md`): Isak corre por defecto a 360 px/s y camina con Mayús a 220 px/s (3,4 tiles/s); salto de unos 184 px (2 tiles cómodos; 3 filas no se suben); comprimido 32 × 40 px, anda a 160 px/s y salta 96 px. Pulso gratis (radio 96 px, solo en el suelo). Láser 10 de energía, 768 px, horizontal, solo en el suelo. Debug: mantener 1 s, 20/s, mundo ×0,5; con el Debug no hay dash ni combos. Dash 192 px en 0,2 s, invulnerable 0,3 s, 10 de energía. Golpe al suelo gratis. Comprimir gratis, también en el aire. Combos (Embestida, Filo, Sismo) solo en el aire, 15 de energía. Golpe recibido −10 de Sync. Pantalla de 20 × 11,25 tiles. **Sin Agitar** (retirado el 2026-10-28).
 
@@ -13,16 +13,16 @@
 ## 0. Resumen
 
 - **El mundo (Doc):** torres de servidores flotando en un cielo digital; la versión **más limpia, silenciosa y perfecta** de todo; **el humor desaparece** (textos formales: «Optimizando experiencia», «Error: sentido del humor no encontrado»). Los colores de los mundos anteriores **se filtran por los glitches**.
-- **Mecánica central (Doc + PROPUESTA):** **remix** de todo lo aprendido, **nodos de servidor** que se desconectan con pulso o golpe al suelo (el Protocolo de Desconexión hecho mecánica) y **copias optimizadas** de los enemigos. **Gesto nuevo, PROPUESTA (pendiente de respuesta del usuario, §12): la Pausa** (habilidad `pause`, **sin tecla nueva**): quedarse quieto 1 s saca la **terminal holográfica** de Isak; con ella fuera, los **nodos de sesión** se cierran «por inactividad» y las copias optimizadas, que predicen el movimiento, **pierden el rastro**. Es lo único que Eco no sabe medir (el recuerdo del mundo es el «Fragmento de pausa») y es la llave de la fase 3 del jefe final (Doc: «quedarse quieto»).
-- **Niveles:** 6-1 «Almacenamiento» (torre de 24 × 150 con scroll forzado en el Tramo 2; repaso de los Mundos 1-2; nodos; obtener la Pausa), 6-2 «Red» (300 × 14 por cables; repaso de los Mundos 3-4; la sombra del Reflejo falso en el Tramo 4) y 6-3 «Núcleo» (320 × 14; galería de fotos que se encienden con los cinco recuerdos; terminal del Protocolo; Eco: «No puedes irte. Eres demasiado optimizable.»).
+- **Mecánica central (Doc + PROPUESTA):** **remix** de todo lo aprendido, **nodos de servidor** que se desconectan con pulso o golpe al suelo (el Protocolo de Desconexión hecho mecánica) y **copias optimizadas** de los enemigos. **Sin habilidad nueva (Decisión del usuario 2026-11-03: la Pausa como gesto «quieto 1 s» queda descartada; su efecto lo activa un objeto del mapa).** PROPUESTA: el **interruptor «Modo Avión»** (`airplane_switch`, con el icono del Modo Avión del HUD del hub): un **pulso** lo enciende y abre durante **6 s** una **zona sin señal** de radio fijo (4 tiles) con cuenta atrás visible y sonora; dentro, los **nodos de sesión** se cierran «por inactividad» y las copias optimizadas, que predicen el movimiento, **pierden el rastro**. Isak se mueve libremente; enfriamiento de 8 s y reutilizable. Es lo único que Eco no alcanza (el recuerdo del mundo pasa a llamarse **«Sin cobertura»**) y es la llave de la fase 3 del jefe final (Doc: «detenerse», hecho «desconectarse»).
+- **Niveles:** 6-1 «Almacenamiento» (torre de 24 × 150 con scroll forzado en el Tramo 2; repaso de los Mundos 1-2; nodos; conocer el interruptor Modo Avión), 6-2 «Red» (300 × 14 por cables; repaso de los Mundos 3-4; la sombra del Reflejo falso en el Tramo 4) y 6-3 «Núcleo» (320 × 14; galería de fotos que se encienden con los cinco recuerdos; terminal del Protocolo; Eco: «No puedes irte. Eres demasiado optimizable.»).
 - **Jefe del Mundo 6** (Decisión del usuario: jefe propio en `6-boss`; nombre: **Decisión del usuario 2026-11-03**; diseño PROPUESTA): **«Nodo Maestro»**, un rack de servidores que se restaura a sí mismo. Daño con la regla de siempre (**Debug → pulso marca → láser**) y una llave por fase: (1) **«Réplicas»**: desconectar sus dos réplicas para dejarlo «Sin réplica» con una cuenta de 6 s; (2) **«Espejo»**: una copia exacta que lo repite todo 1 s tarde y **sin sonido**; se golpea al que actúa primero; (3) **«Desfragmentar»**: un Sismo tumba a la vez sus tres sectores y baja el núcleo al suelo 6 s. Cada fase con señal visual y sonora del momento de atacar, cuenta atrás de la ventana y pista de Eco que se repite hasta el primer acierto.
 - **Tras vencerlo** (**Decisión del usuario 2026-11-03**): cae un **mensaje sellado** (`msg_6_boss`) cuyo contenido es una **incógnita**: el jugador no lo lee nunca en Caché; **Eco lo absorbe sin leerlo** y le dice a Isak que salga al hub. Con el **rollback de fin de vuelta** (paso a Kernel) el mensaje **se pierde repartido entre los 6 mundos** y en Kernel y Raíz se busca **por fragmentos** (§5.11, diseño pendiente con las ideas del usuario).
 - **En el hub (Decisión del usuario; secuencia PROPUESTA):** al llegar, los **cinco recuerdos parpadean**; en la página 1, de la **carpeta del Mundo 3** (La Vitrina) **sale un espejo**, y del espejo sale **Isak Optimizado** en su versión Caché. El espejo se queda como **entrada a la arena final** «Cuarto de Isak» (se puede guardar antes; se reintenta desde el espejo).
-- **Jefe final en Caché (Doc §11.7 adaptado):** **Isak Optimizado** (nombre conservado). (1) **Duelo:** series perfectas del kit de Isak con un «Recalculando» de 1,5 s entre series: ahí se le desincroniza; (2) **Cables:** cuatro cables que el Debug revela, cada uno se corta con un gesto distinto; (3) **Detenerse:** con la Pausa, la copia ataca al vacío y se agota. Pistas con la **voz interior de Isak** (**Decisión del usuario 2026-11-03**). En Caché **escapa** por el espejo, entrega `boss_w6_l1` «Fragmento de pausa» y hace el **rollback de fin de vuelta** (paso a Kernel; **las vidas se conservan**, **Decisión del usuario 2026-11-03**; el mensaje sellado se fragmenta).
+- **Jefe final en Caché (Doc §11.7 adaptado):** **Isak Optimizado** (nombre conservado). (1) **Duelo:** series perfectas del kit de Isak con un «Recalculando» de 1,5 s entre series: ahí se le desincroniza; (2) **Cables:** cuatro cables que el Debug revela, cada uno se corta con un gesto distinto; (3) **Detenerse:** Isak pone en **Modo Avión** tres aparatos de su cuarto (router, portátil y, el último, su celular sobre la cama) mientras la copia ataca; dentro de cada zona sin señal la copia no lo encuentra, ataca al vacío y se agota. Pistas con la **voz interior de Isak** (**Decisión del usuario 2026-11-03**). En Caché **escapa** por el espejo, entrega `boss_w6_l1` «Sin cobertura» (antes «Fragmento de pausa») y hace el **rollback de fin de vuelta** (paso a Kernel; **las vidas se conservan**, **Decisión del usuario 2026-11-03**; el mensaje sellado se fragmenta).
 - **Paleta** (**Decisión del usuario 2026-11-03**): variante **B «Cielo de servidor»** con el **Debug base Lavanda `#b7a2ff`**; **A16 cerrada:** el color del Debug es solo estético (§9.1).
 - **Mensajes `msg_6_1` y `msg_6_3`:** de **Mamá** (**Decisión del usuario 2026-11-03**).
-- **Arte:** placeholders por script hasta tener todo jugable; Isak Optimizado **reutiliza las hojas de Isak** con un sombreador (0 créditos). AutoSprite al final, con permiso: **~58 créditos** en una pasada (de **198**) (§9.2).
-- **Tamaño:** **29 pasos** (0-28, §11), con **prueba del usuario temprana** tras el 6-1 y otra tras el jefe del mundo. ≈ **90-110 %** del Mundo 1: un gesto nuevo pequeño, poco nuevo en los niveles (casi todo es remix), pero **dos jefes**, una **secuencia nueva en el hub** y el **rollback de fin de vuelta**, que no existe todavía.
+- **Arte:** placeholders por script hasta tener todo jugable; Isak Optimizado **reutiliza las hojas de Isak** con un sombreador (0 créditos). AutoSprite al final, con permiso: **~50 créditos** en una pasada (de **198**; sin la pose `terminal` de Isak, que era de la Pausa) (§9.2).
+- **Tamaño:** **29 pasos** (0-28, §11), con **prueba del usuario temprana** tras el 6-1 y otra tras el jefe del mundo. ≈ **90-110 %** del Mundo 1: ninguna habilidad nueva (un objeto nuevo pequeño), poco nuevo en los niveles (casi todo es remix), pero **dos jefes**, una **secuencia nueva en el hub** y el **rollback de fin de vuelta**, que no existe todavía.
 
 ---
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | Tema y tono | **Doc:** servidores en un cielo digital; «más limpio, silencioso y perfecto»; el humor desaparece; filtraciones de colores anteriores; «tan ordenado que da miedo». | Carteles formales con un error absurdo por nivel (§2.2). |
 | Paleta | **Doc:** plata, blanco y gris frío con azul pálido; el Debug **cambia por zona** con los colores de los mundos recorridos. **Decisión del usuario 2026-11-03**: variante **B «Cielo de servidor»** y Debug base **Lavanda `#b7a2ff`**; **A16 cerrada** (el color del Debug es solo estético). | Detalle y reglas de la paleta (§9.1). |
-| Mecánicas | **Doc:** zonas remix; copias optimizadas (más rápidas, silenciosas, sin humor, predecibles); nodos de servidor (pulso o golpe al suelo); galería con los cinco recuerdos. | La **Pausa** y el **nodo de sesión** (§3.1-§3.2); parámetros de cada pieza; zonas remix como regiones con su Debug (§3.4). |
+| Mecánicas | **Doc:** zonas remix; copias optimizadas (más rápidas, silenciosas, sin humor, predecibles); nodos de servidor (pulso o golpe al suelo); galería con los cinco recuerdos. **Decisión del usuario 2026-11-03:** ninguna habilidad nueva para Isak; el efecto de la Pausa lo activa un objeto del mapa. | El **interruptor Modo Avión** y el **nodo de sesión** (§3.1-§3.2); parámetros de cada pieza; zonas remix como regiones con su Debug (§3.4). |
 | Niveles | **Doc:** 6-1, 6-2, 6-3 con objetivos, tramos, secretos, dificultad 5 y 10 / 11 / 12 min; sombra del Reflejo falso en el 6-2; cierre del 6-3 con la frase de Eco. | Forma, tamaños, presupuesto de camino, economía, secretos B y C (§4). |
 | Jefe del mundo | **Usuario (2026-11-03):** jefe propio en `6-boss`, distinto del final, 3 fases, remix de habilidades, legibilidad clara (señal del momento de atacar, cuenta atrás de la ventana, pistas de Eco repetidas hasta el primer acierto). | **Nodo Maestro** entero (§5); nombre: **Decisión del usuario 2026-11-03**. |
 | Tras el jefe del mundo | **Usuario:** un mensaje como los `msg_x`; Eco lo guarda y dice que salgas al hub. **Decisión del usuario 2026-11-03**: el mensaje es una **incógnita** (no se muestra su texto; Eco lo absorbe sin leerlo) y con el rollback de fin de vuelta **se pierde en fragmentos** por los 6 mundos, que se buscan en Kernel y Raíz. | Forma de entrega y qué ve Notas (§5.9); arquitectura mínima de los fragmentos (§5.11). |
@@ -48,7 +48,7 @@
 1. `mundo-6-nube.md` §11.7 dice que Isak Optimizado usa «**agitar**»: Agitar se retiró el 2026-10-28. La copia usa el kit actual (pulso, láser, dash, golpe al suelo, Comprimir y combos).
 2. `04` §12.2 y §11.7 hablan de **lentes y mochila**; `CLAUDE.md` fija que Isak **no lleva lentes**. La copia es idéntica al Isak actual (sin lentes); «más limpio» = colores algo más saturados, **no parpadea**, sin glitch al recibir daño y nunca saca la terminal holográfica (todo eso sí está en `04`).
 3. `04` §12.1 da a Eco una forma propia en el Mundo 6: descartado por el usuario (Eco igual en todos los mundos).
-4. `propuesta-recuerdos.md` hace de Isak Optimizado «el sexto jefe, el de La Nube». Con el jefe nuevo del usuario: **Isak Optimizado sigue entregando `boss_w6_l1`-`l3`** («Fragmento de pausa»); **el Nodo Maestro entrega un mensaje** (`msg_6_boss`, sellado), no una capa de jefe. Así siguen siendo 18 capas y el final real no cambia de regla (cómo cuenta un mensaje en fragmentos: pendiente, §5.11).
+4. `propuesta-recuerdos.md` hace de Isak Optimizado «el sexto jefe, el de La Nube». Con el jefe nuevo del usuario: **Isak Optimizado sigue entregando `boss_w6_l1`-`l3`** (la capa Caché, renombrada «Sin cobertura», §7.7); **el Nodo Maestro entrega un mensaje** (`msg_6_boss`, sellado), no una capa de jefe. Así siguen siendo 18 capas y el final real no cambia de regla (cómo cuenta un mensaje en fragmentos: pendiente, §5.11).
 5. `11.3` dice que la Copia de Notificación ataca «**sin avisar**»: choca con la regla fija «todo ataque se anticipa 6-12 cuadros». **PROPUESTA:** sin aviso **sonoro** y con el aviso visual mínimo (6 cuadros).
 
 ---
@@ -57,38 +57,43 @@
 
 ### 2.1 Idea
 
-La Nube es donde Eco guarda todo lo que se llevó. No hay ruido, ni carteles chillones, ni prisa: todo está perfectamente archivado. Las torres de servidores flotan sobre un cielo gris azulado y entre ellas corren cables de luz. Cada nivel **repasa** dos mundos anteriores con versiones «optimizadas» de sus enemigos: más rápidas, sin sonido, sin chistes. Por las grietas (glitches) se cuelan los colores de los mundos que Isak recorrió, y **el Debug toma el color de la zona**: lo que Isak recuperó le ayuda a ver. Lo único que La Nube no sabe manejar es **que Isak se pare**: es la Pausa, el gesto del mundo.
+La Nube es donde Eco guarda todo lo que se llevó. No hay ruido, ni carteles chillones, ni prisa: todo está perfectamente archivado. Las torres de servidores flotan sobre un cielo gris azulado y entre ellas corren cables de luz. Cada nivel **repasa** dos mundos anteriores con versiones «optimizadas» de sus enemigos: más rápidas, sin sonido, sin chistes. Por las grietas (glitches) se cuelan los colores de los mundos que Isak recorrió, y **el Debug toma el color de la zona**: lo que Isak recuperó le ayuda a ver. Lo único que La Nube no sabe manejar es **un sitio sin señal**: el interruptor **Modo Avión**, el objeto del mundo (el mismo icono que en el hub marca la zona donde Eco no entra).
 
 ### 2.2 Tono
 
-- **Superficie (sin humor, PROPUESTA de textos):** carteles de sistema, correctos y fríos: «Optimizando experiencia», «Copia sincronizada», «Usuario detectado: {apodo}. Perfil: 97 % completado», «Nada que mejorar en esta sala». Un **error absurdo por nivel** (Doc): 6-1 «Error: sentido del humor no encontrado», 6-2 «Error 404: amigos no encontrados (búsqueda omitida)», 6-3 «Error: pausa no reconocida».
+- **Superficie (sin humor, PROPUESTA de textos):** carteles de sistema, correctos y fríos: «Optimizando experiencia», «Copia sincronizada», «Usuario detectado: {apodo}. Perfil: 97 % completado», «Nada que mejorar en esta sala». Un **error absurdo por nivel** (Doc): 6-1 «Error: sentido del humor no encontrado», 6-2 «Error 404: amigos no encontrados (búsqueda omitida)», 6-3 «Error: desconexión no reconocida» (PROPUESTA; antes «pausa no reconocida»).
 - **Fondo (lo oscuro, Doc):** «todo es tan ordenado que da miedo»: torres idénticas, cables rectos, ninguna planta, ningún objeto fuera de sitio. En el 6-3, la galería de Isak: fotos colgadas que se encienden.
 - **Eco (sin humor y sin cambiar de aspecto):** educado y exacto, cada vez más seco. En el 6-1 y el 6-2 aún «ayuda» (frases de asistente); en el cierre del 6-3, **por primera vez sin tono amable** (Doc): «No puedes irte. Eres demasiado optimizable.».
-- **Isak** habla (interlocutor `isak`, existe desde el Mundo 5) solo en dos momentos: al obtener la Pausa y, en el jefe final, como **voz interior** de las pistas (§7.2; **Decisión del usuario 2026-11-03**).
+- **Isak** habla (interlocutor `isak`, existe desde el Mundo 5) solo en dos momentos: la primera vez que enciende un interruptor Modo Avión y, en el jefe final, como **voz interior** de las pistas (§7.2; **Decisión del usuario 2026-11-03**).
 - **Música (Doc):** chiptune limpio y casi sin emoción que va incorporando fragmentos de los temas anteriores en las zonas remix.
 
 ---
 
 ## 3. Mecánicas
 
-### 3.1 La Pausa (habilidad `pause`; sin tecla nueva) — PROPUESTA, pendiente de respuesta del usuario
+### 3.1 Interruptor «Modo Avión» (objeto `airplane_switch`; sustituye a la Pausa)
 
-**Pendiente de respuesta (2026-11-03):** el usuario pidió una explicación de la Pausa antes de decidir; esta sección no cambia hasta su respuesta (§12, pregunta 1).
+**Decisión del usuario 2026-11-03:** **no se añaden más habilidades a Isak** por ahora; la Pausa como gesto «quieto 1 s» (habilidad `pause`, terminal holográfica) **queda descartada**. Su efecto (cerrar nodos de sesión y que las copias pierdan el rastro) lo activa **un objeto del mapa**. Todo lo demás de esta sección es **PROPUESTA**.
+
+**Idea:** el juego ya tiene el **Modo Avión** como concepto: en el HUD del hub sustituye a la señal y marca la «zona sin señal» donde Eco no puede entrar (`05` §13.1; `scripts/ui/hud.gd`, `airplane_icon`; dibujo `AIRPLANE` de `icon_airplane()` en `tools/gen_hub_objects.py`, 16 × 16 en `texto_claro`). En La Nube, Isak encuentra **interruptores de Modo Avión** que abren por unos segundos **un trozo de hub dentro del nivel**: un sitio sin señal. Desconectarse en vez de optimizarse, que es el tema del mundo y del jefe final.
 
 | Regla | Valor propuesto | Por qué |
 |---|---|---|
-| Entrada | **No tocar nada** (ni moverse, ni saltar, ni el Debug) **1,0 s** en el suelo, de pie y sin comprimir | Es «detenerse»: no hay tecla para no hacer nada. El hub ya tiene la idea (`05` §13.5: quieto, Isak saca la terminal holográfica). |
-| Aviso | Anillo que se llena alrededor del celular de Isak durante ese segundo; al completarse, sale la **terminal holográfica** (pose `terminal`) con `sfx_w6_pause_on` | Se ve y se oye que funciona. |
-| Mientras dura | Hasta que se pulse cualquier acción (moverse, saltar, pulso, láser, dash, Debug, Comprimir); el primer movimiento la guarda sin coste | Salir es instantáneo. |
-| Coste | **Gratis** | Detenerse no puede costar. |
-| Efecto 1: **nodos de sesión** | Los nodos de sesión a ≤ 3 tiles hacen una **cuenta de inactividad de 3 s** y se **cierran** («Sesión cerrada por inactividad») para siempre en el intento | El obstáculo propio del gesto (§3.9). |
-| Efecto 2: **copias optimizadas** | Las copias que persiguen o apuntan **predicen** el movimiento de Isak: con la Pausa no hay movimiento que predecir: se paran 1 s con un «?» y vuelven a su patrulla | Doc: «son predecibles, pero no se detienen»: lo que no esperan es que Isak se detenga. |
-| Lo que **no** hace | No da invulnerabilidad, no para los nodos de servidor normales, no frena el scroll forzado ni la ola de «Visto», no para los pinchos ni los proyectiles ya lanzados | Para que no sustituya al dash ni al Ocultarte. |
-| Diferencia con el **Ocultarte** (Pulso 4 de Calc) | El Ocultarte gasta Sync y energía, se usa moviéndose despacio y lo da una mejora; la Pausa es gratis, exige estar quieto y la da el mundo | Ninguno es requisito del otro; el Ocultarte **no** cierra nodos de sesión. |
-| Dónde se obtiene | **6-1, Tramo 3**, en «Sala de mantenimiento» (§4.1): un nodo de sesión que no cae con nada. Aviso de control (`data/ability_notices.json`, entrada `pause`): «Pausa: no toques nada 1 segundo». | El doc presenta los nodos en el Tramo 3 del 6-1. |
-| Hub | Sustituye al «idle con terminal» de `05` §13.5 (misma pose), sin efecto de juego | Un solo gesto en todo el juego. |
+| Aspecto | Pedestal de 1 × 2 tiles con una pantalla y el **icono del avión** reutilizado de `icon_airplane()` (escala ×2, 32 px). Listo: icono en `texto_claro` que late suave cada 2 s. Activo: icono encendido y **anillo** de 6 segmentos alrededor. Enfriándose: icono apagado en `texto_tenue` con una barra que se llena | Misma iconografía que el HUD del hub: el jugador ya la asocia a «aquí Eco no entra». |
+| Cómo se activa | **Pulso (G)** con el interruptor en su alcance (el radio del pulso, 96 px; 112 con Pulso 2), **de frente, sin ponerse de espaldas** | El pulso es el verbo de «interactuar» desde el 1-1 (terminales, receptores, interruptores): no hay nada nuevo que aprender. Se descarta el **golpe al suelo**: ya desconecta los nodos de servidor (dos objetos distintos con el mismo verbo confunden) y exige estar encima o al lado en el suelo, que en la fase 3 del jefe obliga a subir a muebles bajo ataque. De espaldas se descarta porque inmoviliza 0,3 s más y en el jefe pesa. Gratis (sin energía). |
+| Efecto: **zona sin señal** | Círculo de **radio 4 tiles** (256 px) centrado en el interruptor, fijo (no sigue a Isak), dibujado con un contorno discontinuo `texto_claro` y el interior un 15 % más oscuro, sin las «barras de señal» del fondo | Radio fijo y visible: se lee de un vistazo dónde se está a salvo de la señal. |
+| Duración y cuenta atrás | **6 s** de tiempo del mundo (el Debug la alarga como todo). Los 6 segmentos del anillo se apagan uno por segundo; `sfx_w6_airplane_on` al abrir, `sfx_w6_airplane_tick` cada segundo (accesibilidad: con «Señales sonoras de ritmo») y `sfx_w6_airplane_off` al cerrar; el último segundo parpadea | Lección de La Curadora y El Visto: cuenta atrás visible **y** sonora. 6 s = 3 s de cierre del nodo + 3 s de margen para llegar y fallar. |
+| Isak dentro | **Se mueve libremente** (corre, salta, pulsa, dispara, usa el Debug); no exige quedarse quieto. Eco se **atenúa** como en el hub («sin cobertura») mientras Isak está dentro | Decisión del usuario: nada de quedarse quieto. La atenuación de Eco es la misma regla del hub. |
+| Efecto 1: **nodos de sesión** | Un nodo de sesión **dentro** de la zona empieza su **cuenta de inactividad de 3 s** (reloj de arena que se vacía) y se **cierra** («Sesión cerrada por inactividad») para siempre en el intento. Si Isak le da con pulso, golpe, láser o combo, la sesión **se renueva** y la cuenta vuelve a empezar (si queda zona) | El obstáculo propio del objeto (§3.9): «no tocarlo» sigue siendo la solución, pero ya no es «no moverse». |
+| Efecto 2: **copias optimizadas** | Con Isak dentro de la zona, las copias que persiguen o apuntan **pierden el rastro**: se paran 1 s con un «?» y vuelven a su patrulla; no lo vuelven a buscar hasta que sale o la zona se cierra. **Siguen dañando** por contacto y lo ya lanzado sigue su camino | Doc: «son predecibles»: predicen por la señal; sin señal, no hay nada que predecir. |
+| Enfriamiento | **8 s** desde que se cierra la zona; **reutilizable** sin límite en el intento. Al reaparecer, listo | Se puede reintentar sin castigo; no se encadena una zona permanente. |
+| Lo que **no** hace | No da invulnerabilidad, no apaga los nodos de servidor normales, no frena el scroll forzado ni la ola de «Visto», no para pinchos ni proyectiles, no afecta a enemigos no optimizados. **Colocación:** el interruptor va a **≥ 3 tiles** de cualquier nodo de sesión que deba cerrar (para que el pulso que lo enciende no renueve el nodo) y **≤ 4** (dentro del radio) | Para que no sustituya al dash ni al Ocultarte, y para que el pulso de activar no se pise con el obstáculo. |
+| Diferencia con el **Ocultarte** (Pulso 4 de Calc) | El Ocultarte gasta Sync y energía, va con Isak a cualquier sitio y lo da una mejora; el Modo Avión es gratis, es **un sitio** fijo del mapa con tiempo y enfriamiento, y lo pone el nivel | El Ocultarte **no** cierra nodos de sesión; el Modo Avión no oculta a Isak de los enemigos no optimizados. |
+| Dónde se enseña | **6-1, Tramo 3**, «Sala de mantenimiento» (§4.1). Sin aviso de control (no es una habilidad): ayuda Q `airplane_switch` y un cartel del sistema | Objeto, no habilidad: se enseña con la Q como el resto de objetos. |
+| Datos | Sección `airplane_switch` de **`data/world6_objects.json`**: `radius_tiles` 4, `active_s` 6, `cooldown_s` 8, `session_close_s` 3 (lo lee el `session_node`), `copy_lost_s` 1, `activation: "pulse"`, `help_id: "airplane_switch"`; por instancia (`level_params`, con rango): `radius_tiles` 3-5, `active_s` 5-8, `cooldown_s` 4-12, `devices` (aspecto: `pedestal`, `router`, `laptop`, `phone`, para la arena final) | Todo ajustable jugando sin tocar código. |
+| Hub | Sin cambios: el «idle con terminal» de `05` §13.5 sigue como estaba (la Pausa ya no lo sustituye) | — |
 
-**Textos (propuestos):** Eco, ante el nodo que no cae: «Ese nodo no responde a nada, {apodo}. Sigue intentándolo.». Isak, al sacar la terminal por primera vez: «A veces lo que hay que hacer es nada.».
+**Textos (propuestos):** cartel del sistema junto al primer interruptor: «Modo Avión: sin señal, sin sesiones.». Eco, ante el nodo que no cae: «Ese nodo no responde a nada, {apodo}. Sigue intentándolo.». Isak, la primera vez que se abre la zona: «Sin señal. Por fin un poco de silencio.». Eco, atenuado, al entrar Isak en una zona (sin pausa): «{apodo}… no te… oigo…». Ayuda Q `airplane_switch` (Eco, a su pesar): «Un interruptor de Modo Avión. Dale con el pulso y, durante unos segundos, aquí no llega la señal. Yo no lo usaría.».
 
 ### 3.2 Nodos de servidor (Doc) y nodo de sesión (PROPUESTA)
 
@@ -96,7 +101,7 @@ La Nube es donde Eco guarda todo lo que se llevó. No hay ruido, ni carteles chi
 |---|---|---|---|---|
 | **Nodo de servidor** (`server_node`, objeto-enemigo; Doc) | Torre de 1 × 3 que **bloquea el paso** y **emite pulsos de datos**: onda horizontal de 2 tiles a cada lado cada 3 s, −10 | **Pulso o golpe al suelo** para desconectarlo (Doc) | Vida 2 (dos pulsos o golpes, o uno de cada). Aviso: sus LED pasan de azul a blanco y una línea en el suelo 9 cuadros antes de la onda. Desconectado: se apaga para siempre en el intento, abre el paso y suelta +10 de energía. El láser rebota (chispa gris). | `alarm_bell` (onda con aviso), `loading_wall` (bloquea, rompe con golpes) |
 | **Nodo grande** (`server_node`, `size: "large"`; Doc 6-1 T4) | 2 × 5; «exige combos» | Embestida desde arriba rompe su **tapa** (como la persiana) y después pulso o golpe al núcleo | Vida 3; la tapa solo cede a una Embestida | `shutter` |
-| **Nodo de sesión** (`session_node`, objeto; nuevo) | Torre de 1 × 3 con un reloj de arena: «Sesión activa». Bloquea el paso. **Pulso, golpe, láser y combos la «renuevan»** (chispa blanca, «Sesión renovada»: es optimización de la atención) | **Solo la Pausa a ≤ 3 tiles, 3 s** | Cuenta de 3 s visible (reloj que se vacía); si Isak se mueve, la cuenta vuelve a empezar | `relay_receiver` (estado), `glitch_wall` (abre) |
+| **Nodo de sesión** (`session_node`, objeto; nuevo) | Torre de 1 × 3 con un reloj de arena: «Sesión activa». Bloquea el paso. **Pulso, golpe, láser y combos la «renuevan»** (chispa blanca, «Sesión renovada»: es optimización de la atención) | **Solo dentro de la zona sin señal de un interruptor Modo Avión, 3 s sin tocarlo** (§3.1; Decisión del usuario 2026-11-03: lo activa un objeto, no un gesto) | Cuenta de 3 s visible (reloj que se vacía) mientras está dentro de una zona; si se le da con cualquier gesto, la cuenta vuelve a empezar; si la zona se cierra antes, la cuenta se pierde | `relay_receiver` (estado), `glitch_wall` (abre) |
 
 ### 3.3 Copias optimizadas (Doc §11.3; parámetro `optimized`)
 
@@ -133,6 +138,7 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 |---|---|---|
 | `server_node` (normal y grande) | Nuevo (sencillo) | `alarm_bell`, `loading_wall`, `shutter` |
 | `session_node` | Nuevo | `relay_receiver`, `glitch_wall` |
+| `airplane_switch` (interruptor Modo Avión y su zona sin señal) | Nuevo (sencillo) | `power_switch` / `dnd_switch` (interruptor con pulso), `charger` (reutilizable con enfriamiento), `icon_airplane()` del hub |
 | Copias optimizadas | Parámetro `optimized` en 5 enemigos | Los de los Mundos 1-5 |
 | `remix_zone` | Nuevo (región) | Tinte del Debug por mundo (`debug_colors`) |
 | `gallery_photo` | Nuevo | `blink_platform` (sólida / apagada), `memory_art` |
@@ -147,12 +153,12 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 | Lo que Isak recuperó le ayuda | En cada zona remix el Debug es del color del mundo: lo aprendido allí funciona igual. |
 | Lo optimizado no espera | Las copias son más rápidas y no suenan: hay que **mirar**. |
 | Desconectar | Los nodos se apagan con lo más básico (pulso, golpe al suelo). |
-| Detenerse | La Pausa resuelve lo que ningún gesto resuelve: hacer nada. |
+| Desconectarse | Un sitio sin señal (Modo Avión) resuelve lo que ningún gesto resuelve: lo que Eco no ve, no lo puede renovar ni predecir. |
 
 - **Patrón 29. Silencio:** dos Copias de Notificación en un pasillo con pop-up translúcido: leer el patrón por la vista.
 - **Patrón 30. Antes de tiempo:** Copia de Feed bajo el borde del scroll: golpe al suelo al subir.
 - **Patrón 31. Desconexión en cadena:** tres nodos de servidor en escalera; cada uno desconectado deja de lanzar su onda al siguiente escalón.
-- **Patrón 32. Quieto entre ellos:** nodo de sesión con dos Copias de Chat patrullando: Pausa, que las copias pierdan el rastro, y la sesión se cierra.
+- **Patrón 32. Sin señal entre ellos:** nodo de sesión con dos Copias de Chat patrullando y el interruptor Modo Avión a 3-4 tiles: pulso al interruptor, las copias pierden el rastro, Isak se aparta de ellas **sin salir de la zona** y la sesión se cierra.
 - **Patrón 33. Foto a foto:** cinco fotos de la galería sobre un foso, cada una en el color de su mundo.
 - **Fórmula de ventana** (`propuesta-1-2.md` §0.1): ventana ≥ k × (recorrido + poses + 1,0 s por combo), **k = 1,4** (dificultad 5).
 
@@ -160,7 +166,7 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 
 | Verbo / pieza nueva | Obstáculo propio | Sin él… (negativo) | Lo que **no** sustituye |
 |---|---|---|---|
-| Pausa | Nodo de sesión | Pulso, golpe, láser y combos lo renuevan | No es invulnerable, no frena el scroll ni la ola, no es el Ocultarte |
+| Interruptor Modo Avión (objeto; sustituye a la Pausa) | Nodo de sesión | Pulso, golpe, láser y combos lo renuevan; fuera de una zona no cae con nada | No es invulnerable, no frena el scroll ni la ola, no es el Ocultarte (es un sitio, no va con Isak) |
 | Nodo de servidor | — (es obstáculo) | El láser rebota | No pide Debug: lo básico desconecta |
 | Copias optimizadas | — (amenaza) | — | No cambian cómo se vence a cada enemigo (lo del doc) |
 
@@ -180,15 +186,15 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 
 **Doc:** repasar los Mundos 1 y 2 con enemigos más duros y presentar los nodos; dificultad 5; tramos 1-4; secreto: torre con una foto de la galería, con el Debug en el color del Mundo 1; un punto de sincronización a mitad.
 
-- **Mapa: torre de 24 × 150** (cámara de torre del 1-2; el Tramo 2 con **scroll forzado** del Mundo 2 como sección `autoscroll` con paradas al principio y al final: **PROPUESTA técnica**, cámara por secciones, ver riesgo §13.2). `target_duration_s` **600**. Dificultad `5`. `abilities_available`: todo el kit (sin `pause`, que se obtiene aquí).
+- **Mapa: torre de 24 × 150** (cámara de torre del 1-2; el Tramo 2 con **scroll forzado** del Mundo 2 como sección `autoscroll` con paradas al principio y al final: **PROPUESTA técnica**, cámara por secciones, ver riesgo §13.2). `target_duration_s` **600**. Dificultad `5`. `abilities_available`: todo el kit (el Mundo 6 no añade habilidad: **Decisión del usuario 2026-11-03**).
 
 | Tramo | Filas (de abajo arriba) | Contenido | Presupuesto |
 |---|---|---|---|
 | Inicio «Ingesta» | 140-149 | Vórtice. Cartel «Bienvenido a La Nube. Todo está guardado.». Eco (propuesto): «Aquí no hay ruido, {apodo}. Aquí todo está en su sitio.». 1 punto. | 25 t · 10 s |
 | Tramo 1 «Torres» (remix M1) | 110-139 | Torres de servidores en zigzag, **Copias de Notificación** y **pop-ups translúcidos** (Doc). Patrón 29. Zona remix `world: 1` (Debug cian). 2 puntos. `cargador_1`. | 160 t · 50 s |
 | Tramo 2 «Subida» (remix M2) | 70-109 | **Scroll forzado vertical** entre torres con **Copias de Feed** que se activan antes de tiempo (Doc). Patrón 30. Tarjetas frágiles. Zona remix `world: 2` (Debug ámbar). 2 puntos. | 120 t · 60 s de scroll |
-| Pausa | 66-69 | **`sync_1`** (Doc). Foto pequeña de guía. | — |
-| Tramo 3 «Sala de mantenimiento» | 40-65 | **Primeros nodos de servidor** (Doc), patrón 31. Al fondo, el **nodo de sesión** que no cae con nada: **obtener la Pausa** (§3.1, escena corta, aviso de control). Tras él, dos nodos de sesión más para practicar, uno con una Copia de Notificación que pierde el rastro. 2 puntos. `cargador_2`. | 140 t · 45 s + Pausa 12 s |
+| Descanso | 66-69 | **`sync_1`** (Doc). Foto pequeña de guía. | — |
+| Tramo 3 «Sala de mantenimiento» | 40-65 | **Primeros nodos de servidor** (Doc), patrón 31. Después, el **interruptor Modo Avión** en tres pasos (enseñar → practicar → combinar; PROPUESTA): **(1) enseñar:** un **nodo de sesión** que no cae con nada (la chispa blanca de «Sesión renovada» lo dice) y, a 3 tiles, el primer interruptor con su cartel, sin amenazas: pulso al interruptor, zona, «Sesión cerrada» y la línea de Isak (§3.1). **(2) practicar:** un nodo de sesión **en alto**, con el interruptor abajo a 4 tiles: hay que encenderlo y subir **dentro** de la zona antes de que se cierre (Isak se mueve libremente; si sale de la zona o toca el nodo, falla y espera el enfriamiento). **(3) combinar:** un nodo de sesión con una **Copia de Notificación** patrullando delante: con la zona abierta pierde el rastro y se aparta; un pulso al nodo por reflejo lo renueva (la lección del tramo). 2 puntos. `cargador_2`. | 140 t · 45 s + zonas 12 s |
 | Tramo 4 «Archivo» | 8-39 | **Mezcla** de todo lo anterior y el **nodo grande** final que exige combos (Doc): Embestida a su tapa desde una torre alta, después golpe al suelo. **Secreto C**. 1 punto. | 150 t · 45 s + combos 8 s |
 | Cierre | 0-7 | Terminal (`exit_terminal`, `skin: "server"`): «Almacenamiento: 100 %». | 15 t · 5 s |
 | **Total** | | | **≈ 610 t ≈ 180 s + 95 s de esperas ≈ 275-285 s (46-48 %)** |
@@ -196,21 +202,21 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 **Secretos y economía (PROPUESTA):**
 - **Secreto A «Foto en la torre» (Doc):** en el Tramo 1, dentro de la zona remix del Mundo 1: una `glitch_wall` `visible_only_with_debug` (se ve con el Debug, que allí es cian) en una torre; detrás, 2 puntos y el **`memory_pickup` `msg_6_1`**.
 - **Secreto B «Caché antiguo»:** en el Tramo 2, una parada del scroll con una tarjeta frágil que solo se alcanza con salto + dash aéreo: **power bank**.
-- **Secreto C «Vida extra»:** en el Tramo 4, un **nodo de sesión** en un nicho lateral: con la Pausa se abre y deja **`vida_extra_6_1`** (N = 3: la anterior fue la del 5-1).
+- **Secreto C «Vida extra»:** en el Tramo 4, un **nodo de sesión** en un nicho lateral con su interruptor Modo Avión escondido detrás de una torre (se ve al pasar con cuidado): con la zona abierta se cierra y deja **`vida_extra_6_1`** (N = 3: la anterior fue la del 5-1).
 - **9 puntos** (7 de ruta + 2 del secreto A). **Cargadores:** 2. **Power bank:** 1. **Puntos de sincronización:** 1. **Energía:** obligatoria ~30 (combos del nodo grande); típica 60-90.
 
 ### 4.2 Nivel 6-2 «Red»
 
 **Doc:** repasar los Mundos 3 y 4 y preparar el encuentro con la copia; dificultad 5; Tramo 1 cables como plataformas con marcos pequeños y espejos (Comprimir y rebote del pulso); Tramo 2 Copias de Vitrina con plataformas de likes y filtros que esconden nodos; Tramo 3 ola de «Visto» y Copias de Chat; Tramo 4 Reflejo falso que sigue a Isak todo el tramo; secreto: conversación de un amigo en un nodo, con el Debug.
 
-- **Mapa: 300 × 14 en bandas** (cables a tres alturas, filas 12, 9 y 6, tramos que alternan subir y bajar, como el 4-2 y los del Mundo 5). `target_duration_s` **660**. Dificultad `5`. `abilities_available`: todo, con `pause`.
+- **Mapa: 300 × 14 en bandas** (cables a tres alturas, filas 12, 9 y 6, tramos que alternan subir y bajar, como el 4-2 y los del Mundo 5). `target_duration_s` **660**. Dificultad `5`. `abilities_available`: todo el kit (sin habilidad nueva).
 
 | Tramo | Columnas | Contenido | Pasadas | Presupuesto |
 |---|---|---|---|---|
 | Inicio «Enrutador» | 0-14 | Vórtice. Cartel «Red estable. Conexiones innecesarias: 0.». 1 punto. | 1 | 15 t · 5 s |
 | Tramo 1 «Cables» (remix M3) | 15-84 | **Cables como plataformas**, marcos pequeños y espejos (Doc): Comprimir y pulso reflejado. Zona remix `world: 3` (Debug verde ácido). 2 puntos. | 3 | 200 t · 60 s |
 | Tramo 2 «Filtros» (remix M3) | 85-144 | **Copias de Vitrina**, plataformas de likes y **filtros que esconden nodos** (Doc: el Debug enseña el nodo de debajo y se desconecta). `sync_1` al final. 2 puntos. `cargador_1`. | 3 | 180 t · 55 s + likes 10 s |
-| Tramo 3 «Visto» (remix M4) | 145-219 | **Ola de «Visto»** a la espalda y **Copias de Chat** que aparecen delante (Doc); un nodo de sesión que hay que cerrar **antes** de que llegue la ola (patrón 32 con prisa: la Pausa es de 3 s y la ola da 6). Zona remix `world: 4` (Debug coral). 2 puntos. | 1 (recto, como el 4-3) | 75 t · 25 s + espera 6 s |
+| Tramo 3 «Visto» (remix M4) | 145-219 | **Ola de «Visto»** a la espalda y **Copias de Chat** que aparecen delante (Doc); un nodo de sesión que hay que cerrar **antes** de que llegue la ola (patrón 32 con prisa: el interruptor está **delante** del nodo, en el sentido de la marcha; la zona dura 6 s, el cierre pide 3 y la ola da 6: encenderlo sin detenerse y no tocar el nodo; si se falla, el enfriamiento de 8 s no cabe antes de la ola y toca esquivarla en el nicho de una vía). Zona remix `world: 4` (Debug coral). 2 puntos. | 1 (recto, como el 4-3) | 75 t · 25 s + espera 6 s |
 | Tramo 4 «Sombra» | 220-289 | **Sombra del Reflejo falso** (Doc) que repite a Isak con 0,6 s de retraso durante todo el tramo: pisa las placas igual que Isak y cierra puertas de marco; hay que engañarla (pasar y volver, como en el 3-3). Al final, la sombra **no parpadea** y sonríe: primera pista visual de Isak Optimizado. **Secreto A**. 1 punto. `cargador_2`. | 3 | 200 t · 60 s + engaños 15 s |
 | Cierre | 290-299 | Terminal «Desconectar de la red». | 1 | 10 t · 5 s |
 | **Total** | | | | **≈ 680 t ≈ 210 s + 90 s ≈ 300-320 s (46-48 %)** |
@@ -231,14 +237,14 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 |---|---|---|---|---|
 | Inicio «Galería» | 0-19 | Vórtice. Las **cinco fotos** de la entrada se encienden una a una al pasar (decorado + `gallery_photo` en el suelo). 1 punto. | 1 | 20 t · 10 s |
 | Tramo 1 «Ofertas finales» (remix M5) | 20-99 | **Copias de Tienda** con tentación fuerte y **cuentas regresivas** (Doc); fotos como plataformas (patrón 33). Zona remix `world: 5` (Debug blanco). 2 puntos. `cargador_1`. | 3 | 240 t · 70 s + tirones 10 s |
-| Tramo 2 «Dominio» | 100-179 | **Combos obligatorios** (Doc): nodo grande con tapa (Embestida), ranura entre dos nodos (Filo), tres sectores a la vez (Sismo); y un nodo de sesión entre dos Ofertas (Pausa **contra el tirón**: el validador comprueba que quieto no te arrastra a un peligro). `sync_1`. 2 puntos. | 3 | 230 t · 65 s + combos 15 s |
+| Tramo 2 «Dominio» | 100-179 | **Combos obligatorios** (Doc): nodo grande con tapa (Embestida), ranura entre dos nodos (Filo), tres sectores a la vez (Sismo); y un nodo de sesión entre dos Ofertas con su interruptor Modo Avión (**contra el tirón**: las Ofertas no son copias y siguen tirando dentro de la zona; hay que **mantenerse dentro** 3 s resistiendo, o apagar una Oferta con el pulso sin tocar el nodo; el validador comprueba que hay una celda de la zona donde el tirón no arrastra a un peligro). `sync_1`. 2 puntos. | 3 | 230 t · 65 s + combos 15 s |
 | Tramo 3 «Todos» | 180-299 | **Todos los enemigos a la vez** (Doc), en **cinco zonas remix seguidas** (1 → 5): el Debug cambia de color en cada una. `cargador_2`. **Secreto A**. 2 puntos. | 2 | 230 t · 70 s + 15 s |
 | Cierre «Protocolo» | 300-319 | **Terminal del Protocolo** (§3.6): las cinco fotos a sus ranuras, «Protocolo de Desconexión: listo». Eco, sin tono amable (Doc): **«No puedes irte. Eres demasiado optimizable.»** (importante). Fundido y vuelta al hub; la fila del jefe se desbloquea. | 1 | 20 t · 15 s |
 | **Total** | | | | **≈ 740 t ≈ 220 s + 125 s ≈ 335-345 s (47-48 %)** |
 
 **Secretos y economía (PROPUESTA):**
 - **Secreto A «Antes del celular» (Doc):** en el Tramo 3, una foto que solo se ve con el Debug (`visible_only_with_debug`): la de Isak antes de entrar al celular (la foto completa del fondo del hub); **4 puntos** («la mayor cantidad», Doc) y **`msg_6_3`**.
-- **Secreto B «Copia sin optimizar»:** en el Tramo 2, un nodo de sesión que deja una repisa con el **power bank**.
+- **Secreto B «Copia sin optimizar»:** en el Tramo 2, un nodo de sesión cuyo interruptor Modo Avión está en una repisa que solo se alcanza con Filo; cerrado, deja una repisa con el **power bank**.
 - **Secreto C:** sin secreto C (el doc da un secreto; con A y B basta y el 6-3 ya es largo).
 - **11 puntos** (7 + 4). **Cargadores:** 2. **Power bank:** 1. **Sync:** 1. Sin vida extra.
 
@@ -246,11 +252,11 @@ Todo en **tiempo del mundo**, con `help_id`, `level_params` con rangos, aviso de
 
 | Nivel | Mapa | Dificultad | Camino | Objetivo | Enseña | Prepara para |
 |---|---|---|---|---|---|---|
-| 6-1 | 24 × 150 (torre) | 5 | ~280 s | 600 s | Nodos, copias de M1-M2, **Pausa** | Fase 1 del jefe del mundo (nodos) |
-| 6-2 | 300 × 14 | 5 | ~310 s | 660 s | Copias de M3-M4, sombra del Reflejo | Fase 2 del jefe del mundo (copia con retraso) y la copia final |
-| 6-3 | 320 × 14 | 5 | ~340 s | 720 s | Combos obligatorios, todo a la vez, galería | Fase 3 del jefe del mundo (Sismo) |
+| 6-1 | 24 × 150 (torre) | 5 | ~280 s | 600 s | Nodos, copias de M1-M2, **interruptor Modo Avión** | Fase 1 del jefe del mundo (nodos) |
+| 6-2 | 300 × 14 | 5 | ~310 s | 660 s | Copias de M3-M4, sombra del Reflejo, Modo Avión con prisa (ola) | Fase 2 del jefe del mundo (copia con retraso) y la copia final |
+| 6-3 | 320 × 14 | 5 | ~340 s | 720 s | Combos obligatorios, todo a la vez, galería, Modo Avión contra el tirón | Fase 3 del jefe del mundo (Sismo) y fase 3 del jefe final (Modo Avión bajo ataque) |
 | Jefe del mundo | 20 × 11 | 5 | ~120-170 s (bot) | 240 s | Réplicas, espejo, desfragmentar | — |
-| Jefe final (Caché) | 20 × 11 | 5 | ~150-210 s (bot) | 300 s | Duelo, cables, detenerse | — |
+| Jefe final (Caché) | 20 × 11 | 5 | ~150-210 s (bot) | 300 s | Duelo, cables, detenerse (tres aparatos en Modo Avión) | — |
 
 ### 4.5 Mensajes `msg_6_x` (borradores; PROPUESTA)
 
@@ -371,7 +377,7 @@ Supuestos de los jefes anteriores (torpe: 3 s de Debug por ventana, un láser fa
 |---|---|---|---|
 | Fase 1 | 2 réplicas, reconexión 10 s | 3 réplicas (una en el techo, se baja con golpe al suelo desde la repisa) | Las réplicas se **mueven** por las repisas |
 | Fase 2 | Una copia, retraso 1 s | Dos copias (retrasos 0,7 y 1,4 s) | La copia ya **suena** (solo el orden y el Debug las distinguen) |
-| Fase 3 | Tres sectores, Sismo | Los sectores se encienden de dos en dos y el tercero lo enciende un nodo de sesión (Pausa) | Compás de 1,2 s |
+| Fase 3 | Tres sectores, Sismo | Los sectores se encienden de dos en dos y el tercero lo enciende un nodo de sesión (cerrado con un interruptor Modo Avión de la repisa) | Compás de 1,2 s |
 | Legibilidad | Las cuatro reglas de §5.2 en todos los accesos (la pista de Eco se acorta en Raíz, no desaparece) | | |
 
 ### 5.9 Recompensa: el mensaje sellado y salida al hub (Decisión del usuario 2026-11-03; detalle PROPUESTA)
@@ -410,7 +416,7 @@ Supuestos de los jefes anteriores (torpe: 3 s de Debug por ventana, un láser fa
 2. **Rollback de fin de vuelta:** la regla vigente (§7.7; `propuesta-asistentes-y-vidas.md` §5.3) **conserva los recuerdos obtenidos**; perder `msg_6_boss` es **una excepción** a esa regla.
 3. **Reaparición de mensajes:** la regla «un mensaje no obtenido en Caché reaparece en su secreto en Kernel y, si no, en Raíz» no vale tal cual: `msg_6_boss` no reaparece en la arena, se sustituye por fragmentos. Propuesta mínima: un fragmento no encontrado en Kernel reaparece en Raíz (misma regla aplicada a fragmentos).
 4. **Remitente:** la decisión anterior («mensaje del Abuelito») queda **en suspenso** mientras el contenido sea una incógnita.
-5. **Nombres:** la capa Caché de Isak Optimizado se llama «**Fragmento** de pausa» (`boss_w6_l1`); convivirá con los «fragmentos» del mensaje. Riesgo de confusión en Notas: decidir si se renombra alguno.
+5. **Nombres (resuelto, PROPUESTA):** la capa Caché de Isak Optimizado (`boss_w6_l1`) pasa de «Fragmento de pausa» a **«Sin cobertura»** (§7.7): ya no se confunde con los «fragmentos» del mensaje ni nombra una Pausa que ya no existe. «Fragmento» queda reservado a los trozos de `msg_6_boss`.
 6. **Kernel y Raíz del jefe del mundo** (§5.8): si el Nodo Maestro vuelve a soltar algo al vencerlo en esas vueltas, queda dentro de este diseño pendiente.
 
 ---
@@ -473,8 +479,8 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 
 ### 7.2 Legibilidad (las reglas de §5.2 adaptadas)
 
-- **Señal del momento de actuar:** la copia **se para en seco** y en su celular sale **«RECALCULANDO»** (fase 1) / el conector del cable **brilla** con el Debug (fase 2) / el **anillo de la Pausa** de Isak se llena (fase 3), con su sonido propio (`sfx_final_recalc`, `sfx_final_cable_ready`, `sfx_w6_pause_on`).
-- **Cuenta atrás** en las ventanas (fase 1: 1,5 s, con tres segmentos sobre la cabeza de la copia).
+- **Señal del momento de actuar:** la copia **se para en seco** y en su celular sale **«RECALCULANDO»** (fase 1) / el conector del cable **brilla** con el Debug (fase 2) / el **siguiente aparato** con el icono de Modo Avión **parpadea** y, encendido, abre su zona sin señal (fase 3), con su sonido propio (`sfx_final_recalc`, `sfx_final_cable_ready`, `sfx_w6_airplane_ready` y `sfx_w6_airplane_on`).
+- **Cuenta atrás** en las ventanas (fase 1: 1,5 s, con tres segmentos sobre la cabeza de la copia; fase 3: los 6 segmentos del anillo de la zona, uno por segundo, con `sfx_w6_airplane_tick`).
 - **Pistas repetidas hasta el primer acierto de cada fase:** aquí **Eco no ayuda** (está del lado de la copia: es el giro). **Decisión del usuario 2026-11-03: las pistas las da la voz interior de Isak** (interlocutor `isak`, cuadro sin pausa), con la misma regla de repetición de §5.2. Eco, en cambio, **habla para distraer** (líneas sin pausa, que el jugador aprende a ignorar).
 
 ### 7.3 Arena «Cuarto de Isak» (20 × 11; Doc: réplica exacta, ordenada y vacía, con la única luz del celular)
@@ -483,6 +489,7 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 - **Luz:** todo en penumbra salvo un **cono del celular** (el de Isak, que lo sigue) y la luz de la copia (fría); el Modo oscuro del Mundo 4 **no** se usa (todo lo jugable se ve; sin acechadores).
 - **Espejo** (el del hub, dentro del cuarto) en la pared derecha (columna 19, filas 6-8): por él escapa la copia al final.
 - **Cargadores:** 3 (bajo la cama, junto al escritorio y junto al armario). Debug: ×0,25 / ×0,7. Vórtice de llegada en (4, 9).
+- **Aparatos con Modo Avión** (fase 3, §7.6; PROPUESTA; `airplane_switch` con `devices`): **router** en la estantería (7, 4), **portátil** en el escritorio (13, 6) y **celular** sobre la cama (3, 7): el de la réplica del cuarto, tal como Isak lo dejó antes de entrar; su pantalla es la luz del cuarto (Doc) y el cono que sigue a Isak es el de su propio celular. Con radio 4 las tres zonas cubren suelo y mueble; ninguna toca el espejo.
 
 ```
       0         1
@@ -526,19 +533,27 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 - **Pista (voz de Isak):** «Con el Debug se ven los cables. Cada uno está en un sitio del cuarto: córtalos todos.».
 - **4 cortes** (la barra baja un paso por corte).
 
-### 7.6 Fase 3 «Detenerse» (Doc: la copia nunca se detiene; si Isak se queda quieto y deja que salga su terminal holográfica, la copia ataca al vacío y se agota)
+### 7.6 Fase 3 «Detenerse» (Doc: la copia nunca se detiene y, si Isak se detiene, ataca al vacío y se agota. **Decisión del usuario 2026-11-03:** sin la Pausa; la llave es el objeto Modo Avión. Detalle PROPUESTA)
 
-- **La Pausa** (§3.1) es la llave: quieto 1 s, sale la terminal. **Mientras dure**, la copia **predice** a Isak y **ataca donde Isak iría** (siempre a 2-3 tiles de él, nunca encima): ataques al vacío.
-- **Garantía de diseño (validador):** con la Pausa desde **cualquier celda del suelo** de la arena, ningún ataque de la fase 3 alcanza a Isak; moverse sí puede recibir golpes.
-- **Cada serie al vacío** llena **un tercio** de la barra «Agotamiento» (sustituye a la de sincronización en esta fase). **3 series al vacío** en Caché. Si Isak se mueve, la copia vuelve a apuntarle, pero **el agotamiento no baja** (Caché perdona).
-- **Señal:** al empezar cada serie al vacío, la copia **duda 0,3 s** (un glitch) y un sonido de «error» (`sfx_final_miss`) al fallar; Isak, con la terminal fuera, ve la barra subir.
-- **Pista (voz de Isak):** «No hace falta hacer nada. Quédate quieto.» (repetida hasta la primera serie al vacío).
-- **Eco (distrae, sin pausa, propuestos):** «Muévete.», «¿Qué haces?», «Así no se gana.».
+**Idea:** la copia está hecha de señal (es Eco con la cara de Isak): **lo que no tiene señal, no lo ve**. Isak gana **desconectando su propio cuarto**, aparato por aparato, mientras la copia ataca; el último es **su celular**, la única luz del cuarto (Doc). Ganar desconectándose, no peleando mejor.
+
+- **Tres aparatos** (`airplane_switch` con `devices`; se encienden **en orden fijo**, uno cada vez; en las fases 1-2 están apagados e inertes, sin icono):
+  1. **Router** sobre la **estantería** (columnas 7-8, fila 5): se le da el pulso desde la cama o subiendo a la estantería.
+  2. **Portátil** sobre el **escritorio** (columnas 12-15, fila 7): pulso desde el suelo o desde el escritorio.
+  3. **Celular de Isak** sobre la **cama** (columnas 2-5, fila 8): pulso desde el suelo; al apagarse, el cuarto queda a oscuras salvo la luz fría de la copia.
+- **Señal del momento de actuar:** el aparato que toca **parpadea** con el icono del avión, `sfx_w6_airplane_ready`, y una flecha corta sobre él la primera vez; los demás, apagados.
+- **Activar:** pulso (G) en su alcance, como en los niveles; abre una **zona sin señal** de **radio 4 tiles** durante **6 s** con la **cuenta atrás** del anillo (6 segmentos, un tic por segundo). Isak **se mueve libremente** dentro.
+- **Dentro de la zona la copia pierde a Isak:** su predicción sigue la última dirección que llevaba Isak al entrar y **lanza su siguiente serie (A o B; nunca el Sismo en esta fase) a un punto fuera de la zona**, ≥ 1 tile más allá del borde: un **ataque al vacío**. Además, **ningún ataque de la copia entra en la zona** (sus ondas, láseres y dash se deshacen en el borde con un glitch: «la señal no entra»). Es la diferencia con los niveles, donde las zonas no frenan ataques: la copia, a diferencia de los enemigos, **es** señal.
+- **Cada serie al vacío** (la copia **duda 0,3 s** con un glitch, ataca, `sfx_final_miss` al fallar) llena **un tercio** de la barra «Agotamiento» (sustituye a la de sincronización en esta fase) y **desconecta para siempre** ese aparato (su LED se apaga); entonces parpadea el siguiente. **3 series al vacío** en Caché, una por aparato.
+- **Si Isak sale de la zona** antes de la serie, la copia lo vuelve a ver y le ataca de verdad; la zona se cierra, el aparato espera **4 s** de enfriamiento (más corto que en los niveles) y se reintenta. **El agotamiento no baja** (Caché perdona). Fuera de las zonas, la copia sigue sus series normales (con los avisos de 6-12 cuadros).
+- **Garantía de diseño (validador):** cada zona contiene **una celda de suelo o mueble alcanzable desde donde se da el pulso** antes de la primera serie, y **desde cualquier celda dentro de la zona** ningún ataque de la fase 3 alcanza a Isak; la serie al vacío cae siempre dentro de los 6 s.
+- **Pista (voz de Isak, propuesta):** «Apaga la señal. Dentro no me encuentra.» (al empezar la fase y repetida cada 15 s o tras cada ataque recibido, hasta la primera serie al vacío). Tras el celular: «Ya está. Sin cobertura.».
+- **Eco (distrae, sin pausa, propuestos):** «No toques eso, {apodo}.», «Sin mí no eres nadie.», «Vuelve a conectarte.»; dentro de cada zona, Eco se atenúa y su texto sale entrecortado («…{apodo}… ¿dónde…?»).
 
 ### 7.7 Final de Caché: el escape y el rollback
 
-1. Tras la tercera serie al vacío: la copia **cae de rodillas, pixelándose** (Doc). **Sin momento de decisión** (solo en Raíz).
-2. **`BossReward.grant(6, 1)`**: panel «Recuerdo recuperado», **«Fragmento de pausa»**, capa Caché (`boss_w6_l1`, ya en datos: el escalón, dos tazas de chocolate; Eco: «Pausa detectada»), sin guardar. Antes del rollback (decisión del 2026-10-18).
+1. Tras la tercera serie al vacío (el celular en Modo Avión, el cuarto a oscuras): la copia **cae de rodillas, pixelándose** (Doc). **Sin momento de decisión** (solo en Raíz).
+2. **`BossReward.grant(6, 1)`**: panel «Recuerdo recuperado», **«Sin cobertura»** (PROPUESTA de nombre; antes «Fragmento de pausa», que se confundía con los fragmentos de `msg_6_boss` y nombraba la Pausa descartada; alternativa: «Modo avión», que se confundiría con el objeto), capa Caché (`boss_w6_l1`, ya en datos: el escalón, dos tazas de chocolate, sin teléfono; la línea de Eco pasa de «Pausa detectada» a «Señal perdida»), sin guardar. El cambio de `name` y de la línea de Eco en `data/memories.json` (y la mención en `propuesta-recuerdos.md` §11) se hace en el paso 25 (§11). Antes del rollback (decisión del 2026-10-18).
 3. **El mensaje sellado no se abre:** `msg_6_boss` sigue «sin abrir» en Notas (**Decisión del usuario 2026-11-03**: su contenido es una incógnita).
 4. **El escape (PROPUESTA de texto):** la copia se levanta, perfecta otra vez, y retrocede hasta el **espejo** del cuarto: «Todavía no. Te restauro.». Entra al espejo, que se rompe. Eco (importante): «Restaurando copia de seguridad…».
 5. **Rollback de fin de vuelta** (`GameState.apply_rollback(ROLLBACK_FINAL_BOSS)`, rama nueva de la regla única, paso 16 de `propuesta-asistentes-y-vidas.md`): estado al vencer (no la copia de disco), **`lap` + 1 (Kernel)**, puntos y objetos de mapa vuelven, secretos y recuerdos obtenidos se **conservan** (**excepto `msg_6_boss`**, que **se pierde** y queda repartido en fragmentos por los 6 mundos, **Decisión del usuario 2026-11-03**, §5.11), habilidades, power banks, puntos y mejoras **a la Papelera**. Isak llega al hub por el vórtice («Acceso: Kernel»), con la Papelera llena y una línea de Eco (texto en `data/game_over.json`, rama `final_boss`). Todo queda **sin guardar**: el jugador recupera la Papelera y guarda en Notas.
@@ -559,7 +574,7 @@ Una copia perfecta de Isak que Eco creó con meses de aprendizaje: **no duda, no
 **Arquitectura propuesta para que quepan variantes por vuelta sin tocar Caché:**
 
 - **`data/bosses/isak_optimized.json`** con `laps.<n>`: `phases` (lista ordenada de ids de fase), parámetros por fase, `ending` (`"escape_rollback"` en Caché; `"trick_rollback"` y `"decision"` reservados) y `arena` (puede cambiar por vuelta).
-- **Fases como módulos:** `IsakOptimized` (un `BossBase`) instancia cada fase desde un registro (`FinalPhaseDuel`, `FinalPhaseCables`, `FinalPhaseStillness`, …; cada una en su script con `enter()`, `update()`, `is_done()`); una fase nueva de Kernel o Raíz es **un script y una entrada en los datos**.
+- **Fases como módulos:** `IsakOptimized` (un `BossBase`) instancia cada fase desde un registro (`FinalPhaseDuel`, `FinalPhaseCables`, `FinalPhaseAirplane`, …; cada una en su script con `enter()`, `update()`, `is_done()`); una fase nueva de Kernel o Raíz es **un script y una entrada en los datos**.
 - **Entrada y revelación por vuelta:** `data/hub.json` sección `final_boss` con `entry.by_lap` (`1: {"kind": "mirror", "from_world": 3}`) y `reveal.by_lap` (la secuencia de §6, en datos: pasos, líneas, páginas).
 - **Final por vuelta:** `ending` resuelve a `BossEnding*` (`EscapeRollback` hecho en Caché; los otros, vacíos con su prueba pendiente).
 - **Pruebas:** `tests/test_final_boss_laps.gd` comprueba que Kernel y Raíz **sin definir** caen en un error claro («Vuelta sin diseñar») y no en la versión de Caché.
@@ -608,16 +623,16 @@ Precios: personaje 3, pose 3, animación turbo 5, `upload_character` y `regenera
 | Pieza | Vía | Créditos (una pasada) | Con un reintento |
 |---|---|---|---|
 | **Nodo Maestro** (rack): base (+ recorte y `upload_character` si sale con cara), poses `Restoring`, `Duplicating`, `Defrag`; animaciones `idle`, `window_open`, `swap`, `rise`, `descend`, `defeat` | AutoSprite | 3 + 9 + 30 = **42** | 84 |
-| **Pose `terminal` de Isak** (la Pausa; también la usa el hub) | Sobre el personaje «Isak» | 3 + 5 = **8** | 16 |
+| ~~Pose `terminal` de Isak~~ | **Retirada** (era de la Pausa, descartada: **Decisión del usuario 2026-11-03**) | 0 | 0 |
 | **Isak Optimizado de rodillas, pixelándose** (pose + animación) | Sobre «Isak» | 3 + 5 = **8** | 16 |
-| **Total recomendado** | | **58** (saldo después: **140**) | **116** (82) |
+| **Total recomendado** | | **50** (saldo después: **148**) | **100** (98) |
 | *Opcional:* animación `escape_walk_back` de la copia | Sobre «Isak» | 5 | 10 |
 | Isak Optimizado (resto) | **Hojas de Isak + sombreador** | 0 | 0 |
-| Tileset, fondo, torres, cables, nodos, nodo de sesión, fotos de la galería, terminal del Protocolo, copias optimizadas (recolor), espejo del hub, cuarto de Isak y sus muebles, conectores, barras «copia» y «sincronización», miniaturas, `world_icon_m6`, fichas del álbum | **Script** (`tools/gen_world6_*.py`, `tools/gen_boss_master_node.py`, `tools/gen_final_room.py`) | 0 | 0 |
+| Tileset, fondo, torres, cables, nodos, nodo de sesión, **interruptor Modo Avión y su zona** (con el icono `AIRPLANE` de `tools/gen_hub_objects.py`), router, portátil y celular del cuarto, fotos de la galería, terminal del Protocolo, copias optimizadas (recolor), espejo del hub, cuarto de Isak y sus muebles, conectores, barras «copia» y «sincronización», miniaturas, `world_icon_m6`, fichas del álbum | **Script** (`tools/gen_world6_*.py`, `tools/gen_boss_master_node.py`, `tools/gen_final_room.py`) | 0 | 0 |
 
 ### 9.3 Sonido
 
-IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; los definitivos, el amigo del usuario): `amb_w6_cloud`, `mus_w6_level` (con capas `mus_w6_layer_w1`-`w5` en las zonas remix), `mus_boss6`, `mus_final_boss`, `sfx_w6_node_pulse`, `sfx_w6_node_off`, `sfx_w6_session_tick`, `sfx_w6_session_closed`, `sfx_w6_pause_on`, `sfx_w6_pause_off`, `sfx_w6_protocol_slot`, `sfx_boss6_window_open`, `sfx_boss6_window_tick` (accesibilidad), `sfx_boss6_window_close`, `sfx_boss6_swap`, `sfx_boss6_copy_hit`, `sfx_boss6_sector_ready`, `sfx_hub_memory_blink_1`-`5`, `sfx_hub_mirror_rise`, `sfx_hub_mirror_enter`, `sfx_final_recalc` (accesibilidad), `sfx_final_cable_ready`, `sfx_final_cable_cut`, `sfx_final_miss`, `sfx_final_escape`, `sfx_mirror_break`. Reutilizados: `sfx_weak_point_*`, `sfx_boss_phase_change`, `sfx_boss_defeat`, `sfx_memory_pickup`, `mus_memory`.
+IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; los definitivos, el amigo del usuario): `amb_w6_cloud`, `mus_w6_level` (con capas `mus_w6_layer_w1`-`w5` en las zonas remix), `mus_boss6`, `mus_final_boss`, `sfx_w6_node_pulse`, `sfx_w6_node_off`, `sfx_w6_session_tick`, `sfx_w6_session_closed`, `sfx_w6_airplane_on`, `sfx_w6_airplane_tick` (accesibilidad), `sfx_w6_airplane_off`, `sfx_w6_airplane_ready` (sustituyen a `sfx_w6_pause_on` / `_off`), `sfx_w6_protocol_slot`, `sfx_boss6_window_open`, `sfx_boss6_window_tick` (accesibilidad), `sfx_boss6_window_close`, `sfx_boss6_swap`, `sfx_boss6_copy_hit`, `sfx_boss6_sector_ready`, `sfx_hub_memory_blink_1`-`5`, `sfx_hub_mirror_rise`, `sfx_hub_mirror_enter`, `sfx_final_recalc` (accesibilidad), `sfx_final_cable_ready`, `sfx_final_cable_cut`, `sfx_final_miss`, `sfx_final_escape`, `sfx_mirror_break`. Reutilizados: `sfx_weak_point_*`, `sfx_boss_phase_change`, `sfx_boss_defeat`, `sfx_memory_pickup`, `mus_memory`.
 
 - **Las copias optimizadas no suenan** (Doc); por accesibilidad su aviso visual se refuerza (§3.3). En la fase 2 del Nodo Maestro, el sonido distingue al real **y** también el orden y el Debug (nunca solo el sonido).
 
@@ -627,7 +642,7 @@ IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; lo
 
 ### 10.1 Validador de niveles (`tools/validate_level.py` + `tools/level_plan.py` + `tools/world6_model.py` nuevo)
 
-- **Pausa:** habilidad del grafo (`abilities_available.pause` o la sala de mantenimiento, que es una puerta); arista `pause` (quieto 1 s + 3 s del nodo de sesión, **sin amenaza que alcance la celda durante 4 s**); los nodos de sesión del camino **fallan sin la Pausa** (§3.9).
+- **Interruptor Modo Avión** (sustituye a la Pausa; ya no hay habilidad en el grafo): paso `airplane` (pulso al interruptor desde una celda en su alcance) que abre la zona 6 s; el nodo de sesión **dentro del radio** se cierra si el camino llega a una celda de la zona y **pasa 3 s dentro sin tocar el nodo** con un tiempo restante ≥ k × recorrido; **una celda de la zona sin amenaza que la alcance** durante esos 3 s (las copias, sin rastro; el resto, con su tiempo); el interruptor a **3-4 tiles** del nodo (el pulso de activar no lo toca); el enfriamiento de 8 s cuenta si el camino reintenta. Los nodos de sesión del camino **fallan sin su interruptor** (§3.9).
 - **Nodos de servidor:** bloqueo hasta 2 golpes (pulso o golpe al suelo); onda como amenaza con tiempo; el láser no cuenta.
 - **Copias optimizadas:** los modelos de cada enemigo con velocidad ×1,25 y su aviso mínimo; la Copia de Feed con activación anticipada (`pre_trigger_tiles`).
 - **Zonas remix:** cada pieza de un mundo solo dentro de su zona; secretos que no dependen del color.
@@ -635,34 +650,34 @@ IDs nuevos (propuestos; archivo ausente = silencio; provisionales por script; lo
 - **Cámara por secciones** (6-1): scroll forzado solo en su sección, paradas al entrar y salir.
 - **Presupuesto de camino:** imprime el % del objetivo y avisa fuera del 40-55 %.
 - **La salida de los Mundos 1-5 y de sus arenas, idéntica byte a byte.**
-- **Negativos sintéticos** (`tests/test_world6_validator.py`): nodo de sesión que cae con un pulso; Pausa con un ataque alcanzando la celda; copia optimizada sin aviso visual; pieza de un mundo fuera de su zona; foto del camino apagada.
+- **Negativos sintéticos** (`tests/test_world6_validator.py`): nodo de sesión que cae con un pulso; nodo de sesión fuera del radio de su interruptor; interruptor a menos de 3 tiles del nodo (el pulso lo renovaría); zona sin ninguna celda segura; copia optimizada sin aviso visual; pieza de un mundo fuera de su zona; foto del camino apagada.
 
 ### 10.2 Validador de arenas (`tools/validate_boss.py`)
 
 - **`validate_master_node_arena`:** las ventanas (6 / 5 / 6 s) cubren k = 1,4 × (Debug + pulso + láser) desde donde se abre; las réplicas se alcanzan las dos antes de la reconexión; en la fase 2 el real y la copia se distinguen por orden y Debug; en la fase 3 hay una celda de Sismo con los **tres sectores a la vista**; **las cuatro reglas de legibilidad** (§5.2) declaradas en los datos de cada fase (señal, cuenta, pista con repetición, llave visible); energía torpe por acceso.
-- **`validate_final_arena`** (por vuelta, con las fases de esa vuelta): cada serie de la fase 1 deja un hueco ≥ 1,5 s alcanzable con pulso + láser; los cuatro conectores alcanzables con su gesto; **en la fase 3 la Pausa es segura desde cualquier celda del suelo**; avisos de 6-12 cuadros en las series de la copia.
+- **`validate_final_arena`** (por vuelta, con las fases de esa vuelta): cada serie de la fase 1 deja un hueco ≥ 1,5 s alcanzable con pulso + láser; los cuatro conectores alcanzables con su gesto; **en la fase 3, cada aparato se alcanza con el pulso, su zona tiene una celda alcanzable antes de la primera serie, ningún ataque entra en la zona y la serie al vacío cae dentro de los 6 s**; avisos de 6-12 cuadros en las series de la copia.
 
 ### 10.3 Bots
 
-- **Bot de la nube** (`tools/cloud_bot.gd` + `tools/play_cloud_bot.gd`), que **extiende `tools/mall_bot.gd`**: pasos nuevos `pause` (soltar todo 1 s + esperar el nodo), `disconnect_node`, y la cámara por secciones del 6-1. Comprueba: completa el nivel, 0 muertes, duración en el 40-55 %.
+- **Bot de la nube** (`tools/cloud_bot.gd` + `tools/play_cloud_bot.gd`), que **extiende `tools/mall_bot.gd`**: pasos nuevos `airplane` (pulso al interruptor, ir a la celda segura de la zona y esperar «Sesión cerrada» sin tocar el nodo), `disconnect_node`, y la cámara por secciones del 6-1. Comprueba: completa el nivel, 0 muertes, duración en el 40-55 %.
 - **Bot del Nodo Maestro** (`tools/master_node_bot.gd`, `play_boss_bot.gd -- --boss master_node`): perfiles `ideal` / `clumsy` / `idle` y `--lap 1|2|3`; comprueba `msg_6_boss` sin guardar, la línea de Eco, el vórtice y la llegada a la página 3. Objetivo: ideal en Caché entre **110 y 170 s**.
 - **Bot de la revelación del hub** (`tools/hub_reveal_bot.gd`): de la página 3 a la página 1, cierra las líneas, comprueba el espejo y entra (casos: con y sin guardar; game over con y sin `6-boss` guardado).
-- **Bot del jefe final** (`tools/final_bot.gd`, `--boss isak_optimized --lap 1`): fase 1 pulso + láser en el «Recalculando», fase 2 los cuatro conectores, fase 3 la Pausa; comprueba `boss_w6_l1`, el rollback y la llegada a Kernel con la Papelera llena. `idle` debe perder **en la fase 1** (quieto no basta hasta la fase 3).
+- **Bot del jefe final** (`tools/final_bot.gd`, `--boss isak_optimized --lap 1`): fase 1 pulso + láser en el «Recalculando», fase 2 los cuatro conectores, fase 3 los tres aparatos en orden (pulso y quedarse dentro de cada zona hasta la serie al vacío); comprueba `boss_w6_l1` («Sin cobertura»), el rollback y la llegada a Kernel con la Papelera llena. `idle` debe perder **en la fase 1**; perfil nuevo `leave_zone` (sale de la primera zona antes de la serie): recibe el ataque, espera el enfriamiento y vence igual.
 
 ### 10.4 Pruebas GUT y de Python (las principales)
 
 | Prueba | Qué comprueba |
 |---|---|
-| `tests/test_pause.gd` | Quieto 1 s saca la terminal; cualquier acción la guarda; gratis; nodos de sesión a ≤ 3 tiles en 3 s; no da invulnerabilidad; Ocultarte no cierra nodos |
-| `tests/test_server_nodes.gd` | Nodo normal y grande; nodo de sesión renovado por todo salvo la Pausa |
-| `tests/test_optimized_copies.gd` | ×1,25, sin sonido, aviso visual ≥ 6 cuadros, predicción perdida con la Pausa |
+| `tests/test_airplane_switch.gd` | El pulso lo enciende (de frente, gratis); zona de radio 4 durante 6 s con 6 segmentos y tic; Isak se mueve dentro sin cortarla; enfriamiento 8 s y reutilizable; listo al reaparecer; no da invulnerabilidad; no frena scroll ni ola; Ocultarte no cierra nodos; sin habilidad `pause` en ningún sitio |
+| `tests/test_server_nodes.gd` | Nodo normal y grande; nodo de sesión que solo se cierra dentro de una zona tras 3 s sin tocarlo y que se renueva con cualquier gesto |
+| `tests/test_optimized_copies.gd` | ×1,25, sin sonido, aviso visual ≥ 6 cuadros, rastro perdido con Isak dentro de una zona sin señal |
 | `tests/test_remix_zones.gd` | Debug del color de la zona; capa de fondo y música; solo estético |
 | `tests/test_world6_validator.py` | Modelos y negativos de §10.1 |
 | `tests/test_level_6_1.py/.gd`, `6_2`, `6_3` | Estructura, secretos, presupuesto, flujo |
 | `tests/test_master_node_boss.gd` | Ventanas, réplicas, copia con retraso, sectores, **las cuatro reglas de legibilidad**, pista repetida hasta el primer golpe |
 | `tests/test_master_node_reward.gd` | `msg_6_boss` sellado (sin remitente ni texto), Eco lo absorbe sin abrirlo, «Mensaje sin abrir» en Notas, vórtice a la página 3 |
 | `tests/test_hub_final_reveal.gd` | Estado calculado; secuencia larga una vez por sesión y corta después; espejo con prompt; confirmación sin guardar; Papelera llena la bloquea |
-| `tests/test_isak_optimized.gd` | Series fijas, «Recalculando», cables con su gesto, Pausa segura, escape |
+| `tests/test_isak_optimized.gd` | Series fijas, «Recalculando», cables con su gesto, tres aparatos en orden, ningún ataque dentro de la zona, serie al vacío por aparato, enfriamiento de 4 s al salir, escape |
 | `tests/test_final_boss_rollback.gd` | `lap` + 1, Papelera, recuerdos y secretos conservados salvo `msg_6_boss` (se pierde), mapas restaurados, vidas conservadas |
 | `tests/test_final_boss_laps.gd` | Kernel y Raíz sin diseñar dan un error claro |
 | `tests/test_palette_mundo6.py` | Reglas de §9.1 |
@@ -676,7 +691,7 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 | Paso | Qué | Archivos probables | Terminado cuando | Tamaño | Depende de |
 |---|---|---|---|---|---|
 | 0 | **Paleta** (variante B y Debug Lavanda `#b7a2ff`; **Decisión del usuario 2026-11-03**) y `data/world6_objects.json` | `tools/palette_mundo6_provisional.py`, `assets/palettes/mundo6_provisional.gpl`, `data/hud.json`, `tests/test_palette_mundo6.py` | `--check` pasa | S | §12 |
-| 1 | **La Pausa** en Isak (estado `PauseIdle`, habilidad `pause`, aviso, pose provisional por script; hub con la misma pose) | `scripts/player/states/pause_idle_state.gd`, `scripts/player/isak.gd`, `data/isak_abilities.json`, `data/ability_notices.json`, `tests/test_pause.gd` | GUT de §10.4; sin `pause` nada cambia en otros mundos | M | — |
+| 1 | **Interruptor Modo Avión** (objeto `airplane_switch`, zona sin señal, cuenta atrás, enfriamiento, Eco atenuado dentro; arte provisional con `icon_airplane()`; ayuda Q; sustituye a la Pausa, **Decisión del usuario 2026-11-03**: sin habilidad nueva) | `scripts/levels/airplane_switch.gd`, `data/world6_objects.json` (sección `airplane_switch`), `data/help.json`, `tests/test_airplane_switch.gd` | GUT de §10.4; Isak sin cambios | S-M | 0 |
 | 2 | **Nodos de servidor y de sesión**; sala `nodos_test` | `scripts/levels/server_node.gd`, `scripts/levels/session_node.gd`, `tests/test_server_nodes.gd` | GUT | M | 1 |
 | 3 | **Copias optimizadas** (`optimized` en 5 enemigos, predicción); sala `copias_test` | `scripts/enemies/*.gd`, `data/enemies/*.json`, `tests/test_optimized_copies.gd` | GUT; salidas de los Mundos 1-5 sin cambios | M | 1 |
 | 4 | **Zonas remix, galería y terminal del Protocolo**; sala `galeria_test` | `scripts/levels/remix_zone.gd`, `scripts/levels/gallery_photo.gd`, `scripts/levels/exit_terminal.gd`, `tests/test_remix_zones.gd` | GUT | M | 0 |
@@ -685,7 +700,7 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 | 7 | **Arte por script del mundo**, ayudas Q (`world: 6`), fichas, **3 variantes de paleta** con maqueta | `tools/gen_world6_*.py`, `tools/palette_mundo6_variants.py`, `data/help.json` | Validadores en verde; contraste ≥ 3:1 medido | L | 0, 2-4 |
 | 8 | **El 6-1 real** + filas M6 en `data/hub.json` + `msg_6_1` + vida extra + miniatura + línea de Calc | `data/levels/6-1.json`, `tests/test_level_6_1.*` | Valida con camino en el 40-55 %; jugable desde M6 | L | 6, 7 |
 | 9 | **Bot de la nube** en el 6-1 | `tools/cloud_bot.gd`, `tests/test_cloud_bot.gd` | Código 0 | M | 8 |
-| 10 | **Prueba del usuario temprana** del 6-1 (Pausa, nodos, copias) | `docs/preguntas.md`, §11.1 | Probado (o saltado) y cambios hechos | S-M | 9 |
+| 10 | **Prueba del usuario temprana** del 6-1 (Modo Avión, nodos, copias) | `docs/preguntas.md`, §11.1 | Probado (o saltado) y cambios hechos | S-M | 9 |
 | 11 | **El 6-2 real** + `msg_6_2` + bot | `data/levels/6-2.json`, `tests/test_level_6_2.*` | Valida; bot completa | L | 10 |
 | 12 | **El 6-3 real** + `msg_6_3` + bot; desbloquea la fila del jefe | `data/levels/6-3.json`, `tests/test_level_6_3.*` | Valida; bot completa | L | 11 |
 | 13 | **Nodo Maestro: datos y lógica** (fases, ventanas, legibilidad en datos) | `data/bosses/master_node.json`, `scripts/bosses/master_node.gd`, `tests/test_master_node_boss.gd` | GUT de las cuatro reglas | M | 2, 3 |
@@ -695,21 +710,21 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 | 17 | **Bot del Nodo Maestro** | `tools/master_node_bot.gd`, `tests/test_master_node_bot.gd` | Ideal y torpe vencen; quieto pierde; ideal 110-170 s | M-L | 14-16 |
 | 18 | **Prueba del usuario del jefe del mundo** (legibilidad: ¿se entiende cada fase?) | `docs/preguntas.md` | Probado (o saltado) y cambios hechos | S | 17 |
 | 19 | **Revelación en el hub** (§6): estado calculado, secuencia en datos, espejo como estación, notificaciones del borde, versión corta | `scripts/hub/hub_final_reveal.gd`, `scripts/hub/mirror_portal.gd`, `data/hub.json` (`final_boss`), `tests/test_hub_final_reveal.gd` | GUT de §10.4 | M-L | 16 |
-| 20 | **Isak Optimizado: arquitectura por vuelta** (registro de fases, `laps`, `ending`, sombreador) | `scripts/bosses/isak_optimized.gd`, `scripts/bosses/final_phases/*.gd`, `data/bosses/isak_optimized.json`, `tests/test_final_boss_laps.gd` | Kernel y Raíz sin diseñar dan error claro | M | 1 |
-| 21 | **Arena `6-final` y fases Caché** (duelo, cables, detenerse) | `data/levels/6-final.json`, `tests/test_isak_optimized.gd` | GUT por fase | L | 19, 20 |
+| 20 | **Isak Optimizado: arquitectura por vuelta** (registro de fases, `laps`, `ending`, sombreador) | `scripts/bosses/isak_optimized.gd`, `scripts/bosses/final_phases/*.gd`, `data/bosses/isak_optimized.json`, `tests/test_final_boss_laps.gd` | Kernel y Raíz sin diseñar dan error claro | M | — |
+| 21 | **Arena `6-final` y fases Caché** (duelo, cables, detenerse con los tres aparatos en Modo Avión: `airplane_switch` con `devices` y la regla «la señal no entra») | `data/levels/6-final.json`, `tests/test_isak_optimized.gd` | GUT por fase | L | 1, 19, 20 |
 | 22 | **Escape y rollback de fin de vuelta** (paso 16 de asistentes; pérdida de `msg_6_boss` con el estado `lost`) | `scripts/autoload/game_state.gd`, `data/game_over.json`, `tests/test_final_boss_rollback.gd` | GUT; un game over normal no cambia | M-L | 21 |
-| 23 | **Validador de la arena final** | `tools/validate_boss.py` | Pausa segura; huecos; conectores | M | 21 |
+| 23 | **Validador de la arena final** | `tools/validate_boss.py` | Zonas seguras y serie al vacío en 6 s; huecos; conectores | M | 21 |
 | 24 | **Bots de la revelación y del jefe final** | `tools/hub_reveal_bot.gd`, `tools/final_bot.gd` | Ideal llega a Kernel; quieto pierde en la fase 1 | M-L | 22, 23 |
-| 25 | **Textos, ayudas Q y audio** (§5.10, §9.3) | `data/help.json`, `data/audio.json` | `validate_audio.py` pasa | S | 13-22 |
-| 26 | **Pruebas de conjunto** (negativos, salidas de los Mundos 1-5 idénticas, rejugar M1-M5 con la Pausa no trivializa secretos) | `tests/*` | En verde (**suite completa solo si el usuario la pide**) | S | 8-25 |
+| 25 | **Textos, ayudas Q y audio** (§5.10, §9.3) y **renombre de `boss_w6_l1`** a «Sin cobertura» (§7.7) | `data/help.json`, `data/audio.json`, `data/memories.json` | `validate_audio.py` pasa | S | 13-22 |
+| 26 | **Pruebas de conjunto** (negativos, salidas de los Mundos 1-5 idénticas, `airplane_switch` solo en el catálogo del Mundo 6 y ningún secreto de M1-M5 cambia) | `tests/*` | En verde (**suite completa solo si el usuario la pide**) | S | 8-25 |
 | 27 | **Capturas, mapas, docs y lista de revisión** (`mundo-6-nube.md` §11.8, `05-hub.md`, `04` §12.2, `CLAUDE.md`, `INDEX.md`, `preguntas.md`) | `tools/render_level_6_x.gd`, `tools/render_level_map.py` | Capturas en `assets/levels_preview/6-x/`; lista publicada | S-M | 26 |
 | 28 | **Arte final con AutoSprite** (§9.2), con permiso y total previo; parada tras cada base | `docs/plan-arte-mundo-6.md`, `tools/import_boss_master_node.py` | Integrado sin cambiar tiempos ni cajas; bots iguales | M | 27 y permiso |
 
 **Fragmentos del mensaje (§5.11):** sin paso hasta que el usuario dé su diseño; el paso 22 solo deja `msg_6_boss` en `lost`.
 
-**Orden:** 0, 1 y 5 a la vez → 2, 3 y 4 → 6 y 7 → 8 → 9 → **10 (el usuario prueba)** → 11 → 12. El jefe del mundo (13-17) puede empezar tras el 3, en paralelo con los niveles → **18 (el usuario prueba)** → 19 → 20 (puede ir antes, tras el 1) → 21 → 22 → 23 → 24 → 25 → 26 → 27 → 28. **29 pasos (0-28).**
+**Orden:** 0 y 5 a la vez → 1 → 2, 3 y 4 → 6 y 7 → 8 → 9 → **10 (el usuario prueba)** → 11 → 12. El jefe del mundo (13-17) puede empezar tras el 3, en paralelo con los niveles → **18 (el usuario prueba)** → 19 → 20 (puede ir antes, en cualquier momento) → 21 → 22 → 23 → 24 → 25 → 26 → 27 → 28. **29 pasos (0-28).**
 
-**Tamaño relativo:** un gesto nuevo pequeño (la Pausa) y ~6 tipos nuevos (frente a ~14 del Mundo 5: aquí casi todo es remix), pero **dos jefes**, una **secuencia nueva en el hub**, una **cámara por secciones** y el **rollback de fin de vuelta** → **≈ 90-110 %** del Mundo 1.
+**Tamaño relativo:** ninguna habilidad nueva (**Decisión del usuario 2026-11-03**) y ~7 tipos nuevos (con el interruptor Modo Avión) (frente a ~14 del Mundo 5: aquí casi todo es remix), pero **dos jefes**, una **secuencia nueva en el hub**, una **cámara por secciones** y el **rollback de fin de vuelta** → **≈ 90-110 %** del Mundo 1.
 
 ### 11.1 Avance y desvíos
 
@@ -726,14 +741,16 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 - **Nombre del jefe del mundo:** «Nodo Maestro» (sustituye a «Copia de Seguridad»; fases y llaves sin cambios) (§5).
 - **Pistas del jefe final:** voz interior de Isak (§7.2). **Vidas tras el rollback de fin de vuelta:** se conservan (§7.7).
 - **Remitentes de `msg_6_1` y `msg_6_3`:** Mamá (§4.5).
+- **La Pausa** (cerrada): **no se añaden más habilidades a Isak** por ahora; la Pausa como gesto «quieto 1 s» queda descartada y su efecto lo activa **un objeto del mapa**. PROPUESTA volcada: el interruptor **Modo Avión** (`airplane_switch`; pulso, zona sin señal de 4 tiles durante 6 s, enfriamiento 8 s) (§3.1), enseñado en el 6-1 (§4.1) y llave de la fase 3 del jefe final con tres aparatos del cuarto (§7.6); `boss_w6_l1` renombrado «Sin cobertura» (§7.7); 8 créditos de AutoSprite menos (§9.2).
 
 **Abiertas:**
 
-1. **La Pausa como gesto del mundo** (§3.1): **pendiente de respuesta** (el usuario pidió una explicación antes de decidir). Propuesta sin cambios: **quedarse quieto 1 s** (terminal holográfica) con su obstáculo propio (nodo de sesión) y llave de la fase 3 del jefe final. Alternativa: sin gesto nuevo, solo remix + nodos.
+1. **Nombre del recuerdo `boss_w6_l1`** (§7.7): **«Sin cobertura»** (propuesta: liga con la zona sin señal y no choca con el objeto ni con los fragmentos) o **«Modo avión»** (más directo, pero igual que el nombre del objeto). ¿Cuál?
 2. **Fragmentos del mensaje** (§5.11): cantidad, ubicación, qué deja ver cada uno, lectura por partes o entera, remitente (¿sigue siendo el Abuelito, en secreto?) y contenido. Pendiente de las ideas del usuario.
 3. **Final real con `msg_6_boss` en fragmentos** (§5.11, puntos 1-3): ¿cuenta como un mensaje completo o cada fragmento cuenta? Y confirmar la excepción a «el rollback de fin de vuelta conserva los recuerdos». La regla actual no se cambia hasta decidirlo.
+4. **«La señal no entra» solo en el jefe final** (§7.6): en el cuarto de Isak ningún ataque de la copia entra en la zona sin señal (garantía clara); en los niveles la zona **no** frena ataques (solo apaga el rastro de las copias y cierra sesiones), para que no sea un escudo. ¿Te parece bien esa diferencia, o prefieres que la zona tampoco proteja en el jefe (y la seguridad venga solo de que la copia ataca fuera)?
 
-**Gasto de AutoSprite** (§9.2, no es pregunta ahora): **58 créditos** en una pasada (116 con reintentos) de **198**, en el paso 28, cuando todo sea jugable; hasta entonces, **0**. Se pedirá permiso con el total antes de gastar.
+**Gasto de AutoSprite** (§9.2, no es pregunta ahora): **50 créditos** en una pasada (100 con reintentos; sin la pose `terminal`, retirada con la Pausa) de **198**, en el paso 28, cuando todo sea jugable; hasta entonces, **0**. Se pedirá permiso con el total antes de gastar.
 
 ---
 
@@ -745,14 +762,14 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 |---|---|---|
 | **Fases de jefe que no se entendían** | La Curadora y El Visto: el jugador no sabía cuándo ni cómo atacar. | Cuatro reglas de legibilidad por fase (§5.2) **declaradas en los datos y comprobadas** por el validador y una prueba; prueba del usuario del jefe (paso 18). |
 | **El usuario pide cambios al jugar** | Mundo 4 rehecho con los tres niveles hechos. | Dos pruebas tempranas (pasos 10 y 18). |
-| **Un verbo que repite otro se cae** | Agitar. | Anti-redundancia (§3.9): la Pausa con su obstáculo y su negativo; diferencia escrita con el Ocultarte. |
+| **Un verbo que repite otro se cae** | Agitar. | Ninguna habilidad nueva (**Decisión del usuario 2026-11-03**); anti-redundancia (§3.9): el interruptor Modo Avión con su obstáculo propio y su negativo; diferencia escrita con el Ocultarte. |
 | **Caminos cortos** | Mundo 3 al 19-27 %. | Presupuesto por tramo; el validador avisa fuera del 40-55 %. |
 | **Vidas** | Recargas que eran un error (2026-11-03). | Ninguna recarga en este mundo, ni en el hub ni antes del jefe final. |
 
 ### 13.2 Riesgos
 
 - **Cámara por secciones del 6-1** (torre + scroll forzado): es nueva. Si cuesta, **plan B:** el 6-1 entero en `autoscroll` con paradas largas en los tramos 1, 3 y 4 (como los 2-x), sin cambiar el contenido.
-- **La Pausa y la sensación de «no pasa nada»:** quedarse quieto puede parecer un fallo del juego. Mitigación: anillo, sonido, aviso de control y la línea de Isak. **Revisar** si 1 s es mucho o poco.
+- **Modo Avión y el reflejo de pegar:** el jugador lleva cinco mundos resolviéndolo todo con el pulso; puede darle al nodo de sesión dentro de la zona y renovarlo. Mitigación: chispa blanca y «Sesión renovada» muy visibles, enseñanza en tres pasos (§4.1), ayuda Q del nodo y del interruptor, y el interruptor a ≥ 3 tiles del nodo. **Revisar** si 6 s de zona, 4 tiles de radio y 8 s de enfriamiento se sienten justos, y si la zona se lee bien sobre el fondo oscuro.
 - **Isak Optimizado con las hojas de Isak:** se puede confundir con Isak en plena pelea. Mitigación: halo plateado, saturación, sin parpadeo y siempre de cara a Isak; si no basta, contorno plateado de 1 px. **Revisar** en capturas.
 - **Rollback de fin de vuelta** (paso 22): toca el guardado y la Papelera; es la pieza más delicada. Pruebas de que un game over normal no cambia.
 - **Revelación del hub** (§6): primera escena que cruza tres páginas; si se hace larga, el paso 3 se acorta (Eco dice «Ve a la primera página» y la cámara no hace nada especial).
