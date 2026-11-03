@@ -1,0 +1,39 @@
+GIMP Palette
+Name: Mundo 6 La Nube - variante B (Cielo de servidor; hex de desarrollo, Debug Lavanda decidido)
+Columns: 4
+# Variante B «Cielo de servidor» y Debug base Lavanda (#b7a2ff), decididos por el usuario el 2026-11-03; los hex propios son de desarrollo (se miden en maqueta en el paso 7).
+# Generado por tools/palette_mundo6_provisional.py
+# nube_noche: Negro de referencia de §9.1: contorno de 1 px de lo que revela el Debug
+ 11  14  21	nube_noche
+# cielo_fondo: Cielo gris azulado oscuro: fondo jugable
+ 20  24  34	cielo_fondo
+# cielo_medio: Cielo medio: torres lejanas en paralaje
+ 30  36  48	cielo_medio
+# gris_jugable: Suelo y paredes de los servidores (lo jugable)
+ 42  49  64	gris_jugable
+# gris_torre: Cuerpo de las torres, bordes de las plataformas
+ 74  83 102	gris_torre
+# plata: Plata de las torres y del filo de las copias optimizadas
+142 152 171	plata
+# plata_clara: Brillo de la plata (solo en torres y cables, lejos de lo jugable)
+196 203 216	plata_clara
+# texto_claro: Blanco frio (L* <= 92): carteles del sistema, icono del Modo Avion listo
+221 227 236	texto_claro
+# texto_tenue: Texto apagado: Modo Avion enfriandose, etiquetas
+125 134 152	texto_tenue
+# azul_cable: Luces azul palido de los cables y LED de los nodos
+111 159 216	azul_cable
+# azul_sombra: Sombra de los cables
+ 59  90 133	azul_sombra
+# azul_palido: LED encendido, aviso de la onda del nodo de servidor
+169 198 236	azul_palido
+# alerta: Rojo de dano (el del Mundo 1, reservado: pinchos y puntos debiles)
+255  74  42	alerta
+# alerta_sombra: Sombra de lo rojo (reservado)
+163  34  28	alerta_sombra
+# ambar: Puntos de atencion (el del Mundo 1, reservado)
+255 160   0	ambar
+# ambar_sombra: Sombra de los puntos de atencion (reservado)
+168  95   0	ambar_sombra
+# debug_lavanda: Debug base del Mundo 6: Lavanda (DECIDIDO; debug_colors["6"] de data/hud.json)
+183 162 255	debug_lavanda

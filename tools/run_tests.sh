@@ -265,6 +265,9 @@ rm -f "$IMPORT_LOG"
 # nivel de los Mundos 1-4 tiene la Combinacion ni piezas del Mundo 5 y el modelo del Mundo 5 no los toca; los
 # precios del 5-1 al 5-3 salen de data/economy.json) y tests/test_world5_negatives.gd (GUT: la Combinacion en cada
 # nivel y arena de los Mundos 1-4 solo toca enemigos: no completa, no da habilidades ni secretos, no golpea al jefe).
+# Mundo 6 (paso 0 de docs/propuesta-mundo-6.md §11, 2026-11-03): la paleta B «Cielo de servidor» con el Debug base
+# Lavanda #b7a2ff cumple las reglas de §9.1 y coincide con debug_colors["6"] (tools/palette_mundo6_provisional.py
+# --check, tests/test_palette_mundo6.py).
 # Si falla, el script sale con 4 aunque GUT pase; si GUT falla, se devuelve el codigo de GUT.
 PY_STATUS=0
 EXPORT_DIR="$(mktemp -d -t isak_paths.XXXXXX)"
@@ -323,7 +326,7 @@ if command -v python3 >/dev/null 2>&1; then
 		tests/test_validate_level.py tests/test_level_plan.py tests/test_build_level.py tests/test_run_tests_guard.py \
 		tests/test_level_1_2.py tests/test_level_1_3.py tests/test_level_2_1.py tests/test_level_2_2.py tests/test_level_2_3.py tests/test_level_3_1.py tests/test_level_3_2.py tests/test_level_3_3.py tests/test_level_4_1.py tests/test_level_4_2.py tests/test_level_4_3.py tests/test_level_5_1.py tests/test_level_5_2.py tests/test_level_5_3.py tests/test_upgrade_economy.py tests/test_memories.py tests/test_memory_art.py \
 		tests/test_audio_catalog.py tests/test_boss_data.py tests/test_boss_validator.py tests/test_boss_arena_tuning.py tests/test_reduce_palette.py \
-		tests/test_world2_schema.py tests/test_world2_feed_validator.py tests/test_palette_mundo3.py tests/test_palette_mundo4.py tests/test_palette_mundo5.py tests/test_world4_schema.py tests/test_world4_validator.py \
+		tests/test_world2_schema.py tests/test_world2_feed_validator.py tests/test_palette_mundo3.py tests/test_palette_mundo4.py tests/test_palette_mundo5.py tests/test_palette_mundo6.py tests/test_world4_schema.py tests/test_world4_validator.py \
 		tests/test_world3_filter_schema.py tests/test_world3_validator.py tests/test_world3_negatives.py tests/test_world4_negatives.py tests/test_world5_negatives.py \
 			tests/test_world5_validator.py \
 		tests/test_hub_update_validator.py tests/test_import_boss_seen.py tests/test_import_troll.py \
@@ -357,7 +360,7 @@ if command -v python3 >/dev/null 2>&1; then
 		&& python3 tools/validate_enemy_sprites.py >/dev/null && python3 -I tools/validate_world1_enemies.py >/dev/null \
 		&& python3 -I tools/palette_mundo2_provisional.py --check && python3 -I tools/gen_world2_cards.py --check \
 		&& python3 -I tools/palette_mundo3_provisional.py --check && python3 -I tools/palette_mundo3_preview.py --check \
-		&& python3 -I tools/gen_world3_exit_frame.py --check && python3 -I tools/gen_world4_exit_reply.py --check && python3 -I tools/gen_world5_exit_checkout.py --check && python3 -I tools/palette_mundo4_provisional.py --check && python3 -I tools/palette_mundo5_provisional.py --check \
+		&& python3 -I tools/gen_world3_exit_frame.py --check && python3 -I tools/gen_world4_exit_reply.py --check && python3 -I tools/gen_world5_exit_checkout.py --check && python3 -I tools/palette_mundo4_provisional.py --check && python3 -I tools/palette_mundo5_provisional.py --check && python3 -I tools/palette_mundo6_provisional.py --check \
 		&& python3 -I tools/palette_mundo4_variants.py --check && python3 -I tools/gen_world4_objects.py --check \
 		&& python3 -I tools/palette_mundo5_variants.py --check && python3 -I tools/gen_world5_objects.py --check \
 		&& python3 -I tools/validate_world5_tiles.py >/dev/null \

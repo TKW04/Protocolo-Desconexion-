@@ -730,6 +730,7 @@ Pasos pequeños, como en los Mundos 2-5. Cada paso **termina con las pruebas foc
 ### 11.1 Avance y desvíos
 
 - **2026-11-03, inicio:** propuesta **aprobada para implementar** por el usuario, con las dos últimas decisiones: `boss_w6_l1` = «Sin cobertura» y la zona sin señal bloquea ataques solo en el jefe final (`blocks_attacks`, por defecto `false`).
+- **Paso 0 (2026-11-03):** paleta B en `tools/palette_mundo6_provisional.py` (16 colores: 12 propios de desarrollo, entre ellos `texto_claro` y `texto_tenue` que nombra §3.1, y los 4 reservados del Mundo 1; Debug `debug_lavanda` `#b7a2ff`), `assets/palettes/mundo6_provisional.gpl`, `data/world6_objects.json` (sin tipos todavía), `World6ObjectsConfig` y `debug_colors["6"]` de `data/hud.json` = `#b7a2ff` (antes repetía el cian). `--check` mide las 5 reglas de §9.1 y dos más heredadas del Mundo 5 (sin rojos ni naranjas propios; el Lavanda a ΔE ≥ 30 de los Debug de zona y del cian de Isak). Medidas: Debug y zonas a ΔE ≥ 43 del rojo (34 con el tinte; el más cercano es el coral del Mundo 4), contorno 8,8:1, L\* máx. 90, Isak 6,0:1 y Eco 6,1:1 en el peor de los tres fondos jugables. La regla 5 (filos de las copias) se activa con la sección `optimized` (paso 3). **Desvío:** el nombre del archivo sigue el patrón de los Mundos 2-5 (`_provisional`), aunque la variante ya está elegida; el paso 7 hará las variantes en maqueta.
 
 ---
 

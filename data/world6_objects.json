@@ -1,0 +1,25 @@
+{
+	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Los tipos llegan desde el paso 1.",
+	"tile_size": 64,
+	"types": {},
+	"palette": {
+		"_notes": "Variante B «Cielo de servidor» (tools/palette_mundo6_provisional.py; no editar a mano): colores del Mundo 6 por nombre. La variante y debug_lavanda (#b7a2ff) los decidio el usuario el 2026-11-03; los demas hex son de desarrollo.",
+		"nube_noche": "#0b0e15",
+		"cielo_fondo": "#141822",
+		"cielo_medio": "#1e2430",
+		"gris_jugable": "#2a3140",
+		"gris_torre": "#4a5366",
+		"plata": "#8e98ab",
+		"plata_clara": "#c4cbd8",
+		"texto_claro": "#dde3ec",
+		"texto_tenue": "#7d8698",
+		"azul_cable": "#6f9fd8",
+		"azul_sombra": "#3b5a85",
+		"azul_palido": "#a9c6ec",
+		"alerta": "#ff4a2a",
+		"alerta_sombra": "#a3221c",
+		"ambar": "#ffa000",
+		"ambar_sombra": "#a85f00",
+		"debug_lavanda": "#b7a2ff"
+	}
+}
