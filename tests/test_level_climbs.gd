@@ -506,6 +506,17 @@ func test_every_climb_of_2_3_lands_with_headroom_using_the_real_isak() -> void:
 	assert_gt(climbs.size(), 40, "Subidas del 2-3 en %s" % CLIMBS_PATH_2_3)
 	await _load(LEVEL_SCENE_2_3, LEVEL_PATH_2_3)
 	_isak.set(&"_scroll_camera", null)
+	# Historias apagadas (2026-11-03): ninguna subida del 2-3 aterriza en una, y encendidas solo son techo en las
+	# subidas que el plan cruza al compas de la Historia (9,66->10,64 bajo historia_2, que entro en el fixture
+	# al abrirse la salida de la sala del secreto A: con ella el tramo se alcanza sin pisar Historias).
+	for child: Node in _level.get_node(^"Objects").get_children():
+		if child is StoryCard:
+			child.call(&"_set_solid", false)
+	await wait_physics_frames(2)
+	_set_hidden(false)
+	_solids_plain = _collect_solids()
+	_set_hidden(true)
+	_solids_debug = _collect_solids()
 	await _measure_all(climbs)
 
 

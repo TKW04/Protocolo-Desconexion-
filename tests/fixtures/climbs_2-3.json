@@ -2085,6 +2085,38 @@
    "debug": false
   },
   {
+   "id": "3,68->4,66",
+   "section": "Tramo 3 «Historias»",
+   "from": {
+    "cell": [
+     3,
+     68
+    ],
+    "ledge": [
+     1,
+     3
+    ],
+    "row": 68
+   },
+   "to": {
+    "cell": [
+     4,
+     66
+    ],
+    "ledge": [
+     4,
+     9
+    ],
+    "row": 66
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
    "id": "17,67->17,65",
    "section": "Tramo 3 «Historias»",
    "from": {
@@ -2117,6 +2149,38 @@
    "debug": false
   },
   {
+   "id": "9,66->10,64",
+   "section": "Tramo 3 «Historias»",
+   "from": {
+    "cell": [
+     9,
+     66
+    ],
+    "ledge": [
+     4,
+     9
+    ],
+    "row": 66
+   },
+   "to": {
+    "cell": [
+     10,
+     64
+    ],
+    "ledge": [
+     10,
+     13
+    ],
+    "row": 64
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 640.0,
+   "target_x_px": 640.0,
+   "debug": false
+  },
+  {
    "id": "17,65->17,63",
    "section": "Tramo 3 «Historias»",
    "from": {
@@ -2146,6 +2210,38 @@
    "speed": "walk",
    "takeoff_x_px": 1152.0,
    "target_x_px": 1152.0,
+   "debug": false
+  },
+  {
+   "id": "11,64->11,62",
+   "section": "Tramo 3 «Historias»",
+   "from": {
+    "cell": [
+     11,
+     64
+    ],
+    "ledge": [
+     10,
+     13
+    ],
+    "row": 64
+   },
+   "to": {
+    "cell": [
+     11,
+     62
+    ],
+    "ledge": [
+     11,
+     14
+    ],
+    "row": 62
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 768.0,
+   "target_x_px": 768.0,
    "debug": false
   },
   {
@@ -2232,7 +2328,7 @@
      57
     ],
     "ledge": [
-     16,
+     15,
      17
     ],
     "row": 57

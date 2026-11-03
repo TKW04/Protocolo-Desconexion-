@@ -173,7 +173,7 @@ func test_objects_enemies_and_economy() -> void:
 	assert_eq(_count("Objects", PowerBankPickup), 1, "Un power bank (vacio)")
 	assert_eq(_count("Objects", ExtraLifePickup), 0, "Sin vida extra")
 	assert_eq(_count("Objects", MemoryPickup), 1, "El mensaje de Mamá (secreto A)")
-	assert_eq(_count("Objects", FragileCard), 6, "Bajadas, puertas de pie y la fragil del patron 13")
+	assert_eq(_count("Objects", FragileCard), 7, "Bajadas, puertas de pie (y la de la sala del secreto A) y la fragil del patron 13")
 	assert_eq(_count("Objects", StoryCard), 4, "Tres Historias del camino y la del secreto C")
 	assert_eq(_count("Objects", CloneZone), 1, "La zona del muro")
 	assert_eq(_count("Objects", LoadingWall), 1, "El muro «Cargando más…»")
@@ -239,6 +239,107 @@ func test_secret_out_of_the_feed_gives_the_message_and_two_points() -> void:
 		await wait_physics_frames(6)
 	assert_true(GameState.has_memory(&"msg_2_3"), "Obtiene el mensaje de Mamá")
 	assert_eq(GameState.attention_points, before + 2, "Y los dos puntos del secreto")
+
+
+## Salida de la sala del secreto A (bug del 2026-11-03: arriba del canal no habia forma de salir y bajar
+## por el canal es imposible con el scroll): Isak en la sala con el scroll real a su altura.
+func _enter_secret_room(bottom_row: int) -> ScrollCamera:
+	# Primero el scroll (si no, el techo de carga lo bajaria) y luego Isak.
+	var cam: ScrollCamera = _isak.get_scroll_camera()
+	cam.shift((bottom_row + 1) * TILE - cam.get_bottom())
+	_teleport(16, 57)
+	await wait_physics_frames(LAND_FRAMES)
+	return cam
+
+
+## Un pulso o un laser (un cuadro) mirando a la derecha.
+func _press(prop: StringName) -> void:
+	_isak.input.move_axis = 1.0
+	await wait_physics_frames(1)
+	_isak.input.move_axis = 0.0
+	await wait_physics_frames(LAND_FRAMES)
+	_isak.input.set(prop, true)
+	await wait_physics_frames(1)
+	_isak.input.clear_just_pressed()
+	await wait_physics_frames(60)
+
+
+func _pound() -> void:
+	_isak.input.hold_held = true
+	await wait_physics_frames(90)
+	_isak.input.hold_held = false
+	await wait_physics_frames(60)
+
+
+func test_secret_room_is_a_trap_without_opening_its_door() -> void:
+	_start()
+	await _arrive()
+	var door := _obj("puerta_fuera_del_feed") as FragileCard
+	assert_not_null(door, "La puerta de la sala del secreto A")
+	var cam := await _enter_secret_room(68)
+	var sync0: float = GameState.sync_rate
+	_isak.input.move_axis = -1.0
+	await wait_physics_frames(90)
+	assert_true(door.is_solid())
+	assert_gt(_isak.global_position.x, 16.0 * TILE - 1.0, "Andando a la izquierda, la puerta lo para")
+	# Sin abrirla, el scroll acaba alcanzando la sala: solo sale tocando el borde.
+	_isak.input.move_axis = 0.0
+	for i: int in 30 * 60:
+		if GameState.sync_rate < sync0:
+			break
+		await wait_physics_frames(1)
+	assert_lt(GameState.sync_rate, sync0, "El borde del scroll lo alcanza dentro (el bug)")
+	assert_not_null(cam)
+
+
+func test_secret_room_door_opens_from_inside_and_leads_back_to_the_feed() -> void:
+	_start()
+	await _arrive()
+	var door := _obj("puerta_fuera_del_feed") as FragileCard
+	# El techo de carga deja a Isak como mucho unas 12 filas por encima del borde: llega con el borde en la fila 69.
+	var cam := await _enter_secret_room(69)
+	var sync0: float = GameState.sync_rate
+	assert_true(GameState.has_memory(&"msg_2_3"), "Ha cogido el mensaje al entrar (columna 16)")
+	await _pound()
+	assert_false(door.is_solid(), "El golpe al suelo dentro, junto a la puerta, la rompe")
+	_isak.input.move_axis = -1.0
+	for i: int in 4 * 60:
+		if _isak.global_position.x < 14.5 * TILE and _isak.is_on_floor():
+			break
+		await wait_physics_frames(1)
+	_isak.input.move_axis = 0.0
+	await wait_physics_frames(10)
+	assert_lt(_isak.global_position.x, 15.0 * TILE, "Fuera de la sala")
+	assert_almost_eq(_isak.global_position.y, 63.0 * TILE, 2.0, "En la tarjeta de la h 106 del camino (fila 63)")
+	assert_true(_isak.is_on_floor())
+	assert_eq(GameState.sync_rate, sync0, "Sin tocar el borde del scroll")
+	assert_lt(_isak.global_position.y, cam.get_bottom(), "Por encima del borde que dana")
+	assert_false(door.is_solid(), "Queda abierta (atajo) hasta que Isak reaparece")
+
+
+func test_secret_room_door_does_not_open_from_outside() -> void:
+	_start()
+	await _arrive()
+	var door := _obj("puerta_fuera_del_feed") as FragileCard
+	_isak.set(&"_scroll_camera", null)  # Isak se coloca lejos de la vista: sin el borde del scroll
+	var pounds: Array[int] = [0]
+	var count := func(_rect: Rect2, _source: Node2D) -> void: pounds[0] += 1
+	EventBus.ground_pound_landed.connect(count)
+	# Los sitios de pie del feed mas cercanos a la puerta: tarjetas de la h 106, h 112 y h 116.
+	for spot: Vector2i in [Vector2i(14, 62), Vector2i(11, 62), Vector2i(10, 56), Vector2i(13, 52), Vector2i(14, 52)]:
+		_teleport(spot.x, spot.y)
+		await wait_physics_frames(LAND_FRAMES)
+		await _pound()
+		assert_true(door.is_solid(), "Un golpe al suelo desde (%d, %d) no la abre" % [spot.x, spot.y])
+	EventBus.ground_pound_landed.disconnect(count)
+	assert_eq(pounds[0], 5, "Los cinco golpes al suelo se dieron de verdad")
+	for spot: Vector2i in [Vector2i(10, 56), Vector2i(14, 52)]:
+		_teleport(spot.x, spot.y)
+		await wait_physics_frames(LAND_FRAMES)
+		GameState.debug_energy = GameState.DEBUG_ENERGY_MAX
+		await _press(&"pulse_pressed")
+		await _press(&"laser_pressed")
+		assert_true(door.is_solid(), "Ni el pulso ni el laser desde (%d, %d)" % [spot.x, spot.y])
 
 
 func test_closing_card_counts_down_and_returns_to_the_hub() -> void:

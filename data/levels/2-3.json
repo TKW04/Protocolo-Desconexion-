@@ -581,7 +581,7 @@
       "forbid_abilities": [
         "dash"
       ],
-      "note": "A «Fuera del feed» (§4.3.1): en el Tramo 3 el marco derecho es grueso (columnas 15-18) y esconde un canal (columnas 16-18, h 84-114) al que se entra por un hueco de la columna 15 (h 85-86); dentro, dos tarjetas que no deberian existir (h, solo con el Debug) llevan a una escalera de tarjetas de una via y, arriba, a la sala con el mensaje msg_2_3 de Mamá (memory_pickup mensaje_2_3 en esta celda) y 2 puntos. Ruta sin dash; se vuelve bajando por el hueco de la columna 18."
+      "note": "A «Fuera del feed» (§4.3.1): en el Tramo 3 el marco derecho es grueso (columnas 15-18) y esconde un canal (columnas 16-18, h 84-114) al que se entra por un hueco de la columna 15 (h 85-86); dentro, dos tarjetas que no deberian existir (h, solo con el Debug) llevan a una escalera de tarjetas de una via y, arriba, a la sala con el mensaje msg_2_3 de Mamá (memory_pickup mensaje_2_3 en esta celda) y 2 puntos. Ruta sin dash. Salida (2026-11-03): bajar por el canal es imposible con el scroll forzado, asi que la sala se cierra por la izquierda con una fragil de pie (puerta_fuera_del_feed, columna 15, h 112-113) que solo rompe la onda de un golpe al suelo dado DENTRO, en la columna 16; fuera no hay suelo a su altura en las columnas 13-14, asi que no se abre desde el feed (ni el pulso ni el laser la rompen). Rota, Isak cae por la columna 14 a la tarjeta de la h 106 (columnas 11-14) del camino principal; queda abierta hasta que Isak reaparece."
     },
     {
       "id": "secreto_historia_alta",
@@ -742,6 +742,16 @@
       "params": {
         "id": "mensaje_2_3",
         "memory_id": "msg_2_3"
+      }
+    },
+    {
+      "type": "fragile_card",
+      "x": 15,
+      "y": 56,
+      "params": {
+        "id": "puerta_fuera_del_feed",
+        "width_tiles": 1,
+        "variant": "upright"
       }
     },
     {
@@ -917,8 +927,8 @@
     "#............--#####",
     "#..............#####",
     "#..............#...#",
-    "#..............#...#",
-    "#.....-----....#Soo#",
+    "#..................#",
+    "#.....-----.....Soo#",
     "#..............#--.#",
     "#-----.........#...#",
     "#..............#--.#",

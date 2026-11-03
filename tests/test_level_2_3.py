@@ -180,6 +180,44 @@ class Level23Test(unittest.TestCase):
         self.assertEqual((msg["sender"], msg["level"], msg["secret"], msg["first_lap"], msg["subject"]),
                          ("Mamá", "2-3", "secreto_fuera_del_feed", 1, "Ya suena"))
 
+    def test_secret_a_room_opens_only_from_inside(self):
+        """Bug del 2026-11-03: arriba del canal del secreto A no habia salida (bajar por el canal es imposible
+        con el scroll forzado). La fragil de pie de la columna 15 solo la rompe un golpe al suelo dado dentro
+        de la sala; desde fuera ningun sitio de pie la alcanza (con todo abierto y con el Debug)."""
+        door = obj(self.level, "puerta_fuera_del_feed")
+        self.assertEqual((door["type"], door["x"], door["y"], door["params"]["variant"]),
+                         ("fragile_card", 15, 56, "upright"))
+        level = world2_model.lower(copy.deepcopy(self.level), level_catalog.load_catalog(ROOT, 2))
+        v = vl.Validator(level, vl.Rules())
+        m = v.model
+        gate = m.gate("pound:puerta_fuera_del_feed")
+        everything = frozenset(g.gid for g in m.gates if g.gid != gate.gid)  # todo abierto menos la puerta
+        openers = set()
+        for debug in (False, True):
+            for node in m.world(everything, debug).nodes():
+                if m.can_open(gate, node, everything, debug):
+                    openers.add(node)
+        self.assertTrue(openers, "Se abre desde dentro")
+        self.assertTrue(all(c >= 16 and 55 <= r <= 57 for c, r in openers),
+                        "Solo desde la sala del secreto, nunca desde el feed: %s" % sorted(openers))
+
+    def test_no_scroll_trap(self):
+        self.assertEqual(self.result["scroll_traps"]["cells"], 0, "Ninguna zona sin salida bajo el scroll")
+
+    def test_secret_a_room_without_its_door_is_a_scroll_trap(self):
+        """El validador detecta la zona sin salida (regla 7b) si se quita la puerta: la unica vuelta seria
+        bajar el canal entero (28 filas), mas de lo que deja el scroll."""
+        level = copy.deepcopy(self.level)
+        level["objects"] = [o for o in level["objects"] if o.get("params", {}).get("id") != "puerta_fuera_del_feed"]
+        for r in (56, 57):
+            row = list(level["grid"][r])
+            row[15] = "#"
+            level["grid"][r] = "".join(row)
+        result = vl.validate(level)
+        traps = [e["message"] for e in result["errors"] if "zona sin salida bajo el scroll" in e["message"]]
+        self.assertTrue(traps, result["errors"])
+        self.assertIn("desde la fila 57", traps[0])
+
     def test_secrets_b_and_c(self):
         items = {i["id"]: i for i in self.result["secrets"]["items"]}
         self.assertTrue(items["secreto_al_reves"]["reachable"])
