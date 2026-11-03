@@ -229,6 +229,32 @@ func test_veil_keeps_the_outline_of_what_hurts() -> void:
 	assert_eq(veil.z_index, 50, "Con el z de los pop-ups translucidos")
 
 
+## 2026-11-03 (revision del bug de los pinchos a oscuras del 4-1/4-2): el flash del
+## Influencer tambien dibujaba el RECUADRO del Area de los pinchos (3-2, columna 181).
+## Ahora dibuja sus dientes, como el Modo oscuro.
+func test_veil_draws_spike_teeth_not_hitbox_box() -> void:
+	var b: InfluencerBot = _influencer(4)
+	_stand_at(9)
+	var spikes := SpikeHazard.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(2.0 * T, 32.0)
+	shape.shape = rect
+	spikes.add_child(shape)
+	spikes.position = Vector2(3.0 * T, -16.0)
+	_world.add_child(spikes)
+	_step_bot(b, 0.8)
+	var veil: FlashVeil = FlashVeil.find(b)
+	var teeth: Array[PackedVector2Array] = veil.get_danger_teeth()
+	assert_eq(teeth.size(), 4, "Dos dientes por celda")
+	for tooth: PackedVector2Array in teeth:
+		assert_eq(tooth.size(), 3, "Triangulo, no rectangulo")
+		assert_almost_eq(tooth[1].y, -64.0 + 24.0, 0.01, "Punta a la altura del dibujo")
+	var source: String = FileAccess.get_file_as_string("res://scripts/effects/flash_veil.gd")
+	var draw: String = source.substr(source.find("func _draw()"))
+	assert_false(draw.contains("get_danger_rects"), "El velo no dibuja el recuadro de los pinchos")
+
+
 func test_influencer_laser_bounces_awake_and_defeats_it_stunned_with_drops() -> void:
 	var b: InfluencerBot = _influencer(4)
 	assert_eq(LaserProjectile.find_laser_target(b.get_node(^"Body")), b, "El laser lo encuentra por su cuerpo")

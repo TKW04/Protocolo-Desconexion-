@@ -194,15 +194,10 @@ func get_hazard_rects() -> Array[Rect2]:
 		return out
 	var zone: Rect2 = get_zone_rect()
 	for node: Node in get_tree().get_nodes_in_group(SpikeHazard.GROUP):
-		var area := node as Area2D
-		if area == null:
+		var spikes := node as SpikeHazard
+		if spikes == null:
 			continue
-		for child: Node in area.get_children():
-			var shape_node := child as CollisionShape2D
-			if shape_node == null or not (shape_node.shape is RectangleShape2D):
-				continue
-			var size: Vector2 = (shape_node.shape as RectangleShape2D).size
-			var rect := Rect2(shape_node.global_position - size * 0.5, size)
+		for rect: Rect2 in spikes.get_damage_rects():
 			if rect.intersects(zone):
 				out.append(rect)
 	return out
@@ -210,32 +205,15 @@ func get_hazard_rects() -> Array[Rect2]:
 
 ## Silueta de los pinchos dentro de la zona (2026-11-03, bug del usuario en el 4-2: por
 ## encima del velo se veia el RECUADRO del Area de dano, no el pincho): un triangulo
-## global por diente con la forma del tile (dos dientes de media celda por celda,
-## base a SPIKE_BASE y punta a SPIKE_APEX del alto de la celda, como
-## tools/gen_tileset_mundo1.py; volteados en los de techo). `skip_lit`: sin los
-## dientes que ya ilumina la Linterna (ahi se ve el pincho de verdad).
-const SPIKE_BASE: float = 56.0 / 64.0
-const SPIKE_APEX: float = 24.0 / 64.0
-
-
+## global por diente (SpikeHazard.teeth_of_rect: forma del tile, volteados en los de
+## techo). `skip_lit`: sin los dientes que ya ilumina la Linterna (ahi se ve el pincho).
 func get_hazard_teeth(skip_lit: bool = false) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	var zone: Rect2 = get_zone_rect()
 	var t: float = World4ObjectsConfig.tile_size()
 	for rect: Rect2 in get_hazard_rects():
-		# Pinchos de techo: el Area va pegada al techo de su celda.
-		var ceiling: bool = is_zero_approx(fposmod(rect.position.y, t)) \
-				and not is_zero_approx(fposmod(rect.end.y, t))
-		var cell_top: float = floorf(rect.position.y / t) * t
-		var base_y: float = cell_top + (t * (1.0 - SPIKE_BASE) if ceiling else t * SPIKE_BASE)
-		var apex_y: float = cell_top + (t * (1.0 - SPIKE_APEX) if ceiling else t * SPIKE_APEX)
-		var x: float = rect.position.x
-		var half: float = t * 0.5
-		while x + half <= rect.end.x + 0.5:
-			var tooth := PackedVector2Array([Vector2(x, base_y), Vector2(x + half * 0.5, apex_y),
-					Vector2(x + half, base_y)])
-			var center := Vector2(x + half * 0.5, (base_y + apex_y) * 0.5)
-			x += half
+		for tooth: PackedVector2Array in SpikeHazard.teeth_of_rect(rect, t):
+			var center := Vector2(tooth[1].x, (tooth[0].y + tooth[1].y) * 0.5)
 			if not zone.has_point(center):
 				continue
 			if skip_lit and is_lit_at(center):

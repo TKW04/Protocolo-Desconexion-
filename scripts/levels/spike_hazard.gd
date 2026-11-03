@@ -12,6 +12,10 @@ extends Area2D
 
 const DATA_PATH: String = "res://data/hazards.json"
 const GROUP: StringName = &"hazard"
+## Forma del diente del tile (tools/gen_tileset_mundo1.py): base a TOOTH_BASE y punta a
+## TOOTH_APEX del alto de la celda, dos dientes de media celda por celda.
+const TOOTH_BASE: float = 56.0 / 64.0
+const TOOTH_APEX: float = 24.0 / 64.0
 
 ## Dano en puntos de Sync Rate (negativo = el de data/hazards.json).
 @export var damage: float = -1.0
@@ -45,3 +49,45 @@ func hit(isak: Isak) -> bool:
 		return false
 	GameState.apply_sync_damage(damage)
 	return true
+
+
+## Rectangulos globales de las Areas de dano de este tramo (sus CollisionShape2D
+## rectangulares activas).
+func get_damage_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for child: Node in get_children():
+		var cs := child as CollisionShape2D
+		if cs != null and cs.shape is RectangleShape2D and not cs.disabled:
+			var size: Vector2 = (cs.shape as RectangleShape2D).size
+			out.append(Rect2(cs.global_position - size * 0.5, size))
+	return out
+
+
+## Silueta global de los pinchos de este tramo: un triangulo por diente.
+func get_teeth(tile: float = 64.0) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for rect: Rect2 in get_damage_rects():
+		out.append_array(teeth_of_rect(rect, tile))
+	return out
+
+
+## Silueta de los pinchos que cubre el Area de dano `rect` (global; 2026-11-03, bug
+## del usuario: por encima de un velo —Modo oscuro del Mundo 4, flash del Influencer
+## del Mundo 3— se veia el RECUADRO del Area, no el pincho). Un triangulo por diente
+## con la forma del tile; volteados en los de techo (Area pegada al techo de su celda).
+## Quien dibuje lo que dana por encima de un velo usa esto, nunca el rectangulo.
+static func teeth_of_rect(rect: Rect2, tile: float = 64.0) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var t: float = maxf(tile, 1.0)
+	var ceiling: bool = is_zero_approx(fposmod(rect.position.y, t)) \
+			and not is_zero_approx(fposmod(rect.end.y, t))
+	var cell_top: float = floorf(rect.position.y / t) * t
+	var base_y: float = cell_top + (t * (1.0 - TOOTH_BASE) if ceiling else t * TOOTH_BASE)
+	var apex_y: float = cell_top + (t * (1.0 - TOOTH_APEX) if ceiling else t * TOOTH_APEX)
+	var half: float = t * 0.5
+	var x: float = rect.position.x
+	while x + half <= rect.end.x + 0.5:
+		out.append(PackedVector2Array([Vector2(x, base_y), Vector2(x + half * 0.5, apex_y),
+				Vector2(x + half, base_y)]))
+		x += half
+	return out

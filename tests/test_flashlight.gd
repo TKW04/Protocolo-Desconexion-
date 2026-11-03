@@ -335,3 +335,29 @@ func test_dark_spikes_draw_teeth_not_hitbox_box() -> void:
 	var layer: String = source.substr(source.find("class _DarkOutlines"))
 	assert_false(layer.contains("draw_rect"), "La capa Outlines no dibuja rectangulos")
 	assert_false(layer.contains("get_hazard_rects"), "La capa Outlines no usa el recuadro del Area")
+
+
+## 2026-11-03 (revision en todos los niveles): los pinchos de techo a oscuras salen
+## volteados (punta hacia abajo) y quien dibuja por encima de un velo (DarkZone,
+## FlashVeil) usa la misma silueta de SpikeHazard, nunca un draw_rect del Area.
+func test_dark_ceiling_spikes_draw_flipped_teeth() -> void:
+	var zone := _dark(-6.0, -6.0, 20, 7)
+	# Pinchos de techo: Area de 32 px pegada al techo de su celda (fila -3: y -192..-128).
+	var spikes := SpikeHazard.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(2.0 * TILE, 32.0)
+	shape.shape = rect
+	spikes.add_child(shape)
+	spikes.position = Vector2(TILE, -3.0 * TILE + 16.0)
+	_world.add_child(spikes)
+	await wait_process_frames(2)
+	zone.refresh()
+	var teeth: Array[PackedVector2Array] = zone.get_hazard_teeth()
+	assert_eq(teeth.size(), 4)
+	for tooth: PackedVector2Array in teeth:
+		assert_gt(tooth[1].y, tooth[0].y, "Punta hacia abajo")
+		assert_almost_eq(tooth[1].y, -3.0 * TILE + 40.0, EPS)
+	for path: String in ["res://scripts/levels/dark_zone.gd", "res://scripts/effects/flash_veil.gd"]:
+		var source: String = FileAccess.get_file_as_string(path)
+		assert_true(source.contains("teeth"), "%s dibuja la silueta de los pinchos" % path)

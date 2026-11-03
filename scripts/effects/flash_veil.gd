@@ -5,8 +5,9 @@
 ## (OverlayPopup: por encima del mundo, por debajo de la interfaz):
 ## - rectangulo blanco que cubre la vista de la camara al `peak` (0,7; 0,4 con
 ##   «Reducir efectos») durante hold_s y que se desvanece en fade_s;
-## - encima, el contorno de lo que dana (outline_color, alerta_sombra): pinchos
-##   (grupo hazard) y enemigos peligrosos (grupo enemy con is_dangerous(): su
+## - encima, el contorno de lo que dana (outline_color, alerta_sombra): la silueta
+##   de los pinchos (grupo hazard; desde el 2026-11-03 sus dientes, no el recuadro
+##   del Area: SpikeHazard.teeth_of_rect) y enemigos peligrosos (grupo enemy con is_dangerous(): su
 ##   get_damage_rect(), sus get_shots() o su get_body_rect()).
 ## Sin dano: solo tapa la vista. Tiempo del mundo (el Debug lo ralentiza). Se
 ## quita al reaparecer Isak. Otro flash con el velo puesto lo vuelve a llenar.
@@ -109,20 +110,45 @@ func get_peak() -> float:
 	return _peak
 
 
-## Rectangulos (globales) de lo que dana ahora mismo: el contorno que conserva.
+## Rectangulos (globales) de lo que dana ahora mismo: las Areas de los pinchos y los
+## enemigos peligrosos. Los pinchos se DIBUJAN con get_danger_teeth().
 func get_danger_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if not is_inside_tree():
 		return out
+	for spikes: SpikeHazard in _spikes():
+		out.append_array(spikes.get_damage_rects())
+	out.append_array(get_enemy_rects())
+	return out
+
+
+## Silueta (global) de los pinchos: un triangulo por diente (2026-11-03: nunca el
+## recuadro de su Area de dano).
+func get_danger_teeth() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if not is_inside_tree():
+		return out
+	for spikes: SpikeHazard in _spikes():
+		out.append_array(spikes.get_teeth(World3ObjectsConfig.tile_size()))
+	return out
+
+
+func _spikes() -> Array[SpikeHazard]:
+	var out: Array[SpikeHazard] = []
 	var level: Node = get_parent()
-	for node: Node in get_tree().get_nodes_in_group(&"hazard"):
-		if level != null and not level.is_ancestor_of(node):
-			continue
-		for child: Node in node.get_children():
-			var cs := child as CollisionShape2D
-			if cs != null and cs.shape is RectangleShape2D and not cs.disabled:
-				var size: Vector2 = (cs.shape as RectangleShape2D).size
-				out.append(Rect2(cs.global_position - size * 0.5, size))
+	for node: Node in get_tree().get_nodes_in_group(SpikeHazard.GROUP):
+		var spikes := node as SpikeHazard
+		if spikes != null and (level == null or level.is_ancestor_of(spikes)):
+			out.append(spikes)
+	return out
+
+
+## Rectangulos (globales) de los enemigos peligrosos.
+func get_enemy_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not is_inside_tree():
+		return out
+	var level: Node = get_parent()
 	for node: Node in get_tree().get_nodes_in_group(&"enemy"):
 		if level != null and not level.is_ancestor_of(node):
 			continue
@@ -150,7 +176,13 @@ func _draw() -> void:
 	var bottom_right: Vector2 = inv * (canvas_inv * view.end)
 	draw_rect(Rect2(top_left, bottom_right - top_left).grow(64.0), Color(_color, alpha))
 	# El contorno de lo que dana se ve entero mientras haya velo.
-	for rect: Rect2 in get_danger_rects():
+	for tooth: PackedVector2Array in get_danger_teeth():
+		var local := PackedVector2Array()
+		for p: Vector2 in tooth:
+			local.append(inv * p)
+		local.append(local[0])
+		draw_polyline(local, _outline_color, _outline_px)
+	for rect: Rect2 in get_enemy_rects():
 		var local := Rect2(inv * rect.position, rect.size)
 		draw_rect(local.grow(_outline_px * 0.5), _outline_color, false, _outline_px)
 
