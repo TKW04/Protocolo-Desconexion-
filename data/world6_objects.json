@@ -1,7 +1,58 @@
 {
-	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Los tipos llegan desde el paso 1.",
+	"_notes": "Catalogo de objetos del Mundo 6 «La Nube» (docs/propuesta-mundo-6.md). Mismo formato que data/world1_objects.json. Un nivel del Mundo 6 usa los tipos de los Mundos 1-5 mas los de este archivo (tools/level_catalog.py los une en ese orden; gana el del mundo mas alto). Colores: seccion palette (la escribe tools/palette_mundo6_provisional.py). Tipos: airplane_switch (paso 1); los demas llegan en los pasos 2-4.",
 	"tile_size": 64,
-	"types": {},
+	"types": {
+		"airplane_switch": {
+			"scene": "res://scenes/levels/airplane_switch.tscn",
+			"help_id": "",
+			"description": "Interruptor «Modo Avion» (2026-11-03, paso 1 de docs/propuesta-mundo-6.md §11, reglas de §3.1; AirplaneSwitch). Sustituye a la Pausa (decision del usuario 2026-11-03: ninguna habilidad nueva). Pedestal de 1 x 2 tiles apoyado en el suelo de su celda (x, y) = la de ABAJO: ocupa (x, y-1) y (x, y); no es solido. Un PULSO (de cara, sin ponerse de espaldas, gratis) que alcanza su hit_rect lo enciende si esta listo y abre durante active_s (6 s de tiempo del mundo; el Debug la alarga) una ZONA SIN SENAL de radio radius_tiles (4 tiles) centrada en el pedestal, fija: anillo de 6 segmentos que se apagan uno por segundo (tick), el ultimo segundo parpadea. Dentro, los nodos de sesion se cierran (paso 2) y las copias optimizadas pierden el rastro (paso 3); Eco se atenua mientras Isak esta dentro (EventBus.no_signal_changed). Isak se mueve libremente. Al cerrarse, enfriamiento de cooldown_s (8 s) y vuelve a estar listo; reutilizable sin limite; listo otra vez al reaparecer Isak. NO da invulnerabilidad, no frena el scroll ni la ola, no para pinchos ni proyectiles. blocks_attacks (por defecto false): solo la arena del jefe final lo enciende («la senal no entra», decision del usuario 2026-11-03). device: aspecto (pedestal en los niveles; router, laptop o phone en la arena final). Ayuda Q y ficha del album en el paso 7 (help_id vacio hasta entonces). Aspecto PROVISIONAL por codigo con el icono del Modo Avion del hub.",
+			"required": [],
+			"fields": {
+				"id": "object_id",
+				"radius_tiles": "radius_tiles",
+				"active_s": "active_s",
+				"cooldown_s": "cooldown_s",
+				"device": "device",
+				"blocks_attacks": "blocks_attacks"
+			},
+			"defaults": {
+				"device": "pedestal"
+			},
+			"allowed": {
+				"device": [
+					"pedestal",
+					"router",
+					"laptop",
+					"phone"
+				]
+			},
+			"level_params": {
+				"radius_tiles": {
+					"min": 3,
+					"max": 5
+				},
+				"active_s": {
+					"min": 5,
+					"max": 8
+				},
+				"cooldown_s": {
+					"min": 4,
+					"max": 12
+				},
+				"blocks_attacks": {
+					"bool": true
+				}
+			},
+			"example": {
+				"type": "airplane_switch",
+				"x": 8,
+				"y": 9,
+				"params": {
+					"id": "modo_avion_1"
+				}
+			}
+		}
+	},
 	"palette": {
 		"_notes": "Variante B «Cielo de servidor» (tools/palette_mundo6_provisional.py; no editar a mano): colores del Mundo 6 por nombre. La variante y debug_lavanda (#b7a2ff) los decidio el usuario el 2026-11-03; los demas hex son de desarrollo.",
 		"nube_noche": "#0b0e15",
@@ -21,5 +72,42 @@
 		"ambar": "#ffa000",
 		"ambar_sombra": "#a85f00",
 		"debug_lavanda": "#b7a2ff"
+	},
+	"airplane_switch": {
+		"_notes": "Valores del interruptor Modo Avion (docs/propuesta-mundo-6.md §3.1; PROPUESTA, ajustables jugando). radius_tiles, active_s y cooldown_s: por defecto (cada instancia puede cambiarlos con level_params). session_close_s: cuenta de inactividad del nodo de sesion dentro de la zona (lo lee session_node, paso 2). copy_lost_s: lo que se para una copia optimizada con un «?» al perder el rastro (paso 3). segments: segmentos del anillo (uno por segundo con active_s 6). last_blink_hz: parpadeo del ultimo segundo. ready_pulse_s: latido suave del icono listo. hit_rect: [x, y, ancho, alto] en px desde la esquina superior izquierda de la celda de ARRIBA (el pedestal ocupa dos celdas). icon: el del Modo Avion del HUD del hub (icon_airplane() de tools/gen_hub_objects.py), a icon_scale. zone_dim_alpha: oscurece el interior de la zona; dash_px / gap_px: contorno discontinuo. eco_alpha: Eco dentro de una zona (sin cobertura). Colores: nombres de la paleta del Mundo 6.",
+		"radius_tiles": 4,
+		"active_s": 6.0,
+		"cooldown_s": 8.0,
+		"session_close_s": 3.0,
+		"copy_lost_s": 1.0,
+		"activation": "pulse",
+		"segments": 6,
+		"last_blink_hz": 4.0,
+		"ready_pulse_s": 2.0,
+		"hit_rect": [
+			8,
+			8,
+			48,
+			120
+		],
+		"icon": "res://assets/sprites/hub/icons/icon_airplane_mode_00.png",
+		"icon_scale": 2,
+		"zone_dim_alpha": 0.15,
+		"dash_px": 12,
+		"gap_px": 8,
+		"ring_radius_px": 30,
+		"ring_width_px": 4,
+		"eco_alpha": 0.45,
+		"colors": {
+			"body": "gris_torre",
+			"body_edge": "plata",
+			"screen": "cielo_fondo",
+			"icon_ready": "texto_claro",
+			"icon_cooling": "texto_tenue",
+			"ring": "texto_claro",
+			"zone_edge": "texto_claro",
+			"zone_dim": "nube_noche",
+			"bar": "azul_cable"
+		}
 	}
 }

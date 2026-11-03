@@ -348,3 +348,9 @@ signal boss_healed(boss_id: StringName, remaining: int)
 ## Golpe final: el contador llega a 0.
 @warning_ignore("unused_signal")
 signal boss_defeated(boss_id: StringName)
+
+## Mundo 6 (docs/propuesta-mundo-6.md §3.1, paso 1): Isak entra (true) o sale
+## (false) de la zona sin senal de un interruptor Modo Avion (AirplaneSwitch).
+## Eco se atenua dentro (sin cobertura).
+@warning_ignore("unused_signal")
+signal no_signal_changed(inside: bool)

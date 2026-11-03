@@ -72,6 +72,8 @@ signal help_target_changed(target: Node2D)
 var _data: Dictionary = {}
 var _isak: Isak
 var _dim: bool = false
+var _hidden_dim: bool = false
+var _no_signal_dim: bool = false
 ## Mundo del nivel donde acompana (0 = desconocido: sin marco). Lo pone attach() desde el GeneratedLevel.
 var _world: int = 0
 ## Marco del mundo (world_frames de data/eco_companion.json; Mundo 3: marco dorado de 1 px). null si no hay.
@@ -146,6 +148,7 @@ func _ready() -> void:
 	EventBus.eco_line_finished.connect(_on_eco_line_finished)
 	EventBus.help_prompt_shown.connect(_on_help_prompt_shown)
 	EventBus.hide_changed.connect(_on_hide_changed)
+	EventBus.no_signal_changed.connect(_on_no_signal_changed)
 	if _valid_isak():
 		_isak.warp_began.connect(_on_isak_warp_began)
 		_isak.warp_revealed.connect(_on_isak_warp_revealed)
@@ -743,6 +746,29 @@ func _on_help_prompt_shown(_target: Node2D) -> void:
 ## Ocultarte (Pulso 4 de las mejoras de Calc, tanda M2): Eco se atenua mientras
 ## Isak esta oculto (eco_alpha de data/hide_mode.json). En el hub no hay Ocultarte.
 func _on_hide_changed(active: bool) -> void:
+	_hidden_dim = active
+	_apply_level_alpha()
+
+
+## Interruptor Modo Avion del Mundo 6 (docs/propuesta-mundo-6.md §3.1): Eco se
+## atenua mientras Isak esta en una zona sin senal (eco_alpha de la seccion
+## airplane_switch de data/world6_objects.json), como en el hub: sin cobertura.
+func _on_no_signal_changed(inside: bool) -> void:
+	_no_signal_dim = inside
+	_apply_level_alpha()
+
+
+## Esta atenuado por una zona sin senal del Mundo 6.
+func is_no_signal_dim() -> bool:
+	return _no_signal_dim
+
+
+func _apply_level_alpha() -> void:
 	if _dim:
 		return
-	modulate.a = float(HideMode.load_data().get("eco_alpha", 0.45)) if active else 1.0
+	var alpha: float = 1.0
+	if _hidden_dim:
+		alpha = minf(alpha, float(HideMode.load_data().get("eco_alpha", 0.45)))
+	if _no_signal_dim:
+		alpha = minf(alpha, float(World6ObjectsConfig.section("airplane_switch").get("eco_alpha", 0.45)))
+	modulate.a = alpha
