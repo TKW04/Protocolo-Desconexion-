@@ -49,6 +49,9 @@ Contenido de la escena (raiz GeneratedLevel, scripts/levels/generated_level.gd):
   - Scroll forzado (camera.vertical "autoscroll", 2026-10-22, paso 2 de
     docs/propuesta-mundo-2.md §8): Isak con camera_mode = &"autoscroll" y
     scroll_config = la seccion scroll del nivel tal cual; el fondo con vertical = true.
+  - Camara por secciones (camera.vertical "sections", 2026-11-03, paso 5 de
+    docs/propuesta-mundo-6.md §11): Isak con camera_mode = &"sections", camera_bands
+    y scroll_config (con scroll.section); el fondo con vertical = true.
   - Mundo 2 y siguientes: catalogo con los tipos del Mundo 1 debajo y, mientras no
     exista el arte del mundo, el tileset y el fondo del Mundo 1 (tools/level_catalog.py).
   - Help: HelpSystem (scripts/levels/help_system.gd), la ayuda de Eco con Q
@@ -477,9 +480,10 @@ def build_scene(level, root=ROOT, warnings=None):
 
     tower = level.get("camera", {}).get("vertical") == "tower"
     autoscroll = level.get("camera", {}).get("vertical") == "autoscroll"
+    sections = level.get("camera", {}).get("vertical") == "sections"
     background = level_catalog.background_res(root, world)
     bg_props = None
-    if autoscroll:
+    if autoscroll or sections:
         bg_props = [("vertical", "true")]
     if tower:
         bg_props = [("vertical", "true")]
@@ -656,6 +660,10 @@ def build_scene(level, root=ROOT, warnings=None):
         isak_props.append(("camera_bands", camera_bands(level, t)))
     if autoscroll:
         isak_props.append(("camera_mode", '&"autoscroll"'))
+        isak_props.append(("scroll_config", fmt_value(level.get("scroll", {}))))
+    if sections:
+        isak_props.append(("camera_mode", '&"sections"'))
+        isak_props.append(("camera_bands", camera_bands(level, t)))
         isak_props.append(("scroll_config", fmt_value(level.get("scroll", {}))))
     scene.node("Isak", parent=".", instance=scene.ext_resource("PackedScene", ISAK_SCENE), props=isak_props)
     scene.node("Hud", parent=".", instance=scene.ext_resource("PackedScene", HUD_SCENE))

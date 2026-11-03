@@ -20,6 +20,12 @@
 ## si el borde de abajo llega antes. Asi nunca empieza con Isak junto al borde de
 ## arriba (el techo de carga lo deja hasta 2 tiles por encima de la vista).
 ## La vista ocupa todo el ancho del nivel (20 tiles): x fija en el centro.
+##
+## Camara por secciones (2026-11-03, paso 5 de docs/propuesta-mundo-6.md §11):
+## con scroll.section = [y_from, y_to] (filas) el scroll vive solo en esa banda
+## (SectionCamera lo enciende al entrar Isak): arranca parado con el borde de abajo
+## en la banda (start_bottom_row, por defecto y_to) y se para arriba con el borde
+## de arriba de la vista en y_from. Sin section, nada cambia.
 class_name ScrollCamera
 extends RefCounted
 
@@ -52,6 +58,9 @@ var _reverses: Array[Dictionary] = []
 var _safe: PackedVector2Array = PackedVector2Array()
 var _start_line: float = 0.0
 var _start_resume: float = 0.0
+## Banda del scroll (scroll.section) en px: x = borde de arriba, y = de abajo;
+## Vector2.ZERO = sin banda (el nivel entero, Mundo 2).
+var _band: Vector2 = Vector2.ZERO
 
 var _bottom: float = 0.0
 ## Parada en curso: indice en _stops, -1 = la de inicio, -2 = ninguna.
@@ -120,7 +129,15 @@ func configure(view_size: Vector2, limits: Rect2, config: Dictionary, tile_px: f
 		else:
 			continue
 		_safe.append(Vector2((cell.x + 0.5) * _tile, (cell.y + 1.0) * _tile))
+	_band = Vector2.ZERO
+	var section: Variant = config.get("section", null)
+	if section is Array and (section as Array).size() == 2:
+		_band = Vector2(float(section[0]) * _tile, (float(section[1]) + 1.0) * _tile)
+	elif section is Vector2:
+		_band = Vector2((section as Vector2).x * _tile, ((section as Vector2).y + 1.0) * _tile)
 	var bottom_limit: float = _limits.end.y if _limits.has_area() else _view.y
+	if has_band():
+		bottom_limit = _band.y
 	_start_line = minf((float(config.get("start_bottom_row", -1)) + 1.0) * _tile, bottom_limit) \
 			if config.has("start_bottom_row") else bottom_limit
 	_start_resume = float(config.get("start_resume_row", 0)) * _tile
@@ -348,9 +365,22 @@ func get_safe_points() -> PackedVector2Array:
 	return _safe
 
 
+## Banda del scroll (scroll.section) en px: x = arriba, y = abajo.
+func get_band() -> Vector2:
+	return _band
+
+
+func has_band() -> bool:
+	return _band.y > _band.x
+
+
 func _top_limit() -> float:
+	if has_band():
+		return _band.x + _view.y
 	return (_limits.position.y if _limits.has_area() else 0.0) + _view.y
 
 
 func _bottom_limit() -> float:
+	if has_band():
+		return _band.y
 	return _limits.end.y if _limits.has_area() else _start_line

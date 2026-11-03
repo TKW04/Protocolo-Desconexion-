@@ -1044,7 +1044,7 @@ class LevelModel:
 
     def is_vertical(self):
         """Nivel vertical (torre): camara de torre o de scroll forzado (Mundo 2) o tramos con y_from/y_to."""
-        return self.level.get("camera", {}).get("vertical") in ("tower", "autoscroll") or any(
+        return self.level.get("camera", {}).get("vertical") in ("tower", "autoscroll", "sections") or any(
             "y_from" in s or "y_to" in s for s in self.sections)
 
     # Mundo en un estado (puertas abiertas + Debug).

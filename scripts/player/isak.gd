@@ -194,6 +194,9 @@ const CAMERA_SIMPLE: StringName = &"simple"
 const CAMERA_TOWER: StringName = &"tower"
 ## Scroll forzado del Mundo 2 (2026-10-22; ScrollCamera, data/camera_scroll.json).
 const CAMERA_AUTOSCROLL: StringName = &"autoscroll"
+## Camara por secciones del Mundo 6 (2026-11-03; SectionCamera,
+## data/camera_sections.json): torre con scroll forzado en una banda.
+const CAMERA_SECTIONS: StringName = &"sections"
 
 @export_file("*.json") var physics_path: String = PlayerPhysics.DEFAULT_PATH
 @export_file("*.json") var abilities_path: String = PlayerAbilities.DEFAULT_PATH
@@ -288,6 +291,9 @@ var _tower_camera: TowerCamera
 ## Camara de scroll forzado (camera_mode autoscroll) y su aviso; null en el resto.
 var _scroll_camera: ScrollCamera
 var _scroll_overlay: ScrollEdgeOverlay
+## Camara por secciones (camera_mode sections); null en el resto. Su aviso del
+## borde es _scroll_overlay (solo visible con el scroll en marcha).
+var _section_camera: SectionCamera
 ## Regeneracion pasiva de las mejoras Sync 5 y Energia 5 (tanda M2).
 var _regen: PassiveRegen
 ## Ocultarte (Pulso 4 de las mejoras de Calc, tanda M2; accion hide).
@@ -496,6 +502,8 @@ func step(delta: float) -> void:
 		_camera.global_position = _tower_camera.update(global_position, is_on_floor(), delta)
 	if _scroll_camera != null:
 		_update_scroll(delta)
+	if _section_camera != null:
+		_update_sections(delta)
 	if input == _warp_input:
 		input = source
 
@@ -797,6 +805,8 @@ func respawn(at: Vector2, invulnerable_s: float = 0.0) -> void:
 	if _scroll_camera != null:
 		# Muerte: el scroll de la seccion vuelve a su parada.
 		_scroll_camera.reset_for(at)
+	if _section_camera != null:
+		_section_camera.reset_for(at)
 	_camera.reset_smoothing()
 	snap_camera()
 	_update_blink()
@@ -2386,6 +2396,9 @@ func _setup_camera() -> void:
 	if camera_mode == CAMERA_AUTOSCROLL:
 		_setup_scroll_camera()
 		return
+	if camera_mode == CAMERA_SECTIONS:
+		_setup_section_camera()
+		return
 	if camera_mode != CAMERA_TOWER:
 		return
 	_tower_camera = TowerCamera.load_from_file()
@@ -2416,6 +2429,38 @@ func get_scroll_overlay() -> ScrollEdgeOverlay:
 	return _scroll_overlay
 
 
+## Camara por secciones (null si el nivel no la usa).
+func get_section_camera() -> SectionCamera:
+	return _section_camera
+
+
+func _setup_section_camera() -> void:
+	_section_camera = SectionCamera.load_from_file()
+	var view := Vector2(float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)),
+			float(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
+	_section_camera.configure(view / _camera.zoom, Rect2(camera_limits), camera_bands, scroll_config,
+			physics.tile_size)
+	_camera.top_level = true
+	_camera.position_smoothing_enabled = false
+	_scroll_overlay = ScrollEdgeOverlay.new()
+	_scroll_overlay.name = "ScrollEdgeOverlay"
+	_scroll_overlay.configure(_section_camera.scroll, Rect2(camera_limits))
+	add_child(_scroll_overlay)
+	snap_camera()
+
+
+## Camara por secciones: torre o scroll; con el scroll en marcha, el techo de
+## carga, el borde que dana y su aviso, como en el Mundo 2.
+func _update_sections(delta: float) -> void:
+	_camera.global_position = _section_camera.update(global_position, is_on_floor(), delta,
+			WorldTime.scaled_delta(delta))
+	_scroll_overlay.visible = _section_camera.edge_active()
+	if not _section_camera.edge_active():
+		return
+	_apply_scroll_limits(_section_camera.scroll)
+	_scroll_overlay.advance(delta, global_position, global_position.y - get_hitbox_size().y)
+
+
 func _setup_scroll_camera() -> void:
 	_scroll_camera = ScrollCamera.load_from_file()
 	var view := Vector2(float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)),
@@ -2434,31 +2479,38 @@ func _setup_scroll_camera() -> void:
 ## y el borde que dana, y el aviso.
 func _update_scroll(delta: float) -> void:
 	_camera.global_position = _scroll_camera.update(global_position, WorldTime.scaled_delta(delta))
-	var head: float = global_position.y - get_hitbox_size().y
-	if not _warping:
-		var ceiling: float = _scroll_camera.ceiling_y()
-		if head < ceiling:
-			global_position.y += ceiling - head
-			velocity.y = maxf(velocity.y, 0.0)
-			head = ceiling
-		if not is_dead() and not _facing_back and _scroll_camera.touches_edge(global_position, head):
-			_hit_scroll_edge()
+	_apply_scroll_limits(_scroll_camera)
 	_scroll_overlay.advance(delta, global_position, global_position.y - get_hitbox_size().y)
+
+
+## Techo de carga y borde que dana del scroll `cam` (Mundo 2 y la banda de la
+## camara por secciones).
+func _apply_scroll_limits(cam: ScrollCamera) -> void:
+	if _warping:
+		return
+	var head: float = global_position.y - get_hitbox_size().y
+	var ceiling: float = cam.ceiling_y()
+	if head < ceiling:
+		global_position.y += ceiling - head
+		velocity.y = maxf(velocity.y, 0.0)
+		head = ceiling
+	if not is_dead() and not _facing_back and cam.touches_edge(global_position, head):
+		_hit_scroll_edge(cam)
 
 
 ## Borde que dana (docs/propuesta-mundo-2.md §3.2): -edge_damage de Sync Rate
 ## (si no esta en la invulnerabilidad de un golpe), sin retroceso; reaparece en la
 ## tarjeta segura mas baja a la vista con edge_invulnerability_s. Si el golpe lo
 ## mata, muere como siempre (LevelRunner reaparece con el scroll de la seccion).
-func _hit_scroll_edge() -> void:
+func _hit_scroll_edge(cam: ScrollCamera) -> void:
 	var damaged: bool = _invulnerable_left <= 0.0
 	if damaged:
-		GameState.apply_sync_damage(_scroll_camera.edge_damage)
+		GameState.apply_sync_damage(cam.edge_damage)
 		if is_dead():
 			scroll_edge_hit.emit(true)
 			EventBus.scroll_edge_hit.emit(true)
 			return
-	var at: Vector2 = _scroll_camera.safe_point(global_position)
+	var at: Vector2 = cam.safe_point(global_position)
 	global_position = at
 	velocity = Vector2.ZERO
 	_jump_buffer_left = 0.0
@@ -2469,7 +2521,7 @@ func _hit_scroll_edge() -> void:
 	set_pulse_area_active(false)
 	if _state_name in [PlayerState.DASH, PlayerState.GROUND_POUND, PlayerState.PULSE, PlayerState.HURT]:
 		change_state(PlayerState.IDLE)
-	_invulnerable_left = maxf(_invulnerable_left, _scroll_camera.edge_invulnerability_s)
+	_invulnerable_left = maxf(_invulnerable_left, cam.edge_invulnerability_s)
 	reset_idle_time()
 	scroll_edge_hit.emit(damaged)
 	EventBus.scroll_edge_hit.emit(damaged)
@@ -2480,6 +2532,10 @@ func _hit_scroll_edge() -> void:
 func snap_camera() -> void:
 	if _scroll_camera != null:
 		_camera.global_position = _scroll_camera.snap(global_position)
+		_camera.reset_smoothing()
+		return
+	if _section_camera != null:
+		_camera.global_position = _section_camera.snap(global_position)
 		_camera.reset_smoothing()
 		return
 	if _tower_camera == null:

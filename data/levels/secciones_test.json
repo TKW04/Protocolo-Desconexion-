@@ -1,0 +1,179 @@
+{
+	"_notes": "NIVEL DE PRUEBA (no es del juego ni se enlaza desde el hub; paso 5 de docs/propuesta-mundo-6.md §11, 2026-11-03): sala de 24 x 50 para probar la camara por secciones del Mundo 6 (camera.vertical sections, scroll.section, data/camera_sections.json; SectionCamera). De abajo arriba: vestibulo con camara de torre (filas 38-49, P en la columna 3), banda del scroll forzado (filas 14-37: sala de entrada sobre el suelo de la fila 37, parada de entrada hasta subir por encima de la fila 34, zigzag de una via cada 2 filas a 0,6 tiles/s, parada 'mitad' en la fila 27 hasta subir por encima de la 24, parada de salida arriba), piso alto otra vez con torre (4-13) y azotea (0-3) con la terminal. Mas ancha que la vista (24 tiles): en horizontal manda la torre tambien con el scroll. Sin enemigos ni puntos.",
+	"id": "secciones_test",
+	"name": "Secciones de prueba",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"abilities_available": {
+		"pulse": true,
+		"debug": true
+	},
+	"camera": {
+		"vertical": "sections",
+		"limits": "grid"
+	},
+	"scroll": {
+		"section": [
+			14,
+			37
+		],
+		"start_resume_row": 34,
+		"default_speed_tiles_s": 0.6,
+		"stages": [
+			{
+				"y_from": 14,
+				"y_to": 37,
+				"speed_tiles_s": 0.6
+			}
+		],
+		"stops": [
+			{
+				"id": "mitad",
+				"at_row": 27,
+				"resume_row": 24
+			}
+		],
+		"safe_respawn": [
+			[
+				3,
+				36
+			],
+			[
+				13,
+				34
+			],
+			[
+				8,
+				32
+			],
+			[
+				13,
+				30
+			],
+			[
+				8,
+				28
+			],
+			[
+				13,
+				26
+			],
+			[
+				8,
+				24
+			],
+			[
+				13,
+				22
+			],
+			[
+				8,
+				20
+			],
+			[
+				13,
+				18
+			],
+			[
+				8,
+				16
+			],
+			[
+				3,
+				14
+			]
+		]
+	},
+	"sections": [
+		{
+			"name": "Vestíbulo",
+			"y_from": 38,
+			"y_to": 49
+		},
+		{
+			"name": "Subida",
+			"y_from": 14,
+			"y_to": 37
+		},
+		{
+			"name": "Piso alto",
+			"y_from": 4,
+			"y_to": 13
+		},
+		{
+			"name": "Azotea",
+			"y_from": 0,
+			"y_to": 3
+		}
+	],
+	"grid": [
+		"########################",
+		"#......................#",
+		"#..G...................#",
+		"###################----#",
+		"#......................#",
+		"#..................----#",
+		"#......................#",
+		"#.............------...#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#...------.............#",
+		"#......................#",
+		"#-------################",
+		"#......................#",
+		"#-------...............#",
+		"#......................#",
+		"#.....------...........#",
+		"#......................#",
+		"#..........------......#",
+		"#......................#",
+		"#.....------...........#",
+		"#......................#",
+		"#..........------......#",
+		"#......................#",
+		"#.....------...........#",
+		"#......................#",
+		"#..........------......#",
+		"#......................#",
+		"#.....------...........#",
+		"#......................#",
+		"#..........------......#",
+		"#......................#",
+		"#.....------...........#",
+		"#......................#",
+		"#..........------......#",
+		"#......................#",
+		"##################----##",
+		"#......................#",
+		"#.................----.#",
+		"#......................#",
+		"#.................----.#",
+		"#......................#",
+		"#.............----.....#",
+		"#......................#",
+		"#.................----.#",
+		"#......................#",
+		"#.............----.....#",
+		"#..P...................#",
+		"########################"
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [],
+	"objects": [
+		{
+			"type": "exit_terminal",
+			"x": 3,
+			"y": 1,
+			"params": {
+				"id": "terminal_secciones",
+				"text": "Almacenamiento: 100 %",
+				"width_tiles": 1,
+				"height_tiles": 2
+			}
+		}
+	],
+	"unlocks": []
+}

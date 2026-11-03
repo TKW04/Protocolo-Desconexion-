@@ -117,14 +117,14 @@ KNOWN_ABILITIES = {"pulse", "debug", "laser", "dash", "ground_pound", "compress"
 # tower = camara de torre (scripts/player/tower_camera.gd, data/camera_tower.json).
 # autoscroll = scroll forzado del Mundo 2 (2026-10-22; scripts/player/scroll_camera.gd,
 # data/camera_scroll.json y la seccion scroll del nivel; ver _check_scroll).
-CAMERA_VERTICAL_MODES = ("simple", "tower", "autoscroll")
+CAMERA_VERTICAL_MODES = ("simple", "tower", "autoscroll", "sections")
 # Scroll forzado: ancho del nivel (la camara no se mueve en horizontal), velocidades y
 # distancia maxima en filas entre tarjetas seguras (docs/propuesta-mundo-2.md §3.1-§3.2).
 AUTOSCROLL_WIDTH_TILES = 20
 SCROLL_SPEED_RANGE = (0.2, 1.5)
 SCROLL_SAFE_GAP_ROWS = 6
 SCROLL_KEYS = ("start_resume_row", "start_bottom_row", "default_speed_tiles_s", "stages", "stops", "reverses",
-               "safe_respawn")
+               "safe_respawn", "section")
 CAMERA_LIMITS = ("grid",)
 # Nivel de prueba (no es del juego, no se enlaza desde el hub): <nombre>_test.
 TEST_LEVEL_ID = re.compile(r"[a-z][a-z0-9_]*_test")
@@ -2305,22 +2305,48 @@ class LevelValidator:
         a SCROLL_SAFE_GAP_ROWS filas o menos entre si desde el inicio hasta arriba. Sin autoscroll no
         hay seccion scroll."""
         mode = self.level.get("camera", {}).get("vertical") if isinstance(self.level.get("camera"), dict) else None
-        if mode != "autoscroll":
+        if mode not in ("autoscroll", "sections"):
             if "scroll" in self.level:
-                self.error("'scroll' solo vale con camera.vertical \"autoscroll\"")
+                self.error("'scroll' solo vale con camera.vertical \"autoscroll\" o \"sections\"")
             return
-        if self.width != AUTOSCROLL_WIDTH_TILES:
+        if mode == "autoscroll" and self.width != AUTOSCROLL_WIDTH_TILES:
             self.error("un nivel con scroll forzado mide %d tiles de ancho (tiene %d)" % (AUTOSCROLL_WIDTH_TILES,
                                                                                         self.width))
         scroll = self.level.get("scroll")
         if not isinstance(scroll, dict):
-            self.error("camera.vertical \"autoscroll\" exige la seccion 'scroll' (objeto)")
+            self.error("camera.vertical \"%s\" exige la seccion 'scroll' (objeto)" % mode)
             return
         for key in scroll:
             if key not in SCROLL_KEYS:
                 self.error("scroll: campo desconocido '%s'" % key)
         rows = self.height
         view_rows = SCREEN_HEIGHT_PX / float(self.level["tile_size"])
+        # Camara por secciones (2026-11-03, paso 5 de docs/propuesta-mundo-6.md §11): scroll.section =
+        # [y_from, y_to] (filas) es la banda del scroll, al menos tan alta como la vista; las filas del
+        # scroll (inicio, tramos, paradas, inversiones y tarjetas seguras) caen dentro de ella.
+        band = (0, rows - 1)
+        if mode == "sections":
+            section = scroll.get("section")
+            if not (isinstance(section, list) and len(section) == 2 and all(_is_int(v) for v in section)
+                    and 0 <= section[0] <= section[1] < rows):
+                self.error("camera.vertical \"sections\" exige scroll.section = [y_from, y_to] (filas del grid)")
+                return
+            if section[1] - section[0] + 1 < math.ceil(view_rows):
+                self.error("scroll.section mide %d filas; debe ser al menos tan alta como la vista (%d)"
+                           % (section[1] - section[0] + 1, math.ceil(view_rows)))
+            band = (section[0], section[1])
+            for what in ("start_resume_row", "start_bottom_row"):
+                if _is_int(scroll.get(what)) and not band[0] <= scroll[what] <= band[1]:
+                    self.error("scroll.%s debe caer dentro de scroll.section" % what)
+            for i, stop in enumerate(scroll.get("stops", [])):
+                if isinstance(stop, dict) and _is_int(stop.get("at_row")) and not (
+                        band[0] + math.ceil(view_rows) - 1 <= stop["at_row"] <= band[1]):
+                    self.error("scroll.stops[%d]: at_row debe dejar la vista parada dentro de scroll.section" % i)
+            for i, cell in enumerate(scroll.get("safe_respawn", []) or []):
+                if isinstance(cell, list) and len(cell) == 2 and _is_int(cell[1]) and not band[0] <= cell[1] <= band[1]:
+                    self.error("scroll.safe_respawn[%d] debe caer dentro de scroll.section" % i)
+        elif "section" in scroll:
+            self.error("scroll.section solo vale con camera.vertical \"sections\"")
 
         def row_ok(value, what):
             if not _is_int(value) or not 0 <= value < rows:
@@ -2408,8 +2434,8 @@ class LevelValidator:
         if not safe_rows:
             return
         safe_rows.sort()
-        start_row = scroll.get("start_bottom_row", rows - 1)
-        top_row = int(math.ceil(view_rows)) - 1
+        start_row = scroll.get("start_bottom_row", band[1])
+        top_row = band[0] + int(math.ceil(view_rows)) - 1
         if _is_int(start_row) and safe_rows[-1] < start_row - SCROLL_SAFE_GAP_ROWS:
             self.error("scroll.safe_respawn: ninguna tarjeta segura a %d filas o menos del inicio (fila %d)"
                        % (SCROLL_SAFE_GAP_ROWS, start_row))
@@ -2422,7 +2448,7 @@ class LevelValidator:
                            % (a, b, SCROLL_SAFE_GAP_ROWS))
 
     def _check_camera(self):
-        """'camera' (opcional): {vertical: simple | tower, limits: grid}."""
+        """'camera' (opcional): {vertical: simple | tower | autoscroll | sections, limits: grid}."""
         if "camera" not in self.level:
             return
         camera = self.level["camera"]

@@ -1,0 +1,4 @@
+{
+	"_notes": "Camara por secciones del Mundo 6 (2026-11-03, paso 5 de docs/propuesta-mundo-6.md §11; 6-1 «Almacenamiento» §4.1; PROPUESTA técnica, ajustar jugando). La usan los niveles con camera.vertical \"sections\" (build_level.py pone camera_mode = sections, camera_bands y scroll_config en Isak; scripts/player/section_camera.gd). Fuera de la banda scroll.section = [y_from, y_to] es la camara de torre (data/camera_tower.json); dentro, el scroll forzado del Mundo 2 (data/camera_scroll.json) parado al entrar hasta que los pies suben por encima de start_resume_row y parado arriba con el borde de arriba de la vista en y_from (parada de salida). El borde que daña y el techo de carga solo cuentan con el scroll en marcha. Al salir por arriba, la banda queda hecha en el intento. blend_s: segundos (tiempo real) del fundido entre la vista de la torre y la del scroll al cambiar de modo. En horizontal manda la torre.",
+	"blend_s": 0.35
+}
