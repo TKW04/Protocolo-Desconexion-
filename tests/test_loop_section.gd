@@ -157,7 +157,7 @@ func test_exit_solves_the_loop() -> void:
 	_setup(18, 18, 20.0 * T + 30.0)
 	_loop.step(DT)
 	assert_true(_loop.is_solved(), "Con los pies en la salida")
-	assert_false(_loop.is_help_available(), "Resuelto: sin Q")
+	assert_true(_loop.is_help_available(), "Resuelto: la Q sigue (2026-11-03)")
 	_camera.shift(-200.0)
 	var feet_y: float = _isak.global_position.y
 	_loop.step(DT)

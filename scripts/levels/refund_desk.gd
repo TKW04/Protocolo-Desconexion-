@@ -61,8 +61,10 @@ func is_bonus_claimed() -> bool:
 	return GameState.is_pickup_collected(GameState.current_level, _bonus_id())
 
 
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not is_closed()
+	return true
 
 
 # --- Acciones ---

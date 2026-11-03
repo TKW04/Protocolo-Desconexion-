@@ -459,7 +459,7 @@ func test_calc_known_starts_solved_and_the_guide_does_not_run() -> void:
 	assert_eq((_obj("calc") as CalcActor).get_state(), CalcActor.State.GONE, "Calc esta en el hub")
 	for id: String in ["interruptor_luz", "interruptor_laser", "panel_oculto", "dock_calc"]:
 		assert_true(_obj(id).call(&"is_activated"), "%s hecho" % id)
-		assert_false(HelpCatalog.is_help_live(_obj(id)), "%s sin Q" % id)
+		assert_true(HelpCatalog.is_help_live(_obj(id)), "%s hecho: su Q sigue (2026-11-03)" % id)
 	assert_true((_obj("guia_calc") as EcoGuide).is_inert(), "El guion no corre")
 	_teleport(9, 9)
 	await wait_physics_frames(30)

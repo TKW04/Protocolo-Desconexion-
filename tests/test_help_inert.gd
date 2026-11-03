@@ -6,6 +6,10 @@
 # ayuda (los de data/help.json, con su escena real; desde el 2026-10-16 tambien
 # el lector laser, el receptor enlazado, el anuncio y el chip del Debug del 1-2;
 # y el recordatorio, el Posponer, el pop-up translucido y la barra del 99 %).
+# LO USADO SIGUE AYUDANDO (2026-11-03, fallo del usuario): lo activado, resuelto
+# o gastado que sigue en el nivel conserva su Q aunque se use ANTES de pedirla
+# (_assert_used_keeps_help: interruptores, receptores, puente, puertas, caja,
+# tienda, Devoluciones, Terminos, lista de deseos... de los Mundos 1-5 y jefes).
 extends GutTest
 
 const ISAK_SCENE: PackedScene = preload("res://scenes/player/isak.tscn")
@@ -112,6 +116,28 @@ func _assert_inert_drops_help(node: Node2D, make_inert: Callable, why: String) -
 		"%s: no se aprende nada" % why)
 
 
+## LO USADO SIGUE AYUDANDO (2026-11-03, fallo del usuario): el jugador usa el
+## objeto ANTES de pedir la ayuda (`use`); despues sigue siendo el candidato con
+## Eco junto a el y la Q da la explicacion (y aprende el tipo).
+func _assert_used_keeps_help(node: Node2D, use: Callable, why: String) -> void:
+	await wait_process_frames(1)
+	_run(0.2)
+	use.call()
+	_run(0.2)
+	var help_id: StringName = HelpCatalog.help_id_of(node)
+	assert_true(HelpCatalog.is_help_live(node), "%s: sigue ayudando" % why)
+	assert_eq(_help.get_target(), node, "%s: sigue con su Q" % why)
+	assert_eq(_eco.get_help_target(), node, "%s: Eco junto a el" % why)
+	watch_signals(_help)
+	assert_true(_help.request_help(), "%s: help da la explicacion" % why)
+	assert_signal_emitted_with_parameters(_help, "help_shown", [help_id, HelpCatalog.shared().text(help_id)])
+	assert_true(GameState.is_help_learned(help_id), "%s: tipo aprendido" % why)
+	# Cierra la explicacion: Eco vuelve a Isak (para la siguiente comprobacion).
+	get_tree().paused = false
+	EventBus.eco_line_finished.emit()
+	_run(1.0)
+
+
 ## Con el tipo aprendido: la Q apagada no sale sobre el objeto inerte.
 func _assert_no_reread(node: Node2D, help_id: StringName, why: String) -> void:
 	GameState.learn_help(help_id)
@@ -157,21 +183,19 @@ func test_stunned_bubble_still_helps() -> void:
 	assert_eq(_help.get_target(), bubble)
 
 
-func test_activated_receiver_gives_no_help() -> void:
+func test_activated_receiver_keeps_helping() -> void:
 	var receiver := _scene("receiver") as PulseReceiver
 	_place(receiver, &"receiver")
-	await _assert_inert_drops_help(receiver, func() -> void: receiver.activate(), "receptor activado")
-	_assert_no_reread(receiver, &"receiver", "receptor activado")
+	await _assert_used_keeps_help(receiver, func() -> void: receiver.activate(), "receptor activado")
 
 
-func test_extended_bridge_gives_no_help() -> void:
+func test_extended_bridge_keeps_helping() -> void:
 	var bridge := _scene("bridge_inactive") as PulseBridge
 	_place(bridge, &"bridge")
-	await _assert_inert_drops_help(bridge, func() -> void: bridge.activate(), "puente extendiendose")
+	await _assert_used_keeps_help(bridge, func() -> void: bridge.activate(), "puente extendiendose")
 	for i: int in 60:
 		bridge.advance(0.1)
 	assert_true(bridge.is_extended())
-	_assert_no_reread(bridge, &"bridge", "puente extendido")
 
 
 func test_dissolved_glitch_wall_gives_no_help() -> void:
@@ -241,12 +265,12 @@ func test_extra_life_hidden_or_collected_gives_no_help() -> void:
 	await _assert_inert_drops_help(pickup, func() -> void: pickup.collect(), "vida extra recogida")
 
 
-func test_spent_single_use_charger_gives_no_help() -> void:
+func test_spent_single_use_charger_keeps_helping() -> void:
 	var charger := _scene("charger") as Charger
 	charger.reusable = false
 	_place(charger, &"charger")
 	GameState.debug_energy = 0.0
-	await _assert_inert_drops_help(charger, func() -> void: charger.try_use(_isak), "cargador gastado")
+	await _assert_used_keeps_help(charger, func() -> void: charger.try_use(_isak), "cargador gastado")
 
 
 func test_reusable_charger_and_sync_point_keep_helping() -> void:
@@ -292,7 +316,7 @@ func test_q_moves_to_the_next_live_candidate() -> void:
 	assert_eq(_help.get_target(), receiver, "Cerrado el pop-up, la Q pasa al receptor")
 
 
-func test_completed_laser_receiver_gives_no_help() -> void:
+func test_completed_laser_receiver_keeps_helping() -> void:
 	var reader := _scene("laser_receiver") as LaserReceiver
 	reader.set_process(false)  # Su ventana no avanza sola: la prueba no depende del tiempo real.
 	_place(reader, &"laser_receiver")
@@ -302,15 +326,13 @@ func test_completed_laser_receiver_gives_no_help() -> void:
 	_run(0.2)
 	assert_true(reader.is_powered(), "Con corriente")
 	assert_true(HelpCatalog.is_help_live(reader), "Con corriente sigue siendo un lector")
-	await _assert_inert_drops_help(reader, func() -> void: reader.complete(), "lector hecho")
-	_assert_no_reread(reader, &"laser_receiver", "lector hecho")
+	await _assert_used_keeps_help(reader, func() -> void: reader.complete(), "lector hecho")
 
 
-func test_activated_relay_receiver_gives_no_help() -> void:
+func test_activated_relay_receiver_keeps_helping() -> void:
 	var relay := _scene("relay_receiver") as RelayReceiver
 	_place(relay, &"relay_receiver")
-	await _assert_inert_drops_help(relay, func() -> void: relay.activate(), "receptor enlazado activado")
-	_assert_no_reread(relay, &"relay_receiver", "receptor enlazado activado")
+	await _assert_used_keeps_help(relay, func() -> void: relay.activate(), "receptor enlazado activado")
 
 
 func test_broken_ad_cover_gives_no_help() -> void:
@@ -456,12 +478,11 @@ func test_collected_memory_pickup_gives_no_help() -> void:
 	await _assert_inert_drops_help(pickup, func() -> void: pickup.collect(), "mensaje recogido")
 
 
-## Interruptor «No molestar» (1-3, paso 8 de propuesta-1-3.md): encendido no ayuda.
-func test_switched_on_dnd_switch_gives_no_help() -> void:
+## Interruptor «No molestar» (1-3, paso 8 de propuesta-1-3.md): encendido sigue ayudando.
+func test_switched_on_dnd_switch_keeps_helping() -> void:
 	var sw := _scene("dnd_switch") as DndSwitch
 	_place(sw, &"dnd_switch")
-	await _assert_inert_drops_help(sw, func() -> void: sw.switch_on(), "interruptor No molestar encendido")
-	_assert_no_reread(sw, &"dnd_switch", "interruptor No molestar encendido")
+	await _assert_used_keeps_help(sw, func() -> void: sw.switch_on(), "interruptor No molestar encendido")
 
 
 ## Plataforma que vibra (1-3): nunca se destruye; sin metronomo, siempre encendida.
@@ -497,16 +518,15 @@ func test_story_card_always_helps() -> void:
 	assert_eq(_help.get_target(), card, "Historia: candidato")
 
 
-## Seccion en bucle (Mundo 2, paso 5): resuelta no ayuda.
-func test_solved_loop_section_gives_no_help() -> void:
+## Seccion en bucle (Mundo 2, paso 5): resuelta sigue ayudando.
+func test_solved_loop_section_keeps_helping() -> void:
 	_freeze_isak()
 	var loop := (load("res://scenes/levels/loop_section.tscn") as PackedScene).instantiate() as LoopSection
 	loop.set_physics_process(false)
 	_place(loop, &"loop_section")
-	await _assert_inert_drops_help(loop, func() -> void:
+	await _assert_used_keeps_help(loop, func() -> void:
 		loop.exit_rect = [-1000, -1000, 2000, 2000]
 		loop.step(STEP), "bucle resuelto")
-	_assert_no_reread(loop, &"loop_section", "bucle resuelto")
 
 
 ## Video en autoplay (Mundo 2, paso 6): roto (laser aturdido) no ayuda; aturdido, si.
@@ -564,12 +584,11 @@ func test_broken_loading_wall_gives_no_help() -> void:
 	_assert_no_reread(wall, &"loading_wall", "muro roto")
 
 
-## Reproductor con el boton de pausa (Mundo 2, paso 8): pausado no ayuda.
-func test_paused_pause_player_gives_no_help() -> void:
+## Reproductor con el boton de pausa (Mundo 2, paso 8): pausado sigue ayudando.
+func test_paused_pause_player_keeps_helping() -> void:
 	var player := (load("res://scenes/levels/pause_player.tscn") as PackedScene).instantiate() as PausePlayer
 	_place(player, &"pause_player")
-	await _assert_inert_drops_help(player, func() -> void: player.switch_on(), "reproductor en pausa")
-	_assert_no_reread(player, &"pause_player", "reproductor en pausa")
+	await _assert_used_keeps_help(player, func() -> void: player.switch_on(), "reproductor en pausa")
 	GameState.set_ability_unlocked(GameState.ABILITY_GROUND_POUND, false)
 
 
@@ -805,11 +824,11 @@ func test_vendor_machine_label_and_offer_only_while_shown() -> void:
 		marker.free()
 
 
-func test_vendor_ticket_opened_gives_no_help() -> void:
+func test_vendor_ticket_opened_keeps_helping() -> void:
 	var box := (load("res://scenes/levels/surprise_box.tscn") as PackedScene).instantiate() as SurpriseBox
 	box.content = SurpriseBox.CONTENT_TICKET
 	_place(box, &"vendor_ticket")
-	await _assert_inert_drops_help(box, func() -> void: box.open(), "ticket abierto")
+	await _assert_used_keeps_help(box, func() -> void: box.open(), "ticket abierto")
 
 
 # --- Mundo 3: niveles (paso 20 de docs/propuesta-mundo-3.md, 2026-10-27) ---
@@ -921,12 +940,11 @@ func test_hidden_mirror_only_platform_gives_no_help() -> void:
 	assert_true(platform.is_solid(), "Pero sigue siendo solida")
 
 
-## «Recortar»: encendida (Comprimir ya dado) no ayuda, como el interruptor No molestar.
-func test_switched_on_crop_tool_gives_no_help() -> void:
+## «Recortar»: encendida (Comprimir ya dado) sigue ayudando, como el interruptor No molestar.
+func test_switched_on_crop_tool_keeps_helping() -> void:
 	var crop := _w3_scene("crop_tool") as CropTool
 	_place(crop, &"crop_tool")
-	await _assert_inert_drops_help(crop, func() -> void: crop.switch_on(), "Recortar encendida")
-	_assert_no_reread(crop, &"crop_tool", "Recortar encendida")
+	await _assert_used_keeps_help(crop, func() -> void: crop.switch_on(), "Recortar encendida")
 
 
 ## Filtro: no se destruye; con el Debug o sin el, ayuda.
@@ -1044,22 +1062,20 @@ func test_every_help_type_is_covered() -> void:
 
 # --- Acertijo de la azotea del 1-2 (encuentro con Calc, 2026-10-17, tanda H1 del paso 14) ---
 
-func test_activated_power_switch_gives_no_help() -> void:
+func test_activated_power_switch_keeps_helping() -> void:
 	var sw := _scene("power_switch") as PowerSwitch
 	sw.pulses_required = 1
 	_place(sw, &"power_switch")
-	await _assert_inert_drops_help(sw, func() -> void: sw.activate(), "interruptor de pulso activado")
-	_assert_no_reread(sw, &"power_switch", "interruptor de pulso activado")
+	await _assert_used_keeps_help(sw, func() -> void: sw.activate(), "interruptor de pulso activado")
 
 
-func test_activated_laser_switch_gives_no_help() -> void:
+func test_activated_laser_switch_keeps_helping() -> void:
 	var sw := _scene("laser_switch") as LaserSwitch
 	_place(sw, &"laser_switch")
-	await _assert_inert_drops_help(sw, func() -> void: sw.activate(), "interruptor laser activado")
-	_assert_no_reread(sw, &"laser_switch", "interruptor laser activado")
+	await _assert_used_keeps_help(sw, func() -> void: sw.activate(), "interruptor laser activado")
 
 
-func test_hidden_or_activated_debug_switch_gives_no_help() -> void:
+func test_hidden_debug_switch_gives_no_help_activated_keeps_it() -> void:
 	var sw := _scene("debug_switch") as PowerSwitch
 	_place(sw, &"debug_switch")
 	await wait_process_frames(1)
@@ -1067,18 +1083,16 @@ func test_hidden_or_activated_debug_switch_gives_no_help() -> void:
 	assert_false(HelpCatalog.is_help_live(sw), "Oculto: sin Q")
 	assert_null(_help.get_target())
 	sw.reveal()
-	await _assert_inert_drops_help(sw, func() -> void: sw.activate(), "panel oculto activado")
-	_assert_no_reread(sw, &"debug_switch", "panel oculto activado")
+	await _assert_used_keeps_help(sw, func() -> void: sw.activate(), "panel oculto activado")
 
 
-func test_armed_charge_dock_gives_no_help() -> void:
+func test_armed_charge_dock_keeps_helping() -> void:
 	var dock := _scene("charge_dock") as ChargeDock
 	dock.required_ids = ["nada"]
 	_place(dock, &"charge_dock")
-	await _assert_inert_drops_help(dock, func() -> void:
+	await _assert_used_keeps_help(dock, func() -> void:
 		dock.required_ids = []
 		dock.advance(0.0), "punto de carga armado")
-	_assert_no_reread(dock, &"charge_dock", "punto de carga armado")
 
 
 # --- Mundo 4 (paso 10 de docs/propuesta-mundo-4.md) ---
@@ -1140,12 +1154,11 @@ func test_collected_flashlight_gives_no_help() -> void:
 	GameState.allies_met.erase(&"linterna")
 
 
-## «¿Deshacer escritura?»: usado (muro deshecho) no ayuda, como la «Recortar».
-func test_switched_on_undo_prompt_gives_no_help() -> void:
+## «¿Deshacer escritura?»: usado (muro deshecho) sigue ayudando, como la «Recortar».
+func test_switched_on_undo_prompt_keeps_helping() -> void:
 	var prompt := _w4_scene("undo_prompt") as UndoPrompt
 	_place(prompt, &"undo_prompt")
-	await _assert_inert_drops_help(prompt, func() -> void: prompt.switch_on(), "Deshacer escritura usado")
-	_assert_no_reread(prompt, &"undo_prompt", "Deshacer escritura usado")
+	await _assert_used_keeps_help(prompt, func() -> void: prompt.switch_on(), "Deshacer escritura usado")
 	GameState.reset_progress()
 
 
@@ -1235,14 +1248,13 @@ func _w5_scene(type: String) -> Node2D:
 	return (load(path) as PackedScene).instantiate() as Node2D
 
 
-## Tienda: agotada (comprada este intento) no ayuda.
-func test_sold_out_shop_item_gives_no_help() -> void:
+## Tienda: agotada (comprada este intento) sigue ayudando.
+func test_sold_out_shop_item_keeps_helping() -> void:
 	GameState.add_attention_points(10)
 	var shop := _w5_scene("shop_item") as ShopItem
 	_place(shop, &"shop_item")
-	await _assert_inert_drops_help(shop, func() -> void:
+	await _assert_used_keeps_help(shop, func() -> void:
 		assert_eq(shop.buy(), ShopItem.RESULT_OK), "tienda agotada")
-	_assert_no_reread(shop, &"shop_item", "tienda agotada")
 
 
 ## Tienda sin saldo: sigue ayudando (no se ha usado).
@@ -1253,30 +1265,29 @@ func test_shop_item_without_funds_keeps_helping() -> void:
 		assert_eq(shop.buy(), ShopItem.RESULT_NO_FUNDS), "tienda sin saldo")
 
 
-## Atajo y caja de Calc: abiertos (pagados) no ayudan.
-func test_open_shortcut_and_calc_register_give_no_help() -> void:
+## Atajo y caja de Calc: abiertos (pagados) siguen ayudando.
+func test_open_shortcut_and_calc_register_keep_helping() -> void:
 	for kind: String in ["shortcut_door", "calc_register"]:
 		var door := _w5_scene(kind) as ShortcutDoor
 		_place(door, StringName(kind))
-		await _assert_inert_drops_help(door, func() -> void: door.open(), "%s abierto" % kind)
-		_assert_no_reread(door, StringName(kind), "%s abierto" % kind)
+		await _assert_used_keeps_help(door, func() -> void: door.open(), "%s abierto" % kind)
 		door.free()
 
 
-## Devoluciones: cerradas (ya cobradas) no ayudan.
-func test_closed_refund_desk_gives_no_help() -> void:
+## Devoluciones: cerradas (ya cobradas) siguen ayudando.
+func test_closed_refund_desk_keeps_helping() -> void:
 	var desk := _w5_scene("refund_desk") as RefundDesk
 	_place(desk, &"refund_desk")
-	await _assert_inert_drops_help(desk, func() -> void:
+	await _assert_used_keeps_help(desk, func() -> void:
 		assert_gte(desk.claim(), 0), "Devoluciones cobradas")
 
 
-## Caja sorpresa: abierta no ayuda (la vacia, para que no salga nada que la sustituya).
-func test_opened_surprise_box_gives_no_help() -> void:
+## Caja sorpresa: abierta sigue ayudando (la vacia, para que no salga nada que la sustituya).
+func test_opened_surprise_box_keeps_helping() -> void:
 	var box := _w5_scene("surprise_box") as SurpriseBox
 	box.content = &"empty"
 	_place(box, &"surprise_box")
-	await _assert_inert_drops_help(box, func() -> void: assert_true(box.open()), "caja abierta")
+	await _assert_used_keeps_help(box, func() -> void: assert_true(box.open()), "caja abierta")
 
 
 ## La Suscripcion que sale de una caja (o de un atajo, Terminos o la lista de deseos) lleva su Q.
@@ -1290,11 +1301,11 @@ func test_spawned_subscription_and_offer_are_tagged() -> void:
 	offer.free()
 
 
-## Terminos y condiciones: abierta (rechazada) no ayuda.
-func test_open_terms_gate_gives_no_help() -> void:
+## Terminos y condiciones: abierta (rechazada) sigue ayudando.
+func test_open_terms_gate_keeps_helping() -> void:
 	var gate := _w5_scene("terms_gate") as TermsGate
 	_place(gate, &"terms_gate")
-	await _assert_inert_drops_help(gate, func() -> void: assert_true(gate.reject(&"laser")), "Terminos rechazados")
+	await _assert_used_keeps_help(gate, func() -> void: assert_true(gate.reject(&"laser")), "Terminos rechazados")
 
 
 ## Persiana: rota no ayuda.
@@ -1324,12 +1335,12 @@ func test_price_rail_and_countdown_always_help() -> void:
 	await _assert_keeps_helping(cd, func() -> void: cd.start(), "cuenta regresiva")
 
 
-## Lista de deseos: en el carrito no ayuda (la Suscripcion que sale, ya aprendida, no la sustituye).
-func test_added_wishlist_platform_gives_no_help() -> void:
+## Lista de deseos: en el carrito sigue ayudando (la Suscripcion que sale, ya aprendida, no la sustituye).
+func test_added_wishlist_platform_keeps_helping() -> void:
 	GameState.learn_help(&"subscription")
 	var wish := _w5_scene("wishlist_platform") as WishlistPlatform
 	_place(wish, &"wishlist_platform")
-	await _assert_inert_drops_help(wish, func() -> void: assert_true(wish.add_to_cart()), "deseo en el carrito")
+	await _assert_used_keeps_help(wish, func() -> void: assert_true(wish.add_to_cart()), "deseo en el carrito")
 
 
 ## Tachon: disuelto con el Debug no ayuda (como la pared con glitch).

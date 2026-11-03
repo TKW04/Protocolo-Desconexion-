@@ -1659,9 +1659,10 @@ func is_body_help_available() -> bool:
 	return not _off and not is_defeated()
 
 
-## La etiqueta ayuda en la fase 1 mientras se puede pagar (sin pagar y sin reponer).
-func is_platform_help_available(platform: String) -> bool:
-	return not _off and is_fighting() and get_phase() == 1 and not is_platform_active(platform) and not is_restocking()
+## La etiqueta ayuda en la fase 1 mientras no se repone; ya pagada tambien (lo
+## usado sigue ayudando, 2026-11-03).
+func is_platform_help_available(_platform: String) -> bool:
+	return not _off and is_fighting() and get_phase() == 1 and not is_restocking()
 
 
 ## El cartel de la oferta ayuda en la fase 3.

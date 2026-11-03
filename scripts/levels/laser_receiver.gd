@@ -135,9 +135,11 @@ func get_hit_count() -> int:
 	return _hits
 
 
-## Ayuda de Eco (HelpCatalog.is_help_live): lo usado no ayuda; con su receptor ya activado, no.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
+## Oculto hasta el Debug sigue sin ayudar.
 func is_help_available() -> bool:
-	return _state != State.DONE and is_targetable()
+	return is_targetable()
 
 
 ## Se ve y el laser lo alcanza (siempre, salvo un lector oculto sin el Debug).

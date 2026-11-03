@@ -157,8 +157,10 @@ func is_isak_on_item(isak: Isak) -> bool:
 	return absf(feet.x - get_item_feet().x) <= float(_cfg.get("item_half_width_px", 24.0))
 
 
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not _added
+	return true
 
 
 # --- Acciones ---

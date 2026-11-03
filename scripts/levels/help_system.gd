@@ -43,9 +43,13 @@
 ## - LO DESTRUIDO NO AYUDA (2026-10-16): ni la Q, ni la relectura, ni Eco van a
 ##   un objeto destruido, recogido, oculto, liberado o ya inerte
 ##   (HelpCatalog.is_help_live: pop-up cerrado o cerrandose, Burbuja reventada,
-##   receptor activado, puente extendido, pared con glitch disuelta, terminal
-##   activada...). Si deja de serlo mientras es el candidato, la Q desaparece y
-##   Eco vuelve a Isak.
+##   pared con glitch disuelta, recogida tomada, enemigo derrotado...). Si deja
+##   de serlo mientras es el candidato, la Q desaparece y Eco vuelve a Isak.
+## - LO USADO SIGUE AYUDANDO (2026-11-03, fallo del usuario): un objeto que sigue
+##   en el nivel aunque ya se haya activado, resuelto o gastado (interruptor,
+##   receptor, puente extendido, puerta o cancela abierta, caja abierta,
+##   cargador gastado, producto agotado...) conserva su Q: usarlo antes de
+##   pedir la ayuda no quita la explicacion.
 ## La Q se dibuja en un CanvasLayer propio que sigue a la camara
 ## (follow_viewport, como el punto debil): por encima del mundo y del tinte del
 ## Debug y por debajo del HUD y del cuadro de Eco (layer de la seccion prompt).

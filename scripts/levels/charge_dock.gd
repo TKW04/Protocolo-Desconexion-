@@ -112,9 +112,10 @@ func get_calc_feet() -> Vector2:
 	return global_position + LaserReceiver._vec(_config.get("calc_feet_px", [56, 52]))
 
 
-## Ayuda de Eco (HelpCatalog.is_help_live): solo antes de armarse.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return _state == State.IDLE
+	return true
 
 
 func get_outline_rect() -> Rect2:

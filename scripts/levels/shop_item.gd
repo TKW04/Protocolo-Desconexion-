@@ -59,9 +59,10 @@ func is_sold_out() -> bool:
 	return get_uses_left() <= 0
 
 
-## Ayuda de Eco: lo agotado no ayuda.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not is_sold_out()
+	return true
 
 
 # --- Acciones ---

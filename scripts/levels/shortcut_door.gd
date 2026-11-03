@@ -126,9 +126,10 @@ func get_hit_rect() -> Rect2:
 	return get_door_rect().grow(float(_cfg.get("hit_grow_px", 24)))
 
 
-## Ayuda de Eco: abierta, no ayuda.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not _open
+	return true
 
 
 # --- Acciones ---

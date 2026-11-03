@@ -117,7 +117,7 @@ func test_label_help_only_while_it_can_be_paid() -> void:
 	assert_true(marker.call(&"is_help_available"), "Fase 1, sin pagar: ayuda")
 	assert_almost_eq((marker as Node2D).global_position, _boss.get_label_rect("a").get_center(), Vector2(1.0, 1.0))
 	assert_true(_boss.pay_platform("a"))
-	assert_false(marker.call(&"is_help_available"), "Pagada: sin ayuda")
+	assert_true(marker.call(&"is_help_available"), "Pagada sigue ayudando (2026-11-03)")
 	_boss.take_core_hit(1)
 	assert_true(_boss.is_restocking())
 	assert_false(_boss.get_node(^"PlatformHelp_b").call(&"is_help_available"), "Reponiendo: sin ayuda")

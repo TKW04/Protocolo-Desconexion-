@@ -152,8 +152,10 @@ func is_dangerous() -> bool:
 	return false
 
 
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not _open
+	return true
 
 
 # --- Acciones ---

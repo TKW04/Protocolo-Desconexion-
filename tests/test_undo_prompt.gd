@@ -184,7 +184,7 @@ func test_one_pulse_undoes_the_walls_with_the_eco_line_and_no_ability() -> void:
 	prompt.advance(0.5)
 	assert_false(_isak.is_facing_back(), "Vuelve de perfil tras pose_s")
 	assert_eq(prompt.get_animation(), UndoPrompt.ANIM_ON)
-	assert_false(prompt.is_help_available(), "Usado no ayuda")
+	assert_true(prompt.is_help_available(), "Usado sigue ayudando (2026-11-03)")
 	_lines.clear()
 	assert_false(prompt.receive_pulse(_pulse), "En el intento se usa una vez")
 	assert_eq(_lines.size(), 0)

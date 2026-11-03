@@ -257,7 +257,7 @@ func test_full_sequence() -> void:
 		assert_almost_eq(room.get_target_light(), (i + 1) / 3.0, 0.001, "Luz por tercios")
 		_sim.step(10)
 	assert_true(light.is_activated())
-	assert_false(HelpCatalog.is_help_live(light), "Activado no ayuda")
+	assert_true(HelpCatalog.is_help_live(light), "Activado sigue ayudando (2026-11-03)")
 	_run(0.5)
 	assert_true(room.is_lit())
 	assert_true(wall.is_door(), "La pared es una puerta")
@@ -357,8 +357,9 @@ func test_calc_known_starts_solved_and_guide_is_inert() -> void:
 	assert_eq((_obj("calc") as CalcActor).get_state(), CalcActor.State.GONE)
 	assert_false((_obj("calc") as CalcActor).visible, "Calc esta en el hub")
 	assert_true((_obj("dock_calc") as ChargeDock).is_power_on())
-	for id: String in ["interruptor_luz", "interruptor_laser", "panel_oculto", "dock_calc", "pared_glitch"]:
-		assert_false(HelpCatalog.is_help_live(_obj(id)), "%s inerte, sin Q" % id)
+	for id: String in ["interruptor_luz", "interruptor_laser", "panel_oculto", "dock_calc"]:
+		assert_true(HelpCatalog.is_help_live(_obj(id)), "%s inerte: su Q sigue (2026-11-03)" % id)
+	assert_false(HelpCatalog.is_help_live(_obj("pared_glitch")), "La pared ya es puerta: sin Q")
 	assert_true(_guide().is_inert())
 	await _stand(9, 9)
 	_run(3.0)

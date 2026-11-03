@@ -213,9 +213,11 @@ func get_pop_s() -> float:
 	return float(_cfg.get("pop_frames", 9)) / maxf(float(_cfg.get("anim_fps", 12.0)), 1.0)
 
 
-## Ayuda de Eco: cerrada.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
+## Abierta si; destruida por el laser, no (lo destruido no ayuda).
 func is_help_available() -> bool:
-	return is_closed()
+	return _state != STATE_DESTROYED
 
 
 # --- Acciones ---

@@ -55,7 +55,6 @@ func _ready() -> void:
 	if is_already_owned():
 		_on = true
 		_inert = true
-		HelpCatalog.tag(self, &"")
 		_start_tint(true)
 	EventBus.pulse_fired.connect(receive_pulse)
 	_update_sprite()
@@ -87,9 +86,10 @@ func is_posing() -> bool:
 	return _pose_left > 0.0
 
 
-## Ayuda de Eco (HelpCatalog.is_help_live): encendido no ayuda.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not _on
+	return true
 
 
 ## Color del tinte del nivel ahora mismo (blanco sin tinte).

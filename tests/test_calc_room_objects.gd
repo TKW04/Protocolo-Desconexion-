@@ -97,7 +97,7 @@ func test_power_switch_counts_pulses_with_back_pose() -> void:
 	assert_almost_eq(sw.get_progress(), 1.0, 0.001)
 	assert_eq(sw.get_animation(), &"power_switch_on")
 	assert_false(sw.receive_pulse(_pulse), "Activado: inerte")
-	assert_false(sw.is_help_available())
+	assert_true(sw.is_help_available(), "Activado sigue ayudando (2026-11-03)")
 
 
 func test_power_switch_done_if_ally() -> void:

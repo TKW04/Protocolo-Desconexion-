@@ -57,9 +57,10 @@ func get_state() -> State:
 	return _state
 
 
-## Ayuda de Eco (HelpCatalog.is_help_live): lo destruido no ayuda; solo plegado (extendiendose o extendido ya no es un puente desactivado).
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return _state == State.RETRACTED
+	return true
 
 
 func is_extended() -> bool:

@@ -178,7 +178,7 @@ func test_shop_sells_sync_once_per_attempt() -> void:
 	assert_eq(item.buy(), ShopItem.RESULT_SOLD_OUT, "Uno por intento")
 	assert_eq(item.get_message(), "Agotado")
 	assert_eq(GameState.attention_points, 9, "Agotado no cobra")
-	assert_false(item.is_help_available())
+	assert_true(item.is_help_available(), "Agotado sigue ayudando (2026-11-03)")
 
 
 func test_shop_energy_and_no_funds() -> void:

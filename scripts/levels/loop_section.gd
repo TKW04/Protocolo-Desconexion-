@@ -159,9 +159,10 @@ func is_hint_visible() -> bool:
 	return _hint_left > 0.0
 
 
-## Ayuda de Eco: mientras no se ha resuelto.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
-	return not _solved
+	return true
 
 
 # --- Acciones ---

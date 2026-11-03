@@ -105,9 +105,11 @@ func is_posing() -> bool:
 	return _pose_left > 0.0
 
 
-## Ayuda de Eco (HelpCatalog.is_help_live): activado (o sin descubrir) no ayuda.
+## Ayuda de Eco (HelpCatalog.is_help_live): LO USADO SIGUE AYUDANDO (2026-11-03,
+## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
+## Sin descubrir (oculto hasta el Debug) sigue sin ayudar.
 func is_help_available() -> bool:
-	return not _active and is_revealed()
+	return is_revealed()
 
 
 func get_hit_rect() -> Rect2:

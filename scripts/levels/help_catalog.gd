@@ -55,9 +55,10 @@ static func tag(node: Node, help_id: StringName) -> void:
 ## objeto aun puede dar informacion (Q normal, relectura y Eco junto a el). No
 ## lo es si se ha liberado o va a liberarse, esta fuera del arbol u oculto, o
 ## si el propio objeto dice que ya no (metodo is_help_available(): pop-up
-## cerrandose o cerrado, Burbuja reventada, receptor ya activado, puente ya
-## extendido, recogidas ya tomadas, pared con glitch disuelta, terminal ya
-## activada, cargador de un solo uso gastado...).
+## cerrandose o cerrado, Burbuja reventada, recogidas ya tomadas, pared con
+## glitch disuelta, enemigo derrotado...). LO USADO SIGUE AYUDANDO (2026-11-03):
+## lo activado, resuelto o gastado que sigue en el nivel (interruptor, receptor,
+## puente, puerta abierta, terminal, cargador gastado...) si ayuda.
 static func is_help_live(node: Node) -> bool:
 	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion() or not node.is_inside_tree():
 		return false
