@@ -3478,8 +3478,63 @@ class Validator:
             self.report.error("soft-lock: si Isak llega a la fila %d, %s no puede volver al camino de la meta (%s)"
                               % (first[1], cols, opened), first[1], first[0])
         self.result["softlocks_checked_states"] = len({state for _, state in seen})
+        if self.level.get("camera", {}).get("vertical") == "autoscroll":
+            self._check_scroll_traps(seen, reverse, goals)
         self._laser_info(seen)
         self._check_laser_switches(seen)
+
+    def _check_scroll_traps(self, seen, reverse, goals):
+        """Regla 7b (scroll forzado del Mundo 2; 2026-11-03, bug del canal del secreto A del 2-3): zona sin
+        salida bajo el scroll. El soft-lock de arriba es estatico: una salida que obliga a BAJAR mucho cuenta
+        como salida aunque el scroll ya la haya dejado por debajo del borde que dana. Con el techo de carga, los
+        pies de Isak nunca estan mas de view_h + ceiling_above_view_px - alto de Isak por encima del borde de
+        abajo (mas lo que baje la inversion mas larga), asi que si TODO camino de un par alcanzable a la meta
+        baja mas que eso, Isak solo sale tocando el borde (perdiendo Sync). Para cada par se calcula la fila
+        mas baja que exige su mejor camino a la meta (camino de cuello de botella: minimo del maximo de filas,
+        Dijkstra hacia atras desde la meta) y se marca el error si supera ese margen. Las bandas de las secciones en
+        bucle no cuentan: al repetirse, la camara baja con Isak."""
+        import scroll_model
+        cfg = scroll_model.load_config(self.rules.root)
+        T = self.model.T
+        reverse_px = max([float(r.get("speed_tiles_s", 0.0)) * T * float(r.get("duration_s", 0.0))
+                          for r in self.level.get("scroll", {}).get("reverses", [])] or [0.0])
+        allow_px = scroll_model.VIEW_H + float(cfg.get("ceiling_above_view_px", 128.0)) - self.model.hh + reverse_px
+        allow_rows = int(math.floor(allow_px / T))
+        need = {}
+        heap = []
+        for pair in goals:
+            if need.get(pair, INF) > pair[0][1]:
+                need[pair] = pair[0][1]
+                heapq.heappush(heap, (pair[0][1], id(pair), pair))
+        done = set()
+        while heap:
+            low, _, pair = heapq.heappop(heap)
+            if pair in done:
+                continue
+            done.add(pair)
+            for prev in reverse.get(pair, []):
+                cand = max(low, prev[0][1])
+                if cand < need.get(prev, INF):
+                    need[prev] = cand
+                    heapq.heappush(heap, (cand, id(prev), prev))
+        # En una seccion en bucle (loop_section) la camara baja con Isak al repetirse: ahi bajar no atrapa.
+        loops = [lp["band"] for lp in self.level.get("_loops", [])]
+        found = sorted((p for p in seen if p in need and need[p] - p[0][1] > allow_rows
+                        and not any(b0 <= p[0][1] <= b1 for b0, b1 in loops)),
+                       key=lambda p: (sorted(p[1]), p[0][1], p[0][0]))
+        groups = []
+        for n, state in found:
+            if groups and groups[-1][2] == state and groups[-1][0][1] == n[1] and groups[-1][1][0] + 1 == n[0]:
+                groups[-1][1] = n
+            else:
+                groups.append([n, n, state])
+        for first, last, state in groups:
+            cols = "columna %d" % first[0] if first == last else "columnas %d-%d" % (first[0], last[0])
+            self.report.error("zona sin salida bajo el scroll: desde la fila %d, %s el camino a la meta baja hasta la "
+                              "fila %d (%d filas; el scroll deja como mucho %d): Isak solo sale tocando el borde (%s)"
+                              % (first[1], cols, need[(first, state)], need[(first, state)] - first[1], allow_rows,
+                                 ", ".join(sorted(state)) or "ninguna puerta abierta"), first[1], first[0])
+        self.result["scroll_traps"] = {"allow_rows": allow_rows, "cells": len(found)}
 
     def finish(self):
         self.result["ok"] = not self.report.errors
