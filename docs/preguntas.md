@@ -1348,3 +1348,7 @@ El Mundo 5 «La Tienda» se hizo con las decisiones delegadas al orquestador (`p
 - Kernel y Raíz del jefe solo a alto nivel (salvo el giro de 0,9 s y la cuenta): los cambios por acceso de §5.8 están sin hacer.
 - Audio provisional: los 30 IDs del Mundo 5 suenan con provisionales hasta los sonidos de tu amigo.
 - El validador no modela el «tercer ciclo» de las cuentas regresivas ni las cuentas desfasadas.
+
+## Vuelta Kernel: propuesta pendiente de aprobar (2026-11-04)
+
+- Diseño de la 2.ª vuelta (Kernel) en `docs/propuesta-kernel.md`: hub con la carpeta M1 «extraña» y el resto desactivadas, niveles remezclados con copias optimizadas y componentes de habilidades, niveles 4 de Calc, 6 fragmentos de `msg_6_boss` y gancho del video de rollback. Las 8 preguntas abiertas están en su §7.
