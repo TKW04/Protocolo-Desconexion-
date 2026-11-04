@@ -2322,20 +2322,43 @@ class Planner:
             else:
                 regions.append([k, k])
         moves = [k for k, s in enumerate(steps) if s["action"] == "move"]
+        # Mundo 6, paso 12b: los pasos de las puertas del Mundo 6 (Modo Avion, cerrar sesion, desconectar un
+        # nodo) dentro de un tramo con tiempo ya no se pierden al rehacerlo: el tramo se corta en cada uno, se
+        # busca hasta la celda de la puerta (de pie alli lo que dura el paso) y se sigue desde ella.
+        gate_actions = world6_model.ACTIONS if self.m.w6 is not None else ()
         out = []
         cursor = 0
-        for a, b in regions:
+        forced_entry = None
+        ri = 0
+
+        def gate_cont(exit_k, gate_k, region_end):
+            # Tras el paso de la puerta: se anade tal cual y el resto del tramo empieza en su celda.
+            nonlocal forced_entry
+            out.extend(steps[exit_k + 1:gate_k + 1])
+            if any(exposure[k] for k in range(gate_k + 1, region_end + 1)):
+                forced_entry = exit_k
+                regions.insert(ri, [gate_k + 1, region_end])
+
+        while ri < len(regions):
+            a, b = regions[ri]
+            ri += 1
             if a < cursor:
                 continue
             # Entrada: ultima celda de pie segura antes del tramo.
             entry_idx = None
-            for k in reversed([m for m in moves if m < a]):
-                x, f = self.feet(steps[k]["to"])
-                if not self.exposed(x, f, hz):
-                    entry_idx = k
-                    break
+            if forced_entry is not None:
+                entry_idx = forced_entry
+            else:
+                for k in reversed([m for m in moves if m < a]):
+                    x, f = self.feet(steps[k]["to"])
+                    if not self.exposed(x, f, hz):
+                        entry_idx = k
+                        break
             entry = tuple(steps[entry_idx]["to"]) if entry_idx is not None else tuple(self.v.result["start"])
             first = entry_idx + 1 if entry_idx is not None else 0
+            if forced_entry is not None:
+                first = max(first, cursor)
+            forced_entry = None
             # Salida: primera celda de pie segura despues del tramo (o la ultima del camino).
             exit_idx = None
             for k in [m for m in moves if m >= b]:
@@ -2348,6 +2371,30 @@ class Planner:
                 exit_idx = moves[-1] if moves[-1] >= first else first
                 if any(st.get("final") for st in steps[exit_idx + 1:]):
                     dwell = self.rules.pulse_pose_s + 0.1
+            gate_end = None
+            if gate_actions:
+                g = next((k for k in range(first, exit_idx + 1) if steps[k]["action"] in gate_actions), None)
+                if g is not None:
+                    # Paso de puerta (y lo que no es movimiento junto a el) hasta el siguiente movimiento.
+                    gate_end = g
+                    while gate_end + 1 < len(steps) and steps[gate_end + 1]["action"] != "move":
+                        gate_end += 1
+                    last_move = max((m for m in moves if first <= m < g), default=None)
+                    if last_move is None or not any(exposure[k] for k in range(first, gate_end + 1)):
+                        # La puerta esta en la misma entrada (o antes de la parte expuesta): se conserva tal
+                        # cual y se sigue desde ella.
+                        out.extend(steps[cursor:gate_end + 1])
+                        cursor = gate_end + 1
+                        if any(exposure[k] for k in range(cursor, b + 1)):
+                            forced_entry = entry_idx if last_move is None else last_move
+                            regions.insert(ri, [cursor, b])
+                        continue
+                    exit_idx = last_move
+                    # De pie en la puerta lo que dura el paso; el cierre de la sesion no cuenta: Isak esta en la
+                    # zona sin senal, donde las copias pierden el rastro (la celda segura de la zona frente al
+                    # resto de amenazas la comprueba tools/world6_model.py).
+                    dwell = sum(self.duration(st) for st in steps[exit_idx + 1:gate_end + 1]
+                                if st["action"] != "close_session")
             exit_node = tuple(steps[exit_idx]["to"])
             state = steps[exit_idx]["state"]
             if hz["legacy"]:
@@ -2356,7 +2403,7 @@ class Planner:
                 involved = [bn["id"] for bn in banners]
             else:
                 ids = set()
-                for k in range(first, exit_idx + 1):
+                for k in range(first, (exit_idx if gate_end is None else gate_end) + 1):
                     ids |= exposure[k]
                 involved = list(dict.fromkeys(h["id"] for h in hz["all"] if h["id"] in ids))
                 inv_h = [h for h in hz["all"] if h["id"] in ids]
@@ -2409,6 +2456,9 @@ class Planner:
                                              ctx, item)
                 out.extend(steps[first:exit_idx + 1])
                 cursor = exit_idx + 1
+                if gate_end is not None:
+                    gate_cont(exit_idx, gate_end, b)
+                    cursor = gate_end + 1
                 continue
             if not hz["legacy"]:
                 # Periodo de la fase de esta busqueda (el de sus amenazas del reloj del nivel; paso 10 del 1-3).
@@ -2470,6 +2520,9 @@ class Planner:
             # Lo que no es movimiento dentro del tramo (recogidas, cargadores) se conserva al final.
             out.extend(st for st in steps[first:exit_idx + 1] if st["action"] in ("pickup", "charge"))
             cursor = exit_idx + 1
+            if gate_end is not None:
+                gate_cont(exit_idx, gate_end, b)
+                cursor = gate_end + 1
         out.extend(steps[cursor:])
         self.resolve_phase_waits(out, banners)
         if not hz["legacy"]:

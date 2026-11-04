@@ -189,5 +189,37 @@ class NegativesTest(unittest.TestCase):
         self.assertTrue(any("se cierra antes" in m for m in messages(result)), messages(result))
 
 
+class FeedCopyGatesTest(unittest.TestCase):
+    """Paso 12b: el tramo expuesto a una Copia de Feed se rehace sin perder los pasos de las puertas."""
+
+    def test_gate_steps_survive_the_timed_stretch(self):
+        level = load("nodos_test")
+        # Copia de Feed (rayo) en una zona remix del Mundo 2 que ve todo el pasillo de los nodos.
+        level["enemies"] = [{"id": "copia_feed", "type": "autoplay_video", "x": 16, "y": 6,
+                             "params": {"clip": "ray", "facing": -1, "ray_tiles": 5, "pre_trigger_tiles": 3,
+                                        "optimized": True}}]
+        grid = [list(row) for row in level["grid"]]
+        grid[6][16] = "E"
+        level["grid"] = ["".join(row) for row in grid]
+        level["objects"].append({"type": "remix_zone", "x": 13, "y": 1,
+                                 "params": {"id": "remix_m2", "zone": [13, 1, 12, 9], "world": 2}})
+        export = []
+        result = run(level, export=export)
+        self.assertTrue(result["ok"], messages(result))
+        crossings = result["plan"]["banners"]
+        self.assertTrue(any("copia_feed" in c.get("feed", []) for c in crossings), "Hay tramo con tiempo")
+        acts = actions(export)
+        self.assertEqual(acts.count("disconnect_node"), 2, "Los dos nodos se desconectan: %s" % acts)
+        self.assertIn("airplane", acts)
+        self.assertIn("close_session", acts)
+        self.assertLess(acts.index("airplane"), acts.index("close_session"))
+        # Cada puerta se hace donde el camino deja a Isak (el movimiento anterior acaba en su celda).
+        steps = export[0]["steps"]
+        for k, st in enumerate(steps):
+            if st["action"] in world6_model.ACTIONS:
+                prev = next(s for s in reversed(steps[:k]) if "to" in s)
+                self.assertEqual(prev["to"]["cell"], st["at"]["cell"], "%s en su celda" % st["action"])
+
+
 if __name__ == "__main__":
     unittest.main()
