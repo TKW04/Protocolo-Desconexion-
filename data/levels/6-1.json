@@ -171,14 +171,14 @@
 		"####################--##",
 		"#...................--.#",
 		"#......................#",
-		"#...................--.#",
+		"#E..................--.#",
 		"#...........o..........#",
 		"#...----------------...#",
 		"#.--...................#",
-		"#......................#",
+		"#..........E...........#",
 		"#...----------------...#",
 		"#...................--.#",
-		"#......................#",
+		"#..........E...........#",
 		"#...----------------...#",
 		"#......................#",
 		"##--####################",
@@ -273,23 +273,23 @@
 		"#...................--.#",
 		"#......................#",
 		"#...................--.#",
-		"#......................#",
+		"#..........E...........#",
 		"#...----------------...#",
 		"#.--...................#",
-		"#..............o.......#",
-		"#...----------^-----...#",
+		"#........E.....o.......#",
+		"#...----------------...#",
 		"#...................--.#",
 		"#.........E............#",
-		"#...----------------...#",
-		"#......................#",
-		"#.--...................#",
-		"#.........####.........#",
-		"#.--......#.o..--......#",
-		"#.........#oS..........#",
+		"#...----------------####",
+		"#....................oo#",
+		"#.--..................S#",
+		"#.................--####",
+		"#.--...........--......#",
+		"#........E.............#",
 		"#...----------------...#",
 		"#...................--.#",
-		"#......................#",
-		"#...-----^----------...#",
+		"#...............E......#",
+		"#...----------------...#",
 		"#.--...................#",
 		"#......................#",
 		"#...----------------...#",
@@ -301,14 +301,14 @@
 		"#...----------------...#",
 		"#...................--.#",
 		"#......................#",
-		"#...--------^-------...#",
+		"#...----------------...#",
 		"#.--...................#",
 		"#......................#",
 		"#...----------------...#",
 		"#...................--.#",
 		"#...........o..........#",
 		"#...----------------...#",
-		"#..P...................#",
+		"#..P.........^.........#",
 		"########################"
 	],
 	"checkpoints": [
@@ -321,8 +321,8 @@
 	"secrets": [
 		{
 			"id": "secreto_foto",
-			"x": 12,
-			"y": 125,
+			"x": 22,
+			"y": 122,
 			"reward": [
 				"attention_points",
 				"memory"
@@ -333,7 +333,7 @@
 			"forbid_abilities": [
 				"dash"
 			],
-			"note": "A. Foto en la torre (§4.1): pared con glitch visible solo con el Debug (columna 13, filas 124-125) en la torre de servidores de la banda alta del Tramo 1, dentro de la zona remix del Mundo 1 (Debug cian); dentro, 2 puntos y msg_6_1 de Mamá. Ruta sin dash."
+			"note": "A. Foto en la torre (§4.1; escondida el 2026-11-04 tras la prueba del usuario: antes era una torre suelta en medio de la plataforma, muy a la vista): pared con glitch visible solo con el Debug (columna 20, filas 121-122) en un abultamiento de la pared derecha que parece parte de ella, en la banda alta del Tramo 1, dentro de la zona remix del Mundo 1 (Debug cian). Pista sutil: dos repisas (filas 124 y 123) que suben hacia la pared y no llevan a ningun sitio. Dentro, 2 puntos y msg_6_1 de Mamá. Ruta sin dash."
 		},
 		{
 			"id": "secreto_cache_antiguo",
@@ -423,6 +423,85 @@
 			"x": 12,
 			"y": 38,
 			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_4",
+			"type": "alert_bubble",
+			"x": 9,
+			"y": 125,
+			"params": {
+				"patrol_range_px": 256.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_5",
+			"type": "alert_bubble",
+			"x": 11,
+			"y": 15,
+			"params": {
+				"patrol_range_px": 256.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_feed_3",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 11,
+			"params": {
+				"clip": "ray",
+				"facing": 1,
+				"ray_tiles": 2,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_notificacion_6",
+			"type": "alert_bubble",
+			"x": 11,
+			"y": 113,
+			"params": {
+				"patrol_range_px": 256.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_7",
+			"type": "alert_bubble",
+			"x": 11,
+			"y": 18,
+			"params": {
+				"patrol_range_px": 320.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_8",
+			"type": "alert_bubble",
+			"x": 16,
+			"y": 128,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_9",
+			"type": "alert_bubble",
+			"x": 9,
+			"y": 116,
+			"params": {
 				"patrol_range_px": 192.0,
 				"optimized": true
 			},
@@ -459,7 +538,7 @@
 		{
 			"type": "charger",
 			"x": 6,
-			"y": 128,
+			"y": 131,
 			"params": {
 				"id": "cargador_1",
 				"amount": 50.0,
@@ -469,16 +548,16 @@
 		},
 		{
 			"type": "glitch_wall",
-			"x": 13,
-			"y": 124,
+			"x": 20,
+			"y": 121,
 			"params": {
 				"id": "pared_foto",
 				"width_tiles": 1,
 				"height_tiles": 2,
 				"visible_only_with_debug": true,
 				"cover": [
-					11,
-					124,
+					21,
+					121,
 					2,
 					2
 				]
@@ -486,8 +565,8 @@
 		},
 		{
 			"type": "memory_pickup",
-			"x": 12,
-			"y": 125,
+			"x": 22,
+			"y": 122,
 			"params": {
 				"id": "mensaje_6_1",
 				"memory_id": "msg_6_1"
@@ -641,6 +720,36 @@
 					34,
 					22,
 					5
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 1,
+			"y": 9,
+			"params": {
+				"id": "remix_m2_cima",
+				"zone": [
+					1,
+					9,
+					22,
+					5
+				],
+				"world": 2
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 1,
+			"y": 14,
+			"params": {
+				"id": "remix_m1_cima",
+				"zone": [
+					1,
+					14,
+					22,
+					7
 				],
 				"world": 1
 			}

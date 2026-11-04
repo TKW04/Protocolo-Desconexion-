@@ -13,7 +13,7 @@ const SHOTS: Array = [
 	["01_ingesta", 3, 148, true],
 	["02_torres_copia", 15, 134, false],
 	["03_popup", 13, 137, false],
-	["04_torre_secreto", 15, 125, false],
+	["04_torre_secreto", 18, 122, true],
 	["05_subida_scroll", 12, 100, true],
 	["06_parada_secreto_b", 13, 88, true],
 	["07_descanso_sync", 7, 68, true],
@@ -24,6 +24,11 @@ const SHOTS: Array = [
 	["12_secreto_c", 7, 32, false],
 	["13_nodo_grande", 18, 26, false],
 	["14_cierre", 10, 7, false],
+	# 2026-11-04 (ajustes tras la prueba del usuario): el techo de encima se ve desde el piso mas alto del tramo, la
+	# cima del Archivo con la Copia de Feed de tres rayos y el pasillo de la Copia de Notificacion de cerca.
+	["15_techo_tramo3", 12, 44, true],
+	["16_cima_techo", 10, 12, true],
+	["17_copia_notificacion", 14, 125, false],
 ]
 
 var _out: String
@@ -59,7 +64,8 @@ func _run() -> void:
 			await _frames(2)
 			Input.action_release(&"move_left")
 		eco.global_position = isak.global_position + Vector2(-48.0, -120.0)
-		await _frames(SETTLE_FRAMES)
+		# Quinto campo (opcional): cuadros de espera.
+		await _frames(int(shot[4]) if shot.size() > 4 else SETTLE_FRAMES)
 		await _save("%s.png" % shot[0])
 	quit(0 if _ok else 1)
 

@@ -116,8 +116,9 @@ class Level61Test(unittest.TestCase):
         self.assertEqual(section_of(lvl, nodes["nodo_grande"]["y"]), "Tramo 4 «Archivo»", "El nodo grande al final")
         self.assertTrue(self.result["plan"]["energy"]["min"] >= 20.0)
         copies = [e for e in lvl["enemies"] if e["params"].get("optimized")]
+        # 2026-11-04 (ajustes tras la prueba del usuario): tramos rellenos con copias.
         self.assertEqual(sorted(e["type"] for e in copies),
-                         ["alert_bubble", "alert_bubble", "alert_bubble", "autoplay_video", "autoplay_video", "ghost"])
+                         ["alert_bubble"] * 9 + ["autoplay_video"] * 3 + ["ghost"])
         zones = of_type(lvl, "remix_zone")
         worlds = {"alert_bubble": 1, "autoplay_video": 2, "ghost": 4}
         for enemy in copies:
@@ -130,6 +131,39 @@ class Level61Test(unittest.TestCase):
         tramo2 = next(z for z in zones if z["params"]["id"] == "remix_m2")
         self.assertEqual(tramo2["params"]["world"], 2)
 
+    def test_no_floating_spikes(self):
+        """2026-11-04: ninguna puya flotando (en el hueco de una plataforma o sin nada debajo): todas sobre suelo."""
+        grid = self.level["grid"]
+        for r, row in enumerate(grid):
+            for c, ch in enumerate(row):
+                if ch == "^":
+                    self.assertIn(grid[r + 1][c], "#-", "Puya de la fila %d, columna %d sin soporte" % (r, c))
+                    self.assertNotIn("-", (row[c - 1], row[c + 1]), "Puya en el hueco de una plataforma (%d, %d)"
+                                     % (r, c))
+
+    def test_empty_stretches_have_a_challenge(self):
+        """2026-11-04: cada pasillo largo de la torre (plataforma de 16 tiles) tiene algo: copia, nodo, puya o
+        pop-up (o el cargador), salvo los del Inicio, el Descanso y la banda del scroll."""
+        lvl = self.level
+        busy = set()
+        for e in lvl["enemies"]:
+            busy.add(e["y"])
+            if e["type"] == "autoplay_video":
+                busy.update(range(e["y"] - 1, e["y"] + int(e["params"].get("ray_tiles", 5)) + 1))
+        for o in lvl["objects"]:
+            if o["type"] in ("server_node", "session_node", "overlay_popup", "airplane_switch", "charger"):
+                busy.update(range(o["y"], o["y"] + 4))
+        for r, row in enumerate(lvl["grid"]):
+            if "^" in row:
+                busy.add(r)
+        empty = []
+        for r, row in enumerate(lvl["grid"][1:], start=1):
+            name = section_of(lvl, r - 1)
+            if row.count("-") >= 16 and name not in ("Inicio «Ingesta»", "Descanso", "Tramo 2 «Subida»") \
+                    and r - 1 not in busy:
+                empty.append(r - 1)
+        self.assertEqual(empty, [], "Pasillos sin nada (filas de pie)")
+
     def test_secrets(self):
         lvl = self.level
         secrets = {s["id"]: s for s in lvl["secrets"]}
@@ -141,6 +175,11 @@ class Level61Test(unittest.TestCase):
         wall = obj(lvl, "pared_foto")
         self.assertTrue(wall["params"]["visible_only_with_debug"])
         self.assertEqual(section_of(lvl, wall["y"]), "Tramo 1 «Torres»", "La foto, en la zona del Mundo 1 (Debug cian)")
+        # 2026-11-04: escondida en la pared derecha (abultamiento pegado a ella), no en una torre suelta.
+        self.assertEqual(lvl["grid"][wall["y"]][wall["x"] - 1], ".", "Se entra desde el pasillo")
+        self.assertTrue(all(lvl["grid"][r][23] == "#" and lvl["grid"][r][22] in ".oS"
+                            for r in range(wall["y"], wall["y"] + 2)), "La sala, contra la pared del borde")
+        self.assertEqual(lvl["grid"][wall["y"] - 1][wall["x"]:24], "####", "Techo pegado a la pared")
         cache = secrets["secreto_cache_antiguo"]
         stop = next(s for s in lvl["scroll"]["stops"] if s["id"] == "mitad")
         self.assertLessEqual(abs(cache["y"] - stop["at_row"]), 2, "B en la parada del scroll")

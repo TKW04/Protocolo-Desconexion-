@@ -126,6 +126,11 @@ func _die() -> void:
 	_main.advance(LONG_STEP_S)
 
 
+func _grid() -> Array:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/6-1.json"))
+	return (data as Dictionary)["grid"]
+
+
 func _count(parent: String, cls: Variant) -> int:
 	var n: int = 0
 	var node: Node = _level().get_node_or_null(NodePath(parent))
@@ -173,14 +178,15 @@ func test_objects_enemies_and_economy() -> void:
 	assert_eq(_count("Objects", ServerNode), 5, "Cuatro nodos normales y el grande del Archivo")
 	assert_eq(_count("Objects", SessionNode), 5, "Ensenar, practicar, combinar, Archivo y el del secreto C")
 	assert_eq(_count("Objects", AirplaneSwitch), 5, "Un interruptor por nodo de sesion")
-	assert_eq(_count("Objects", RemixZone), 4, "Mundo 1 (Torres y Archivo), Mundo 2 (Subida) y Mundo 4 (copia de Chat)")
+	assert_eq(_count("Objects", RemixZone), 6,
+		"Mundo 1 (Torres, Archivo y cima), Mundo 2 (Subida y cima) y Mundo 4 (copia de Chat)")
 	assert_eq(_count("Objects", Charger), 2, "Dos cargadores")
 	assert_eq(_count("AttentionPoints", AttentionPoint), 9, "7 en la ruta + 2 del secreto A")
 	var copies: int = 0
 	for enemy: Node in _level().get_node(^"Enemies").get_children():
 		if enemy.has_meta(OptimizedCopy.SILENCED_META):
 			copies += 1
-	assert_eq(copies, 6, "Tres Copias de Notificacion, dos de Feed y una de Chat")
+	assert_eq(copies, 13, "Nueve Copias de Notificacion, tres de Feed y una de Chat (2026-11-04: tramos rellenos)")
 	assert_true((_obj("nodo_grande") as ServerNode).is_large(), "El nodo grande con tapa")
 	assert_not_null(_obj("power_bank_6_1"), "Power bank del secreto B")
 	assert_not_null(_obj("mensaje_6_1"), "msg_6_1 del secreto A")
@@ -204,7 +210,12 @@ func test_secret_a_photo_behind_the_glitch_wall() -> void:
 	assert_true(wall.visible_only_with_debug, "Sin el Debug parece terreno")
 	var memory := _obj("mensaje_6_1") as MemoryPickup
 	assert_eq(memory.memory_id, &"msg_6_1")
-	assert_true(memory.global_position.x < wall.global_position.x, "El mensaje, detras de la pared")
+	assert_true(memory.global_position.x > wall.global_position.x, "El mensaje, detras de la pared (en la pared derecha)")
+	# 2026-11-04: escondido en un abultamiento de la pared derecha (antes, una torre suelta muy a la vista).
+	var grid: Array = _grid()
+	assert_eq(String(grid[120]).substr(20, 4), "####", "Techo del abultamiento pegado a la pared")
+	assert_eq(String(grid[123]).substr(20, 4), "####", "Suelo del abultamiento pegado a la pared")
+	assert_eq(String(grid[123]).substr(10, 4), "....", "Ya no hay torre suelta en medio de la plataforma")
 	var zone := _obj("remix_m1") as RemixZone
 	assert_true(zone.get_zone_rect().has_point(wall.global_position), "En la zona remix del Mundo 1 (Debug cian)")
 
