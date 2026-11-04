@@ -136,6 +136,49 @@ static func is_hub_upgrade_pending(id: StringName = GameState.HUB_UPGRADE_UPDATE
 	return not after.is_empty() and GameState.is_level_completed(StringName(after))
 
 
+## Jefe final (paso 19 de docs/propuesta-mundo-6.md §6; seccion final_boss de
+## data/hub.json): nivel de la arena, nivel tras el que se revela, entrada y
+## revelacion POR VUELTA (entry.by_lap / reveal.by_lap; §7.9: Kernel y Raiz
+## quedan sin entrada hasta que el usuario las disene).
+static func final_boss_config() -> Dictionary:
+	return HubData.section("final_boss")
+
+
+## Arena del jefe final (6-final).
+static func final_boss_level() -> StringName:
+	return StringName(String(final_boss_config().get("level", "6-final")))
+
+
+## Entrada al jefe final en la vuelta `lap` (por defecto, la actual); vacio si
+## esa vuelta no la tiene (sin disenar).
+static func final_boss_entry(lap: int = -1) -> Dictionary:
+	var current: int = GameState.lap if lap < 0 else lap
+	var by_lap: Variant = (final_boss_config().get("entry", {}) as Dictionary).get("by_lap", {})
+	return (by_lap as Dictionary).get(str(current), {}) if by_lap is Dictionary else {}
+
+
+## Secuencia de la revelacion en el hub de la vuelta `lap` (vacio si no hay).
+static func final_boss_reveal(lap: int = -1) -> Dictionary:
+	var current: int = GameState.lap if lap < 0 else lap
+	var by_lap: Variant = (final_boss_config().get("reveal", {}) as Dictionary).get("by_lap", {})
+	return (by_lap as Dictionary).get(str(current), {}) if by_lap is Dictionary else {}
+
+
+## Jefe final PENDIENTE (§6.1; se CALCULA, no se guarda, como el acertijo del hub):
+## la vuelta actual tiene entrada (entry.by_lap), el upgrade del hub esta instalado
+## y after_level (6-boss) esta completado. En Caché el jefe final nunca queda
+## «vencido»: escapa y el rollback de fin de vuelta sube la vuelta (§7.7), que en
+## Kernel y Raiz no tiene entrada todavia. Persiste al guardar y cargar porque sale
+## de completed_levels; un game over sin la victoria guardada lo quita.
+static func is_final_boss_pending() -> bool:
+	if final_boss_entry().is_empty():
+		return false
+	var upgrade := StringName(String(final_boss_config().get("requires_upgrade", "")))
+	if not upgrade.is_empty() and not GameState.has_hub_upgrade(upgrade):
+		return false
+	return GameState.is_level_completed(StringName(String(final_boss_config().get("after_level", "6-boss"))))
+
+
 ## Nombre del mundo con su numero, «Mundo 1 - Notificaciones» (folders.texts.title
 ## de data/hub.json) para el panel de subniveles (2026-10-16, decision del
 ## usuario). Desde el 2026-10-18 el album de Notas muestra SOLO el nombre del

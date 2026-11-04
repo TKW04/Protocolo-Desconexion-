@@ -207,6 +207,8 @@ var _charger_p2: Charger
 var _update_install_requested: StringName = &""
 var _update_install: HubUpdateInstall
 var _installer_decor: Node2D
+var _final_reveal: HubFinalReveal
+var _mirror_flip: MirrorFlip
 
 
 func _enter_tree() -> void:
@@ -253,6 +255,7 @@ func _ready() -> void:
 	_prepare_lock_open()
 	_build_update_puzzle()
 	_build_installer_decor()
+	_build_final_reveal()
 	EventBus.ally_met.connect(_on_ally_met)
 	page_changed.connect(_on_page_changed)
 	if not rollback_report.is_empty():
@@ -1427,6 +1430,54 @@ func _build_folders() -> void:
 		holder.add_child(folder)
 		folder.level_chosen.connect(_on_folder_level_chosen)
 		_folders[id] = folder
+
+
+# --- Jefe final: revelacion y espejo (paso 19 de docs/propuesta-mundo-6.md §6) ---
+
+## Con el jefe final pendiente (HubWorlds.is_final_boss_pending) monta la
+## revelacion (HubFinalReveal) con el espejo: la secuencia LARGA la primera vez de
+## la sesion que se llega de after_level (6-boss); si no, la corta.
+func _build_final_reveal() -> void:
+	if not HubWorlds.is_final_boss_pending():
+		return
+	_final_reveal = HubFinalReveal.new()
+	_final_reveal.name = "FinalReveal"
+	_final_reveal.hub = self
+	var after: String = String(HubWorlds.final_boss_config().get("after_level", "6-boss"))
+	_final_reveal.long_version = arrived_from_level == after and not HubFinalReveal.long_seen_this_session \
+			and not HubWorlds.final_boss_reveal().is_empty()
+	add_child(_final_reveal)
+
+
+## Revelacion del jefe final (null si no esta pendiente).
+func get_final_reveal() -> HubFinalReveal:
+	return _final_reveal if _final_reveal != null and is_instance_valid(_final_reveal) else null
+
+
+## Espejo del jefe final (null si no esta pendiente).
+func get_final_mirror() -> MirrorPortal:
+	var reveal: HubFinalReveal = get_final_reveal()
+	return reveal.get_mirror() if reveal != null else null
+
+
+## Transicion del espejo en curso (null si no se esta cruzando).
+func get_mirror_flip() -> MirrorFlip:
+	return _mirror_flip if _mirror_flip != null and is_instance_valid(_mirror_flip) else null
+
+
+## Cruza el espejo (§6.3): Isak de espaldas, la pantalla se voltea flip_s y se
+## carga la arena del jefe final (level_handler o level_runner_scene), SIN
+## recargar vidas. Falso si ya se esta entrando, con la Papelera llena o si el
+## jefe final no esta pendiente.
+func enter_final_boss() -> bool:
+	if not _entering_level.is_empty() or GameState.has_trash_pending() or not HubWorlds.is_final_boss_pending():
+		return false
+	_entering_level = HubWorlds.final_boss_level()
+	if _isak != null and is_instance_valid(_isak) and not _isak.is_facing_back():
+		_isak.face_back()
+	_mirror_flip = MirrorFlip.play(self, float(HubWorlds.final_boss_config().get("flip_s", 0.4)))
+	_mirror_flip.finished.connect(_load_level)
+	return true
 
 
 # --- Entrar a un subnivel ---

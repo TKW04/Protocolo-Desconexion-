@@ -209,6 +209,24 @@ func _process(delta: float) -> void:
 # --- Consultas (pruebas y depuracion) ---
 
 ## Barra del jefe (oculta fuera de una pelea).
+## Icono del Modo Avion del modo hub (null fuera del hub).
+func get_airplane_icon() -> TextureRect:
+	return _airplane
+
+
+## Revelacion del jefe final (paso 19 de docs/propuesta-mundo-6.md §6.2): el Modo
+## Avion del hub parpadea `seconds` s y vuelve. Falso fuera del modo hub.
+func flicker_airplane(seconds: float) -> bool:
+	if _airplane == null:
+		return false
+	var tween := create_tween()
+	var steps: int = maxi(int(seconds / 0.125), 2)
+	for i: int in steps:
+		tween.tween_property(_airplane, "modulate:a", 0.15 if i % 2 == 0 else 1.0, 0.125)
+	tween.tween_property(_airplane, "modulate:a", 1.0, 0.05)
+	return true
+
+
 func get_boss_bar() -> BossBar:
 	return _boss_bar
 

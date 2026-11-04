@@ -480,6 +480,47 @@
 		"flash_modulate": [0.8, 1.45, 1.55],
 		"return_physics_frames": 2
 	},
+	"final_boss": {
+		"_notes": "Jefe final (paso 19 de docs/propuesta-mundo-6.md §6; HubWorlds.final_boss_*, HubFinalReveal y MirrorPortal). level: arena del jefe final. after_level: tras vencerlo (y con requires_upgrade instalado) el jefe final queda PENDIENTE (HubWorlds.is_final_boss_pending, calculado, no guardado). entry.by_lap y reveal.by_lap: POR VUELTA; solo Caché (1) esta diseñada: Kernel y Raíz las decidira el usuario (§7.9), sin entrada = no hay espejo. entry: kind mirror (el espejo de La Vitrina), from_world (la carpeta de la que sale), page, cell (columna y fila de arriba del espejo, LOCALES a la pagina) y size_tiles; approach_tiles: a esa distancia del espejo sale Isak Optimizado (paso 6 de §6.2). reveal: tiempos de la secuencia larga (s reales) y lineas (speaker vacio = Eco; isak_optimized; notas); notifications: las notificaciones grises del borde (Doc §13.4 «Eco intenta entrar»). La secuencia larga sale una vez por sesion al llegar de after_level; despues, la corta (el espejo late y Eco dice short). Con la Papelera llena no empieza. Textos PROPUESTOS (salvo «Siempre quise esto.», Doc), revisar al jugar. Arte PROVISIONAL por codigo (marco dorado de la familia del Mundo 3). flip_s: la pantalla se voltea en horizontal al cruzar (§6.3).",
+		"level": "6-final",
+		"after_level": "6-boss",
+		"requires_upgrade": "hub_update_4_6",
+		"flip_s": 0.4,
+		"entry": {
+			"by_lap": {
+				"1": {"kind": "mirror", "from_world": 3, "page": 1, "cell": [13, 5], "size_tiles": [2, 3], "approach_tiles": 4.0}
+			}
+		},
+		"reveal": {
+			"by_lap": {
+				"1": {
+					"start_delay_s": 2.0,
+					"airplane_flicker_s": 1.0,
+					"airplane_text": "Modo Avión: …desactivado",
+					"slot_blink_s": 0.35,
+					"slot_colors": ["#3dfff5", "#ffa858", "#a6ff2e", "#ff9f7a", "#ffffff"],
+					"folder_blink_s": 0.3,
+					"piece_blink_s": 0.45,
+					"sweep_s": 0.9,
+					"tremble_s": 0.8,
+					"rise_s": 1.2,
+					"step_out_s": 0.8,
+					"step_back_s": 1.0,
+					"short_pulse_s": 1.2,
+					"notifications": {"count": 6, "size_px": [132, 30], "color": "#aab4c6", "edge": "#dde3ec", "text": "#0b0e15", "alpha": 0.7, "low_alpha": 0.25, "labels": ["Eco: 1 mensaje nuevo", "Reconectando…", "Eco quiere entrar", "Sincronizar ahora", "Sin conexión", "Eco: ¿sigues ahí?"]},
+					"lines": {
+						"memories": {"speaker": "", "text": "Tus recuerdos, {apodo}. Míralos. Están llamando a alguien."},
+						"optimized": {"speaker": "isak_optimized", "text": "Siempre quise esto."},
+						"present": {"speaker": "", "text": "Te presento a quien vas a ser."},
+						"notas": {"speaker": "notas", "text": "Guarda antes de cruzar. Ahí dentro no hay copia local."},
+						"short": {"speaker": "", "text": "Te está esperando, {apodo}. No hace falta que entres."}
+					}
+				}
+			}
+		},
+		"mirror": {"frame": "#b0a064", "frame_light": "#d6c896", "frame_shadow": "#54442a", "glass": "#2a3346", "glass_light": "#5a6b86", "reflection_tint": [1.12, 1.12, 1.18, 0.85], "halo": "#dde3ec", "label": "Espejo"},
+		"panel": {"title": "Espejo", "line": "Al otro lado: tu cuarto.", "option_enter": "Entrar", "option_back": "Volver"}
+	},
 	"panel": {
 		"_notes": "HubPanel: NinePatch del cuadro de Eco (texture) y fuente de textos (dibujada en font_key_color, recoloreada con key_swap_shader al rol de colors). Pixeles de arte x pixel_scale. Centrado en horizontal con el borde superior en top_px (px de arte). up_action/down_action eligen, confirm_action confirma, cancel_action vuelve; input_delay_s de tiempo real tras abrir. layer: por encima del HUD (10) y del cuadro de Eco (11).",
 		"layer": 20,
