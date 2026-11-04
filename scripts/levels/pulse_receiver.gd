@@ -8,6 +8,9 @@
 ## celular) toca la zona de golpe del receptor (hit_rect). Al activarse emite
 ## activated(target_id); el puente con ese id (PulseBridge.object_id) lo escucha.
 ## El origen del nodo es la esquina superior izquierda de su celda (64x64).
+## fails (Kernel, paso 3 de docs/propuesta-kernel.md §8, 2026-11-04): el receptor
+## FALLA: el pulso que lo alcanza da una chispa gris (failed) y no lo activa;
+## su puente nunca se extiende.
 class_name PulseReceiver
 extends Node2D
 
@@ -15,9 +18,16 @@ const GROUP: StringName = &"pulse_receiver"
 
 ## Se activa por primera vez (o de nuevo, si stays_active fuera falso).
 signal activated(target_id: StringName)
+## Un pulso lo alcanzo pero falla (fails).
+signal failed
+
+## Duracion de la chispa gris de un receptor que falla (s reales).
+const FAIL_SPARK_S: float = 0.3
 
 ## Id del objeto que activa (params.target en la lista `objects` del nivel).
 @export var target_id: StringName = &""
+## Kernel: el receptor falla (no se activa nunca).
+@export var fails: bool = false
 
 var _config: Dictionary = World1ObjectsConfig.section("receiver")
 var _active: bool = false
@@ -68,12 +78,26 @@ func receive_pulse(area: Area2D) -> bool:
 		return false
 	if not pulse_reaches(area, get_hit_rect()):
 		return false
+	if fails:
+		_spark()
+		return false
 	activate()
 	return true
 
 
+## Chispa gris de un receptor que falla: el sprite parpadea en gris.
+func _spark() -> void:
+	failed.emit()
+	if _sprite == null:
+		return
+	_sprite.modulate = Color(0.55, 0.55, 0.6)
+	create_tween().tween_property(_sprite, "modulate", Color.WHITE, FAIL_SPARK_S)
+
+
 ## Activa el receptor sin pulso (p. ej. al restaurar un estado guardado).
 func activate() -> void:
+	if fails:
+		return
 	if _active and bool(_config.get("stays_active", true)):
 		return
 	_active = true

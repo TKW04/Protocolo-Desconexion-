@@ -104,7 +104,9 @@ def level_links(repo=REPO):
         pickups = {str(o.get("params", {}).get("memory_id", "")) for o in level.get("objects", [])
                    if o.get("type") == "memory_pickup"}
         out[str(level.get("id", name[:-5]))] = {"secrets": secrets, "pickups": pickups,
-                                                "stands_for": level.get("stands_for")}
+                                                # Kernel (paso 3 de docs/propuesta-kernel.md): un nivel de
+                                                # otra vuelta ofrece los mensajes de su base_level.
+                                                "stands_for": level.get("stands_for") or level.get("base_level")}
     return out
 
 

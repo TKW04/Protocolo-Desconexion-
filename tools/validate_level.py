@@ -672,6 +672,9 @@ class LevelModel:
             # relay_receiver (2026-10-16): receptor del pulso que solo responde con la corriente de su
             # lector laser (laser_receiver con target = su id) dentro de la ventana (paso 10: el
             # progreso lo abre solo si el camino dispara al lector y llega a tiempo; ver relay_plan).
+            if obj["type"] == "receiver" and p.get("fails") is True:
+                # Kernel (paso 3 de docs/propuesta-kernel.md): el receptor falla y su puente no se extiende.
+                continue
             if obj["type"] in ("receiver", "relay_receiver"):
                 rhit = self.catalog.get(obj["type"], {}).get("hit_rect", hit) if obj["type"] == "relay_receiver" else hit
                 x0 = obj["x"] * T + rhit[0]

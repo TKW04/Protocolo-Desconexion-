@@ -1,0 +1,172 @@
+"""Generador de niveles por vuelta (paso 3 de docs/propuesta-kernel.md §8, 2026-11-04):
+tools/build_lap_level.py une el nivel de Caché, el perfil de data/lap_profiles.json y el parche de
+data/levels/kernel/<id>k.patch.json en un JSON completo. Un parche vacio da el nivel de Caché con el
+perfil aplicado; --check detecta un JSON generado desfasado; receiver.fails es un param booleano."""
+import copy
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import build_lap_level as blb  # noqa: E402
+import validate_level_schema  # noqa: E402
+
+
+def _load(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class EmptyPatchTest(unittest.TestCase):
+    def setUp(self):
+        self.base = _load("data/levels/1-1.json")
+        self.level = blb.generate(self.base, {"base": "1-1", "lap": 2})
+
+    def test_identity_fields(self):
+        self.assertEqual(self.level["id"], "1-1k")
+        self.assertEqual(self.level["base_level"], "1-1")
+        self.assertEqual(self.level["lap"], 2)
+        self.assertEqual(self.level["lap_look"], "kernel")
+        self.assertIn("GENERADO", self.level["_notes"])
+        self.assertEqual(list(self.level)[:2], ["_notes", "id"])
+
+    def test_profile_is_applied(self):
+        self.assertEqual(self.level["difficulty"], self.base["difficulty"] + 1, "Dificultad +1")
+        self.assertEqual(self.level["target_duration_s"], round(self.base["target_duration_s"] * 1.1))
+        self.assertEqual(self.level["unlocks"], [{"type": "level", "id": "1-2k"}], "Desbloquea la fila de Kernel")
+        kit = self.level["abilities_available"]
+        for ability in ("pulse", "laser", "debug", "dash", "ground_pound", "compress", "combo"):
+            self.assertIs(kit[ability], True, "Kit completo de Caché: %s" % ability)
+        self.assertNotIn("eco_encounter", [o["type"] for o in self.level["objects"]], "Eco ya es conocido")
+        base_bubbles = {e["id"]: e for e in self.base["enemies"]}
+        for enemy in self.level["enemies"]:
+            before = base_bubbles[enemy["id"]]["params"]
+            self.assertAlmostEqual(enemy["params"]["patrol_speed_px_s"],
+                                   round(before["patrol_speed_px_s"] * 1.15, 3), msg=enemy["id"])
+            self.assertEqual(enemy["params"]["health"], before.get("health", 2.0) + 1, "Vida +1: %s" % enemy["id"])
+
+    def test_everything_else_is_the_cache_level(self):
+        changed = {"_notes", "id", "base_level", "lap", "lap_look", "difficulty", "target_duration_s",
+                   "abilities_available", "objects", "enemies", "unlocks"}
+        for key, value in self.base.items():
+            if key not in changed:
+                self.assertEqual(self.level[key], value, key)
+        self.assertEqual(self.level["grid"], self.base["grid"])
+        kept = [o for o in self.base["objects"] if o["type"] != "eco_encounter"]
+        self.assertEqual(self.level["objects"], kept, "Los objetos del 1-1 no tienen reglas del perfil")
+
+    def test_the_base_is_not_modified(self):
+        self.assertEqual(self.base, _load("data/levels/1-1.json"))
+
+    def test_generated_cache_levels_pass_the_schema(self):
+        for base_id in ("1-1", "1-2", "1-3"):
+            level = blb.generate(_load("data/levels/%s.json" % base_id), {"base": base_id})
+            self.assertEqual(validate_level_schema.validate_level(level, ROOT), [], base_id)
+
+    def test_timers_and_rhythm_respect_their_floors(self):
+        level = blb.generate(_load("data/levels/1-3.json"), {"base": "1-3"})
+        tunnel = next(o for o in level["objects"] if o["type"] == "alarm_tunnel")
+        self.assertEqual([s["cycle_s"] for s in tunnel["params"]["stages"]], [1.8, 1.44, 1.4],
+                         "Compas -10 %% sin bajar de 1,4 s")
+        level = blb.generate(_load("data/levels/1-2.json"), {"base": "1-2"})
+        lector = next(o for o in level["objects"] if o["type"] == "laser_receiver")
+        self.assertEqual(lector["params"]["window_s"], 5.1, "Lector 6 -> 5,1 s (-15 %)")
+        timers = [o["params"]["timer_s"] for o in level["objects"] if o["type"] == "reminder_platform"]
+        self.assertGreaterEqual(min(timers), 1.0, "Acotado al rango del catalogo")
+
+
+class PatchTest(unittest.TestCase):
+    def setUp(self):
+        self.base = _load("data/levels/1-1.json")
+
+    def test_patch_wins_and_edits(self):
+        patch = {"base": "1-1", "set": {"name": "Bandeja de entrada (Kernel)"},
+                 "remove": ["burbuja_t1a"],
+                 "set_params": {"burbuja_t1b": {"patrol_speed_px_s": 50.0, "health": None}},
+                 "add_enemies": [{"id": "nueva", "type": "alert_bubble", "x": 40, "y": 9,
+                                  "params": {"patrol_speed_px_s": 60.0}}],
+                 "grid": [{"x": 0, "y": 0, "rows": ["##"]}]}
+        level = blb.generate(self.base, patch)
+        ids = [e["id"] for e in level["enemies"]]
+        self.assertNotIn("burbuja_t1a", ids)
+        t1b = next(e for e in level["enemies"] if e["id"] == "burbuja_t1b")
+        self.assertEqual(t1b["params"], {"patrol_range_px": 192.0, "patrol_speed_px_s": 50.0})
+        added = next(e for e in level["enemies"] if e["id"] == "nueva")
+        self.assertEqual(added["params"], {"patrol_speed_px_s": 60.0}, "Lo que añade el parche no se escala")
+        self.assertEqual(level["name"], "Bandeja de entrada (Kernel)")
+        self.assertEqual(level["grid"][0][:2], "##")
+
+    def test_errors(self):
+        with self.assertRaises(blb.PatchError):
+            blb.generate(self.base, {"base": "1-1", "remove": ["no_existe"]})
+        with self.assertRaises(blb.PatchError):
+            blb.generate(self.base, {"base": "1-1", "grid": [{"x": 299, "y": 0, "rows": ["###"]}]})
+
+
+class CheckTest(unittest.TestCase):
+    """--check en una copia minima del repo (no toca data/levels/)."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        for rel in ("data/levels/1-1.json", "data/lap_profiles.json", "data/hub.json"):
+            os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, rel), os.path.join(self.root, rel))
+        shutil.copytree(os.path.join(ROOT, "data", "enemies"), os.path.join(self.root, "data", "enemies"))
+        for name in os.listdir(os.path.join(ROOT, "data")):
+            if name.startswith("world") and name.endswith("_objects.json"):
+                shutil.copy(os.path.join(ROOT, "data", name), os.path.join(self.root, "data", name))
+        os.makedirs(os.path.join(self.root, blb.PATCH_DIR))
+        self.patch = os.path.join(self.root, blb.PATCH_DIR, "1-1k.patch.json")
+        with open(self.patch, "w", encoding="utf-8") as handle:
+            json.dump({"base": "1-1"}, handle)
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def run_tool(self, *args):
+        return blb.main(["build_lap_level.py", "--root", self.root] + list(args))
+
+    def test_check_detects_drift(self):
+        out = os.path.join(self.root, "data", "levels", "1-1k.json")
+        self.assertEqual(self.run_tool("--check"), 1, "Sin generar: desfasado")
+        self.assertEqual(self.run_tool(), 0)
+        self.assertTrue(os.path.exists(out))
+        self.assertEqual(self.run_tool("--check"), 0, "Al dia")
+        with open(self.patch, "w", encoding="utf-8") as handle:
+            json.dump({"base": "1-1", "set": {"name": "Otro"}}, handle)
+        self.assertEqual(self.run_tool("--check"), 1, "El parche cambio")
+        self.assertEqual(self.run_tool(), 0)
+        level = json.load(open(out, encoding="utf-8"))
+        level["difficulty"] = 1
+        with open(out, "w", encoding="utf-8") as handle:
+            handle.write(blb.dumps(level))
+        self.assertEqual(self.run_tool("--check"), 1, "Editado a mano")
+
+    def test_patch_name_must_match(self):
+        wrong = os.path.join(self.root, blb.PATCH_DIR, "otro.patch.json")
+        shutil.move(self.patch, wrong)
+        self.assertEqual(self.run_tool(wrong), 1)
+
+    def test_no_patches_is_fine_in_the_repo(self):
+        # En el repo puede no haber parches todavia (pasos 7-32): --check no falla.
+        self.assertEqual(blb.main(["build_lap_level.py", "--check"]), 0)
+
+
+class FailingReceiverSchemaTest(unittest.TestCase):
+    def test_fails_must_be_bool(self):
+        level = blb.generate(_load("data/levels/1-1.json"), {"base": "1-1"})
+        receiver = next(o for o in level["objects"] if o["type"] == "receiver")
+        receiver["params"]["fails"] = True
+        self.assertEqual(validate_level_schema.validate_level(copy.deepcopy(level), ROOT), [])
+        receiver["params"]["fails"] = "si"
+        errors = validate_level_schema.validate_level(level, ROOT)
+        self.assertTrue(any("fails debe ser true o false" in e for e in errors), errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

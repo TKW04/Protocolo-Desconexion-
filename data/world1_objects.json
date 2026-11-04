@@ -21,10 +21,11 @@
 		"receiver": {
 			"scene": "res://scenes/levels/receiver.tscn",
 			"help_id": "receiver",
-			"description": "Receptor del pulso (PROPUESTA V4: en el extremo del puente). Se activa cuando el area del pulso de Isak (circulo de pulse_radius_px en el celular) toca su zona de golpe, emite activated(target) y se queda activado.",
+			"description": "Receptor del pulso (PROPUESTA V4: en el extremo del puente). Se activa cuando el area del pulso de Isak (circulo de pulse_radius_px en el celular) toca su zona de golpe, emite activated(target) y se queda activado. fails (Kernel, paso 3 de docs/propuesta-kernel.md §8, 2026-11-04; por defecto false): el receptor FALLA: el pulso solo da una chispa gris y su puente no se extiende (obliga al desvio de la remezcla); el validador no lo cuenta como receptor.",
 			"required": ["target"],
 			"fields": {
-				"target": "target_id"
+				"target": "target_id",
+				"fails": "fails"
 			},
 			"defaults": {},
 			"example": {"type": "receiver", "x": 10, "y": 8, "params": {"target": "puente_1"}}

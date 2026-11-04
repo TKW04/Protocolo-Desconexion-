@@ -152,6 +152,8 @@ MIRROR_WALL_SIDES = ("center", "left", "right")
 LEVEL_KINDS = ("level", "boss")
 # El jefe final (2026-11-04, paso 21 de docs/propuesta-mundo-6.md §7): su arena 6-final «Cuarto de Isak».
 BOSS_LEVEL_ID = re.compile(r"\d+-(boss|final)")
+# Aspecto de un nivel de otra vuelta (lap_look; paso 5 de docs/propuesta-kernel.md).
+LAP_LOOKS = ("kernel",)
 # Autoplay (jefe del Mundo 2, 2026-10-23): su pantalla de 8 x 4 tiles desde su celda. La Curadora (Mundo 3,
 # 2026-10-27): su marco de 8 x 4. El Visto (Mundo 4, 2026-10-28): su doble check de 6 x 3. El Vendedor
 # (Mundo 5, 2026-10-29): su maquina de 4 x 5 (solida, la pone el jefe; en el grid, celdas '.'). El Nodo Maestro
@@ -341,16 +343,33 @@ class LevelValidator:
             self._check_boss_fields()
         elif "boss" in self.level:
             self.error("'boss' solo vale en una arena de jefe (kind \"boss\")")
-        if TEST_LEVEL_ID.fullmatch(self.level["id"]):
+        level_id = self.level["id"]
+        if "lap" in self.level or "base_level" in self.level:
+            # Nivel de otra vuelta (paso 3 de docs/propuesta-kernel.md, 2026-11-04): generado por
+            # tools/build_lap_level.py, id = base_level + sufijo de la vuelta (1-1k), lap 2 o 3.
+            lap = self.level.get("lap")
+            base = self.level.get("base_level")
+            if not (isinstance(lap, int) and not isinstance(lap, bool) and lap in (2, 3)):
+                self.error("'lap' de un nivel de otra vuelta debe ser 2 (Kernel) o 3 (Raíz)")
+            elif not isinstance(base, str) or not re.fullmatch(r"\d+-(\d+|boss)", base):
+                self.error("'base_level' debe ser el subnivel de Caché del que sale (p. ej. 1-1)")
+            elif not re.fullmatch(re.escape(base) + r"[a-z]", level_id):
+                self.error("'id' (%s) de un nivel de otra vuelta debe ser su base_level con el sufijo (p. ej. %sk)"
+                           % (level_id, base))
+            else:
+                level_id = base
+            if "lap_look" in self.level and self.level["lap_look"] not in LAP_LOOKS:
+                self.error("'lap_look' debe ser uno de %s" % ", ".join(LAP_LOOKS))
+        if TEST_LEVEL_ID.fullmatch(level_id):
             pass  # nivel de prueba: el mundo sale de 'world'
-        elif kind == "boss" and BOSS_LEVEL_ID.fullmatch(self.level["id"]):
+        elif kind == "boss" and BOSS_LEVEL_ID.fullmatch(level_id):
             if int(self.level["id"].split("-")[0]) != self.level["world"]:
                 self.error("'id' (%s) no coincide con 'world' (%d)" % (self.level["id"], self.level["world"]))
         elif kind == "boss":
             self.error("'id' de una arena de jefe debe ser <mundo>-boss (p. ej. 1-boss), 6-final o <nombre>_test")
-        elif not re.fullmatch(r"\d+-\d+", self.level["id"]):
+        elif not re.fullmatch(r"\d+-\d+", level_id):
             self.error("'id' debe tener la forma <mundo>-<nivel> (p. ej. 1-1) o <nombre>_test (nivel de prueba)")
-        elif int(self.level["id"].split("-")[0]) != self.level["world"]:
+        elif int(level_id.split("-")[0]) != self.level["world"]:
             self.error("'id' (%s) no coincide con 'world' (%d)" % (self.level["id"], self.level["world"]))
         physics = self._load_json("data/isak_physics.json")
         if physics is not None and self.level["tile_size"] != int(physics.get("tile_size", 0)):
@@ -992,6 +1011,8 @@ class LevelValidator:
                 remix_zones.append((what, x, y, params.get("zone")))
             if kind == "gallery_photo":
                 self._check_gallery_photo(what, x, y, params, entry.get("defaults", {}))
+            if kind == "receiver" and not isinstance(params.get("fails", False), bool):
+                self.error("%s: fails debe ser true o false" % what, y, x)
             if kind == "glitch_wall" and not isinstance(params.get("visible_only_with_debug", False), bool):
                 self.error("%s: visible_only_with_debug debe ser true o false" % what, y, x)
             if kind == "glitch_wall" and "cover" in params:
@@ -2148,7 +2169,8 @@ class LevelValidator:
         elif memory.get("kind") != "secret":
             self.error("%s '%s': memory_id '%s' no es un mensaje de secreto (kind secret)"
                        % (what, entry.get("id"), mid), pos[1], pos[0])
-        elif memory.get("level") != (self.level.get("stands_for") or self.level.get("id")) \
+        elif memory.get("level") != (self.level.get("stands_for") or self.level.get("base_level")
+                                     or self.level.get("id")) \
                 or memory.get("secret") != entry.get("id"):
             self.error("%s '%s': el mensaje %s es del nivel %s y del secreto %s en data/memories.json"
                        % (what, entry.get("id"), mid, memory.get("level"), memory.get("secret")), pos[1], pos[0])
