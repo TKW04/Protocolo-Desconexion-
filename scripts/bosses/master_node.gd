@@ -111,9 +111,9 @@ const ART_ANIMS: Dictionary = {
 	"descend": [25, 50.0, false],
 	"defeat": [25, 12.0, false],
 }
-## Esquina del lienzo (256 x 416) respecto a la del rack (arena.rack): lo fija
+## Esquina del lienzo (272 x 416) respecto a la del rack (arena.rack): lo fija
 ## tools/import_boss_master_node.py (BODY_OFFSET_PX).
-const ART_BODY_OFFSET: Vector2 = Vector2(-32.0, -16.0)
+const ART_BODY_OFFSET: Vector2 = Vector2(-40.0, -16.0)
 const ART_DIR: String = "res://assets/sprites/bosses/master_node/"
 ## Franja de LED del arte (respecto al rack): el LED por codigo va encima.
 const ART_LED_RECT: Rect2 = Rect2(24.0, 28.0, 144.0, 12.0)
@@ -775,6 +775,11 @@ func _on_defeated() -> void:
 	_free_replicas()
 	_attack = &""
 	_core.set_enabled(false)
+	# El golpe final cierra la ventana y _on_window_closed vuelve a subir el rack de
+	# la fase 3: se queda abajo, en su sitio visible, para defeat y el desarme
+	# (2026-11-04; antes defeat se veia medio fuera de pantalla).
+	_lift = 0.0
+	_descending = false
 	_off = true
 	_art_off_at = _time
 	var line: String = String(_texts.get("final_system", ""))

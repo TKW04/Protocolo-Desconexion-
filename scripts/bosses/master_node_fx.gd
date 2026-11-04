@@ -87,7 +87,9 @@ func _draw_rack(r: Rect2, red: bool, warn: bool, copy: bool) -> void:
 		draw_rect(Rect2(x, strip.position.y, 16.0, strip.size.y), boss.color("led_color", Color("#6f9fd8")))
 	if warn:
 		draw_rect(r.grow(4.0), boss.color("warn_color", Color("#dde3ec")), false, 3.0)
-	if boss.is_flashing():
+	# Destello del intercambio solo en el provisional: con el arte final ya brilla la
+	# animacion swap y los dos juntos dejaban los racks casi blancos (2026-11-04).
+	if boss.is_flashing() and art == null:
 		draw_rect(r, Color(1.0, 1.0, 1.0, 0.6))
 
 

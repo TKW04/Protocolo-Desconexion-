@@ -104,14 +104,14 @@ func _watch() -> void:
 			if _boss.is_reconnect_warning(0) or _boss.is_reconnect_warning(1):
 				_req("04_fase1_reconectando", 2)
 			if _boss.is_window_open():
-				_req("05_fase1_ventana", 6)
+				_req("05_fase1_ventana", 14)
 				if core != null and core.is_marked():
 					_req("06_fase1_marca", 2)
 		2:
 			if _boss.get_swap_left() < 2.5 and not _boss.is_window_open() and int(_phase_frames.get(2, 0)) > 30:
 				_req("07_fase2", 0)
 			if _boss.is_window_open() and not _boss.is_copy_led_red():
-				_req("08_fase2_ventana", 4)
+				_req("08_fase2_ventana", 16)
 			if _boss.is_window_open() and _boss.is_copy_led_red():
 				_req("09_fase2_copia_tarde", 2)
 			if _boss.get_shots().size() >= 3:
@@ -122,7 +122,7 @@ func _watch() -> void:
 			if _boss.are_sectors_lit():
 				_req("12_fase3_sectores", 6)
 			if _boss.is_window_open():
-				_req("13_fase3_ventana", 6)
+				_req("13_fase3_ventana", 14)
 
 
 ## Retiene la llegada al hub hasta tener su captura.

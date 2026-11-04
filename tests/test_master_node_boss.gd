@@ -442,3 +442,28 @@ func test_final_art_follows_its_state() -> void:
 	_win_phase()
 	assert_true(_boss.is_defeated())
 	assert_eq(String(_boss.get_art_frame()[0]), "defeat", "Golpe final: se apaga")
+	# El golpe final no vuelve a subir el rack: defeat se ve en su sitio de abajo.
+	assert_eq(_boss.get_lift(), 0.0, "Tras el golpe final el rack se queda abajo")
+	assert_eq(_boss.get_rack_rect(), _boss.get_base_rack_rect(), "En su sitio visible")
+	_advance(1.0)
+	assert_eq(_boss.get_rack_rect(), _boss.get_base_rack_rect(), "Y no sube despues")
+
+
+## Arte de los cuadros (2026-11-04): defeat cabe en el lienzo (no se recorta por
+## los lados) y la escotilla abierta no queda al lado de su hueco.
+func test_final_art_fits_and_the_open_hatch_is_not_doubled() -> void:
+	var n: int = int(MasterNode.ART_ANIMS["defeat"][0])
+	for i: int in n:
+		var img: Image = (load(MasterNode.ART_DIR + "master_node_defeat_%02d.png" % i) as Texture2D).get_image()
+		var used: Rect2i = img.get_used_rect()
+		assert_true(used.position.x > 0 and used.end.x < img.get_width(), "defeat %d sin recorte: %s" % [i, used])
+	var first: Image = (load(MasterNode.ART_DIR + "master_node_window_open_00.png") as Texture2D).get_image()
+	var last: Image = (load(MasterNode.ART_DIR + "master_node_window_open_%02d.png"
+		% (int(MasterNode.ART_ANIMS["window_open"][0]) - 1)) as Texture2D).get_image()
+	# Rejilla de la izquierda (entre el borde del cuerpo y la escotilla, a la altura del nucleo).
+	var y: int = 336
+	var same: int = 0
+	for x: int in range(48, 88):
+		if first.get_pixel(x, y) == last.get_pixel(x, y):
+			same += 1
+	assert_eq(same, 40, "Con la ventana abierta la rejilla de la izquierda se ve igual (sin la puerta encima)")

@@ -55,8 +55,10 @@ PREFIX = "master_node"
 
 ## Cuerpo: 48 x 96 pixeles de arte a rejilla 4 = la caja de 3 x 6 tiles (192 x 384).
 BODY_ART = (48, 96)
-## Margen en pixeles de arte (x: las bahias de Defrag; y: la inclinacion de defeat).
-MARGIN_ART = (8, 4)
+## Margen en pixeles de arte (x: las bahias de Defrag y las que salen en defeat,
+## hasta 9 a cada lado: con 8 se cortaban los ultimos cuadros, 2026-11-04; y: la
+## inclinacion de defeat).
+MARGIN_ART = (10, 4)
 GRID = 4
 CANVAS_ART = (BODY_ART[0] + 2 * MARGIN_ART[0], BODY_ART[1] + 2 * MARGIN_ART[1])
 CANVAS = (CANVAS_ART[0] * GRID, CANVAS_ART[1] * GRID)
@@ -69,6 +71,21 @@ BODY_OFFSET_PX = (-MARGIN_ART[0] * GRID, -MARGIN_ART[1] * GRID)
 ## blanca suelta a la izquierda del rack en idle y swap.
 CLIP_X = ("idle", "window_open", "swap")
 CLIP_PAD = 6
+
+## window_open: la escotilla abierta de la IA se queda a la izquierda de su hueco
+## y, con el nucleo por codigo (WeakPoint) dentro del hueco, parecian dos
+## compuertas (2026-11-04). En los cuadros en que la puerta ya salio del hueco se
+## repinta esa franja (columnas del cuerpo DOOR_COLS, filas DOOR_ROWS, en pixeles
+## de arte respecto a la caja del cuerpo) con la del primer cuadro (la escotilla
+## cerrada) sin la escotilla: la rejilla de la izquierda y el panel liso.
+DOOR_ANIM = "window_open"
+DOOR_COLS = (-1, 17)
+DOOR_ROWS = (71, 90)
+## Columna del panel liso entre la rejilla y la escotilla (primer cuadro).
+DOOR_PLAIN_COL = 14
+## Columnas que la puerta abierta ocupa y la escotilla cerrada no (si cambian
+## respecto al primer cuadro, la puerta ya salio del hueco).
+DOOR_PROBE_COLS = (-1, 12)
 
 ## anim: celdas (la referencia es la primera).
 ANIMS = {
@@ -133,6 +150,21 @@ def reduce_art(art, allowed, rgb):
     return out
 
 
+def hide_open_door(art, first):
+    """Repinta la franja de la puerta abierta con la del primer cuadro sin la escotilla."""
+    mx, _ = MARGIN_ART
+    px, ref = art.load(), first.load()
+    rows = range(DOOR_ROWS[0] + MARGIN_ART[1], DOOR_ROWS[1] + MARGIN_ART[1])
+    probe = range(DOOR_PROBE_COLS[0] + mx, DOOR_PROBE_COLS[1] + mx)
+    if all(px[x, y] == ref[x, y] for y in rows for x in probe):
+        return art
+    for y in rows:
+        for x in range(DOOR_COLS[0] + mx, DOOR_COLS[1] + mx):
+            src = x if x < DOOR_PLAIN_COL + mx else DOOR_PLAIN_COL + mx
+            px[x, y] = ref[src, y]
+    return art
+
+
 def allowed_colors():
     return reduce_palette.select_colors(reduce_palette.load_gpl(GPL), exclude=EXCLUDE)
 
@@ -147,11 +179,17 @@ def build(out_dir):
         cells = parse_cells(cells_spec)
         box = body_box(cell_image(sheet, cells[0]))
         src = source_rect(box)
+        first = None
         for i, c in enumerate(cells):
             cell = cell_image(sheet, c)
             if anim in CLIP_X:
                 cell = clip_x(cell, box[0] - CLIP_PAD, box[2] + CLIP_PAD)
             art = reduce_art(to_art(cell, src), allowed, rgb)
+            if anim == DOOR_ANIM:
+                if first is None:
+                    first = art.copy()
+                else:
+                    art = hide_open_door(art, first)
             name = f"{PREFIX}_{anim}_{i:02d}.png"
             art.resize(CANVAS, Image.NEAREST).save(os.path.join(out_dir, name))
             files.append(name)
