@@ -40,6 +40,7 @@ uniform vec4 silver : source_color = vec4(0.77, 0.80, 0.85, 1.0);
 uniform float strength = 0.8;
 uniform vec4 edge_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float edge_texels = 0.0;
+uniform float edge_alpha = 1.0;
 void fragment() {
 	vec4 raw = texture(TEXTURE, UV);
 	vec4 c = raw * COLOR;
@@ -58,7 +59,8 @@ void fragment() {
 			}
 		}
 		if (m > 0.5) {
-			c = vec4(edge_color.rgb, edge_color.a * COLOR.a);
+			// COLOR ya trae el alfa de la textura (0 aqui): el del filo va en edge_alpha.
+			c = vec4(edge_color.rgb, edge_color.a * edge_alpha);
 		}
 	}
 	COLOR = c;
@@ -295,6 +297,10 @@ func _sync_material() -> void:
 	if _material == null:
 		return
 	_material.set_shader_parameter("edge_texels", get_outline_texels())
+	var alpha: float = 1.0
+	if host.has_method("get_alpha"):
+		alpha = clampf(float(host.call("get_alpha")) / 0.6, 0.0, 1.0)
+	_material.set_shader_parameter("edge_alpha", alpha)
 
 
 ## Filo de la copia: contorno del cuerpo en el color de su mundo, destello mientras avisa
