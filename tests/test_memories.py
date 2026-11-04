@@ -114,11 +114,14 @@ class RealData(unittest.TestCase):
     def test_family_is_the_abuelito_and_mama(self):
         """Decisión del 2026-10-19: Mamá escribe los mensajes y el Abuelito sale en ellos. En el Mundo 4 (decisión del
         usuario del 2026-10-28, docs/propuesta-mundo-4.md §4.5) escriben los amigos Lía, Marco y Tomi; en el Mundo 5
-        (decisión del usuario del 2026-10-29, docs/propuesta-mundo-5.md §10.2), el Abuelito."""
+        (decisión del usuario del 2026-10-29, docs/propuesta-mundo-5.md §10.2), el Abuelito. En el Mundo 6
+        (docs/propuesta-mundo-6.md §4.5), Mamá en el 6-1 y el 6-3 y un amigo (Tomi, Doc) en el 6-2."""
         for m in self.data["memories"]:
             if m["kind"] == "secret":
                 self.assertTrue(m["text"].startswith("Isak, "), m["id"])
                 sender = {4: m["sender"], 5: "Abuelito"}.get(m["world"], "Mamá")
+                if m["id"] == "msg_6_2":
+                    sender = "Tomi"
                 if m["world"] == 4:
                     self.assertIn(sender, ("Lía", "Marco", "Tomi"), m["id"])
                 self.assertEqual(m["sender"], sender, m["id"])

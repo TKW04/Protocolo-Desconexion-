@@ -6,7 +6,7 @@
 # copias optimizadas, 2 cargadores, 9 puntos, power bank, vida extra y msg_6_1),
 # Eco con la esfera de siempre, los secretos (A tras la pared con glitch, C tras
 # el nodo de sesion), el punto de sincronizacion, la terminal -> hub con el 6-1
-# completado y el 6-2 desbloqueado («Proximamente»), el comentario de Calc y la
+# completado y el 6-2 desbloqueado (jugable desde el paso 11), el comentario de Calc y la
 # carpeta del Mundo 6 tras El Vendedor. La ruta completa la comprueba
 # tools/validate_level.py (tests/test_level_6_1.py); aqui Isak se coloca en cada
 # punto. Usa su propia ruta de guardado (nunca user://save.json).
@@ -247,7 +247,7 @@ func test_terminal_completes_the_level_and_calc_remarks() -> void:
 	assert_true(_main.is_in_hub(), "Vuelve al hub")
 	assert_true(GameState.is_level_completed(&"6-1"), "6-1 en completed_levels")
 	assert_true(GameState.is_level_unlocked(&"6-2"), "Desbloquea la fila del 6-2")
-	assert_true(HubWorlds.is_coming_soon(HubWorlds.levels(HubWorlds.world(&"m6"))[1]), "El 6-2, «Proximamente» (paso 11)")
+	assert_false(HubWorlds.is_coming_soon(HubWorlds.levels(HubWorlds.world(&"m6"))[1]), "El 6-2, jugable (paso 11)")
 	var remark: Dictionary = {}
 	for entry: Variant in (HubData.section("calc") as Dictionary).get("remarks", []):
 		if String((entry as Dictionary).get("after_level", "")) == "6-1":
@@ -271,7 +271,8 @@ func test_world_6_folder_lists_6_1_after_the_vendor_and_loads_it() -> void:
 	var levels: Array = HubWorlds.levels(HubWorlds.world(&"m6"))
 	assert_eq(levels.size(), 4, "6-1, 6-2, 6-3 y el jefe")
 	assert_eq(panel.level_text(levels[0]), "6-1 Almacenamiento - Nuevo")
-	for k: int in [1, 2, 3]:
+	assert_false(HubWorlds.is_coming_soon(levels[1]), "6-2 jugable desde el paso 11")
+	for k: int in [2, 3]:
 		assert_true(HubWorlds.is_coming_soon(levels[k]), "%s «Proximamente»" % levels[k]["id"])
 	panel.skip_input_delay()
 	assert_true(panel.select_option(&"6-1"))

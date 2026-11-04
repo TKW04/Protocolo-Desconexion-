@@ -43,6 +43,21 @@ func test_cloud_bot_completes_level_6_1() -> void:
 		assert_between(int(found.get_string(2)), 40, 55, "Duracion del 6-1 en el 40-55 % del objetivo")
 
 
+func test_cloud_bot_completes_level_6_2() -> void:
+	var run: Dictionary = _play("6-2")
+	var text: String = run["text"]
+	assert_eq(run["code"], 0, "El bot del 6-2 termina con 0:\n%s" % run["summary"])
+	assert_string_contains(text, "play_cloud_bot (6-2): OK")
+	assert_false(text.contains("FALLO"), "Sin fallos:\n%s" % run["summary"])
+	for piece: String in ["hub cargado tras completar el 6-2", "golpes 0, muertes 0", "golpes 0 (de la onda 0)",
+			"congelaciones 0", "sesiones cerradas 8 de 8", "nodos desconectados 6 de 6", "hub: carpeta M6"]:
+		assert_string_contains(text, piece)
+	var found := RegEx.create_from_string("duracion ([0-9.]+) s de 660 s del objetivo \\((\\d+) %\\)").search(text)
+	assert_not_null(found, "El bot anota la duracion frente al objetivo")
+	if found != null:
+		assert_between(int(found.get_string(2)), 40, 55, "Duracion del 6-2 en el 40-55 % del objetivo")
+
+
 func test_cloud_bot_completes_nodos_test() -> void:
 	var run: Dictionary = _play("nodos_test")
 	var text: String = run["text"]
