@@ -145,8 +145,36 @@ func test_mid_stop_and_exit_stop_at_the_top() -> void:
 	assert_eq(cam.scroll.get_parked_id(), &"mitad", "Parada de la fila 27")
 	assert_almost_eq(cam.scroll.get_bottom(), 28.0 * T, EPS)
 	_run(cam, _feet(8, 20), 30.0)
-	assert_almost_eq(cam.scroll.get_top(), 14.0 * T, EPS, "Parada de salida: la vista no pasa de la banda")
+	assert_almost_eq(cam.scroll.get_top(), 14.0 * T - cam.scroll.band_top_reveal_px, EPS,
+		"Parada de salida: la vista solo pasa de la banda lo que deja ver su techo")
 	assert_true(cam.is_scrolling())
+
+
+# --- Techo visible al subir (2026-11-04, ajustes del 6-1: el techo de arriba no se veia y se chocaba con el) ---
+
+func test_exit_stop_shows_the_ceiling_above_the_band() -> void:
+	var cam := _camera()
+	assert_almost_eq(cam.scroll.band_top_reveal_px, 128.0, EPS, "band_top_reveal_px de data/camera_sections.json")
+	cam.snap(_feet(19, 37))
+	_run(cam, _feet(13, 33), 30.0)
+	_run(cam, _feet(8, 20), 30.0)
+	_run(cam, _feet(8, 15), 30.0)
+	assert_lt(cam.scroll.get_top(), 13.0 * T - 32.0, "Arriba del scroll se ve la fila de techo (13) entera y algo mas")
+
+
+func test_tower_band_shows_its_ceiling_from_its_top_floor() -> void:
+	var cam := _camera()
+	# Banda de la torre 896-2432 (filas 14-37 en px de _bands): de pie en su suelo mas alto (pies en la fila 19, como el piso alto del Tramo 3 del 6-1), el
+	# borde de arriba de la vista deja ver el techo de la fila 13, por encima de la banda.
+	cam.tower.configure(VIEW, LIMITS, PackedVector2Array([Vector2(0, 896), Vector2(896, 3200)]))
+	cam.tower.snap(_feet(5, 19))
+	var top: float = cam.tower.get_center().y - VIEW.y * 0.5
+	assert_lt(top, 14.0 * T - 64.0, "Se ve la fila de techo de encima de la banda")
+	var plain := TowerCamera.load_from_file()
+	plain.configure(VIEW, LIMITS, PackedVector2Array([Vector2(0, 896), Vector2(896, 3200)]))
+	plain.snap(_feet(5, 19))
+	assert_almost_eq(plain.get_center().y - VIEW.y * 0.5, 14.0 * T, EPS,
+		"La torre de siempre (1-2, 4-1) no cambia: sin reveal se encaja en su banda")
 
 
 func test_leaving_above_returns_the_tower_and_the_band_is_done() -> void:

@@ -273,7 +273,7 @@
 		}
 	},
 	"server_node": {
-		"_notes": "Valores del nodo de servidor (docs/propuesta-mundo-6.md §3.2; PROPUESTA, ajustables jugando). Tamanos en tiles [ancho, alto]. warn_frames a anim_fps: aviso de la onda (9 cuadros = 0,15 s; regla fija de 6-12 cuadros). wave_tiles: alcance a cada lado; wave_height_px: alto de la onda a ras de la base. energy_drop: energia al desconectarlo.",
+		"_notes": "Valores del nodo de servidor (docs/propuesta-mundo-6.md §3.2; PROPUESTA, ajustables jugando). Tamanos en tiles [ancho, alto]. warn_frames a anim_fps: aviso de la onda (9 cuadros = 0,15 s; regla fija de 6-12 cuadros). wave_tiles: alcance a cada lado (1 desde el 2026-11-04, ajustes del 6-1: con 2, el pulso de 96 px no llegaba a la torre desde fuera de la onda; el validador solo pulsa desde fuera, tools/world6_model.py server_pulse_shot); wave_height_px: alto de la onda a ras de la base. energy_drop: energia al desconectarlo.",
 		"normal_tiles": [
 			1,
 			3
@@ -288,7 +288,7 @@
 		"warn_frames": 9,
 		"anim_fps": 60.0,
 		"wave_s": 0.4,
-		"wave_tiles": 2,
+		"wave_tiles": 1,
 		"wave_height_px": 40,
 		"damage": 10.0,
 		"energy_drop": 10.0,
@@ -364,7 +364,7 @@
 		"ready_text": "Protocolo de Desconexión: listo"
 	},
 	"optimized": {
-		"_notes": "Copias optimizadas (paso 3 de docs/propuesta-mundo-6.md §11, reglas de §3.3 y efecto 2 de §3.1; OptimizedCopy). No son tipos: un enemigo de types con params.optimized = true (solo en niveles del Mundo 6; lo exige el esquema) va speed_scale veces mas rapido (speed_fields x 1,25; time_fields / 1,25), no suena (AudioManager no reproduce las senales de sus nodos ni de lo que lanza), conserva su aviso visual de al menos min_warn_frames cuadros, se pinta en plata (silver, silver_strength) con un filo de edge_px del Debug de su mundo de origen (edge_colors = debug_colors de data/hud.json; regla 5 de tools/palette_mundo6_provisional.py) que DESTELLA (flash_px, flash_hz) mientras avisa (warn_states; la Oferta, mientras tira) (accesibilidad: no suena), y sus textos no tienen chistes ni la Copia de Vitrina suelta corazones (overrides: propiedades que se sustituyen). Las que persiguen o apuntan (tracks) pierden el rastro con Isak dentro de una zona sin senal: se paran copy_lost_s (seccion airplane_switch) con un «?» y no lo vuelven a buscar hasta que sale o la zona se cierra; siguen danando por contacto y lo ya lanzado sigue. Que es buscar en cada una: alert_bubble no busca (solo patrulla); autoplay_video no apunta el rayo a la columna de Isak (cae en la de delante de la tarjeta); influencer_bot no empieza a cargar; ghost no detecta (y si estaba esfumado vuelve visible a su sitio); offer_sign no tira ni quita Sync. Parametros propios por instancia (level_params de cada enemigo): autoplay_video.pre_trigger_tiles (empieza el clip con la tarjeta a esos tiles de la vista), ghost.appear (behind o front), offer_sign.pull_scale y no_blink. Valores PROPUESTOS, ajustables jugando.",
+		"_notes": "Copias optimizadas (paso 3 de docs/propuesta-mundo-6.md §11, reglas de §3.3 y efecto 2 de §3.1; OptimizedCopy). No son tipos: un enemigo de types con params.optimized = true (solo en niveles del Mundo 6; lo exige el esquema) va speed_scale veces mas rapido (speed_fields x 1,25; time_fields / 1,25), no suena (AudioManager no reproduce las senales de sus nodos ni de lo que lanza), conserva su aviso visual de al menos min_warn_frames cuadros, se pinta en plata (silver, silver_strength) con un filo (edge del tipo, 2026-11-04: outline = contorno de la silueta por el sombreador, shape = el enemigo dibuja su forma, rect = rectangulo de su caja solo en cuerpos rectangulares; antes, rectangulo en todas, que en la Copia de Notificacion se veia como un recuadro) de edge_px del Debug de su mundo de origen (edge_colors = debug_colors de data/hud.json; regla 5 de tools/palette_mundo6_provisional.py) que DESTELLA (flash_px, flash_hz) mientras avisa (warn_states; la Oferta, mientras tira) (accesibilidad: no suena), y sus textos no tienen chistes ni la Copia de Vitrina suelta corazones (overrides: propiedades que se sustituyen). Las que persiguen o apuntan (tracks) pierden el rastro con Isak dentro de una zona sin senal: se paran copy_lost_s (seccion airplane_switch) con un «?» y no lo vuelven a buscar hasta que sale o la zona se cierra; siguen danando por contacto y lo ya lanzado sigue. Que es buscar en cada una: alert_bubble no busca (solo patrulla); autoplay_video no apunta el rayo a la columna de Isak (cae en la de delante de la tarjeta); influencer_bot no empieza a cargar; ghost no detecta (y si estaba esfumado vuelve visible a su sitio); offer_sign no tira ni quita Sync. Parametros propios por instancia (level_params de cada enemigo): autoplay_video.pre_trigger_tiles (empieza el clip con la tarjeta a esos tiles de la vista), ghost.appear (behind o front), offer_sign.pull_scale y no_blink. Valores PROPUESTOS, ajustables jugando.",
 		"speed_scale": 1.25,
 		"min_warn_frames": 6,
 		"silver": "plata_clara",
@@ -381,6 +381,7 @@
 		},
 		"types": {
 			"alert_bubble": {
+				"edge": "outline",
 				"name": "Copia de Notificación",
 				"world": 1,
 				"tracks": false,
@@ -393,6 +394,7 @@
 				"help_id": "optimized_alert_bubble"
 			},
 			"autoplay_video": {
+				"edge": "rect",
 				"name": "Copia de Feed",
 				"world": 2,
 				"tracks": true,
@@ -405,6 +407,7 @@
 				"help_id": "optimized_autoplay_video"
 			},
 			"influencer_bot": {
+				"edge": "outline",
 				"name": "Copia de Vitrina",
 				"world": 3,
 				"tracks": true,
@@ -426,6 +429,7 @@
 				"help_id": "optimized_influencer_bot"
 			},
 			"ghost": {
+				"edge": "shape",
 				"name": "Copia de Chat",
 				"world": 4,
 				"tracks": true,
@@ -440,6 +444,7 @@
 				"help_id": "optimized_ghost"
 			},
 			"offer_sign": {
+				"edge": "rect",
 				"name": "Copia de Tienda",
 				"world": 5,
 				"tracks": true,

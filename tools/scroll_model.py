@@ -22,6 +22,16 @@ import os
 VIEW_H = 720.0
 
 
+def _band_reveal(root):
+    """band_top_reveal_px de data/camera_sections.json (2026-11-04): la parada de arriba de la banda deja ver esos px
+    por encima de y_from (el techo de salida), como scripts/player/scroll_camera.gd."""
+    path = os.path.join(root, "data", "camera_sections.json")
+    if not os.path.exists(path):
+        return 0.0
+    with open(path, encoding="utf-8") as handle:
+        return float(json.load(handle).get("band_top_reveal_px", 0.0))
+
+
 def load_config(root):
     with open(os.path.join(root, "data", "camera_scroll.json"), encoding="utf-8") as handle:
         return json.load(handle)
@@ -52,9 +62,11 @@ class ScrollSim:
         self.start_resume = float(scroll.get("start_resume_row", 0)) * self.T
         self.ceiling_px = float(cfg.get("ceiling_above_view_px", 128.0))
         self.band = None
+        self.band_reveal = 0.0
         section = scroll.get("section")
         if level.get("camera", {}).get("vertical") == "sections" and isinstance(section, list) and len(section) == 2:
             self.band = (float(section[0]) * self.T, (float(section[1]) + 1.0) * self.T)
+            self.band_reveal = _band_reveal(root)
             self.level_bottom = self.band[1]
             self.start_line = min((float(scroll["start_bottom_row"]) + 1.0) * self.T, self.band[1]) \
                 if "start_bottom_row" in scroll else self.band[1]
@@ -81,7 +93,7 @@ class ScrollSim:
 
     def top_limit(self):
         if self.band:
-            return self.band[0] + self.view_h
+            return max(self.band[0] - self.band_reveal, 0.0) + self.view_h
         return self.view_h
 
     def active(self):

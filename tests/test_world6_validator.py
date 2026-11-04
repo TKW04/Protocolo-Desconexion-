@@ -188,6 +188,27 @@ class NegativesTest(unittest.TestCase):
         result = run(load("nodos_test"), schema=False)
         self.assertTrue(any("se cierra antes" in m for m in messages(result)), messages(result))
 
+    def test_server_pulse_only_from_outside_its_wave(self):
+        """2026-11-04 (ajustes del 6-1): el plan no pulsa un nodo de servidor desde dentro de su onda. Con la onda de
+        2 tiles de antes el pulso de 96 px no llega desde fuera: el nodo normal se desconecta a golpes al suelo; con la
+        de 1 tile, a pulsos, y siempre con el cuerpo de Isak fuera de la onda."""
+        with open(os.path.join(ROOT, "data", "world6_objects.json"), encoding="utf-8") as h:
+            sn = json.load(h)["server_node"]
+        self.assertEqual(sn["wave_tiles"], 1)
+        _, export = room("nodos_test")
+        step = next(s for s in export[0]["steps"] if s["action"] == "disconnect_node" and not s.get("cap"))
+        self.assertEqual(step["with"], "pulse")
+        node_x0 = 8 * 64.0
+        x = float(step.get("x_px", step["shot"]["x"] if isinstance(step.get("shot"), dict) else 0.0))
+        self.assertTrue(x + 16.0 <= node_x0 - 64.0 or x - 16.0 >= node_x0 + 64.0 + 64.0,
+                        "Pulsa con el cuerpo fuera de la onda (x %.1f)" % x)
+        world6_model.CONFIG_OVERRIDES["server_node"] = dict(sn, wave_tiles=2)
+        export = []
+        run(load("nodos_test"), export=export, schema=False)
+        hows = [s["with"] for s in export[0]["steps"] if s["action"] == "disconnect_node" and not s.get("cap")] \
+            if export else []
+        self.assertNotIn("pulse", hows, "Con la onda de 2 tiles el pulso base no llega desde fuera")
+
 
 class FeedCopyGatesTest(unittest.TestCase):
     """Paso 12b: el tramo expuesto a una Copia de Feed se rehace sin perder los pasos de las puertas."""

@@ -5,7 +5,7 @@
 ## - Torre SOLIDA que bloquea el paso: normal de 1 x 3 tiles (vida 2) o grande
 ##   (`size: "large"`, 2 x 5, vida 3).
 ## - Emite PULSOS DE DATOS: cada interval_s (3 s, tiempo del mundo) una onda
-##   horizontal de wave_tiles (2) a cada lado, a ras de suelo, durante wave_s;
+##   horizontal de wave_tiles (1; 2 hasta el 2026-11-04) a cada lado, a ras de suelo, durante wave_s;
 ##   tocarla quita damage (10) de Sync Rate (Isak.take_hit). AVISO de
 ##   warn_frames (9) cuadros antes: sus LED pasan de azul a blanco y una linea
 ##   en el suelo.

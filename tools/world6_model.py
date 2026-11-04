@@ -49,6 +49,12 @@ SWITCH_MIN_TILES = 3.0
 # borde exacto del radio (96 px del celular a la torre) y el Isak real, parado unos px antes, no llegaba. El plan
 # pulsa con el nodo a pulse_radius - SERVER_PULSE_MARGIN_PX (lo mismo que el bot, tools/cloud_bot.gd).
 SERVER_PULSE_MARGIN_PX = 12.0
+# Pulso a un nodo de servidor FUERA de su onda (2026-11-04, ajustes del 6-1 tras la prueba del usuario: con la onda de
+# 2 tiles, desde fuera de ella el pulso de 96 px no llegaba a la torre y el camino lo daba por bueno pulsando desde
+# dentro, entre dos ondas). El plan solo pulsa con el cuerpo de Isak (hitbox real) a SERVER_WAVE_CLEAR_PX o mas de la
+# onda; tools/cloud_bot.gd se coloca igual.
+SERVER_WAVE_CLEAR_PX = 4.0
+PULSE_SAMPLE_PX = 4.0
 MIN_WARN_FRAMES = 6
 BUDGET = (0.40, 0.55)
 EPS = 1e-6
@@ -268,11 +274,48 @@ class World6:
         k = SERVER_PULSE_MARGIN_PX
         return [(o[0] + k, o[1] + k, o[2] - k, o[3] - k) + tuple(o[4:]) for o in gate.openers]
 
+    def wave_rect(self, gate):
+        """Onda de datos del nodo (px): wave_tiles a cada lado y wave_height_px a ras de su base (ServerNode)."""
+        T = self.m.T
+        reach = float(self.server.get("wave_tiles", 2)) * T
+        height = float(self.server.get("wave_height_px", 40.0))
+        x0, _, x1, y1 = gate.node_rect
+        return (x0 - reach, y1 - height, x1 + reach, y1)
+
+    def server_pulse_shot(self, gate, node, state, debug=False):
+        """{"x", "facing"} de la primera posicion de pie de la celda `node` cuyo pulso (radio real, con la holgura de
+        SERVER_PULSE_MARGIN_PX) toca el nodo con el cuerpo de Isak fuera de su onda; None si no hay."""
+        m = self.m
+        if m.w3 is not None and getattr(node, "pinched", False):
+            return None
+        dbg = debug if debug in (True, False) else False
+        w = m.world(state, dbg)
+        T = m.T
+        c, r = node
+        feet = (r + 1) * T
+        half = m.rules.hitbox_w * 0.5 + SERVER_WAVE_CLEAR_PX
+        wx0, wy0, wx1, wy1 = self.wave_rect(gate)
+        rects = self.server_rects(gate)
+        radius = m.rules.pulse_radius
+        x = c * T
+        while x <= (c + 1) * T + EPS:
+            in_wave = x + half > wx0 and x - half < wx1 and feet > wy0 and feet - m.hh < wy1
+            if not in_wave and not w.collides(x, feet) and not w.in_hazard(x, feet):
+                for facing in (1.0, -1.0):
+                    px, py = x + m.rules.phone_x * facing, feet + m.rules.phone_y
+                    for rect in rects:
+                        qx = min(max(px, rect[0]), rect[2])
+                        qy = min(max(py, rect[1]), rect[3])
+                        if math.hypot(px - qx, py - qy) <= radius + EPS:
+                            return {"x": x, "facing": facing}
+            x += PULSE_SAMPLE_PX
+        return None
+
     def server_method(self, gate, node, state, debug=False):
         m = self.m
         if gate.large and not (m.w5 is not None and m.w5.can_ram(state)):
             return None
-        if m.has_pulse(state) and m.pulse_hits(self.server_rects(gate), node, state, debug):
+        if m.has_pulse(state) and self.server_pulse_shot(gate, node, state, debug) is not None:
             return "pulse"
         if m.has_pound(state) and m.pound_hits(gate, node, state, debug):
             return "ground_pound"
@@ -441,7 +484,7 @@ class World6:
                      "switch": sw.obj_id if sw else None, "target": {"type": "session_node", "id": g.obj_id}}]
         if g.kind == "server":
             how = self.server_method(g, n, state) or "pulse"
-            shot = m.pulse_shot(self.server_rects(g), n, state) if how == "pulse" else {"x": m.pound_x(g, n, state, False),
+            shot = self.server_pulse_shot(g, n, state) if how == "pulse" else {"x": m.pound_x(g, n, state, False),
                                                                              "facing": 1}
             step = {"action": "disconnect_node", "at": n, "state": state, "with": how, "hits": g.health,
                     "cap": g.large, "shot": shot, "target": {"type": "server_node", "id": g.obj_id}}

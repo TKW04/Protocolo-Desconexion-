@@ -47,6 +47,11 @@ static func load_from_file(path: String = DEFAULT_PATH) -> SectionCamera:
 		push_error("SectionCamera: no se pudo leer %s; se usan los valores por defecto." % path)
 		return camera
 	camera.blend_s = float(data.get("blend_s", camera.blend_s))
+	# Techo visible al subir (2026-11-04): la torre deja ver el techo de encima de cada
+	# banda y la parada de arriba del scroll, el de salida.
+	var reveal: float = float(data.get("band_top_reveal_px", 0.0))
+	camera.tower.band_top_reveal_px = reveal
+	camera.scroll.band_top_reveal_px = reveal
 	return camera
 
 

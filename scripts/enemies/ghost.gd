@@ -577,6 +577,22 @@ func _draw() -> void:
 			draw_line(center - d, center + d, grey, 2.0)
 
 
+## Filo de la Copia de Chat con la forma del fantasma (OptimizedCopy, edge «shape»;
+## 2026-11-04: sin recuadro): cabeza, costados y las tres ondas de abajo.
+func draw_copy_edge(canvas: CanvasItem, color: Color, width: float) -> void:
+	var body := Rect2(Vector2(-body_size.x * 0.5, -body_size.y), body_size)
+	var head_r: float = body.size.x * 0.5
+	var head_c := Vector2(0.0, body.position.y + head_r)
+	var g: float = width * 0.5
+	canvas.draw_arc(head_c, head_r + g, PI, TAU, 20, color, width)
+	var low: float = body.end.y - 6.0
+	canvas.draw_line(Vector2(body.position.x - g, head_c.y), Vector2(body.position.x - g, low), color, width)
+	canvas.draw_line(Vector2(body.end.x + g, head_c.y), Vector2(body.end.x + g, low), color, width)
+	var w: float = body.size.x / 3.0
+	for i: int in 3:
+		canvas.draw_arc(Vector2(body.position.x + w * (float(i) + 0.5), low), w * 0.5 + g, 0.0, PI, 10, color, width)
+
+
 ## El rastro (Debug): linea de puntos coral de donde se esfumo a donde reaparece,
 ## en coordenadas locales de `canvas` (hijo sin desplazamiento).
 func draw_trail(canvas: CanvasItem) -> void:

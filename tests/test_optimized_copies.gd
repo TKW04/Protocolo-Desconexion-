@@ -392,3 +392,43 @@ func test_room_loads_with_the_five_copies() -> void:
 	worlds.sort()
 	assert_eq(worlds, [1, 2, 3, 4, 5], "Una copia de cada mundo")
 	assert_eq(get_tree().get_nodes_in_group(AirplaneSwitch.GROUP).size(), 1, "Un interruptor")
+
+
+## Bug (2026-11-04): la Copia de Notificacion llevaba un recuadro alrededor (el filo era un rectangulo de su caja).
+## Ahora el filo de las copias con dibujo es el contorno de la silueta (sombreador) y el del Fantasma, su forma; solo
+## los cuerpos rectangulares (tarjeta del video, cartel de la oferta) lo llevan rectangular.
+func test_notification_copy_edge_follows_the_bubble_not_a_box() -> void:
+	var copy := _add(BUBBLE_SCENE, 6.0, true) as AlertBubble
+	var opt: OptimizedCopy = copy.get_optimized_copy()
+	assert_eq(opt.edge_mode, OptimizedCopy.EDGE_OUTLINE, "Contorno de la silueta")
+	assert_false(opt.draws_box(), "Sin recuadro")
+	var mat: ShaderMaterial = opt.get_material()
+	assert_eq(mat.get_shader_parameter("edge_color"), _edge_color(1), "Filo cian del Mundo 1 en el sombreador")
+	assert_true(mat.shader.code.contains("edge_texels"), "El sombreador dibuja el contorno")
+	var sprite := copy.get_node(^"AnimatedSprite2D") as CanvasItem
+	assert_eq(sprite.material, mat, "El sprite de la Burbuja lleva el contorno")
+	opt._sync_material()
+	assert_almost_eq(float(mat.get_shader_parameter("edge_texels")), opt.edge_px, EPS, "Filo fino")
+	copy.stun()
+	_steps(copy, 3.0 - copy.get_anticipation_s() + DT)
+	assert_true(opt.is_warning(), "Avisa")
+	var widest: float = 0.0
+	for i: int in 12:
+		_steps(copy, DT)
+		opt._sync_material()
+		widest = maxf(widest, float(mat.get_shader_parameter("edge_texels")))
+	assert_almost_eq(widest, opt.edge_px + opt.flash_px, EPS, "El destello ensancha el contorno")
+
+
+func test_copy_edges_by_shape() -> void:
+	var modes: Dictionary = {}
+	var col: float = 2.0
+	for scene: PackedScene in [BUBBLE_SCENE, VIDEO_SCENE, INFLUENCER_SCENE, GHOST_SCENE, OFFER_SCENE]:
+		var node: Node2D = _add(scene, col, true)
+		col += 6.0
+		modes[String((node.call("get_optimized_copy") as OptimizedCopy).type_id)] = \
+			(node.call("get_optimized_copy") as OptimizedCopy).edge_mode
+		if (node.call("get_optimized_copy") as OptimizedCopy).edge_mode == OptimizedCopy.EDGE_SHAPE:
+			assert_true(node.has_method("draw_copy_edge"), "%s dibuja su forma" % node.name)
+	assert_eq(modes, {"alert_bubble": "outline", "autoplay_video": "rect", "influencer_bot": "outline",
+		"ghost": "shape", "offer_sign": "rect"})

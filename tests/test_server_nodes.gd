@@ -133,7 +133,8 @@ func test_two_pounds_also_disconnect() -> void:
 
 
 func test_wave_has_warning_and_damages_in_reach() -> void:
-	var node := _server(1.5)
+	# Onda de 1 tile desde el 2026-11-04 (con 2 el pulso de 96 px no llegaba desde fuera de ella): Isak junto al nodo.
+	var node := _server(0.5)
 	_isak.global_position = Vector2(0.0, 0.0)
 	var cfg: Dictionary = World6ObjectsConfig.section("server_node")
 	assert_almost_eq(node.get_warn_s(), 9.0 / 60.0, 0.001, "Aviso de 9 cuadros")
@@ -154,8 +155,8 @@ func test_wave_has_warning_and_damages_in_reach() -> void:
 	assert_signal_emitted(node, "hit_player")
 	assert_lt(GameState.sync_rate, GameState.get_sync_rate_max(), "Quita Sync")
 	var wave: Rect2 = node.get_wave_rect()
-	assert_almost_eq(wave.position.x, node.get_node_rect().position.x - 2.0 * T, 0.01, "2 tiles a la izquierda")
-	assert_almost_eq(wave.end.x, node.get_node_rect().end.x + 2.0 * T, 0.01, "2 tiles a la derecha")
+	assert_almost_eq(wave.position.x, node.get_node_rect().position.x - 1.0 * T, 0.01, "1 tile a la izquierda")
+	assert_almost_eq(wave.end.x, node.get_node_rect().end.x + 1.0 * T, 0.01, "1 tile a la derecha")
 
 
 func test_wave_misses_out_of_reach_and_stops_when_off() -> void:

@@ -29,17 +29,48 @@ const COPY_META: StringName = &"optimized_copy"
 const SECTION: String = "optimized"
 const FX_NAME: String = "OptimizedEdge"
 
+## Plata + FILO con la forma del dibujo (2026-11-04, ajustes del 6-1 tras la prueba del
+## usuario: el filo era un rectangulo alrededor de la caja del cuerpo y en la Copia de
+## Notificacion se veia un recuadro). Con edge_texels > 0 los pixeles transparentes a esa
+## distancia (en texeles) de uno opaco se pintan con edge_color: contorno de la silueta.
+## Las primitivas (draw_rect, draw_circle) usan una textura blanca opaca: no reciben filo.
 const SILVER_SHADER_CODE: String = """
 shader_type canvas_item;
 uniform vec4 silver : source_color = vec4(0.77, 0.80, 0.85, 1.0);
 uniform float strength = 0.8;
+uniform vec4 edge_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float edge_texels = 0.0;
 void fragment() {
-	vec4 c = texture(TEXTURE, UV) * COLOR;
+	vec4 raw = texture(TEXTURE, UV);
+	vec4 c = raw * COLOR;
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	c.rgb = mix(c.rgb, vec3(l) * silver.rgb * 1.15, strength);
+	if (edge_texels > 0.0 && raw.a < 0.5) {
+		float m = 0.0;
+		for (int k = 1; k <= 8; k++) {
+			if (float(k) > edge_texels) {
+				break;
+			}
+			for (int i = 0; i < 8; i++) {
+				float ang = float(i) * 0.785398;
+				vec2 o = vec2(cos(ang), sin(ang)) * TEXTURE_PIXEL_SIZE * float(k);
+				m = max(m, texture(TEXTURE, UV + o).a);
+			}
+		}
+		if (m > 0.5) {
+			c = vec4(edge_color.rgb, edge_color.a * COLOR.a);
+		}
+	}
 	COLOR = c;
 }
 """
+## Filo: «outline» = contorno de la silueta por el sombreador (dibujos con textura: la
+## Burbuja, el Influencer); «shape» = el enemigo lo dibuja con su forma
+## (draw_copy_edge: el Fantasma); «rect» = rectangulo de su caja (solo cuerpos
+## rectangulares: la tarjeta del video, el cartel de la oferta).
+const EDGE_OUTLINE: String = "outline"
+const EDGE_SHAPE: String = "shape"
+const EDGE_RECT: String = "rect"
 
 static var _shader: Shader
 
@@ -55,6 +86,9 @@ var speed_scale: float = 1.25
 var edge_px: float = 2.0
 var flash_px: float = 4.0
 var flash_hz: float = 10.0
+## Como se dibuja el filo (EDGE_OUTLINE, EDGE_SHAPE o EDGE_RECT; `edge` del tipo).
+var edge_mode: String = EDGE_RECT
+var _material: ShaderMaterial
 
 var _lost_left: float = 0.0
 var _suppressed: bool = false
@@ -124,6 +158,7 @@ func _setup(cfg: Dictionary) -> void:
 	edge_px = float(all.get("edge_px", 2.0))
 	flash_px = float(all.get("flash_px", 4.0))
 	flash_hz = float(all.get("flash_hz", 10.0))
+	edge_mode = String(cfg.get("edge", EDGE_RECT))
 	lost_s = float(World6ObjectsConfig.section("airplane_switch").get("copy_lost_s", 1.0))
 	for field: Variant in cfg.get("speed_fields", []):
 		var f := String(field)
@@ -159,6 +194,9 @@ func _apply_silver(all: Dictionary) -> void:
 	mat.shader = _shader
 	mat.set_shader_parameter("silver", World6ObjectsConfig.color(String(all.get("silver", "plata_clara")), Color("#c4cbd8")))
 	mat.set_shader_parameter("strength", float(all.get("silver_strength", 0.8)))
+	mat.set_shader_parameter("edge_color", edge_color)
+	mat.set_shader_parameter("edge_texels", edge_px if edge_mode == EDGE_OUTLINE else 0.0)
+	_material = mat
 	host.material = mat
 	# Solo sus propios sprites (hijos directos): lo que lanza (ola, rayo) conserva sus
 	# colores de aviso.
@@ -225,6 +263,31 @@ func get_time() -> float:
 	return _time
 
 
+func get_material() -> ShaderMaterial:
+	return _material
+
+
+## Grosor del filo del sombreador ahora (texeles; 0 si el filo no es «outline» o el
+## enemigo no se ve): edge_px, y edge_px + flash_px mientras destella.
+func get_outline_texels() -> float:
+	if edge_mode != EDGE_OUTLINE:
+		return 0.0
+	if host.has_method("is_copy_drawn") and not bool(host.call("is_copy_drawn")):
+		return 0.0
+	return edge_px + flash_px if is_flash_on() else edge_px
+
+
+## Dibuja el filo un rectangulo alrededor de la caja del cuerpo (solo con edge «rect»).
+func draws_box() -> bool:
+	return edge_mode == EDGE_RECT
+
+
+func _sync_material() -> void:
+	if _material == null:
+		return
+	_material.set_shader_parameter("edge_texels", get_outline_texels())
+
+
 ## Filo de la copia: contorno del cuerpo en el color de su mundo, destello mientras avisa
 ## y «?» al perder el rastro. Sigue al enemigo (hijo suyo).
 class _CopyEdge:
@@ -232,6 +295,8 @@ class _CopyEdge:
 	var copy: OptimizedCopy
 
 	func _process(_delta: float) -> void:
+		if copy != null:
+			copy._sync_material()
 		queue_redraw()
 
 	func _draw() -> void:
@@ -248,9 +313,14 @@ class _CopyEdge:
 		var rect: Rect2 = (host.call("get_body_rect") as Rect2) if host.has_method("get_body_rect") else Rect2()
 		rect.position -= host.global_position
 		var color := Color(copy.edge_color, alpha)
-		draw_rect(rect.grow(copy.edge_px * 0.5), color, false, copy.edge_px)
-		if copy.is_flash_on():
-			draw_rect(rect.grow(copy.edge_px + copy.flash_px * 0.5), color, false, copy.flash_px)
+		if copy.edge_mode == EDGE_SHAPE and host.has_method("draw_copy_edge"):
+			host.call("draw_copy_edge", self, color, copy.edge_px)
+			if copy.is_flash_on():
+				host.call("draw_copy_edge", self, color, copy.edge_px + copy.flash_px)
+		elif copy.edge_mode == EDGE_RECT:
+			draw_rect(rect.grow(copy.edge_px * 0.5), color, false, copy.edge_px)
+			if copy.is_flash_on():
+				draw_rect(rect.grow(copy.edge_px + copy.flash_px * 0.5), color, false, copy.flash_px)
 		if copy.is_confused():
 			var font: Font = ThemeDB.fallback_font
 			draw_string(font, Vector2(rect.position.x, rect.position.y - 8.0), "?", HORIZONTAL_ALIGNMENT_CENTER,

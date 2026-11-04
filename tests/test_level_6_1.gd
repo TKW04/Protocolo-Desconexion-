@@ -288,3 +288,51 @@ func test_world_6_folder_lists_6_1_after_the_vendor_and_loads_it() -> void:
 	_main.advance(LONG_STEP_S)
 	assert_false(_main.is_in_hub())
 	assert_eq(_main.get_level_id(), LEVEL_ID, "Carga el 6-1")
+
+
+# --- Ajustes del 6-1 tras la prueba del usuario (2026-11-04) ---
+
+## Bug: el pulso de 96 px (sin mejoras de Calc) no desconectaba un nodo de servidor desde fuera de su onda. Isak se
+## acerca a cada nodo normal hasta quedarse con el cuerpo justo fuera de la onda (como un jugador prudente), pulsa y
+## le quita vida; dos pulsos lo desconectan sin que la onda lo toque.
+func test_server_nodes_fall_to_the_base_pulse_from_outside_their_wave() -> void:
+	_start()
+	await _arrive()
+	assert_almost_eq(_isak.abilities.pulse_radius_px, 96.0, 0.01, "Pulso 1 (sin mejoras)")
+	for id: String in ["nodo_1", "nodo_2", "nodo_3", "nodo_4"]:
+		for side: float in [-1.0, 1.0]:
+			var node := _obj(id) as ServerNode
+			node.reset()
+			if node.is_disconnected():
+				continue
+			var wave: Rect2 = node.get_wave_rect()
+			var half: float = _isak.get_hitbox_size().x * 0.5
+			var x: float = wave.position.x - half - 6.0 if side < 0.0 else wave.end.x + half + 6.0
+			_isak.global_position = Vector2(x, node.get_node_rect().end.y)
+			_isak.velocity = Vector2.ZERO
+			_isak.input.move_axis = -side
+			await wait_physics_frames(1)
+			_isak.input.move_axis = 0.0
+			_isak.global_position.x = x
+			await wait_physics_frames(6)
+			assert_false(LevelLookup.isak_body_rect(_isak).intersects(wave), "%s: Isak fuera de la onda" % id)
+			var before: int = node.get_health()
+			_isak.input.pulse_pressed = true
+			await wait_physics_frames(1)
+			_isak.input.clear_just_pressed()
+			await wait_physics_frames(30)
+			assert_lt(node.get_health(), before, "%s (lado %d): el pulso de 96 px llega desde fuera de la onda" % [id, side])
+
+
+
+## Bug: al llegar arriba subiendo, el techo que separa cada tramo del de encima no se veia y se chocaba con el. De pie
+## en el piso mas alto de cada tramo de torre, la vista deja ver la fila de techo de encima entera.
+func test_ceiling_above_each_tower_section_is_visible_from_its_top_floor() -> void:
+	_start()
+	await _arrive()
+	# (columna, fila de pie en el piso mas alto del tramo, fila del techo de encima)
+	for spot: Array in [[12, 44, 39], [11, 26, 21], [10, 12, 8]]:
+		_teleport(int(spot[0]), int(spot[1]))
+		await wait_physics_frames(45)
+		var view_top: float = _isak.get_camera().get_screen_center_position().y - 360.0
+		assert_lte(view_top, float(spot[2]) * TILE, "Fila %d: se ve el techo de la fila %d" % [spot[1], spot[2]])

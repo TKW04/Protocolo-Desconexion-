@@ -519,14 +519,17 @@ func _set_axis(a: float) -> void:
 ## alcanza el nodo mirando a `facing`:
 ## la del camino si alcanza; si no, la mas cercana a ella sin pegarse al nodo. Hallazgo del paso 9: el camino de
 ## nodos_test pulsa desde 3 tiles (fuera del radio real).
+## Siempre FUERA de la onda del nodo (2026-11-04, como el plan de tools/world6_model.py, server_pulse_shot): un
+## jugador no pulsa desde dentro de la onda; si el pulso real no llegara desde fuera, el paso falla.
 func _server_stand_x(server: ServerNode, path_x: float, facing: float) -> float:
 	var rect: Rect2 = server.get_node_rect()
+	var wave: Rect2 = server.get_wave_rect()
 	var off: float = absf(_isak.pulse_effect_origin.x) * facing
 	var reach: float = _isak.abilities.pulse_radius_px - 12.0
 	var half: float = _isak.hitbox_size.x * 0.5 + 4.0
 	if path_x < rect.get_center().x:
-		return clampf(path_x, rect.position.x - reach - off, rect.position.x - half)
-	return clampf(path_x, rect.end.x + half, rect.end.x + reach - off)
+		return clampf(path_x, rect.position.x - reach - off, minf(rect.position.x - half, wave.position.x - half - 2.0))
+	return clampf(path_x, maxf(rect.end.x + half, wave.end.x + half + 2.0), rect.end.x + reach - off)
 
 
 # --- Scroll de la banda (como tools/feed_bot.gd) ---

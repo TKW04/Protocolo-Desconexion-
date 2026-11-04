@@ -31,6 +31,12 @@ var air_zone_px: Vector2 = Vector2(64.0, 680.0)
 var vertical_speed: float = 5.0
 var max_vertical_speed_px_s: float = 1400.0
 var horizontal_speed: float = 8.0
+## Px que la vista puede subir por encima del borde de arriba de la banda (piso) en
+## la que esta el ancla: deja ver el techo que separa la banda de la de encima
+## antes de chocar con el al subir (2026-11-04, ajustes del 6-1 tras la prueba del
+## usuario). 0 = sin cambio (la torre del 1-2 y del 4-1); SectionCamera lo pone
+## desde data/camera_sections.json.
+var band_top_reveal_px: float = 0.0
 
 var _view: Vector2 = Vector2(1280.0, 720.0)
 ## Limites en px (sin area = sin limites).
@@ -134,6 +140,8 @@ func _target_y() -> float:
 		if lo > hi:
 			lo = (band.x + band.y) * 0.5
 			hi = lo
+		else:
+			lo -= band_top_reveal_px
 		desired = clampf(desired, lo, hi)
 	var body: float = _ground_y - body_center_px
 	desired = clampf(desired, body + half - standing_zone_px.y, body + half - standing_zone_px.x)

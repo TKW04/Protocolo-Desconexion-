@@ -40,6 +40,11 @@ var safe_margin_px: float = 128.0
 var ceiling_above_view_px: float = 128.0
 var warn_s: float = 0.75
 var reverse_warn_s: float = 1.0
+## Con banda (camara por secciones): px que la parada de arriba deja ver por encima
+## del borde de arriba de la banda (el techo de salida; 2026-11-04, ajustes del 6-1).
+## 0 = la vista se para justo en y_from. SectionCamera lo pone desde
+## data/camera_sections.json; sin banda no se usa.
+var band_top_reveal_px: float = 0.0
 ## Datos de data/camera_scroll.json (colores y medidas del aviso).
 var data: Dictionary = {}
 
@@ -376,7 +381,7 @@ func has_band() -> bool:
 
 func _top_limit() -> float:
 	if has_band():
-		return _band.x + _view.y
+		return maxf(_band.x - band_top_reveal_px, _limits.position.y if _limits.has_area() else 0.0) + _view.y
 	return (_limits.position.y if _limits.has_area() else 0.0) + _view.y
 
 
