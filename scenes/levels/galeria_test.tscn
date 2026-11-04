@@ -59,35 +59,40 @@ object_id = &"remix_m5"
 world = 5
 zone = [16, 2, 8, 8]
 
-[node name="foto_1" parent="Objects" instance=ExtResource("6_gallery_photo")]
+[node name="foto_1" parent="Objects" instance=ExtResource("6_gallery_photo") groups=["help_target"]]
 position = Vector2(1600, 640)
 object_id = &"foto_1"
 memory = "boss_w1_l1"
 width_tiles = 3
+metadata/help_id = "gallery_photo"
 
-[node name="foto_2" parent="Objects" instance=ExtResource("6_gallery_photo")]
+[node name="foto_2" parent="Objects" instance=ExtResource("6_gallery_photo") groups=["help_target"]]
 position = Vector2(1792, 640)
 object_id = &"foto_2"
 memory = "boss_w2_l1"
 width_tiles = 3
+metadata/help_id = "gallery_photo"
 
-[node name="foto_3" parent="Objects" instance=ExtResource("6_gallery_photo")]
+[node name="foto_3" parent="Objects" instance=ExtResource("6_gallery_photo") groups=["help_target"]]
 position = Vector2(1984, 640)
 object_id = &"foto_3"
 memory = "boss_w3_l1"
 width_tiles = 3
+metadata/help_id = "gallery_photo"
 
-[node name="foto_4" parent="Objects" instance=ExtResource("6_gallery_photo")]
+[node name="foto_4" parent="Objects" instance=ExtResource("6_gallery_photo") groups=["help_target"]]
 position = Vector2(2176, 640)
 object_id = &"foto_4"
 memory = "boss_w4_l1"
 width_tiles = 3
+metadata/help_id = "gallery_photo"
 
-[node name="foto_5" parent="Objects" instance=ExtResource("6_gallery_photo")]
+[node name="foto_5" parent="Objects" instance=ExtResource("6_gallery_photo") groups=["help_target"]]
 position = Vector2(2368, 640)
 object_id = &"foto_5"
 memory = "boss_w5_l1"
 width_tiles = 3
+metadata/help_id = "gallery_photo"
 
 [node name="terminal_protocolo" parent="Objects" instance=ExtResource("7_exit_terminal") groups=["help_target"]]
 position = Vector2(2688, 512)

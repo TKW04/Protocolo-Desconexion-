@@ -67,9 +67,10 @@ func test_every_help_type_has_a_world() -> void:
 			assert_eq(int(level_world.get("world", 0)), world, "%s: world coincide con su first_level" % id)
 	# Desde el 2026-10-22 (paso 4 de docs/propuesta-mundo-2.md) hay tipos del Mundo 2 y desde el 2026-10-26
 	# (paso 9 de docs/propuesta-mundo-3.md), del Mundo 3; desde el 2026-10-28 (paso 10 de
-	# docs/propuesta-mundo-4.md), del Mundo 4; desde el 2026-10-29 (paso 9 de docs/propuesta-mundo-5.md), del Mundo 5.
+	# docs/propuesta-mundo-4.md), del Mundo 4; desde el 2026-10-29 (paso 9 de docs/propuesta-mundo-5.md), del Mundo 5;
+	# desde el 2026-11-03 (paso 7 de docs/propuesta-mundo-6.md), del Mundo 6.
 	for id: StringName in HelpCatalog.shared().ids():
-		assert_between(HelpCatalog.shared().world(id), 1, 5, "Hoy los tipos son de los Mundos 1-5 (%s)" % id)
+		assert_between(HelpCatalog.shared().world(id), 1, 6, "Hoy los tipos son de los Mundos 1-6 (%s)" % id)
 
 
 func test_album_lists_every_type_of_world_1_in_two_sections_in_order() -> void:
@@ -79,8 +80,8 @@ func test_album_lists_every_type_of_world_1_in_two_sections_in_order() -> void:
 		&"alert_major", &"alert_major_bubble", &"notification_shot", &"alert_major_clone"] as Array[StringName],
 		"Burbuja (1-1), punto rojo y banner (1-2), banner obligatorio con el dash y campana (1-3) y Alerta Mayor, sus Burbujas, la rafaga y las copias (1-boss), en orden")
 	assert_eq(enemies.size() + objects.size() + NotasAlbum.album_ids(2).size() + NotasAlbum.album_ids(3).size()
-		+ NotasAlbum.album_ids(4).size() + NotasAlbum.album_ids(5).size(), HelpCatalog.shared().ids().size(),
-		"Todos los tipos del Mundo 1 (y los de los Mundos 2, 3, 4 y 5 aparte)")
+		+ NotasAlbum.album_ids(4).size() + NotasAlbum.album_ids(5).size() + NotasAlbum.album_ids(6).size(),
+		HelpCatalog.shared().ids().size(), "Todos los tipos del Mundo 1 (y los de los Mundos 2-6 aparte)")
 	assert_eq(objects[0], &"attention_point", "Orden de help.json")
 	for i: int in range(1, objects.size()):
 		assert_true(int(HelpCatalog.shared().entry(objects[i - 1]).get("order", 0))
@@ -118,7 +119,8 @@ func test_album_lists_every_type_of_world_1_in_two_sections_in_order() -> void:
 	assert_eq(NotasAlbum.album_ids(5, HelpCatalog.CATEGORY_ENEMY),
 		[&"offer_sign", &"subscription", &"vendor_boss"] as Array[StringName],
 		"Mundo 5: Oferta y Suscripcion (5-1) y El Vendedor (paso 20)")
-	assert_eq(NotasAlbum.album_ids(6).size(), 0, "Mundo 6 aun sin tipos")
+	assert_eq(NotasAlbum.album_ids(6).size(), 9,
+		"Mundo 6 (paso 7 de docs/propuesta-mundo-6.md): 4 objetos y 5 copias optimizadas")
 
 
 func test_visited_rule() -> void:

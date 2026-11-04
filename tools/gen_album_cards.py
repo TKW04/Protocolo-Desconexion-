@@ -182,6 +182,21 @@ SOURCES = {
 }
 
 
+# Mundo 6 (paso 7 de docs/propuesta-mundo-6.md): arte por script de tools/gen_world6_objects.py (los objetos y las
+# copias optimizadas en plata con el filo de su mundo).
+SOURCES.update({
+    "airplane_switch": ("assets/sprites/props/world6/airplane_switch_00.png", None, 1),
+    "server_node": ("assets/sprites/props/world6/server_node_00.png", None, 1),
+    "session_node": ("assets/sprites/props/world6/session_node_00.png", None, 1),
+    "gallery_photo": ("assets/sprites/props/world6/gallery_photo_00.png", None, 1),
+    "optimized_alert_bubble": ("assets/sprites/enemies/world6/copy_alert_bubble_00.png", None, 1),
+    "optimized_autoplay_video": ("assets/sprites/enemies/world6/copy_autoplay_video_00.png", None, 1),
+    "optimized_influencer_bot": ("assets/sprites/enemies/world6/copy_influencer_bot_00.png", None, 1),
+    "optimized_ghost": ("assets/sprites/enemies/world6/copy_ghost_00.png", None, 1),
+    "optimized_offer_sign": ("assets/sprites/enemies/world6/copy_offer_sign_00.png", None, 1),
+})
+
+
 def load_gpl(path):
     out = {}
     with open(path, encoding="utf-8") as fh:

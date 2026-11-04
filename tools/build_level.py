@@ -443,6 +443,18 @@ def enemy_help_id(enemy_type, root=ROOT):
     return load_json(path).get("help_id")
 
 
+def optimized_help_id(enemy, root=ROOT):
+    """Copia optimizada del Mundo 6 (paso 7 de docs/propuesta-mundo-6.md): con params.optimized su ayuda es la de la
+    copia (optimized.types.<tipo>.help_id de data/world6_objects.json); None si no lo es."""
+    params = enemy.get("params") if isinstance(enemy.get("params"), dict) else {}
+    if params.get("optimized") is not True:
+        return None
+    path = os.path.join(root, "data", "world6_objects.json")
+    if not os.path.exists(path):
+        return None
+    return load_json(path).get("optimized", {}).get("types", {}).get(enemy["type"], {}).get("help_id")
+
+
 def build_scene(level, root=ROOT, warnings=None):
     if warnings is None:
         warnings = []
@@ -642,7 +654,8 @@ def build_scene(level, root=ROOT, warnings=None):
         if "patrol_range_px" in params:
             props.append(("patrol_range_px", fmt_number(params["patrol_range_px"])))
         props.append(("metadata/params", fmt_value(params)))
-        enemy_groups, enemy_meta = help_tag(enemy, enemy_help_id(enemy["type"], root))
+        enemy_groups, enemy_meta = help_tag(enemy, optimized_help_id(enemy, root) or
+                                            enemy_help_id(enemy["type"], root))
         scene.node(enemy["id"], parent="Enemies", instance=scene.ext_resource("PackedScene", path),
                    props=props + enemy_meta + phase_meta(enemy), groups=enemy_groups)
 

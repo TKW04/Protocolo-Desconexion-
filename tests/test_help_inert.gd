@@ -1055,7 +1055,9 @@ func test_every_help_type_is_covered() -> void:
 		&"shop_item", &"surprise_box", &"refund_desk", &"shortcut_door", &"countdown_platform", &"shutter",
 		&"price_rail", &"clearance_shelf", &"calc_register", &"terms_gate", &"wishlist_platform", &"wish_strike",
 		&"offer_sign", &"subscription",
-		&"vendor_boss", &"priced_platform", &"vendor_ticket", &"vendor_offer"]
+		&"vendor_boss", &"priced_platform", &"vendor_ticket", &"vendor_offer",
+		&"airplane_switch", &"server_node", &"session_node", &"gallery_photo", &"optimized_alert_bubble",
+		&"optimized_autoplay_video", &"optimized_influencer_bot", &"optimized_ghost", &"optimized_offer_sign"]
 	for id: StringName in HelpCatalog.shared().ids():
 		assert_true(covered.has(id), "Tipo %s sin prueba de «lo destruido no ayuda»" % id)
 
@@ -1372,3 +1374,77 @@ func test_defeated_world5_enemies_give_no_help() -> void:
 			enemy.call(&"on_laser_hit", 10.0, null)
 			assert_true(bool(enemy.call(&"is_defeated")), "%s derrotada" % kind), "%s derrotada" % kind)
 		enemy.free()
+
+
+# --- Mundo 6 (2026-11-03, paso 7 de docs/propuesta-mundo-6.md) ---
+
+func _w6_scene(type: String) -> Node2D:
+	var types: Dictionary = World6ObjectsConfig.data().get("types", {})
+	var path: String = String((types.get(type, {}) as Dictionary).get("scene", ""))
+	return (load(path) as PackedScene).instantiate() as Node2D
+
+
+## Interruptor Modo Avion: encendido y enfriandose sigue ayudando (es reutilizable).
+func test_used_airplane_switch_keeps_helping() -> void:
+	var sw := _w6_scene("airplane_switch") as AirplaneSwitch
+	_place(sw, &"airplane_switch")
+	await _assert_used_keeps_help(sw, func() -> void: sw.activate(), "Modo Avion encendido")
+
+
+## Nodo de servidor: desconectado no ayuda.
+func test_disconnected_server_node_gives_no_help() -> void:
+	var node := _w6_scene("server_node") as ServerNode
+	_place(node, &"server_node")
+	await _assert_inert_drops_help(node, func() -> void:
+		node.register_hit(&"pulse")
+		node.register_hit(&"pulse")
+		assert_false(node.is_help_available(), "desconectado"), "nodo desconectado")
+
+
+## Nodo de sesion: cerrado por inactividad no ayuda.
+func test_closed_session_node_gives_no_help() -> void:
+	var sw := _w6_scene("airplane_switch") as AirplaneSwitch
+	sw.position = FEET + Vector2(-2.0 * TILE, 0.0)
+	_root.add_child(sw)
+	var node := _w6_scene("session_node") as SessionNode
+	_place(node, &"session_node")
+	GameState.learn_help(&"airplane_switch")
+	await _assert_inert_drops_help(node, func() -> void:
+		sw.activate()
+		node.advance(0.0)
+		node.advance(node.get_close_s() + 0.1)
+		assert_true(node.is_closed(), "sesion cerrada"), "nodo de sesion cerrado")
+
+
+## Foto de la galeria: siempre ayuda (encendida o apagada).
+func test_gallery_photo_always_helps() -> void:
+	var photo := _w6_scene("gallery_photo") as GalleryPhoto
+	_place(photo, &"gallery_photo")
+	await _assert_keeps_helping(photo, func() -> void: photo.refresh(), "foto de la galeria")
+
+
+## Copias optimizadas: con su ayuda propia mientras viven; derrotadas (Notificacion y Chat), no.
+func test_optimized_copies_have_their_own_help() -> void:
+	var copies: Dictionary = (World6ObjectsConfig.data().get("optimized", {}) as Dictionary).get("types", {})
+	for kind: String in copies:
+		var help_id := StringName(String((copies[kind] as Dictionary).get("help_id", "")))
+		assert_eq(help_id, StringName("optimized_" + kind), "%s: ayuda de la copia" % kind)
+		assert_true(HelpCatalog.shared().has(help_id), "%s en data/help.json" % help_id)
+		var enemy := (load("res://scenes/enemies/%s.tscn" % kind) as PackedScene).instantiate() as Node2D
+		enemy.set(&"optimized", true)
+		enemy.set_physics_process(false)
+		_place(enemy, help_id)
+		if kind == "ghost":
+			enemy.set(&"target", _isak)
+			enemy.set(&"detect_tiles", 0.0)  # que no se esfume con Isak al lado
+		await wait_process_frames(1)
+		enemy.set_physics_process(false)
+		assert_true(HelpCatalog.is_help_live(enemy), "%s: viva, ayuda" % help_id)
+		if kind in ["alert_bubble", "ghost"]:
+			enemy.set(&"drops", {})
+			await _assert_inert_drops_help(enemy, func() -> void:
+				for i: int in 4:
+					enemy.call(&"stun")
+					enemy.call(&"on_laser_hit", 10.0, null), "%s derrotada" % help_id)
+		if is_instance_valid(enemy):
+			enemy.free()

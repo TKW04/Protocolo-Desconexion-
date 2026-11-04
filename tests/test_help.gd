@@ -316,6 +316,18 @@ func _data_help_ids() -> Dictionary:
 		var id5: Variant = (world5["types"][type] as Dictionary).get("help_id")
 		if id5 is String and not (id5 as String).is_empty():
 			used[id5] = "world5_objects.types.%s" % type
+	# Mundo 6 (2026-11-03, paso 7 de docs/propuesta-mundo-6.md): tipos de data/world6_objects.json y las copias
+	# optimizadas (optimized.types.<tipo>.help_id; tools/build_level.py se la pone a las copias).
+	var world6: Dictionary = World6ObjectsConfig.data()
+	for type: String in world6.get("types", {}):
+		var id6: Variant = (world6["types"][type] as Dictionary).get("help_id")
+		if id6 is String and not (id6 as String).is_empty():
+			used[id6] = "world6_objects.types.%s" % type
+	var copies: Dictionary = (world6.get("optimized", {}) as Dictionary).get("types", {})
+	for type: String in copies:
+		var idc: Variant = (copies[type] as Dictionary).get("help_id")
+		if idc is String and not (idc as String).is_empty():
+			used[idc] = "world6_objects.optimized.types.%s" % type
 	# Chip de una habilidad con ayuda propia (2026-10-16: debug_chip).
 	var by_ability: Dictionary = (world["ability_pickup"] as Dictionary).get("by_ability", {})
 	for ability: String in by_ability:

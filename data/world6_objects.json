@@ -4,8 +4,8 @@
 	"types": {
 		"airplane_switch": {
 			"scene": "res://scenes/levels/airplane_switch.tscn",
-			"help_id": "",
-			"description": "Interruptor «Modo Avion» (2026-11-03, paso 1 de docs/propuesta-mundo-6.md §11, reglas de §3.1; AirplaneSwitch). Sustituye a la Pausa (decision del usuario 2026-11-03: ninguna habilidad nueva). Pedestal de 1 x 2 tiles apoyado en el suelo de su celda (x, y) = la de ABAJO: ocupa (x, y-1) y (x, y); no es solido. Un PULSO (de cara, sin ponerse de espaldas, gratis) que alcanza su hit_rect lo enciende si esta listo y abre durante active_s (6 s de tiempo del mundo; el Debug la alarga) una ZONA SIN SENAL de radio radius_tiles (4 tiles) centrada en el pedestal, fija: anillo de 6 segmentos que se apagan uno por segundo (tick), el ultimo segundo parpadea. Dentro, los nodos de sesion se cierran (paso 2) y las copias optimizadas pierden el rastro (paso 3); Eco se atenua mientras Isak esta dentro (EventBus.no_signal_changed). Isak se mueve libremente. Al cerrarse, enfriamiento de cooldown_s (8 s) y vuelve a estar listo; reutilizable sin limite; listo otra vez al reaparecer Isak. NO da invulnerabilidad, no frena el scroll ni la ola, no para pinchos ni proyectiles. blocks_attacks (por defecto false): solo la arena del jefe final lo enciende («la senal no entra», decision del usuario 2026-11-03). device: aspecto (pedestal en los niveles; router, laptop o phone en la arena final). Ayuda Q y ficha del album en el paso 7 (help_id vacio hasta entonces). Aspecto PROVISIONAL por codigo con el icono del Modo Avion del hub.",
+			"help_id": "airplane_switch",
+			"description": "Interruptor «Modo Avion» (2026-11-03, paso 1 de docs/propuesta-mundo-6.md §11, reglas de §3.1; AirplaneSwitch). Sustituye a la Pausa (decision del usuario 2026-11-03: ninguna habilidad nueva). Pedestal de 1 x 2 tiles apoyado en el suelo de su celda (x, y) = la de ABAJO: ocupa (x, y-1) y (x, y); no es solido. Un PULSO (de cara, sin ponerse de espaldas, gratis) que alcanza su hit_rect lo enciende si esta listo y abre durante active_s (6 s de tiempo del mundo; el Debug la alarga) una ZONA SIN SENAL de radio radius_tiles (4 tiles) centrada en el pedestal, fija: anillo de 6 segmentos que se apagan uno por segundo (tick), el ultimo segundo parpadea. Dentro, los nodos de sesion se cierran (paso 2) y las copias optimizadas pierden el rastro (paso 3); Eco se atenua mientras Isak esta dentro (EventBus.no_signal_changed). Isak se mueve libremente. Al cerrarse, enfriamiento de cooldown_s (8 s) y vuelve a estar listo; reutilizable sin limite; listo otra vez al reaparecer Isak. NO da invulnerabilidad, no frena el scroll ni la ola, no para pinchos ni proyectiles. blocks_attacks (por defecto false): solo la arena del jefe final lo enciende («la senal no entra», decision del usuario 2026-11-03). device: aspecto (pedestal en los niveles; router, laptop o phone en la arena final). Ayuda Q y ficha del album desde el paso 7. Aspecto PROVISIONAL por codigo con el icono del Modo Avion del hub.",
 			"required": [],
 			"fields": {
 				"id": "object_id",
@@ -54,8 +54,8 @@
 		},
 		"server_node": {
 			"scene": "res://scenes/levels/server_node.tscn",
-			"help_id": "",
-			"description": "Nodo de servidor (2026-11-03, paso 2 de docs/propuesta-mundo-6.md §11, §3.2; ServerNode). Torre SOLIDA que bloquea el paso desde (x, y) = su celda de ARRIBA: normal 1 x 3 (vida 2) o size 'large' 2 x 5 (vida 3, con TAPA que solo rompe una Embestida). Cada interval_s (3 s) emite una onda de datos horizontal de wave_tiles (2) a cada lado, a ras de su base, durante wave_s, con aviso de warn_frames (9) cuadros (LED en blanco y linea en el suelo); tocarla quita damage (10) de Sync. El PULSO y el GOLPE AL SUELO le quitan 1 de vida (con la tapa puesta rebotan); el LASER rebota. Desconectado: apagado para siempre en el intento, abre el paso y da energy_drop (+10) de energia. Al reaparecer Isak sin desconectarlo, vuelve a su vida, a su tapa y a su ciclo. phase_s: desfase de la onda. Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo.",
+			"help_id": "server_node",
+			"description": "Nodo de servidor (2026-11-03, paso 2 de docs/propuesta-mundo-6.md §11, §3.2; ServerNode). Torre SOLIDA que bloquea el paso desde (x, y) = su celda de ARRIBA: normal 1 x 3 (vida 2) o size 'large' 2 x 5 (vida 3, con TAPA que solo rompe una Embestida). Cada interval_s (3 s) emite una onda de datos horizontal de wave_tiles (2) a cada lado, a ras de su base, durante wave_s, con aviso de warn_frames (9) cuadros (LED en blanco y linea en el suelo); tocarla quita damage (10) de Sync. El PULSO y el GOLPE AL SUELO le quitan 1 de vida (con la tapa puesta rebotan); el LASER rebota. Desconectado: apagado para siempre en el intento, abre el paso y da energy_drop (+10) de energia. Al reaparecer Isak sin desconectarlo, vuelve a su vida, a su tapa y a su ciclo. phase_s: desfase de la onda. Ayuda Q y ficha desde el paso 7. Aspecto PROVISIONAL por codigo.",
 			"required": [],
 			"fields": {
 				"id": "object_id",
@@ -88,8 +88,8 @@
 		},
 		"session_node": {
 			"scene": "res://scenes/levels/session_node.tscn",
-			"help_id": "",
-			"description": "Nodo de sesion (2026-11-03, paso 2 de docs/propuesta-mundo-6.md §11, §3.2 y §3.9; SessionNode). Torre SOLIDA de 1 x height_tiles (3) desde (x, y) = su celda de ARRIBA con un reloj de arena («Sesion activa»). SOLO se cierra dentro de la zona sin senal de un interruptor Modo Avion (airplane_switch): con su centro dentro de una zona abierta cuenta session_close_s (3 s, seccion airplane_switch) y se cierra para siempre en el intento («Sesion cerrada por inactividad»), sin colision. PULSO, GOLPE AL SUELO, LASER y COMBOS (Embestida, Sismo) la RENUEVAN (chispa blanca, «Sesion renovada»): la cuenta vuelve a cero. Si la zona se cierra antes, la cuenta se pierde. El interruptor va a 3-4 tiles del nodo (lo exigira el validador del paso 6). Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo.",
+			"help_id": "session_node",
+			"description": "Nodo de sesion (2026-11-03, paso 2 de docs/propuesta-mundo-6.md §11, §3.2 y §3.9; SessionNode). Torre SOLIDA de 1 x height_tiles (3) desde (x, y) = su celda de ARRIBA con un reloj de arena («Sesion activa»). SOLO se cierra dentro de la zona sin senal de un interruptor Modo Avion (airplane_switch): con su centro dentro de una zona abierta cuenta session_close_s (3 s, seccion airplane_switch) y se cierra para siempre en el intento («Sesion cerrada por inactividad»), sin colision. PULSO, GOLPE AL SUELO, LASER y COMBOS (Embestida, Sismo) la RENUEVAN (chispa blanca, «Sesion renovada»): la cuenta vuelve a cero. Si la zona se cierra antes, la cuenta se pierde. El interruptor va a 3-4 tiles del nodo (lo exigira el validador del paso 6). Ayuda Q y ficha desde el paso 7. Aspecto PROVISIONAL por codigo.",
 			"required": [],
 			"fields": {
 				"id": "object_id",
@@ -153,8 +153,8 @@
 		},
 		"gallery_photo": {
 			"scene": "res://scenes/levels/gallery_photo.tscn",
-			"help_id": "",
-			"description": "Foto de la galeria (2026-11-03, paso 4 de docs/propuesta-mundo-6.md §11, §3.5; GalleryPhoto). Plataforma de width_tiles (3) x 1 desde (x, y) = su celda de la IZQUIERDA (la plataforma ocupa la parte de arriba de las celdas; el grid las deja en '.'), con la foto borrosa del recuerdo (memory_art_w<n>_cache). memory = boss_w<n>_l1 (n = 1-5): SOLIDA y encendida, con el marco del color del Debug de su mundo, si el recuerdo esta en GameState.memories; si no, contorno discontinuo y SIN colision. Se enciende al obtener el recuerdo. En Cache, al llegar al Mundo 6, las cinco estan siempre; el validador del paso 6 exigira encendidas las del camino. Ayuda Q y ficha en el paso 7. Aspecto PROVISIONAL por codigo con la ilustracion real.",
+			"help_id": "gallery_photo",
+			"description": "Foto de la galeria (2026-11-03, paso 4 de docs/propuesta-mundo-6.md §11, §3.5; GalleryPhoto). Plataforma de width_tiles (3) x 1 desde (x, y) = su celda de la IZQUIERDA (la plataforma ocupa la parte de arriba de las celdas; el grid las deja en '.'), con la foto borrosa del recuerdo (memory_art_w<n>_cache). memory = boss_w<n>_l1 (n = 1-5): SOLIDA y encendida, con el marco del color del Debug de su mundo, si el recuerdo esta en GameState.memories; si no, contorno discontinuo y SIN colision. Se enciende al obtener el recuerdo. En Cache, al llegar al Mundo 6, las cinco estan siempre; el validador del paso 6 exigira encendidas las del camino. Ayuda Q y ficha desde el paso 7. Aspecto PROVISIONAL por codigo con la ilustracion real.",
 			"required": [
 				"memory"
 			],
@@ -347,7 +347,8 @@
 				],
 				"warn_states": [
 					"anticipate"
-				]
+				],
+				"help_id": "optimized_alert_bubble"
 			},
 			"autoplay_video": {
 				"name": "Copia de Feed",
@@ -358,7 +359,8 @@
 				],
 				"warn_states": [
 					"warn"
-				]
+				],
+				"help_id": "optimized_autoplay_video"
 			},
 			"influencer_bot": {
 				"name": "Copia de Vitrina",
@@ -378,7 +380,8 @@
 						"1"
 					],
 					"heart_drops": 0
-				}
+				},
+				"help_id": "optimized_influencer_bot"
 			},
 			"ghost": {
 				"name": "Copia de Chat",
@@ -391,12 +394,14 @@
 				"warn_states": [
 					"warn",
 					"ready"
-				]
+				],
+				"help_id": "optimized_ghost"
 			},
 			"offer_sign": {
 				"name": "Copia de Tienda",
 				"world": 5,
-				"tracks": true
+				"tracks": true,
+				"help_id": "optimized_offer_sign"
 			}
 		}
 	},

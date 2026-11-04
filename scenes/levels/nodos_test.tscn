@@ -47,25 +47,29 @@ metadata/help_id = "attention_point"
 
 [node name="Objects" type="Node2D" parent="."]
 
-[node name="nodo_normal" parent="Objects" instance=ExtResource("5_server_node")]
+[node name="nodo_normal" parent="Objects" instance=ExtResource("5_server_node") groups=["help_target"]]
 position = Vector2(512, 448)
 object_id = &"nodo_normal"
 size = "normal"
+metadata/help_id = "server_node"
 
-[node name="modo_avion_1" parent="Objects" instance=ExtResource("6_airplane_switch")]
+[node name="modo_avion_1" parent="Objects" instance=ExtResource("6_airplane_switch") groups=["help_target"]]
 position = Vector2(1152, 576)
 device = "pedestal"
 object_id = &"modo_avion_1"
+metadata/help_id = "airplane_switch"
 
-[node name="sesion_1" parent="Objects" instance=ExtResource("7_session_node")]
+[node name="sesion_1" parent="Objects" instance=ExtResource("7_session_node") groups=["help_target"]]
 position = Vector2(1344, 448)
 height_tiles = 3
 object_id = &"sesion_1"
+metadata/help_id = "session_node"
 
-[node name="nodo_grande" parent="Objects" instance=ExtResource("5_server_node")]
+[node name="nodo_grande" parent="Objects" instance=ExtResource("5_server_node") groups=["help_target"]]
 position = Vector2(1856, 320)
 object_id = &"nodo_grande"
 size = "large"
+metadata/help_id = "server_node"
 
 [node name="cargador_1" parent="Objects" instance=ExtResource("8_charger") groups=["help_target"]]
 position = Vector2(768, 576)

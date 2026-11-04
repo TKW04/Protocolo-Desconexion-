@@ -46,10 +46,11 @@ tile_set = ExtResource("3_mundo1")
 
 [node name="Objects" type="Node2D" parent="."]
 
-[node name="modo_avion_copias" parent="Objects" instance=ExtResource("4_airplane_switch")]
+[node name="modo_avion_copias" parent="Objects" instance=ExtResource("4_airplane_switch") groups=["help_target"]]
 position = Vector2(2560, 576)
 device = "pedestal"
 object_id = &"modo_avion_copias"
+metadata/help_id = "airplane_switch"
 
 [node name="cargador_1" parent="Objects" instance=ExtResource("5_charger") groups=["help_target"]]
 position = Vector2(768, 576)
@@ -103,28 +104,28 @@ zone = [44, 1, 10, 10]
 position = Vector2(544, 640)
 patrol_range_px = 192.0
 metadata/params = {"optimized": true, "patrol_range_px": 192.0}
-metadata/help_id = "alert_bubble"
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="copia_feed" parent="Enemies" instance=ExtResource("9_autoplay_video") groups=["help_target"]]
 position = Vector2(1184, 448)
 metadata/params = {"clip": "ray", "facing": -1, "optimized": true, "pre_trigger_tiles": 3, "ray_tiles": 5}
-metadata/help_id = "autoplay_video"
+metadata/help_id = "optimized_autoplay_video"
 
 [node name="copia_vitrina" parent="Enemies" instance=ExtResource("10_influencer_bot") groups=["help_target"]]
 position = Vector2(1760, 640)
 metadata/params = {"facing": -1, "optimized": true}
-metadata/help_id = "influencer_bot"
+metadata/help_id = "optimized_influencer_bot"
 
 [node name="copia_chat" parent="Enemies" instance=ExtResource("11_ghost") groups=["help_target"]]
 position = Vector2(2336, 640)
 patrol_range_px = 256
 metadata/params = {"appear": "front", "optimized": true, "patrol_range_px": 256, "start_direction": -1}
-metadata/help_id = "ghost"
+metadata/help_id = "optimized_ghost"
 
 [node name="copia_tienda" parent="Enemies" instance=ExtResource("12_offer_sign") groups=["help_target"]]
 position = Vector2(3168, 640)
 metadata/params = {"no_blink": true, "optimized": true, "pull_scale": 1.5}
-metadata/help_id = "offer_sign"
+metadata/help_id = "optimized_offer_sign"
 
 [node name="Goal" type="Marker2D" parent="." groups=["goal"]]
 position = Vector2(3424, 640)
