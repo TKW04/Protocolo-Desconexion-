@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/world6_background.gd" id="1_bg"]
+
+[node name="World6Background" type="Node2D"]
+script = ExtResource("1_bg")
+data_path = "res://data/world6_background.json"

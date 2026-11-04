@@ -228,6 +228,9 @@ rm -f "$IMPORT_LOG"
 # dia con el contraste de Isak y Eco (tools/validate_world5_tiles.py). Eco se ve igual que en los Mundos 1-3
 # (sin variante del Mundo 5). Pruebas GUT de las ayudas Q del Mundo 5: test_help.gd, test_help_inert.gd y test_notas_album.gd. Las capturas de contraste de las
 # salas (tools/render_world5_rooms.gd + tools/measure_world5_contrast.py) necesitan ventana: no van en la suite.
+# Desde la segunda parte del paso 7 del Mundo 6 (2026-11-03): tileset y fondo de La Nube al dia con el contraste de
+# Isak y Eco (tools/validate_world6_tiles.py); capturas de contraste: tools/render_world6_rooms.gd +
+# tools/measure_world6_contrast.py (con ventana, fuera de la suite).
 # Desde el paso 10 del Mundo 5 (2026-10-29): el 5-1 real (tests/test_level_5_1.py: camino exportado frugal y del
 # comprador, subidas al dia; tests/test_level_5_1.gd, GUT) y la puerta «Pagar» (tools/gen_world5_exit_checkout.py
 # --check).
@@ -364,7 +367,7 @@ if command -v python3 >/dev/null 2>&1; then
 		&& python3 -I tools/gen_world3_exit_frame.py --check && python3 -I tools/gen_world4_exit_reply.py --check && python3 -I tools/gen_world5_exit_checkout.py --check && python3 -I tools/palette_mundo4_provisional.py --check && python3 -I tools/palette_mundo5_provisional.py --check && python3 -I tools/palette_mundo6_provisional.py --check && python3 -I tools/gen_world6_objects.py --check \
 		&& python3 -I tools/palette_mundo4_variants.py --check && python3 -I tools/gen_world4_objects.py --check \
 		&& python3 -I tools/palette_mundo5_variants.py --check && python3 -I tools/gen_world5_objects.py --check \
-		&& python3 -I tools/validate_world5_tiles.py >/dev/null \
+		&& python3 -I tools/validate_world5_tiles.py >/dev/null && python3 -I tools/validate_world6_tiles.py >/dev/null \
 		&& python3 -I tools/validate_world3_objects.py >/dev/null && python3 -I tools/validate_world3_tiles.py >/dev/null \
 		&& python3 -I tools/gen_boss_autoplay.py --check && python3 -I tools/gen_hub_piece_w2.py --check \
 		&& python3 -I tools/gen_boss_curator.py --check && python3 -I tools/gen_hub_piece_w3.py --check \

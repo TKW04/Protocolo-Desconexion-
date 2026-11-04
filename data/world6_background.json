@@ -1,0 +1,101 @@
+{
+	"_notes": "Fondo del Mundo 6 «La Nube» (generado por tools/gen_world6_background.py; no editar a mano). Mismo formato que data/world1_background.json (scripts/levels/world1_background.gd): capas de atras hacia delante con scroll_scale y repeat_size; cielo con torres lejanas, racks en paralaje y cables. En modo torre (6-1, camara por secciones) las tres quedan fijas en Y y la capa Racks (tower_only) se mueve con el nivel y se repite en vertical sin costura; tower_dim oscurece un poco las capas para que las plataformas destaquen.",
+	"z_index": -100,
+	"tower_dim": {
+		"color": [
+			11,
+			14,
+			21
+		],
+		"amount": 0.3
+	},
+	"layers": [
+		{
+			"name": "Cielo",
+			"texture": "res://assets/sprites/backgrounds/mundo6_bg_cielo.png",
+			"scroll_scale": [
+				0.1,
+				0.0
+			],
+			"repeat_size": [
+				1280,
+				0
+			],
+			"repeat_times": 3,
+			"tower": {
+				"scroll_scale": [
+					0.1,
+					0.0
+				],
+				"repeat_size": [
+					1280,
+					0
+				]
+			}
+		},
+		{
+			"name": "Torres",
+			"texture": "res://assets/sprites/backgrounds/mundo6_bg_torres.png",
+			"scroll_scale": [
+				0.25,
+				0.0
+			],
+			"repeat_size": [
+				1280,
+				0
+			],
+			"repeat_times": 3,
+			"tower": {
+				"scroll_scale": [
+					0.25,
+					0.0
+				],
+				"repeat_size": [
+					1280,
+					0
+				],
+				"dim": 0.6
+			}
+		},
+		{
+			"name": "Cables",
+			"texture": "res://assets/sprites/backgrounds/mundo6_bg_cables.png",
+			"scroll_scale": [
+				0.45,
+				0.0
+			],
+			"repeat_size": [
+				1280,
+				0
+			],
+			"repeat_times": 3,
+			"tower": {
+				"scroll_scale": [
+					0.45,
+					0.0
+				],
+				"repeat_size": [
+					1280,
+					0
+				]
+			}
+		},
+		{
+			"name": "Racks",
+			"tower_only": true,
+			"texture": "res://assets/sprites/backgrounds/mundo6_bg_racks.png",
+			"scroll_scale": [
+				1.0,
+				1.0
+			],
+			"repeat_size": [
+				0,
+				768
+			],
+			"repeat_times": 2,
+			"tower": {
+				"dim": 0.2
+			}
+		}
+	]
+}
