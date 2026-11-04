@@ -1314,7 +1314,7 @@
 			"_notes": "Mundo 6 (paso 7 de docs/propuesta-mundo-6.md §11). Texto de Eco PROPUESTO por el agente con el tono de La Nube (silencioso, sin humor), revisar al jugar.",
 			"category": "enemy",
 			"title": "Copia de Vitrina",
-			"text": "Una copia del bot de la vitrina. Sin frases ni sonrisa: solo la cuenta. Dentro de una zona sin señal no te encuentra.",
+			"text": "Una copia del bot de la vitrina. Sin frases ni sonrisa: solo la cuenta. Si su flash te ve, te pone una mira encima: cuando se cierra y se pone roja, dispara. Sal de la mira, tápate o atúrdela con el pulso. Dentro de una zona sin señal no te encuentra.",
 			"first_level": "6-1",
 			"world": 6,
 			"order": 3,

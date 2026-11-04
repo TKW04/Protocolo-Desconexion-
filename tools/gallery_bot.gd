@@ -270,7 +270,7 @@ func _guard() -> void:
 		for node: Node in _level.get_node(^"Enemies").get_children():
 			# El Ladron no quita Sync (is_dangerous es falso): amenaza mientras avisa o persigue.
 			var threat: bool = (node is LikeThief and (node as LikeThief).is_combat_active()) \
-				or (node is InfluencerBot and (node as InfluencerBot).is_charging())
+				or (node is InfluencerBot and ((node as InfluencerBot).is_charging() or (node as InfluencerBot).is_aiming()))
 			if not threat:
 				continue
 			var rect: Rect2 = node.call(&"get_body_rect")

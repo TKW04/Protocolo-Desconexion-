@@ -480,7 +480,8 @@ func test_vitrine_copy_flashes_twice_before_cooling_down() -> void:
 		copy.step(DT)
 	assert_eq(flashes[0], 2, "Dos flashes seguidos")
 	assert_eq(charges[0], 2, "Cada uno con su aviso completo")
-	assert_eq(copy.get_state(), InfluencerBot.STATE_COOLDOWN, "Despues, el enfriamiento")
+	# Desde el 2026-11-04 (pedido del usuario) lo ha visto: despues, la mira (tests/test_vitrine_copy_aim.gd).
+	assert_eq(copy.get_state(), InfluencerBot.STATE_AIM, "Despues, la mira sobre Isak")
 
 
 

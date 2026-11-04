@@ -14,6 +14,13 @@
 ## - stunned: el pulso lo aturde stun_s y cancela la carga; al despertar, idle.
 ## - defeated: vida a 0 (laser aturdido; despierto rebota con chispa gris como
 ##   el Comentarista); suelta drops y heart_drops corazones y no vuelve.
+## - aim (solo la Copia de Vitrina del Mundo 6, copy_aim; 2026-11-04, pedido del
+##   usuario): si alguno de los flashes de la tanda vio a Isak, una MIRA sobre Isak
+##   lo sigue copy_aim_track_s (aro ambar que se cierra), se FIJA copy_aim_lock_s
+##   (roja, parpadea, deja de seguirlo) y dispara un LASER de la lente al punto
+##   fijado: dana copy_laser_damage si Isak sigue dentro de la mira
+##   (copy_aim_radius_px) y el terreno no lo tapa. El pulso la cancela (aturde);
+##   en una zona sin senal se pierde (el «?»). Despues, el enfriamiento.
 ## Al reaparecer Isak vuelve a idle (el velo lo quita FlashVeil). Arte final con
 ## AutoSprite (paso 23, 2026-10-27; tools/import_influencer_bot.py,
 ## influencer_bot_<anim>_NN.png, ART_ANIMS): de frente, sin reflejar; si faltan
@@ -29,12 +36,18 @@ signal stunned
 signal damaged(amount: float, health_left: float)
 signal defeated
 signal deflected
+## Copia de Vitrina: empieza la mira sobre Isak, se fija, se pierde y dispara (`hit` = le dio).
+signal aim_started
+signal aim_locked
+signal aim_lost
+signal laser_fired(hit: bool)
 
 const STATE_IDLE: StringName = &"idle"
 const STATE_CHARGE: StringName = &"charge"
 const STATE_COOLDOWN: StringName = &"cooldown"
 const STATE_STUNNED: StringName = &"stunned"
 const STATE_DEFEATED: StringName = &"defeated"
+const STATE_AIM: StringName = &"aim"
 
 const DEFAULT_DATA_PATH: String = "res://data/enemies/influencer_bot.json"
 const GROUP: StringName = &"enemy"
@@ -88,6 +101,23 @@ var drops: Dictionary = {}
 ## del enfriamiento. Los Influencer de siempre, false.
 var copy_double_flash: bool = false
 var _second_flash: bool = false
+## Mira y laser de la Copia de Vitrina (2026-11-04; params de optimized.types.influencer_bot
+## de data/world6_objects.json). Los Influencer de siempre, copy_aim = false: nada cambia.
+var copy_aim: bool = false
+var copy_aim_track_s: float = 1.0
+var copy_aim_lock_s: float = 0.4
+var copy_aim_radius_px: float = 40.0
+var copy_aim_start_radius_px: float = 72.0
+var copy_laser_damage: float = 10.0
+var copy_laser_beam_s: float = 0.2
+var copy_aim_z_index: int = 60
+var _volley_seen: bool = false
+var _aim_point: Vector2 = Vector2.ZERO
+var _locked: bool = false
+var _beam_left: float = 0.0
+var _beam_from: Vector2 = Vector2.ZERO
+var _beam_to: Vector2 = Vector2.ZERO
+var _reticle: Node2D
 ## Copia de Vitrina del Mundo 6 (2026-11-03, docs/propuesta-mundo-6.md §3.3;
 ## params.optimized del nivel): OptimizedCopy (enfriamiento / 1,25, sin sonido, plata con
 ## filo verde acido que destella en la carga, sin bocadillo ni «¡Sonrie!» y sin soltar
@@ -158,6 +188,8 @@ func step(delta: float) -> void:
 	_state_t += dt
 	if _deflect_left > 0.0:
 		_deflect_left = maxf(_deflect_left - dt, 0.0)
+	if _beam_left > 0.0:
+		_beam_left = maxf(_beam_left - dt, 0.0)
 	if _opt != null:
 		_opt.update(dt)
 	match _state:
@@ -168,6 +200,8 @@ func step(delta: float) -> void:
 		STATE_CHARGE:
 			if _state_t >= get_warn_s():
 				_fire()
+		STATE_AIM:
+			_step_aim()
 		STATE_COOLDOWN:
 			if _state_t >= cooldown_s:
 				_change_state(STATE_IDLE)
@@ -203,7 +237,39 @@ func is_dangerous() -> bool:
 
 
 func is_combat_active() -> bool:
-	return _state == STATE_CHARGE
+	return _state == STATE_CHARGE or _state == STATE_AIM
+
+
+## Copia de Vitrina: la mira esta sobre Isak (siguiendolo o fijada).
+func is_aiming() -> bool:
+	return _state == STATE_AIM
+
+
+## La mira ya no sigue a Isak (roja): el laser sale al acabar copy_aim_lock_s.
+func is_aim_locked() -> bool:
+	return _state == STATE_AIM and _locked
+
+
+## Centro de la mira (px globales).
+func get_aim_point() -> Vector2:
+	return _aim_point
+
+
+## Radio de la mira ahora: se cierra de copy_aim_start_radius_px a copy_aim_radius_px
+## mientras sigue a Isak; fijada, copy_aim_radius_px (la zona que dana).
+func get_aim_radius() -> float:
+	var k: float = clampf(_state_t / maxf(copy_aim_track_s, 0.001), 0.0, 1.0)
+	return lerpf(copy_aim_start_radius_px, copy_aim_radius_px, k)
+
+
+## Segundos que faltan para el laser (0 fuera de la mira).
+func get_aim_left() -> float:
+	return maxf(copy_aim_track_s + copy_aim_lock_s - _state_t, 0.0) if _state == STATE_AIM else 0.0
+
+
+## El haz del laser se ve (copy_laser_beam_s tras dispararlo): [desde, hasta] o [].
+func get_beam() -> Array:
+	return [_beam_from, _beam_to] if _beam_left > 0.0 else []
 
 
 func is_help_available() -> bool:
@@ -258,6 +324,14 @@ func apply_optimized() -> void:
 	if _opt != null or not _ready_ok or not optimized:
 		return
 	_opt = OptimizedCopy.attach(self, "influencer_bot")
+	if copy_aim and _reticle == null:
+		_reticle = _AimReticle.new()
+		_reticle.name = "AimReticle"
+		(_reticle as _AimReticle).bot = self
+		_reticle.top_level = true
+		_reticle.z_as_relative = false
+		_reticle.z_index = copy_aim_z_index
+		add_child(_reticle)
 
 
 func get_optimized_copy() -> OptimizedCopy:
@@ -320,6 +394,8 @@ func stun(duration_scale: float = 1.0) -> void:
 		return
 	_stun_left = stun_s * maxf(duration_scale, 0.0)
 	_second_flash = false
+	_volley_seen = false
+	_locked = false
 	_change_state(STATE_STUNNED)
 	stunned.emit()
 
@@ -341,6 +417,9 @@ func reset_patrol() -> void:
 	_deflect_left = 0.0
 	_flashes = 0
 	_second_flash = false
+	_volley_seen = false
+	_locked = false
+	_beam_left = 0.0
 	if _opt != null:
 		_opt.reset()
 	if facing != 0:
@@ -372,14 +451,77 @@ func _fire() -> void:
 		FlashVeil.for_node(self).blind(get_veil_peak(), veil_hold_s, veil_fade_s,
 			World3ObjectsConfig.color(veil_color_name, Color.WHITE),
 			World3ObjectsConfig.color(outline_color_name), outline_px, veil_z_index)
+	if blinded:
+		_volley_seen = true
 	if copy_double_flash and not _second_flash and _opt != null and _opt.can_track():
 		_second_flash = true
 		_change_state(STATE_CHARGE)
 		charge_started.emit()
+	elif copy_aim and _volley_seen and _opt != null and _opt.can_track() and _find_player() != null:
+		_second_flash = false
+		_volley_seen = false
+		_start_aim()
 	else:
 		_second_flash = false
+		_volley_seen = false
 		_change_state(STATE_COOLDOWN)
 	flashed.emit(blinded)
+
+
+func _start_aim() -> void:
+	_locked = false
+	_aim_point = LevelLookup.isak_body_rect(_find_player()).get_center()
+	_change_state(STATE_AIM)
+	aim_started.emit()
+
+
+## Mira: sigue a Isak copy_aim_track_s, se fija copy_aim_lock_s y dispara.
+func _step_aim() -> void:
+	var isak: Isak = _find_player()
+	if isak == null or isak.is_dead() or (_opt != null and not _opt.can_track()):
+		# Zona sin senal (o Isak fuera): la mira se pierde.
+		_locked = false
+		_change_state(STATE_COOLDOWN)
+		aim_lost.emit()
+		return
+	if _state_t < copy_aim_track_s:
+		_aim_point = LevelLookup.isak_body_rect(isak).get_center()
+		return
+	if not _locked:
+		_locked = true
+		aim_locked.emit()
+	if _state_t >= copy_aim_track_s + copy_aim_lock_s:
+		_fire_laser(isak)
+
+
+## Laser de la lente al punto fijado; el terreno lo corta. Dana si Isak sigue en la mira.
+func _fire_laser(isak: Isak) -> void:
+	_locked = false
+	var from: Vector2 = get_lens_point()
+	var to: Vector2 = _aim_point
+	var blocked: bool = false
+	if from.distance_to(_aim_point) > 0.001 and is_inside_tree():
+		var params := PhysicsRayQueryParameters2D.create(from, _aim_point, LAYER_WORLD)
+		var res: Dictionary = get_world_2d().direct_space_state.intersect_ray(params)
+		if not res.is_empty():
+			blocked = true
+			to = res["position"]
+	_beam_from = from
+	_beam_to = to
+	_beam_left = copy_laser_beam_s
+	var hit_player: bool = false
+	if not blocked and rect_hits_circle(LevelLookup.isak_body_rect(isak), _aim_point, copy_aim_radius_px):
+		var push: float = signf(isak.global_position.x - global_position.x)
+		if isak.take_hit(push if push != 0.0 else float(_look)):
+			GameState.apply_sync_damage(copy_laser_damage)
+			hit_player = true
+	_change_state(STATE_COOLDOWN)
+	laser_fired.emit(hit_player)
+
+
+static func rect_hits_circle(r: Rect2, c: Vector2, radius: float) -> bool:
+	var q := Vector2(clampf(c.x, r.position.x, r.end.x), clampf(c.y, r.position.y, r.end.y))
+	return q.distance_to(c) <= radius
 
 
 func _defeat() -> void:
@@ -528,3 +670,45 @@ func _load_data() -> bool:
 	speech = String(d.get("speech", speech))
 	countdown_text = d.get("countdown_text", countdown_text)
 	return true
+
+
+## Mira de la Copia de Vitrina (dibujo PROVISIONAL por codigo, paleta del Mundo 6), por
+## encima del velo del flash (copy_aim_z_index > veil_z_index). Siguiendo a Isak: aro
+## ambar que se cierra, cuatro marcas y una linea tenue desde la lente. Fijada: roja y
+## parpadeando. El haz: rojo con nucleo claro.
+class _AimReticle:
+	extends Node2D
+	var bot: InfluencerBot
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if bot == null or not is_instance_valid(bot):
+			return
+		var amber: Color = World6ObjectsConfig.color("ambar", Color("#ffa000"))
+		var red: Color = World6ObjectsConfig.color("alerta", Color("#ff4a2a"))
+		var dark: Color = World6ObjectsConfig.color("nube_noche", Color("#0b0e15"))
+		var light: Color = World6ObjectsConfig.color("texto_claro", Color("#dde3ec"))
+		var beam: Array = bot.get_beam()
+		if not beam.is_empty():
+			draw_line(beam[0], beam[1], dark, 10.0)
+			draw_line(beam[0], beam[1], red, 6.0)
+			draw_line(beam[0], beam[1], light, 2.0)
+			draw_circle(beam[1], 10.0, red)
+		if not bot.is_aiming():
+			return
+		var c: Vector2 = bot.get_aim_point()
+		var r: float = bot.get_aim_radius()
+		var locked: bool = bot.is_aim_locked()
+		var col: Color = red if locked else amber
+		if locked and int(floor(bot.get_aim_left() * 20.0)) % 2 == 1:
+			col = light
+		draw_line(bot.get_lens_point(), c, Color(col, 0.45), 2.0)
+		draw_arc(c, r + 2.0, 0.0, TAU, 40, dark, 7.0)
+		draw_arc(c, r, 0.0, TAU, 40, col, 3.0)
+		for a: float in [0.0, PI * 0.5, PI, PI * 1.5]:
+			var d := Vector2.RIGHT.rotated(a)
+			draw_line(c + d * (r - 10.0), c + d * (r + 12.0), dark, 6.0)
+			draw_line(c + d * (r - 10.0), c + d * (r + 12.0), col, 3.0)
+		draw_circle(c, 4.0, col)

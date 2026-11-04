@@ -257,5 +257,46 @@ class FeedCopyGatesTest(unittest.TestCase):
                 self.assertEqual(prev["to"]["cell"], st["at"]["cell"], "%s en su celda" % st["action"])
 
 
+class VitrineAimTest(unittest.TestCase):
+    """Mira y laser de la Copia de Vitrina (2026-11-04, pedido del usuario; tools/world3_model.py): tras el doble
+    flash, si vio a Isak, la mira se fija y el laser le da si el camino sigue dentro (con AIM_MARGIN_PX de holgura);
+    el plan la aturde antes con el pulso o es un error."""
+
+    def tearDown(self):
+        world6_model.CONFIG_OVERRIDES.clear()
+
+    @staticmethod
+    def vitrina(result):
+        return next(e for e in result["world3"]["enemies"] if e["kind"] == "influencer_bot")
+
+    def test_aim_is_in_the_plan_and_the_path_is_not_hit(self):
+        result, _ = room("copias_test")
+        info = self.vitrina(result)
+        self.assertIn("aims", info, "La copia apunta en el modelo")
+        self.assertFalse([a for a in info["aims"] if a["result"] == "hit"])
+
+    def test_double_flash_is_modelled(self):
+        for name in ("copias_test",):
+            info = self.vitrina(room(name)[0])
+            if info["flashes"] or info["covered"]:
+                self.assertGreaterEqual(info["charges"], 2, "Dos cargas seguidas")
+
+    def test_reticle_that_cannot_be_dodged_needs_a_pulse(self):
+        import world3_model  # noqa: E402
+        with open(os.path.join(ROOT, "data", "world6_objects.json"), encoding="utf-8") as h:
+            opt = json.load(h)["optimized"]
+        bad = copy.deepcopy(opt)
+        bad["types"]["influencer_bot"]["params"]["copy_aim_radius_px"] = 4000.0
+        world6_model.CONFIG_OVERRIDES["optimized"] = bad
+        result = run(load("copias_test"))
+        info = self.vitrina(result)
+        errs = [m for m in messages(result) if "Copia de Vitrina" in m]
+        stunned = [a for a in info.get("aims", []) if a["result"] == "stunned"] or info["stuns"]
+        self.assertTrue(errs or stunned, "La mira imposible de esquivar se aturde con el pulso o es un error")
+        self.assertFalse([a for a in info.get("aims", []) if a["result"] == "hit"] and not errs)
+        self.assertEqual(world3_model._rect_circle_gap((0, 0, 10, 10), (5, 5)), 0.0)
+        self.assertAlmostEqual(world3_model._rect_circle_gap((0, 0, 10, 10), (13, 14)), 5.0)
+
+
 if __name__ == "__main__":
     unittest.main()

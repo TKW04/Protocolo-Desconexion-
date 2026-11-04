@@ -124,6 +124,9 @@ BLIND_ABOVE_TILES = 2
 DIAG_BOUNCES = 8
 
 ENEMIES_8B = ("influencer_bot", "like_thief", "false_reflection")
+# Mira de la Copia de Vitrina (Mundo 6, 2026-11-04): el camino solo la esquiva con la caja de Isak a esta holgura (px)
+# o mas del borde de la mira fijada al salir el laser; si no, el plan la aturde antes con el pulso.
+AIM_MARGIN_PX = 16.0
 OBJECTS_8B = ("hunter_mirror", "pose_plate", "frame_door")
 WORLD3_TYPES = ("heart_pickup", "like_source", "like_platform", "like_reset", "crop_tool", "filter_zone",
                 "small_frame", "mirror", "mirror_wall", "mirror_only") + OBJECTS_8B
@@ -476,7 +479,12 @@ class World3:
                     "warn": float(p.get("anticipation_frames", 9)) / float(p.get("anim_fps", 12.0)),
                     "cooldown": float(p.get("cooldown_s", 3.0)), "stun": float(p.get("stun_s", 3.0)),
                     "veil": float(p.get("veil_hold_s", 1.0)) + float(p.get("veil_fade_s", 0.5)),
-                    "body": (fx - bw * 0.5, fy - bh, fx + bw * 0.5, fy)})
+                    "body": (fx - bw * 0.5, fy - bh, fx + bw * 0.5, fy),
+                    # Copia de Vitrina del Mundo 6 (params de optimized.types.influencer_bot que tools/world6_model.py
+                    # lower copia al nivel): doble flash y, desde el 2026-11-04, mira y laser (InfluencerBot).
+                    "double": p.get("copy_double_flash") is True, "aim": p.get("copy_aim") is True,
+                    "aim_track": float(p.get("copy_aim_track_s", 1.0)), "aim_lock": float(p.get("copy_aim_lock_s", 0.4)),
+                    "aim_radius": float(p.get("copy_aim_radius_px", 40.0))})
             elif kind == "like_thief":
                 self.thieves.append({"id": eid, "cell": (e["x"], e["y"]), "spawn": (fx, fy), "p": p})
             else:
@@ -1585,6 +1593,13 @@ def _pulse_reach(rules, x, feet, facings, rect):
     return False
 
 
+def _rect_circle_gap(rect, c):
+    """Distancia del punto c al rectangulo (0 dentro)."""
+    qx = min(max(c[0], rect[0]), rect[2])
+    qy = min(max(c[1], rect[1]), rect[3])
+    return math.hypot(c[0] - qx, c[1] - qy)
+
+
 def _cell_of(T, x, feet):
     return (int(x // T), int(round(feet / T)) - 1)
 
@@ -1876,6 +1891,21 @@ class _EnemySim:
                 return False
         return True
 
+    def beam_blocked(self, lens, point, world):
+        """El laser de la Copia de Vitrina de la lente al punto fijado cruza terreno (como sees)."""
+        lx, ly = lens
+        dx, dy = point[0] - lx, point[1] - ly
+        n = max(1, int(math.hypot(dx, dy) / 4.0))
+        T = self.T
+        for j in range(1, n + 1):
+            px, py = lx + dx * j / n, ly + dy * j / n
+            c, r = int(math.floor(px / T)), int(math.floor(py / T))
+            if world.is_solid(c, r):
+                return True
+            if (c, r) in world.thin and r * T <= py <= r * T + world.thin[(c, r)]:
+                return True
+        return False
+
     def precise_jumps(self, f0, f1):
         out = []
         for j, s in enumerate(self.steps):
@@ -1938,7 +1968,8 @@ class _EnemySim:
         frames = self.frames
         D = int(round(1.0 / DT_SIM))
         infl = [{"d": d, "state": "idle", "t": 0.0, "left": 0.0, "charge_f": None, "charges": 0, "flashes": 0,
-                 "covered": 0, "stuns": 0, "blind": []} for d in w3.influencers]
+                 "covered": 0, "stuns": 0, "blind": [], "second": False, "seen": False, "aim_f": None, "point": None,
+                 "aims": [], "lasers": 0} for d in w3.influencers]
         thieves = []
         for d in w3.thieves:
             p = d["p"]
@@ -1975,7 +2006,10 @@ class _EnemySim:
             for st in infl:
                 d = st["d"]
                 if pulse and _pulse_reach(rules, x, feet, facings, d["body"]):
+                    if st["state"] == "aim":
+                        st["aims"][-1]["result"] = "stunned"
                     st["state"], st["left"] = "stunned", d["stun"]
+                    st["second"] = st["seen"] = False
                     st["stuns"] += 1
                     continue
                 st["t"] += dt
@@ -2007,9 +2041,46 @@ class _EnemySim:
                                     self.fix = fix
                                     return self.result(infl, thieves, refls, doors)
                                 self.errors.append(fail)
+                            st["seen"] = True
                         else:
                             st["covered"] += 1
+                        if d["double"] and not st["second"]:
+                            st["second"] = True
+                            st["state"], st["t"], st["charge_f"] = "charge", 0.0, f
+                            st["charges"] += 1
+                        elif d["aim"] and st["seen"]:
+                            st["second"] = st["seen"] = False
+                            st["state"], st["t"], st["aim_f"] = "aim", 0.0, f
+                            st["point"] = (cx, cy)
+                            st["aims"].append({"t0": round(f * DT_SIM, 2), "result": None})
+                        else:
+                            st["second"] = st["seen"] = False
+                            st["state"], st["t"] = "cooldown", 0.0
+                elif st["state"] == "aim":
+                    if st["t"] < d["aim_track"] - 0.0001:
+                        st["point"] = (cx, cy)
+                    elif st["t"] >= d["aim_track"] + d["aim_lock"] - 0.0001:
+                        # Con AIM_MARGIN_PX de holgura: el bot (y un jugador) no va justo al cuadro del camino.
+                        blocked = self.beam_blocked(d["lens"], st["point"], world)
+                        gap = _rect_circle_gap(irect, st["point"]) - d["aim_radius"]
+                        hit = not me["dash"] and not blocked and gap < AIM_MARGIN_PX
+                        st["aims"][-1].update({"result": "hit" if hit else "dodged", "gap_px": round(gap, 1),
+                                               "blocked": blocked, "dash": bool(me["dash"])})
+                        st["lasers"] += 1
                         st["state"], st["t"] = "cooldown", 0.0
+                        if hit and self.probe is None:
+                            fail = ("Copia de Vitrina %s: su laser da a Isak a los %.1f s (la mira se fijo en (%.0f, %.0f) "
+                                    "y el camino sigue dentro); ni lo tapa el terreno ni el pulso la aturde antes "
+                                    "(docs/propuesta-mundo-6.md §11.1)" % (d["id"], f * DT_SIM, st["point"][0],
+                                                                          st["point"][1]),
+                                    self.node_at(f), d["id"])
+                            fix = self.pulse_fix(list(range(st["charge_f"], f)), lambda F, d=d: d["body"],
+                                                 {"type": "influencer_bot", "id": d["id"]})
+                            if fix is not None:
+                                fix.update({"key": ("influencer_aim", d["id"], len(st["aims"])), "fail": fail})
+                                self.fix = fix
+                                return self.result(infl, thieves, refls, doors)
+                            self.errors.append(fail)
                 elif st["state"] == "cooldown":
                     if st["t"] >= d["cooldown"]:
                         st["state"], st["t"] = "idle", 0.0
@@ -2265,6 +2336,8 @@ class _EnemySim:
             info.append({"kind": "influencer_bot", "id": st["d"]["id"], "charges": st["charges"],
                          "flashes": st["flashes"], "covered": st["covered"], "stuns": st["stuns"],
                          "blind": st["blind"]})
+            if st["d"]["aim"]:
+                info[-1]["aims"] = st["aims"]
         for st in thieves:
             info.append({"kind": "like_thief", "id": st["d"]["id"], "notices": st["notices"], "stuns": st["stuns"],
                          "thefts": st["thefts"]})
@@ -2374,6 +2447,12 @@ def format_lines(result):
                                                                   if b["jumps"] else ", sin saltos precisos")
                                                for b in blind) if blind else "",
                            it["covered"], it["stuns"]))
+            for a in it.get("aims", []):
+                how = {"stunned": "aturdida con el pulso", "hit": "le da"}.get(a["result"], "esquivada")
+                if a["result"] == "dodged":
+                    how += " (%s)" % ("el terreno corta el laser" if a.get("blocked") else "con el dash" if a.get("dash")
+                                      else "%.0f px fuera de la mira" % a.get("gap_px", 0.0))
+                out.append("    mira desde los %.1f s: %s" % (a["t0"], how))
         elif kind == "like_thief":
             out.append("  Ladron de likes %s: lo persigue %d vez(es), %d aturdido(s) con el pulso, %d robo(s)" % (
                 it["id"], it["notices"], it["stuns"], it["thefts"]))
