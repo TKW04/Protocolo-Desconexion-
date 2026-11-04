@@ -1,0 +1,43 @@
+{
+	"_notes": "Arena del jefe final «Isak Optimizado» en Caché, «Cuarto de Isak» (docs/propuesta-mundo-6.md §7.3; paso 21 de §11, 2026-11-04). 20 x 11 (1280 x 704 px, cabe entera, camara fija): la replica exacta, ordenada y vacia, del cuarto de Isak. Muebles: cama de una via (columnas 2-5, fila 8), estanteria de una via (7-8, fila 6), escritorio SOLIDO (12-15, fila 8) con el hueco de 1 tile debajo (fila 9: solo comprimido) y armario SOLIDO (16-17, filas 6-9); ventana en la pared izquierda (filas 3-5) y espejo en la derecha (filas 6-8), los dibuja el jefe. DESVIOS de la maqueta de §7.3 (decision del agente, §11.1): la estanteria baja de la fila 5 a la 6, el escritorio de la 7 a la 8 y el armario de la 3 a la 6 (desde el suelo y la cama no se subian: 3 filas no se suben) y el armario pasa a las columnas 16-17 para dejar a la vista el espejo de la columna 19. Tres cargadores (bajo la cama, junto al escritorio y junto al armario; enfriamiento por acceso). Los tres APARATOS con Modo Avion de la fase 3 (airplane_switch con device, blocks_attacks y armed false: inertes hasta que el jefe los arma): router en la estanteria, portatil en el escritorio y el celular de Isak sobre la cama. Vortice de llegada en (4, 9). Sin puntos, power banks ni vida extra.",
+	"id": "6-final",
+	"name": "Cuarto de Isak",
+	"world": 6,
+	"kind": "boss",
+	"boss": "isak_optimized",
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"target_duration_s": 300,
+	"difficulty": 5,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {"pulse": true, "laser": true, "debug": true, "dash": true, "ground_pound": true, "compress": true, "combo": true},
+	"camera": {"vertical": "simple", "limits": "grid"},
+	"sections": [{"name": "Cuarto de Isak", "x_from": 0, "x_to": 19, "patterns": ["duelo", "cables", "detenerse"]}],
+	"checkpoints": [],
+	"secrets": [],
+	"unlocks": [],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#......--.......##.#",
+		"#...............##.#",
+		"#.----......######.#",
+		"#...P...........##.#",
+		"####################"
+	],
+	"objects": [
+		{"type": "charger", "x": 2, "y": 9, "params": {"id": "cargador_cama", "amount": 50.0, "reusable": true, "cooldown_s": 4.0}},
+		{"type": "charger", "x": 11, "y": 9, "params": {"id": "cargador_escritorio", "amount": 50.0, "reusable": true, "cooldown_s": 4.0}},
+		{"type": "charger", "x": 18, "y": 9, "params": {"id": "cargador_armario", "amount": 50.0, "reusable": true, "cooldown_s": 4.0}},
+		{"type": "airplane_switch", "x": 7, "y": 5, "params": {"id": "router", "device": "router", "blocks_attacks": true, "armed": false, "cooldown_s": 4.0}},
+		{"type": "airplane_switch", "x": 13, "y": 7, "params": {"id": "laptop", "device": "laptop", "blocks_attacks": true, "armed": false, "cooldown_s": 4.0}},
+		{"type": "airplane_switch", "x": 3, "y": 7, "params": {"id": "phone", "device": "phone", "blocks_attacks": true, "armed": false, "cooldown_s": 4.0}},
+		{"type": "isak_optimized", "x": 10, "y": 8, "params": {"id": "isak_optimized"}}
+	],
+	"enemies": []
+}

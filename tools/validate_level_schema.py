@@ -140,7 +140,7 @@ NON_SOLID_PLACED = {"receiver", "exit_door", "exit_terminal", "charger", "abilit
                     "memory_pickup",
                     "laser_receiver", "relay_receiver", "snooze_button", "power_switch", "debug_switch",
                     "laser_switch", "charge_dock", "calc_actor", "dnd_switch", "exceptions_panel", "boss_dummy",
-                    "alert_major", "pause_player", "autoplay", "curator", "seen", "vendor", "master_node",
+                    "alert_major", "pause_player", "autoplay", "curator", "seen", "vendor", "master_node", "isak_optimized",
                     "heart_pickup", "like_source", "like_reset", "crop_tool", "mirror",
                     "hunter_mirror", "pose_plate", "seen_zone", "flashlight_pickup", "undo_prompt",
                     "papelera_actor"}
@@ -150,13 +150,14 @@ MIRROR_WALL_SIDES = ("center", "left", "right")
 # Arena de jefe (kind "boss", 2026-10-21): id <mundo>-boss y tamano del jefe Alerta Mayor en tiles
 # (cuerpo inflado arriba, 4 x 4 desde su celda).
 LEVEL_KINDS = ("level", "boss")
-BOSS_LEVEL_ID = re.compile(r"\d+-boss")
+# El jefe final (2026-11-04, paso 21 de docs/propuesta-mundo-6.md §7): su arena 6-final «Cuarto de Isak».
+BOSS_LEVEL_ID = re.compile(r"\d+-(boss|final)")
 # Autoplay (jefe del Mundo 2, 2026-10-23): su pantalla de 8 x 4 tiles desde su celda. La Curadora (Mundo 3,
 # 2026-10-27): su marco de 8 x 4. El Visto (Mundo 4, 2026-10-28): su doble check de 6 x 3. El Vendedor
 # (Mundo 5, 2026-10-29): su maquina de 4 x 5 (solida, la pone el jefe; en el grid, celdas '.'). El Nodo Maestro
 # (Mundo 6, 2026-11-04): su rack de 3 x 6 (no solido; celdas '.').
 BOSS_FOOTPRINT_TILES = {"alert_major": (4, 4), "autoplay": (8, 4), "curator": (8, 4), "seen": (6, 3), "vendor": (4, 5),
-                        "master_node": (3, 6)}
+                        "master_node": (3, 6), "isak_optimized": (1, 2)}
 # Acertijo de la azotea del 1-2 (encuentro con Calc, 2026-10-17, tanda H1 del paso 14):
 # interruptores (piezas que se «hacen»), punto de carga de 2x1 y acciones del guion de Eco.
 SWITCH_TYPES = ("power_switch", "debug_switch", "laser_switch")
@@ -346,7 +347,7 @@ class LevelValidator:
             if int(self.level["id"].split("-")[0]) != self.level["world"]:
                 self.error("'id' (%s) no coincide con 'world' (%d)" % (self.level["id"], self.level["world"]))
         elif kind == "boss":
-            self.error("'id' de una arena de jefe debe ser <mundo>-boss (p. ej. 1-boss) o <nombre>_test")
+            self.error("'id' de una arena de jefe debe ser <mundo>-boss (p. ej. 1-boss), 6-final o <nombre>_test")
         elif not re.fullmatch(r"\d+-\d+", self.level["id"]):
             self.error("'id' debe tener la forma <mundo>-<nivel> (p. ej. 1-1) o <nombre>_test (nivel de prueba)")
         elif int(self.level["id"].split("-")[0]) != self.level["world"]:

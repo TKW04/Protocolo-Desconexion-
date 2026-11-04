@@ -54,6 +54,11 @@ signal isak_inside_changed(inside: bool)
 @export var device: StringName = &"pedestal"
 ## La zona deshace los ataques que entran (solo en el jefe final).
 @export var blocks_attacks: bool = false
+## Encendible (2026-11-04, paso 21 de docs/propuesta-mundo-6.md §7.6): falso = apagado
+## e INERTE (sin icono; el pulso no lo enciende). En la arena del jefe final los tres
+## aparatos empiezan asi y el jefe los arma uno a uno (set_armed); por defecto true
+## (los niveles, sin cambios).
+@export var armed: bool = true
 ## Isak a vigilar (null = se busca en el nivel).
 var target: Isak
 
@@ -66,6 +71,11 @@ var _last_tick: int = 0
 var _isak_inside: bool = false
 var _icon: Texture2D
 var _activations: int = 0
+## El jefe final senala el aparato que toca (parpadea, con una flecha la primera vez).
+var _highlight: bool = false
+var _arrow: bool = false
+## Desconectado para siempre en el intento (su LED se apaga).
+var _disconnected: bool = false
 
 
 func _ready() -> void:
@@ -226,7 +236,7 @@ static func isak_in_no_signal(tree: SceneTree) -> bool:
 
 ## Pulso de Isak (EventBus.pulse_fired). Verdadero si se ha encendido ahora.
 func receive_pulse(area: Area2D) -> bool:
-	if _state != State.READY or not PulseReceiver.pulse_reaches(area, get_hit_rect()):
+	if not armed or _state != State.READY or not PulseReceiver.pulse_reaches(area, get_hit_rect()):
 		return false
 	activate()
 	return true
@@ -243,6 +253,54 @@ func activate() -> void:
 	opened.emit()
 	_update_isak_inside()
 	queue_redraw()
+
+
+## Arma o desarma el aparato (jefe final): desarmado, inerte y sin zona.
+func set_armed(value: bool) -> void:
+	armed = value and not _disconnected
+	if not armed and _state == State.ACTIVE:
+		_close()
+	queue_redraw()
+
+
+func is_armed() -> bool:
+	return armed
+
+
+## Lo senala el jefe final (parpadeo; `arrow`: flecha corta encima, la primera vez).
+func set_highlight(value: bool, arrow: bool = false) -> void:
+	_highlight = value
+	_arrow = value and arrow
+	queue_redraw()
+
+
+func is_highlighted() -> bool:
+	return _highlight
+
+
+## Desconectado para siempre en el intento (jefe final: tras su serie al vacio).
+func set_disconnected(value: bool = true) -> void:
+	_disconnected = value
+	if value:
+		_highlight = false
+		_arrow = false
+		armed = false
+	queue_redraw()
+
+
+func is_disconnected() -> bool:
+	return _disconnected
+
+
+## Cierra ya la zona abierta (jefe final: Isak sale antes de la serie al vacio) y
+## empieza el enfriamiento. Falso si no estaba abierta.
+func force_close() -> bool:
+	if _state != State.ACTIVE:
+		return false
+	_close()
+	_update_isak_inside()
+	queue_redraw()
+	return true
 
 
 ## Vuelve a estar listo ya (al reaparecer Isak y en la arena del jefe).
@@ -305,6 +363,9 @@ func _draw() -> void:
 	var center: Vector2 = Vector2(TILE * 0.5, 0.0)
 	if _state == State.ACTIVE:
 		_draw_zone(center)
+	if device != &"pedestal" and not device.is_empty():
+		_draw_device()
+		return
 	# Pedestal de 1 x 2 tiles: base y pantalla.
 	var body := Rect2(Vector2(12.0, -TILE + 8.0), Vector2(40.0, TILE * 2.0 - 8.0))
 	draw_rect(body, _c("body", "#4a5366"))
@@ -363,3 +424,63 @@ func _draw_ring(center: Vector2) -> void:
 	for i: int in segments:
 		var start: float = -PI * 0.5 + span * float(i) + 0.08
 		draw_arc(center, radius, start, start + span - 0.16, 6, ring if i < lit else off, width)
+
+
+## Aparatos del cuarto de Isak (jefe final; PROVISIONAL por codigo): router en la
+## estanteria, portatil en el escritorio y el celular sobre la cama, apoyados en el
+## suelo de su celda. Inertes: apagados y sin icono; armados: el icono del avion
+## (que parpadea si el jefe lo senala, con una flecha la primera vez); desconectados:
+## LED apagado para siempre.
+func _draw_device() -> void:
+	var body_color: Color = _c("body", "#4a5366")
+	var edge: Color = _c("body_edge", "#8e98ab")
+	var screen_color: Color = _c("screen", "#141822")
+	var icon_center := Vector2(TILE * 0.5, TILE - 44.0)
+	match device:
+		&"router":
+			var box := Rect2(Vector2(8.0, TILE - 18.0), Vector2(48.0, 18.0))
+			draw_rect(box, body_color)
+			draw_rect(box, edge, false, 2.0)
+			draw_line(Vector2(14.0, TILE - 18.0), Vector2(10.0, TILE - 34.0), edge, 2.0)
+			draw_line(Vector2(50.0, TILE - 18.0), Vector2(54.0, TILE - 34.0), edge, 2.0)
+			draw_rect(Rect2(Vector2(44.0, TILE - 12.0), Vector2(6.0, 4.0)), _led_color())
+		&"laptop":
+			var screen := Rect2(Vector2(10.0, TILE - 44.0), Vector2(44.0, 32.0))
+			draw_rect(screen, screen_color)
+			draw_rect(screen, edge, false, 2.0)
+			draw_rect(Rect2(Vector2(4.0, TILE - 12.0), Vector2(56.0, 8.0)), body_color)
+			draw_rect(Rect2(Vector2(48.0, TILE - 10.0), Vector2(5.0, 3.0)), _led_color())
+			icon_center = screen.get_center()
+		&"phone":
+			var phone := Rect2(Vector2(20.0, TILE - 10.0), Vector2(28.0, 8.0))
+			draw_rect(phone, body_color)
+			# La pantalla del celular: la luz del cuarto mientras no este en Modo Avion.
+			var light: Color = _c("icon_ready", "#dde3ec") if not _disconnected else screen_color
+			draw_rect(Rect2(Vector2(22.0, TILE - 9.0), Vector2(24.0, 5.0)), light)
+	if not armed:
+		return
+	var icon_color: Color = _c("icon_ready", "#dde3ec")
+	if _state == State.COOLING:
+		icon_color = _c("icon_cooling", "#7d8698")
+	if _highlight and _state == State.READY and fmod(_clock * 3.0, 1.0) > 0.5:
+		icon_color.a = 0.25
+	if _state == State.ACTIVE and is_blinking() and fmod(_clock * float(_config.get("last_blink_hz", 4.0)), 1.0) > 0.5:
+		icon_color.a = 0.3
+	if _icon != null:
+		var size: Vector2 = _icon.get_size() * float(_config.get("icon_scale", 2))
+		draw_texture_rect(_icon, Rect2(icon_center - size * 0.5, size), false, icon_color)
+	else:
+		draw_circle(icon_center, 10.0, icon_color)
+	if _state == State.ACTIVE:
+		_draw_ring(icon_center)
+	if _arrow and _state == State.READY:
+		var tip := icon_center + Vector2(0.0, -26.0)
+		var bob: float = sin(_clock * 6.0) * 3.0
+		draw_colored_polygon(PackedVector2Array([tip + Vector2(-8.0, -12.0 + bob), tip + Vector2(8.0, -12.0 + bob),
+			tip + Vector2(0.0, bob)]), _c("icon_ready", "#dde3ec"))
+
+
+func _led_color() -> Color:
+	if _disconnected:
+		return _c("icon_cooling", "#7d8698").darkened(0.5)
+	return _c("bar", "#6f9fd8")

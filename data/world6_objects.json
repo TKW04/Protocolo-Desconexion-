@@ -13,7 +13,8 @@
 				"active_s": "active_s",
 				"cooldown_s": "cooldown_s",
 				"device": "device",
-				"blocks_attacks": "blocks_attacks"
+				"blocks_attacks": "blocks_attacks",
+				"armed": "armed"
 			},
 			"defaults": {
 				"device": "pedestal"
@@ -40,6 +41,9 @@
 					"max": 12
 				},
 				"blocks_attacks": {
+					"bool": true
+				},
+				"armed": {
 					"bool": true
 				}
 			},
@@ -189,6 +193,25 @@
 				"params": {
 					"id": "foto_1",
 					"memory": "boss_w1_l1"
+				}
+			}
+		},
+		"isak_optimized": {
+			"scene": "res://scenes/bosses/isak_optimized.tscn",
+			"description": "Jefe final «Isak Optimizado» en Caché (2026-11-04, pasos 20-23 de docs/propuesta-mundo-6.md §11, diseño en §7): IsakOptimized (BossBase), una copia perfecta de Isak de pie desde (x, y) = su celda de ARRIBA (1 x 2 tiles; no es solida). Sin punto debil. Fases por vuelta (laps.<n>.phases de data/bosses/isak_optimized.json): Duelo (series perfectas y «Recalculando»: pulso que aturde y laser), Cables (cuatro conectores que el Debug revela, cada uno con su gesto) y Detenerse (los tres aparatos del cuarto en Modo Avion: airplane_switch con device y blocks_attacks). Kernel y Raíz sin diseñar. Solo en su arena (kind boss con boss isak_optimized). Aspecto PROVISIONAL por codigo (las hojas de Isak tintadas).",
+			"required": [
+				"id"
+			],
+			"fields": {
+				"id": "object_id"
+			},
+			"defaults": {},
+			"example": {
+				"type": "isak_optimized",
+				"x": 10,
+				"y": 8,
+				"params": {
+					"id": "isak_optimized"
 				}
 			}
 		},

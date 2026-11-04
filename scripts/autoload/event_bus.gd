@@ -349,6 +349,12 @@ signal boss_healed(boss_id: StringName, remaining: int)
 @warning_ignore("unused_signal")
 signal boss_defeated(boss_id: StringName)
 
+## El jefe final escapo por el espejo al final de la vuelta `lap` (paso 22 de
+## docs/propuesta-mundo-6.md §7.7; FinalEndingEscape): LevelRunner hace el rollback
+## de fin de vuelta (GameState.apply_rollback(ROLLBACK_FINAL_BOSS)) y vuelve al hub.
+@warning_ignore("unused_signal")
+signal final_boss_escaped(lap: int)
+
 ## Mundo 6 (docs/propuesta-mundo-6.md §3.1, paso 1): Isak entra (true) o sale
 ## (false) de la zona sin senal de un interruptor Modo Avion (AirplaneSwitch).
 ## Eco se atenua dentro (sin cobertura).
