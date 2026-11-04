@@ -844,5 +844,83 @@ class MasterNodeArenaTest(unittest.TestCase):
         self.assertIn("no dan para k x Sismo", self.messages(self.run_arena(boss)))
 
 
+class FinalArenaTest(unittest.TestCase):
+    """Arena 6-final del jefe final Isak Optimizado en Caché (paso 23 de docs/propuesta-mundo-6.md §11, §10.2,
+    2026-11-04): basicas, avisos 6-12, legibilidad por fase (voz de Isak), hueco del «Recalculando», los cuatro
+    conectores con su gesto, los tres aparatos (celda segura dentro de la zona, blocks_attacks, serie al vacio en
+    los 6 s), energia torpe; Kernel y Raíz sin diseñar. Con casos negativos sinteticos."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.boss = load(os.path.join(ROOT, "data", "bosses", "isak_optimized.json"))
+        cls.level0 = load(os.path.join(ROOT, "data", "levels", "6-final.json"))
+        cls.result = vb.validate_arena(cls.level0, ROOT)
+
+    def run_arena(self, boss=None, level=None):
+        return vb.validate_arena(copy.deepcopy(level or self.level0), ROOT, boss=boss or copy.deepcopy(self.boss))
+
+    def messages(self, result):
+        return " | ".join(e["message"] for e in result["errors"])
+
+    def test_full_validator_passes(self):
+        self.assertEqual(vls.validate_level(self.level0, ROOT), [])
+        result = vl.validate(self.level0, ROOT)
+        self.assertTrue(result["ok"], result["errors"])
+        self.assertEqual(result["warnings"], [])
+        self.assertEqual(self.result["boss"]["final_laps"], {"1": "diseñada", "2": "sin diseñar", "3": "sin diseñar"})
+
+    def test_legibility_and_isak_voice(self):
+        leg = self.result["boss"]["final_legibility"]
+        self.assertEqual([leg[p]["key"] for p in (1, 2, 3)], ["recalc", "cables", "devices"])
+        self.assertTrue(all(v["ok"] for v in leg.values()), leg)
+        boss = copy.deepcopy(self.boss)
+        boss["hint_speaker"] = ""
+        self.assertIn("voz interior de Isak", self.messages(self.run_arena(boss)))
+
+    def test_every_connector_has_its_gesture(self):
+        cables = self.result["boss"]["final_cables"]
+        self.assertEqual([c["gesture"] for c in cables], ["compress_touch", "pulse", "ground_pound", "laser_window"])
+        self.assertTrue(all(c["cells"] > 0 and c["found_from"] > 0 for c in cables), cables)
+
+    def test_devices_have_a_safe_cell_and_the_void_series_fits(self):
+        devices = self.result["boss"]["final_devices"]
+        self.assertEqual([d["id"] for d in devices], ["router", "laptop", "phone"])
+        for d in devices:
+            self.assertGreater(d["safe_cells"], 0, d)
+            self.assertLessEqual(d["void_need_s"], d["active_s"], d)
+
+    def test_telegraph_outside_6_12_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["moves"]["quake"]["warn_frames"] = 4
+        self.assertIn("aviso de quake de 4 cuadros", self.messages(self.run_arena(boss)))
+
+    def test_short_recalc_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["laps"]["1"]["recalc_s"] = 0.3
+        self.assertIn("«Recalculando» de 0.30 s", self.messages(self.run_arena(boss)))
+
+    def test_connector_out_of_reach_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["cables"]["list"][1]["rect"] = [1056, 40, 48, 40]
+        self.assertIn("el conector wardrobe no se corta con su gesto", self.messages(self.run_arena(boss)))
+
+    def test_device_that_does_not_block_attacks_fails(self):
+        level = copy.deepcopy(self.level0)
+        for o in level["objects"]:
+            if o.get("params", {}).get("id") == "router":
+                o["params"]["blocks_attacks"] = False
+        self.assertIn("el aparato router no bloquea ataques", self.messages(self.run_arena(level=level)))
+
+    def test_slow_void_series_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["moves"]["edge"]["prep_s"] = 4.0
+        self.assertIn("la serie al vacio del router no cae dentro de la zona", self.messages(self.run_arena(boss)))
+
+    def test_quake_in_phase_3_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["phase_series"]["3"] = ["A", "B", "C"]
+        self.assertIn("nunca usa el Sismo", self.messages(self.run_arena(boss)))
+
+
 if __name__ == "__main__":
     unittest.main()

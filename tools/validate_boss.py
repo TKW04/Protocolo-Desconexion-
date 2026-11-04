@@ -844,6 +844,8 @@ def validate_arena(level, root=ROOT, boss=None, upgrades=(), physics_path=None,
         return validate_vendor_arena(level, boss, root, upgrades, physics_path, jump_efficiency, limit)
     if boss.get("id") == "master_node":
         return validate_master_node_arena(level, boss, root, upgrades, physics_path, jump_efficiency, limit)
+    if boss.get("id") == "isak_optimized":
+        return validate_final_arena(level, boss, root, upgrades, physics_path, jump_efficiency, limit)
     if boss.get("id") != "alert_major":
         return validate_basic_arena(level, boss, root, physics_path, jump_efficiency, limit)
     rules = vl.Rules(root, physics_path, jump_efficiency, limit, True)
@@ -3202,6 +3204,262 @@ def validate_master_node_arena(level, boss, root=ROOT, upgrades=(), physics_path
     return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
 
 
+# --- Jefe final Isak Optimizado (Mundo 6, Caché; paso 23 de docs/propuesta-mundo-6.md §11, §10.2) ---
+#
+# Valores de juego: data/bosses/isak_optimized.json (arena, moves, series, cables, airplane, legibility, laps y
+# validation_model), data/levels/6-final.json (geometria, cargadores, aparatos, debug_drain_scale y
+# debug_world_scale) y los de Rules. La copia NO es solida (es señal). POR VUELTA: solo las vueltas con entrada en
+# laps (Caché); Kernel y Raíz sin diseñar se informan (§7.9). Reglas:
+#   A. Las basicas (_basic_geometry): cabe en pantalla, carril del suelo desde P y cargadores a
+#      <= arena.charger_max_tiles.
+#   B. Avisos de 6-12 cuadros en TODOS los movimientos de la copia (moves.<id>.warn_frames); con el Debug duran
+#      1 / debug_world_scale mas en tiempo real.
+#   C. Legibilidad declarada por fase (§7.2): señal (rotulo, brillo o parpadeo) con su sonido, cuenta (segmentos y
+#      tic; la fase 2 «sin cuenta» con su contador), pista de la voz de Isak (hint_speaker isak; texto, repetida al
+#      fallar, cada repeat_s y hasta el primer acierto) y la llave (recalc, cables, devices). Los sonidos que aun
+#      no esten en data/audio.json salen como aviso (paso 25).
+#   D. Fase 1: cada serie deja un hueco >= recalc_s alcanzable con pulso + laser: la copia acaba a lo sumo a
+#      d_max (el Filo pasa over_tiles mas alla de Isak; el golpe al suelo y el pulso obligan a quedarse a su
+#      radio) y k x (acercarse hasta el alcance del pulso + pose del pulso) <= recalc_s; aturdida, k x pose del
+#      laser <= stun_s; hay celdas del suelo a tiro de pulso de la copia en todo x_range.
+#   E. Fase 2: cada conector se ENCUENTRA (una celda alcanzable a reveal_tiles o menos de su centro) y se corta
+#      con SU gesto desde una celda alcanzable: compress_touch (una celda COMPRIMIDA cuyo cuerpo lo toca), pulse
+#      (pulso desde una celda de pie), ground_pound (golpe al suelo de pie sobre su superficie: la onda de 1,5
+#      tiles lo toca) y laser_window (el laser desde una celda de pie da en window_rect sin terreno en medio).
+#   F. Fase 3: hay tres aparatos (airplane.devices) con blocks_attacks e inertes al empezar (armed false); cada uno
+#      se enciende con el pulso desde una celda alcanzable DENTRO de su zona (radio radius_tiles: la celda
+#      segura antes de la primera serie; ningun ataque entra, lo hace IsakOptimized.is_isak_shielded); la serie al
+#      vacio cae dentro de los active_s: k x (ataque que ya dana + doubt_s + preparacion y aviso del primer
+#      movimiento de A o B) <= active_s; el punto del vacio (void_margin_tiles mas alla del borde) cabe en
+#      x_range por algun lado; ninguna zona toca el espejo de la pared.
+#   G. Energia torpe por acceso (validation_model): por ventana de la fase 1 un laser y uno fallado, por cable de
+#      la fase 2 debug_s_per_cable de Debug (drain x debug_drain_scale) y los dos laseres de la ventana, y los
+#      dashes de cada fase: el pico <= maximo - min_margin.
+
+def _final_telegraphs(boss, rules, errors, report):
+    fps = anim_fps(boss)
+    tele = []
+    for mid, m in sorted(boss.get("moves", {}).items()):
+        frames = m.get("warn_frames")
+        if not isinstance(frames, (int, float)) or not 6 <= frames <= 12:
+            _err(errors, "aviso de %s de %s cuadros (regla: de 6 a 12)" % (mid, frames))
+            continue
+        tele.append((mid, "%d cuadros (%.2f s; %.2f s reales con el Debug)" % (
+            frames, frames / fps, frames / fps / max(rules.debug_world_scale, EPS))))
+    report["telegraphs"] = tele
+
+
+def _final_legibility(boss, root, errors, warnings, report):
+    audio = load_json(os.path.join(root, "data", "audio.json"))
+    sounds = audio.get("sounds", {})
+    keys = {1: "recalc", 2: "cables", 3: "devices"}
+    out = {}
+    lap1 = boss.get("laps", {}).get("1", {})
+    for p in range(1, len(lap1.get("phases", [])) + 1):
+        leg = boss.get("legibility", {}).get(str(p))
+        if not isinstance(leg, dict):
+            _err(errors, "fase %d: sin las reglas de legibilidad (legibility.%d)" % (p, p))
+            continue
+        sig, cd, hint = leg.get("signal", {}), leg.get("countdown", {}), leg.get("hint", {})
+        missing = []
+        if not (sig.get("label") or sig.get("glow") or sig.get("blink")):
+            missing.append("señal visual (rotulo, brillo o parpadeo)")
+        if not sig.get("sound"):
+            missing.append("señal sonora")
+        if not (int(cd.get("segments", 0)) > 0 and cd.get("tick_sound")) and not (cd.get("none") and cd.get("counter")):
+            missing.append("cuenta (segmentos y tic) o, sin cuenta, el contador")
+        if not str(hint.get("text", "")).strip():
+            missing.append("pista")
+        if not (hint.get("repeat_on_miss") and hint.get("until_first_hit") and float(hint.get("repeat_s", 0)) > 0):
+            missing.append("repeticion de la pista (al fallar, cada repeat_s y hasta el primer acierto)")
+        if leg.get("key") != keys.get(p):
+            missing.append("llave de la fase (%s, se esperaba %s)" % (leg.get("key"), keys.get(p)))
+        for m in missing:
+            _err(errors, "fase %d, legibilidad: falta %s" % (p, m))
+        for snd in (sig.get("sound"), cd.get("tick_sound")):
+            if snd and snd not in sounds:
+                warnings.append({"message": "fase %d: el sonido %s aun no esta en data/audio.json (paso 25)" % (p, snd),
+                                 "row": None, "col": None, "object": None})
+        out[p] = {"key": leg.get("key"), "label": sig.get("label"), "hint_repeat_s": hint.get("repeat_s"),
+                  "ok": not missing}
+    if boss.get("hint_speaker") != "isak":
+        _err(errors, "las pistas del jefe final son la voz interior de Isak (hint_speaker isak)")
+    report["final_legibility"] = out
+
+
+def _ground_pound_hits(arena, node, rect):
+    """Golpe al suelo de pie en `node`: la onda (1,5 tiles a cada lado, 1 tile de alto sobre los pies) toca rect."""
+    fx, fy = arena.feet(node)
+    r = 1.5 * arena.T
+    wx, wy, ww, wh = fx - r, fy - arena.T, 2.0 * r, arena.T
+    x, y, w, h = rect
+    return wx < x + w and x < wx + ww and wy < y + h and y < wy + wh
+
+
+def validate_final_arena(level, boss, root=ROOT, upgrades=(), physics_path=None,
+                         jump_efficiency=vl.DEFAULT_JUMP_EFFICIENCY, limit=vl.DEFAULT_LIMIT):
+    errors, warnings = [], []
+    rules = vl.Rules(root, physics_path, jump_efficiency, limit, True)
+    rules.set_level_debug_world_scale(level.get("debug_world_scale"))
+    ab = boss.get("arena", {})
+    model = boss.get("validation_model", {})
+    laps = boss.get("laps", {})
+    T = float(level["tile_size"])
+    k = float(model.get("window_k", 1.4))
+    arena = Arena(level, boss, rules, keep_types=("airplane_switch",))
+    report = {"boss": boss.get("id"), "reachable_cells": len(arena.reachable)}
+    _basic_geometry(arena, boss, errors, report)
+    report["final_laps"] = {str(n): ("diseñada" if str(n) in laps else "sin diseñar") for n in (1, 2, 3)}
+    standing = [n for n in sorted(arena.reachable) if not is_pinched_node(n)]
+    pinched = [n for n in sorted(arena.reachable) if is_pinched_node(n)]
+    floor_row = int(ab.get("floor_row", 9))
+    moves = boss.get("moves", {})
+
+    # B y C.
+    _final_telegraphs(boss, rules, errors, report)
+    _final_legibility(boss, root, errors, warnings, report)
+
+    # D. Fase 1: el hueco del «Recalculando».
+    xr = ab.get("x_range", [1, 15])
+    floor_cells = [n for n in standing if n[1] == floor_row and int(xr[0]) <= n[0] <= int(xr[1])]
+    missing_cols = [c for c in range(int(xr[0]), int(xr[1]) + 1)
+                    if not any(abs(n[0] - c) <= 1 for n in floor_cells)]
+    if missing_cols:
+        _err(errors, "fase 1: columnas de x_range sin celda del suelo a tiro de pulso de la copia: %s" % missing_cols)
+    d_max = max(float(moves.get("edge", {}).get("over_tiles", 2.0)),
+                float(moves.get("pound", {}).get("radius_tiles", 1.5)) + 0.5) * T
+    reach = rules.pulse_radius + 16.0
+    approach = max(d_max - reach, 0.0) / rules.run_speed
+    d_out = []
+    for lap, entry in sorted(laps.items(), key=lambda kv: int(kv[0])):
+        recalc = float(entry.get("recalc_s", 1.5))
+        stun = float(entry.get("stun_s", 2.0))
+        need = k * (approach + rules.pulse_pose_s)
+        if need > recalc + EPS:
+            _err(errors, "vuelta %s fase 1: el «Recalculando» de %.2f s no cubre k x (acercarse %.2f s + pulso) = "
+                         "%.2f s" % (lap, recalc, approach, need))
+        need_stun = k * (rules.laser_pose_s + 0.25)
+        if need_stun > stun + EPS:
+            _err(errors, "vuelta %s fase 1: aturdida %.2f s no da para k x laser (%.2f s)" % (lap, stun, need_stun))
+        d_out.append({"lap": lap, "recalc_s": recalc, "need_s": round(need, 3), "stun_s": stun,
+                      "need_stun_s": round(need_stun, 3), "d_max_tiles": round(d_max / T, 2)})
+    report["final_duel"] = d_out
+
+    # E. Fase 2: conectores.
+    cables = boss.get("cables", {})
+    reveal = float(cables.get("reveal_tiles", 4.5)) * T
+    c_out = []
+    for c in cables.get("list", []):
+        rect = [float(v) for v in c.get("rect", [0, 0, 0, 0])]
+        center = (rect[0] + rect[2] / 2.0, rect[1] + rect[3] / 2.0)
+        gesture = c.get("gesture")
+        found = [n for n in sorted(arena.reachable)
+                 if math.hypot(_body_center(arena, n)[0] - center[0], _body_center(arena, n)[1] - center[1]) <= reveal]
+        if not found:
+            _err(errors, "fase 2: el conector %s no se encuentra con el Debug desde ninguna celda" % c.get("id"))
+        cells = []
+        if gesture == "compress_touch":
+            for n in pinched:
+                fx, fy = arena.feet(n)
+                bx, by, bw, bh = fx - 16.0, fy - 40.0, 32.0, 40.0
+                if bx < rect[0] + rect[2] and rect[0] < bx + bw and by < rect[1] + rect[3] and rect[1] < by + bh:
+                    cells.append(n)
+        elif gesture == "pulse":
+            cells = [n for n in standing if any(_pulse_to_rect(arena, n, f, rect) for f in (1.0, -1.0))]
+        elif gesture == "ground_pound":
+            cells = [n for n in standing if _ground_pound_hits(arena, n, rect)]
+        elif gesture == "laser_window":
+            wr = [float(v) for v in c.get("window_rect", [64, 192, 14, 192])]
+            cells = [n for n in standing if _laser_to_rect(arena, n, -1.0, wr)]
+        else:
+            _err(errors, "fase 2: gesto desconocido %s en el conector %s" % (gesture, c.get("id")))
+        if not cells:
+            _err(errors, "fase 2: el conector %s no se corta con su gesto (%s) desde ninguna celda alcanzable"
+                 % (c.get("id"), gesture))
+        c_out.append({"id": c.get("id"), "gesture": gesture, "cells": len(cells), "found_from": len(found)})
+    gestures = [c.get("gesture") for c in cables.get("list", [])]
+    if len(set(gestures)) != len(gestures):
+        _err(errors, "fase 2: cada conector se corta con un gesto distinto")
+    report["final_cables"] = c_out
+
+    # F. Fase 3: aparatos.
+    ap = boss.get("airplane", {})
+    sw_cfg = load_json(os.path.join(root, "data", "world6_objects.json")).get("airplane_switch", {})
+    hit = [float(v) for v in sw_cfg.get("hit_rect", [8, 8, 48, 120])]
+    objs = {o.get("params", {}).get("id"): o for o in level.get("objects", []) if o.get("type") == "airplane_switch"}
+    m = ab.get("mirror", [19, 6, 3])
+    mirror_rect = (float(m[0]) * T, float(m[1]) * T, T, float(m[2]) * T)
+    x_lo, x_hi = (float(xr[0]) + 0.5) * T, (float(xr[1]) + 0.5) * T
+    acting = max(float(v.get("act_s", 0.3)) for v in moves.values()) if moves else 0.0
+    first_moves = []
+    for sid in boss.get("phase_series", {}).get("3", []):
+        first = (boss.get("series", {}).get(sid) or [None])[0]
+        if first:
+            mv = moves.get(first, {})
+            first_moves.append(float(mv.get("prep_s", 0.0)) + float(mv.get("warn_frames", 9)) / anim_fps(boss))
+    if "C" in boss.get("phase_series", {}).get("3", []):
+        _err(errors, "fase 3: la copia nunca usa el Sismo (serie C) en esta fase")
+    f_out = []
+    for dev_id in ap.get("devices", []):
+        o = objs.get(dev_id)
+        if o is None:
+            _err(errors, "fase 3: falta el aparato %s en la arena" % dev_id)
+            continue
+        params = o.get("params", {})
+        if not params.get("blocks_attacks"):
+            _err(errors, "fase 3: el aparato %s no bloquea ataques (blocks_attacks)" % dev_id, o["y"], o["x"])
+        if params.get("armed", True):
+            _err(errors, "fase 3: el aparato %s debe empezar inerte (armed false)" % dev_id, o["y"], o["x"])
+        radius = float(params.get("radius_tiles", sw_cfg.get("radius_tiles", 4))) * T
+        active = float(params.get("active_s", sw_cfg.get("active_s", 6.0)))
+        cx, cy = (o["x"] + 0.5) * T, o["y"] * T
+        rect = (o["x"] * T + hit[0], o["y"] * T + hit[1] - T, hit[2], hit[3])
+        inside = []
+        for n in standing:
+            bx, by = _body_center(arena, n)
+            if math.hypot(bx - cx, by - cy) > radius:
+                continue
+            if any(_pulse_to_rect(arena, n, f, rect) for f in (1.0, -1.0)):
+                inside.append(n)
+        if not inside:
+            _err(errors, "fase 3: el aparato %s no se enciende con el pulso desde una celda dentro de su zona" % dev_id,
+                 o["y"], o["x"])
+        need = k * (acting + float(boss.get("doubt_s", 0.3)) + (max(first_moves) if first_moves else 0.0))
+        if need > active + EPS:
+            _err(errors, "fase 3: la serie al vacio del %s no cae dentro de la zona: k x %.2f s > %.2f s"
+                 % (dev_id, need / k, active))
+        margin = float(ap.get("void_margin_tiles", 1.0)) * T
+        sides = [x for x in (cx - radius - margin, cx + radius + margin) if x_lo <= x <= x_hi]
+        if not sides:
+            _err(errors, "fase 3: el punto del vacio del %s no cabe en el cuarto por ningun lado" % dev_id)
+        mx = min(max(cx, mirror_rect[0]), mirror_rect[0] + mirror_rect[2])
+        my = min(max(cy, mirror_rect[1]), mirror_rect[1] + mirror_rect[3])
+        if math.hypot(cx - mx, cy - my) < radius - EPS:
+            _err(errors, "fase 3: la zona del %s toca el espejo de la pared" % dev_id)
+        f_out.append({"id": dev_id, "safe_cells": len(inside), "void_need_s": round(need, 3), "active_s": active,
+                      "void_sides": len(sides)})
+    report["final_devices"] = f_out
+
+    # G. Energia torpe.
+    drain = rules.debug_drain * float(level.get("debug_drain_scale", 1.0))
+    top = 100.0
+    e_out = []
+    for lap, entry in sorted(laps.items(), key=lambda kv: int(kv[0])):
+        lm = model.get("laps", {}).get(lap, {})
+        min_margin = float(model.get("min_margin", 30.0))
+        dashes = lm.get("dashes", [3, 0, 3])
+        missed = int(lm.get("lasers_missed", 1))
+        p1 = (1 + missed) * 10.0 + float(dashes[0]) * 10.0
+        p2 = float(lm.get("debug_s_per_cable", 4.0)) * drain + 2.0 * 10.0 + float(dashes[1]) * 10.0
+        p3 = float(dashes[2]) * 10.0
+        peak = max(p1, p2, p3)
+        if peak > top - min_margin + EPS:
+            _err(errors, "vuelta %s: el pico de energia torpe (%.0f) deja menos de %g de margen" % (lap, peak, min_margin))
+        e_out.append({"lap": lap, "phase_peaks": [p1, p2, p3], "peak": peak, "margin": top - peak})
+    report["final_energy"] = e_out
+    return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
+
+
 def is_pinched_node(n):
     return bool(getattr(n, "pinched", False))
 
@@ -3405,6 +3663,25 @@ def format_text(path, result):
             md = rep["master_defrag"]
             out.append("  fase 3: %d celda(s) del suelo fuera de las columnas; Sismo %.2f s; sectores %g s; columna %.2f s"
                        % (md["safe_cells"], md["quake_s"], md["lit_s"], md["column_s"]))
+        if rep.get("final_laps"):
+            out.append("  jefe final por vueltas: %s" % ", ".join(
+                "%s %s" % ({"1": "Caché", "2": "Kernel", "3": "Raíz"}[k], v) for k, v in sorted(rep["final_laps"].items())))
+        for p, leg in sorted((rep.get("final_legibility") or {}).items()):
+            out.append("  fase %s, legibilidad: llave %s, señal «%s», pista cada %s s: %s" % (
+                p, leg["key"], leg["label"] or "-", leg["hint_repeat_s"], "completa" if leg["ok"] else "INCOMPLETA"))
+        for d in rep.get("final_duel", []):
+            out.append("  fase 1, vuelta %s: «Recalculando» %.2f s (hacen falta %.2f; la copia acaba a %.2f tiles como "
+                       "mucho); aturdida %.2f s (hacen falta %.2f)" % (d["lap"], d["recalc_s"], d["need_s"],
+                                                                     d["d_max_tiles"], d["stun_s"], d["need_stun_s"]))
+        for c in rep.get("final_cables", []):
+            out.append("  fase 2, conector %s (%s): %d celda(s) que lo cortan; se encuentra desde %d" % (
+                c["id"], c["gesture"], c["cells"], c["found_from"]))
+        for d in rep.get("final_devices", []):
+            out.append("  fase 3, %s: %d celda(s) seguras que lo encienden; serie al vacio en %.2f s (con k) de %g s; "
+                       "vacio por %d lado(s)" % (d["id"], d["safe_cells"], d["void_need_s"], d["active_s"], d["void_sides"]))
+        for e in rep.get("final_energy", []):
+            out.append("  energia torpe, vuelta %s: picos por fase %s; pico %.0f (margen %.0f)" % (
+                e["lap"], "/".join("%.0f" % v for v in e["phase_peaks"]), e["peak"], e["margin"]))
         for w in rep.get("master_windows", []):
             out.append("  ventana vuelta %s fase %d desde %s (k = %g): %.2f s; hacen falta %.2f (recorrido %.2f s)" % (
                 w["lap"], w["phase"], w["from"], w["k"], w["window_s"], w["need_s"], w["travel_s"]))

@@ -11,12 +11,12 @@
 	"laps": {
 		"1": {"phases": ["duel", "cables", "airplane"], "ending": "escape_rollback", "hits_per_phase": [3, 4, 3], "charger_cooldown_s": 4.0, "recalc_s": 1.5, "stun_s": 2.0, "series_gap_s": [1.0, 2.5, 1.6], "cut_gap_add_s": 0.5, "zone_cooldown_s": 4.0}
 	},
-	"_arena_notes": "Celdas de data/levels/6-final.json (x = columna, y = fila; px = celdas x 64). floor_row: fila de los pies de Isak en el suelo. copy_cell: donde empieza la copia. x_range: columnas por las que se mueve la copia (a la izquierda del armario). bed / desk / shelf / wardrobe: [col, fila de la superficie, ancho] de los muebles (la cama y la estanteria de una via; el escritorio y el armario solidos; bajo el escritorio, hueco de 1 tile: solo comprimido). window: [col, fila de arriba, alto] de la ventana (col 0, en la pared) y mirror: [col, fila de arriba, alto] del espejo de la pared derecha (por el escapa la copia). edge_band_y_px: altura del Filo (a la de la cama). laser_dy_px: altura del laser de la copia sobre el suelo (la del celular). anim_fps: los avisos en cuadros a este ritmo (9 = 0,75 s). system_top_px: altura de los avisos del sistema. Colores por nombre de la paleta B (data/world6_objects.json palette).",
+	"_arena_notes": "Celdas de data/levels/6-final.json (x = columna, y = fila; px = celdas x 64). floor_row: fila de los pies de Isak en el suelo. copy_cell: donde empieza la copia. x_range: columnas por las que se mueve la copia (a la izquierda del escritorio: bajo el, solo se cabe comprimido y comprimido no hay pulso). bed / desk / shelf / wardrobe: [col, fila de la superficie, ancho] de los muebles (la cama y la estanteria de una via; el escritorio y el armario solidos; bajo el escritorio, hueco de 1 tile: solo comprimido). window: [col, fila de arriba, alto] de la ventana (col 0, en la pared) y mirror: [col, fila de arriba, alto] del espejo de la pared derecha (por el escapa la copia). edge_band_y_px: altura del Filo (a la de la cama). laser_dy_px: altura del laser de la copia sobre el suelo (la del celular). anim_fps: los avisos en cuadros a este ritmo (9 = 0,75 s). system_top_px: altura de los avisos del sistema. Colores por nombre de la paleta B (data/world6_objects.json palette).",
 	"arena": {
 		"anim_fps": 12.0,
 		"floor_row": 9,
 		"copy_cell": [10, 9],
-		"x_range": [1, 15],
+		"x_range": [1, 11],
 		"bed": [2, 8, 4],
 		"desk": [12, 8, 4],
 		"shelf": [7, 6, 2],
@@ -66,7 +66,7 @@
 			{"id": "desk", "gesture": "compress_touch", "rect": [856, 600, 48, 40], "label": "Escritorio"},
 			{"id": "wardrobe", "gesture": "pulse", "rect": [1056, 344, 48, 40], "label": "Armario"},
 			{"id": "bed", "gesture": "ground_pound", "rect": [216, 484, 48, 28], "label": "Cama"},
-			{"id": "window", "gesture": "laser_window", "rect": [72, 72, 48, 40], "window_rect": [64, 192, 14, 192], "label": "Ventana"}
+			{"id": "window", "gesture": "laser_window", "rect": [80, 250, 40, 40], "window_rect": [64, 192, 14, 192], "label": "Ventana"}
 		]
 	},
 	"_airplane_notes": "Fase 3 «Detenerse» (§7.6): los tres aparatos del cuarto (airplane_switch con device y blocks_attacks: true, SOLO en esta arena) en orden fijo; el que toca parpadea; en las fases 1-2 estan apagados e inertes. Con Isak dentro de la zona del aparato, la copia pierde su rastro: duda doubt_s y lanza su siguiente serie a un punto FUERA de la zona (void_margin_tiles mas alla del borde, por el lado de la ultima direccion de Isak): la serie al vacio desconecta el aparato y llena un tercio del agotamiento. Ningun ataque de la copia entra en la zona (blocks_attacks). Si Isak sale antes, la copia lo ve, la zona se cierra y el aparato espera zone_cooldown_s. distract_s: cada cuanto habla Eco para distraer (sin pausa).",
