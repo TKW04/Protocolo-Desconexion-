@@ -32,6 +32,14 @@
 ##   instalacion en el hub) hub_upgrades.enforce_requires_upgrade es true: el
 ##   requisito se aplica (la bandera y requires_upgrade_override quedan para las
 ##   pruebas).
+## - Vueltas (paso 1 de docs/propuesta-kernel.md §8, 2026-11-04): los subniveles
+##   de Kernel tienen id propio con sufijo «k» (1-1k, 1-bossk…; el rollback
+##   conserva completed_levels) y base_level (el subnivel de Caché del que salen:
+##   mismo sitio para recuerdos y album). unlocked_by_lap {"2": [...]} sustituye
+##   a unlocked_by en esa vuelta y lock_slots_by_lap a lock_slots. El desbloqueo
+##   del mundo solo mira los subniveles de la vuelta actual (en Caché, los
+##   mismos de siempre). Las piezas del fondo siguen a folder_state, que ya es
+##   por vuelta: en Kernel se apagan y cada mundo terminado enciende la suya.
 class_name HubWorlds
 extends RefCounted
 
@@ -234,6 +242,37 @@ static func is_in_lap(level: Dictionary, lap: int = -1) -> bool:
 	return false
 
 
+## unlocked_by del mundo en la vuelta `lap` (por defecto, la actual):
+## unlocked_by_lap[lap] si existe; si no, unlocked_by (el de Caché).
+static func unlocked_by(world_entry: Dictionary, lap: int = -1) -> Array:
+	var current: int = GameState.lap if lap < 0 else lap
+	var by_lap: Variant = world_entry.get("unlocked_by_lap", {})
+	if by_lap is Dictionary and (by_lap as Dictionary).has(str(current)):
+		return (by_lap as Dictionary)[str(current)]
+	return world_entry.get("unlocked_by", [])
+
+
+## Recuerdos del candado de ranuras (M6) en la vuelta `lap`: lock_slots_by_lap
+## o lock_slots.
+static func lock_slots(world_entry: Dictionary, lap: int = -1) -> Array:
+	var current: int = GameState.lap if lap < 0 else lap
+	var by_lap: Variant = world_entry.get("lock_slots_by_lap", {})
+	if by_lap is Dictionary and (by_lap as Dictionary).has(str(current)):
+		return (by_lap as Dictionary)[str(current)]
+	return world_entry.get("lock_slots", [])
+
+
+## Subnivel de Caché del que sale `level_id` (base_level de su fila en
+## data/hub.json); el propio id si no tiene (Caché) o no esta registrado.
+static func base_level(level_id: StringName) -> StringName:
+	for entry: Dictionary in worlds():
+		for level: Dictionary in levels(entry):
+			if StringName(String(level.get("id", ""))) == level_id:
+				var base: String = String(level.get("base_level", ""))
+				return level_id if base.is_empty() else StringName(base)
+	return level_id
+
+
 static func is_world_unlocked(world_entry: Dictionary) -> bool:
 	# requires_upgrade (paso 0 de la propuesta de los Mundos 4-6): oculto = nunca
 	# desbloqueado (la carpeta «El Chat» del album se abre al instalar).
@@ -243,10 +282,12 @@ static func is_world_unlocked(world_entry: Dictionary) -> bool:
 		return true
 	# unlocked_by (2026-10-21): se desbloquea al completar alguno de esos
 	# subniveles (el Mundo 2 al vencer a Alerta Mayor; decision 8 del jefe).
-	for value: Variant in world_entry.get("unlocked_by", []):
+	for value: Variant in unlocked_by(world_entry):
 		if GameState.is_level_completed(StringName(String(value))):
 			return true
-	for level: Dictionary in levels(world_entry):
+	# Solo los subniveles de la vuelta actual (en Kernel, los de Caché ya
+	# completados no desbloquean el mundo).
+	for level: Dictionary in levels_for_lap(world_entry):
 		var id := StringName(String(level.get("id", "")))
 		if is_level_unlocked_by_progress(id) or GameState.is_level_completed(id):
 			return true

@@ -176,13 +176,13 @@ func play_lock_open() -> bool:
 
 ## Ranuras del candado (tamano de lock_slots; 0 sin candado).
 func get_lock_slot_count() -> int:
-	return (world_entry.get("lock_slots", []) as Array).size()
+	return (HubWorlds.lock_slots(world_entry) as Array).size()
 
 
 ## Ranuras encendidas: recuerdos de lock_slots obtenidos.
 func get_lock_slots_lit() -> int:
 	var lit: int = 0
-	for id: Variant in world_entry.get("lock_slots", []):
+	for id: Variant in HubWorlds.lock_slots(world_entry):
 		if GameState.has_memory(StringName(String(id))):
 			lit += 1
 	return lit
@@ -454,7 +454,7 @@ class _CloudLock:
 			else:
 				draw_texture(plate, origin)
 			var k: int = 0
-			for id: Variant in station.world_entry.get("lock_slots", []):
+			for id: Variant in HubWorlds.lock_slots(station.world_entry):
 				if GameState.has_memory(StringName(String(id))):
 					draw_texture(on_tex, origin + Vector2(8.0 + 20.0 * float(k), 24.0))
 				k += 1
@@ -466,7 +466,7 @@ class _CloudLock:
 		draw_rect(panel.grow(2.0), HubData.color("borde"))
 		draw_rect(panel, HubData.color("fondo_profundo"))
 		var i: int = 0
-		for id: Variant in station.world_entry.get("lock_slots", []):
+		for id: Variant in HubWorlds.lock_slots(station.world_entry):
 			var on: bool = GameState.has_memory(StringName(String(id)))
 			var r := Rect2(Vector2(-w * 0.5 + float(i) * (slot + gap), -slot * 0.5), Vector2(slot, slot))
 			draw_rect(r, HubData.color("acento_cian") if on else HubData.color("gris_apagado"))

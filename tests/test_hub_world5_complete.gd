@@ -127,7 +127,7 @@ func test_vendor_row_is_playable_after_5_3_and_world_6_waits_for_it() -> void:
 	assert_eq(HubWorlds.folder_state(_m6()), HubWorlds.STATE_AVAILABLE, "M6 disponible al vencer a El Vendedor")
 	# Desde el paso 8 del Mundo 6 (2026-11-03) la carpeta lista el 6-1 jugable; el 6-2 y el 6-3 son jugables desde
 	# los pasos 11 y 12 (se desbloquean en cadena) y el jefe, el Nodo Maestro, desde el paso 14 (2026-11-04).
-	var m6_levels: Array = HubWorlds.levels(_m6())
+	var m6_levels: Array = HubWorlds.levels_for_lap(_m6(), GameState.LAP_EASY)
 	assert_eq(m6_levels.size(), 4, "M6: 6-1, 6-2, 6-3 y el jefe")
 	assert_true(HubWorlds.can_enter(&"6-1"), "El 6-1, jugable tras El Vendedor")
 	assert_false(HubWorlds.is_coming_soon(m6_levels[1]), "El 6-2, jugable (paso 11)")

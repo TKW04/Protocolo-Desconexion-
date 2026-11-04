@@ -67,7 +67,8 @@ func _panel() -> FolderPanel:
 func test_entry_is_the_last_row_of_m1_and_a_playable_boss() -> void:
 	var boss: Dictionary = _boss()
 	assert_false(boss.is_empty(), "1-boss registrado en m1")
-	var levels: Array[Dictionary] = HubWorlds.levels(_m1())
+	# Filas de Caché (las de Kernel, 1-1k…, van aparte: test_hub_worlds_kernel.gd).
+	var levels: Array[Dictionary] = HubWorlds.levels_for_lap(_m1(), GameState.LAP_EASY)
 	assert_eq(String(levels[levels.size() - 1].get("id", "")), "1-boss", "Tras el 1-3")
 	assert_eq(String(boss.get("name", "")), "Alerta Mayor")
 	assert_true(HubWorlds.is_boss(boss))

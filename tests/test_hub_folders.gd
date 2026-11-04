@@ -102,7 +102,8 @@ func test_worlds_registry_has_world_1_with_three_sublevels_and_locked_2_and_3() 
 	for id: StringName in [&"m4", &"m5", &"m6"]:
 		assert_false(HubWorlds.is_world_unlocked(_world(id)), "%s bloqueado" % id)
 	var levels: Array[String] = []
-	for level: Dictionary in HubWorlds.levels(_world(&"m1")):
+	# Caché (las filas de Kernel, 1-1k…, van aparte: test_hub_worlds_kernel.gd).
+	for level: Dictionary in HubWorlds.levels_for_lap(_world(&"m1"), GameState.LAP_EASY):
 		levels.append(String(level["id"]))
 	assert_eq(levels, ["1-1", "1-2", "1-3", "1-boss"] as Array[String])
 	assert_true(HubWorlds.is_playable(HubWorlds.levels(_world(&"m1"))[0]), "1-1 jugable")
@@ -178,7 +179,11 @@ func test_only_the_current_lap_is_listed() -> void:
 	assert_eq(HubWorlds.levels_for_lap(m1).size(), 4, "Vuelta 1 (Easy): 1-1, 1-2, 1-3 y el jefe")
 	GameState.mark_level_completed(&"1-1")
 	GameState.lap = GameState.LAP_NORMAL
-	assert_eq(HubWorlds.levels_for_lap(m1).size(), 0, "No se rejuegan subniveles de vueltas anteriores")
+	# Desde el paso 1 de docs/propuesta-kernel.md (2026-11-04) Kernel tiene sus
+	# propias filas (1-1k … 1-bossk); las de Caché no se listan.
+	assert_eq(HubWorlds.levels_for_lap(m1).size(), 4, "Vuelta 2 (Kernel): sus cuatro filas propias")
+	for level: Dictionary in HubWorlds.levels_for_lap(m1):
+		assert_true(String(level.get("id", "")).ends_with("k"), "Solo filas de Kernel")
 	assert_false(HubWorlds.can_enter(&"1-1"), "El 1-1 de la vuelta 1 ya no se elige")
 
 
