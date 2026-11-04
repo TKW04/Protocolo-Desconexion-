@@ -5,7 +5,8 @@
 # sesiones cerradas, los cinco nodos de servidor desconectados (el grande, con la Embestida a la tapa) sin que le
 # alcance su onda de datos (la salta), sin golpes ni muertes, en el 40-55 % del objetivo, y vuelve al hub. La sala
 # nodos_test, normal y con --late-zone: deja cerrarse la zona del interruptor y lo enciende otra vez, esperando sus
-# 8 s de enfriamiento (lo que el validador no modela). Usa su propio guardado (ISAK_SAVE_PATH).
+# 8 s de enfriamiento (lo que el validador no modela). Tambien el 6-2 (paso 11) y el 6-3 (paso 12: 14 sesiones,
+# 8 nodos, Filo, Embestida y Sismo, Copias de Tienda contra el tiron). Usa su propio guardado (ISAK_SAVE_PATH).
 extends GutTest
 
 const PLAYER: String = "res://tools/play_cloud_bot.gd"
@@ -56,6 +57,22 @@ func test_cloud_bot_completes_level_6_2() -> void:
 	assert_not_null(found, "El bot anota la duracion frente al objetivo")
 	if found != null:
 		assert_between(int(found.get_string(2)), 40, 55, "Duracion del 6-2 en el 40-55 % del objetivo")
+
+
+func test_cloud_bot_completes_level_6_3() -> void:
+	var run: Dictionary = _play("6-3")
+	var text: String = run["text"]
+	assert_eq(run["code"], 0, "El bot del 6-3 termina con 0:\n%s" % run["summary"])
+	assert_string_contains(text, "play_cloud_bot (6-3): OK")
+	assert_false(text.contains("FALLO"), "Sin fallos:\n%s" % run["summary"])
+	for piece: String in ["hub cargado tras completar el 6-3", "golpes 0, muertes 0", "golpes 0 (de la onda 0)",
+			"congelaciones 0", "sesiones cerradas 14 de 14", "nodos desconectados 8 de 8", "Embestidas 1",
+			"Filos 1 (camino 1), Sismos 1 (camino 1)", "hub: carpeta M6"]:
+		assert_string_contains(text, piece)
+	var found := RegEx.create_from_string("duracion ([0-9.]+) s de 720 s del objetivo \\((\\d+) %\\)").search(text)
+	assert_not_null(found, "El bot anota la duracion frente al objetivo")
+	if found != null:
+		assert_between(int(found.get_string(2)), 40, 55, "Duracion del 6-3 en el 40-55 % del objetivo")
 
 
 func test_cloud_bot_completes_nodos_test() -> void:

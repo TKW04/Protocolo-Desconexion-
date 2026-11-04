@@ -308,6 +308,14 @@ func _do_extra_step(s: Dictionary, action: String) -> bool:
 			return await _session_step(s)
 		"disconnect_node":
 			return await _server_step(s)
+		"resist_pull":
+			# Copias de Tienda (6-3, paso 12): tiran con pull_scale 1,5 y el validador modela la Oferta de siempre
+			# (peso 1). Andando contra el tiron real Isak casi no avanza (220 x 0,45 - 90 = 9 px/s); corriendo va a
+			# lo que el camino supone andando (360 x 0,45 - 90 = 72 = 220 x 0,6 - 60), asi que el bot corre.
+			var dir: float = signf(_px(s["to"]).x - _px(s["from"]).x)
+			if _continues(_step_index + 1, dir):
+				return await _walk_through(_px(s["to"]).x, _px(s["to"]).y, dir, true)
+			return await _walk_to(_px(s["to"]).x, _px(s["to"]).y, true)
 	return await super._do_extra_step(s, action)
 
 

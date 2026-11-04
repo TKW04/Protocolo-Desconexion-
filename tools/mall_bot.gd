@@ -248,6 +248,9 @@ func _check_completed() -> bool:
 		var kind: String = String(step.get("action", ""))
 		if want.has(kind):
 			want[kind] = int(want[kind]) + 1
+		# Mundo 6 (bot de La Nube, 6-3): la Embestida a la tapa del nodo grande va dentro de su disconnect_node.
+		elif kind == "disconnect_node" and bool(step.get("cap", false)):
+			want["combo_ram"] = int(want["combo_ram"]) + 1
 	if int(want["combo_ram"]) + int(want["combo_edge"]) + int(want["combo_quake"]) > 0:
 		_note("COMBOS: Combinacion %s; Embestidas %d (camino %d), Filos %d (camino %d), Sismos %d (camino %d); denegados [%s]; cajas abiertas [%s]" % [
 			GameState.is_ability_obtained(GameState.ABILITY_COMBO), _rams, want["combo_ram"], _edges, want["combo_edge"],

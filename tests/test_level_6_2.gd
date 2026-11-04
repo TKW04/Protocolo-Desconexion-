@@ -6,7 +6,7 @@
 # Reflejo falso con placas y puertas, filtros, plataformas de likes, 2 cargadores,
 # 9 puntos, power bank y msg_6_2), el secreto A tras la pared con glitch y el nodo,
 # el punto de sincronizacion, la terminal -> hub con el 6-2 completado y el 6-3
-# desbloqueado («Proximamente») y la carpeta del Mundo 6 con el 6-2 jugable. La
+# desbloqueado (jugable desde el paso 12) y la carpeta del Mundo 6 con el 6-2 jugable. La
 # ruta completa la comprueban tools/validate_level.py (tests/test_level_6_2.py) y
 # el bot (tests/test_cloud_bot.gd); aqui Isak se coloca en cada punto. Usa su
 # propia ruta de guardado (nunca user://save.json).
@@ -224,7 +224,7 @@ func test_terminal_completes_the_level() -> void:
 	assert_true(_main.is_in_hub(), "Vuelve al hub")
 	assert_true(GameState.is_level_completed(&"6-2"), "6-2 en completed_levels")
 	assert_true(GameState.is_level_unlocked(&"6-3"), "Desbloquea la fila del 6-3")
-	assert_true(HubWorlds.is_coming_soon(HubWorlds.levels(HubWorlds.world(&"m6"))[2]), "El 6-3, «Proximamente»")
+	assert_false(HubWorlds.is_coming_soon(HubWorlds.levels(HubWorlds.world(&"m6"))[2]), "El 6-3, jugable (paso 12)")
 
 
 func test_world_6_folder_lists_6_2_and_loads_it() -> void:

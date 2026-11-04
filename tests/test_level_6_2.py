@@ -189,7 +189,8 @@ class Level62Test(unittest.TestCase):
         m6 = next(w for w in hub["worlds"] if w["id"] == "m6")
         row = next(lv for lv in m6["levels"] if lv["id"] == "6-2")
         self.assertTrue(row["playable"])
-        self.assertFalse(any(lv.get("playable") for lv in m6["levels"] if lv["id"] in ("6-3", "6-boss")))
+        self.assertTrue(next(lv for lv in m6["levels"] if lv["id"] == "6-3")["playable"], "6-3 jugable desde el paso 12")
+        self.assertFalse(any(lv.get("playable") for lv in m6["levels"] if lv["id"] == "6-boss"))
 
 
 if __name__ == "__main__":
