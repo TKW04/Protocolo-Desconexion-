@@ -842,6 +842,8 @@ def validate_arena(level, root=ROOT, boss=None, upgrades=(), physics_path=None,
         return validate_seen_arena(level, boss, root, upgrades, physics_path, jump_efficiency, limit)
     if boss.get("id") == "vendor":
         return validate_vendor_arena(level, boss, root, upgrades, physics_path, jump_efficiency, limit)
+    if boss.get("id") == "master_node":
+        return validate_master_node_arena(level, boss, root, upgrades, physics_path, jump_efficiency, limit)
     if boss.get("id") != "alert_major":
         return validate_basic_arena(level, boss, root, physics_path, jump_efficiency, limit)
     rules = vl.Rules(root, physics_path, jump_efficiency, limit, True)
@@ -2926,6 +2928,280 @@ def validate_vendor_arena(level, boss, root=ROOT, upgrades=(), physics_path=None
     return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
 
 
+# --- Nodo Maestro (Mundo 6; pasos 13-15 de docs/propuesta-mundo-6.md §11, §10.2) ---
+#
+# Valores de juego: data/bosses/master_node.json (arena, legibility, data_wave, replicas, mirror, defrag, laps y
+# validation_model), data/levels/6-boss.json (geometria, cargadores, debug_drain_scale y debug_world_scale),
+# data/audio.json (los sonidos de la legibilidad enganchados a MasterNode) y los de Rules. El rack NO es solido
+# (se pasa por delante): la geometria es la del grid. Reglas:
+#   A. Las basicas (_basic_geometry): cabe en pantalla (camara fija: todo a la vista), carril del suelo desde P y
+#      cargadores a <= arena.charger_max_tiles.
+#   B. Avisos de 6-12 cuadros (onda de datos, abanicos y columnas de datos); con el Debug duran 1 / escala mas.
+#   C. LAS CUATRO REGLAS DE LEGIBILIDAD (§5.2) declaradas por fase: señal (LED rojo, anillo y sonido), cuenta (numero,
+#      arco, tic y cierre), pista de Eco (texto, repetida al fallar y cada repeat_s, hasta el primer golpe) y llave
+#      de la fase (1 replicas, 2 real_rack, 3 sectors); sus sonidos existen en data/audio.json y estan enganchados a
+#      las senales de MasterNode (window_opened, countdown_ticked, window_closed).
+#   D. Nucleo a tiro: desde el suelo hay celdas desde las que el pulso alcanza el nucleo de cada rack (fases 1 y 3:
+#      el del centro; fase 2: el de cada hueco) y el laser le llega sin terreno en medio.
+#   E. Ventanas con k = window_k: ventana (s del mundo) >= k x (recorrido desde la peor celda de window_from + Debug +
+#      poses del pulso y del laser; mejor estrategia de _window_need), por fase y acceso.
+#   F. Replicas (fase 1): se desconectan las dos antes de la reconexion: k x (recorrido de la celda de pulso de una a
+#      la de la otra + dos pulsos) <= reconnect_s, en los dos sentidos; cada una con una celda de pie a tiro de pulso.
+#   G. Espejo (fase 2): el real se distingue por orden (delay_s entre 0,5 s y la ventana), por sonido (real_acted
+#      suena y copy_acted no) y por el Debug (la copia no tiene nucleo); el intercambio deja la ventana, el aviso y
+#      los dos abanicos antes del siguiente (window + aviso + delay <= swap_s); real_slots usa los dos huecos.
+#   H. Desfragmentar (fase 3): los tres sectores en el suelo de la arena (a la vista con la camara fija); una celda
+#      del suelo alcanzable fuera de todas las columnas de datos desde la que hacer el Sismo; encendidos lit_s >=
+#      k x (comprimirse + salto + caida del Sismo); cada columna cabe en el compas (aviso + caida < beat_s).
+#   I. Marca (check_mark) y energia torpe por acceso (energy_lap_vendor: Debug, dashes, el Sismo y un laser fallado).
+
+def _master_rules_text(boss):
+    """(nombre, cuadros) de los avisos del Nodo Maestro."""
+    return [("fase 1: onda de datos", boss.get("data_wave", {}).get("warn_frames")),
+            ("fase 2: abanico", boss.get("mirror", {}).get("fan", {}).get("warn_frames")),
+            ("fase 3: columna de datos", boss.get("defrag", {}).get("warn_frames"))]
+
+
+def _master_core_cells(arena, core, floor_row):
+    """Celdas de pie del suelo (alcanzables) desde las que el pulso alcanza el nucleo en `core` y el laser le
+    llega (mirando hacia el, sin terreno en medio)."""
+    rules = arena.rules
+    weak_r = float(load_json(os.path.join(rules.root, "data", "weak_point.json"))["radius_px"])
+    out = []
+    for node in sorted(arena.reachable):
+        if node[1] != floor_row or is_pinched_node(node):
+            continue
+        for facing in (1.0, -1.0):
+            px, py = arena.phone(node, facing)
+            if (core[0] - px) * facing < 0:
+                continue
+            if math.hypot(px - core[0], py - core[1]) > rules.pulse_radius + weak_r + EPS:
+                continue
+            if abs(py - core[1]) > weak_r:
+                continue
+            c0, c1 = sorted((int(px // arena.T), int(core[0] // arena.T)))
+            if any(arena.solid(c, node[1]) for c in range(c0, c1 + 1)):
+                continue
+            out.append(node)
+            break
+    return out
+
+
+def _sound_hooked(audio, sound, signal):
+    nodes = audio.get("nodes", [])
+    return sound in audio.get("sounds", {}) and any(
+        n.get("class") == "MasterNode" and n.get("signal") == signal and n.get("sound") == sound for n in nodes)
+
+
+def validate_master_node_arena(level, boss, root=ROOT, upgrades=(), physics_path=None,
+                               jump_efficiency=vl.DEFAULT_JUMP_EFFICIENCY, limit=vl.DEFAULT_LIMIT):
+    errors, warnings = [], []
+    rules = vl.Rules(root, physics_path, jump_efficiency, limit, True)
+    rules.set_level_debug_world_scale(level.get("debug_world_scale"))
+    ab = boss.get("arena", {})
+    model = boss.get("validation_model", {})
+    laps = boss.get("laps", {})
+    fps = anim_fps(boss)
+    T = float(level["tile_size"])
+    arena = Arena(level, boss, rules)
+    report = {"boss": boss.get("id"), "reachable_cells": len(arena.reachable)}
+    _basic_geometry(arena, boss, errors, report)
+    floor_row = int(ab.get("floor_row", 9))
+    floor_y = (floor_row + 1) * T
+    core_dy = float(ab.get("core_dy_px", 58.0))
+    k = float(model.get("window_k", 1.4))
+
+    # B. Avisos.
+    tele = []
+    for name, frames in _master_rules_text(boss):
+        if not isinstance(frames, (int, float)) or not 6 <= frames <= 12:
+            _err(errors, "aviso de %s de %s cuadros (regla: de 6 a 12)" % (name, frames))
+        else:
+            tele.append((name, "%d cuadros (%.2f s; %.2f s reales con el Debug)" % (
+                frames, frames / fps, frames / fps / max(rules.debug_world_scale, EPS))))
+    report["telegraphs"] = tele
+
+    # C. Las cuatro reglas de legibilidad por fase.
+    audio = load_json(os.path.join(root, "data", "audio.json"))
+    keys = {1: "replicas", 2: "real_rack", 3: "sectors"}
+    leg_out = {}
+    n_phases = max((len(e.get("hits_per_phase", [])) for e in laps.values()), default=3)
+    for p in range(1, n_phases + 1):
+        leg = boss.get("legibility", {}).get(str(p))
+        if not isinstance(leg, dict):
+            _err(errors, "fase %d: sin las reglas de legibilidad (legibility.%d)" % (p, p))
+            continue
+        sig, cd, hint = leg.get("signal", {}), leg.get("countdown", {}), leg.get("hint", {})
+        missing = []
+        if not (sig.get("led_red") and sig.get("ring")):
+            missing.append("señal visual (LED rojo y anillo)")
+        if not _sound_hooked(audio, sig.get("sound", ""), "window_opened"):
+            missing.append("señal sonora (%s en window_opened)" % sig.get("sound"))
+        if not (cd.get("number") and cd.get("arc")):
+            missing.append("cuenta (numero y arco)")
+        if not _sound_hooked(audio, cd.get("tick_sound", ""), "countdown_ticked"):
+            missing.append("tic de la cuenta (%s en countdown_ticked)" % cd.get("tick_sound"))
+        if not _sound_hooked(audio, cd.get("close_sound", ""), "window_closed"):
+            missing.append("cierre (%s en window_closed)" % cd.get("close_sound"))
+        if not str(hint.get("text", "")).strip():
+            missing.append("pista de Eco")
+        if not (hint.get("repeat_on_miss") and hint.get("until_first_hit") and float(hint.get("repeat_s", 0)) > 0):
+            missing.append("repeticion de la pista (al fallar, cada repeat_s y hasta el primer golpe)")
+        if leg.get("key") != keys.get(p):
+            missing.append("llave de la fase (%s, se esperaba %s)" % (leg.get("key"), keys.get(p)))
+        for m in missing:
+            _err(errors, "fase %d, legibilidad: falta %s" % (p, m))
+        leg_out[p] = {"key": leg.get("key"), "label": sig.get("label"), "hint_repeat_s": hint.get("repeat_s"),
+                      "ok": not missing}
+    report["master_legibility"] = leg_out
+
+    # D. Nucleo a tiro desde el suelo.
+    def rack_cols(col):
+        w = int(ab.get("rack", [8, 4, 3, 6])[2])
+        return (col + w / 2.0) * T
+
+    base_col = int(ab.get("rack", [8, 4, 3, 6])[0])
+    slots = ab.get("mirror_slots", {"left": 4, "right": 13})
+    cores = {"centro": (rack_cols(base_col), floor_y - core_dy)}
+    for name, col in slots.items():
+        cores[name] = (rack_cols(int(col)), floor_y - core_dy)
+    core_cells = {}
+    for name, core in cores.items():
+        cells = _master_core_cells(arena, core, floor_row)
+        core_cells[name] = cells
+        if not cells:
+            _err(errors, "el nucleo del rack %s no se alcanza con el pulso y el laser desde el suelo" % name)
+    report["master_core_cells"] = {n: len(c) for n, c in core_cells.items()}
+
+    # Celdas de pulso de cada replica (sobre su repisa) y de window_from.
+    shelves = ab.get("replica_shelves", [])
+    replicas = ab.get("replicas", [])
+    rep_cells = []
+    for i, (c, r) in enumerate(replicas):
+        rect = (c * T, r * T, T, 3.0 * T)
+        cells = [n for n in sorted(arena.reachable) if not is_pinched_node(n)
+                 and any(_pulse_to_rect(arena, n, f, rect) for f in (1.0, -1.0))
+                 and any(n[1] == int(sh[1]) - 1 and int(sh[0]) <= n[0] < int(sh[0]) + int(sh[2]) for sh in shelves)
+                 and not (n[0] == c)]
+        rep_cells.append(cells)
+        if not cells:
+            _err(errors, "replica %d (columna %d): ninguna celda de pie en su repisa la alcanza con el pulso" % (i, c),
+                 r, c)
+    floor_cells = [n for n in sorted(arena.reachable) if n[1] == floor_row and not is_pinched_node(n)]
+    froms = {"replica_shelves": [n for cells in rep_cells for n in cells], "floor": floor_cells,
+             "center_floor": [n for n in floor_cells if base_col <= n[0] < base_col + int(ab.get("rack", [8, 4, 3, 6])[2])]}
+    window_from = model.get("window_from", {"1": "replica_shelves", "2": "center_floor", "3": "floor"})
+
+    # E. Ventanas.
+    windows_out = []
+    targets = {1: core_cells.get("centro", []), 3: core_cells.get("centro", [])}
+    for lap, entry in sorted(laps.items(), key=lambda kv: int(kv[0])):
+        win = entry.get("window_s", [6.0, 5.0, 6.0])
+        for p in (1, 2, 3):
+            starts = froms.get(window_from.get(str(p), "floor"), floor_cells)
+            if p == 2:
+                tgt_sets = [core_cells.get(n, []) for n in slots]
+            else:
+                tgt_sets = [targets[p]]
+            worst = 0.0
+            worst_from = None
+            for tgt in tgt_sets:
+                if not tgt:
+                    continue
+                for a in starts:
+                    times = _vendor_times(arena, {a: 0.0})
+                    t = min((times[n] for n in tgt if n in times), default=None)
+                    if t is None:
+                        _err(errors, "vuelta %s fase %d: desde %s no se llega al nucleo" % (lap, p, a), a[1], a[0])
+                        continue
+                    if t > worst:
+                        worst, worst_from = t, a
+            need = k * _window_need(arena, worst)
+            window_s = float(win[min(p - 1, len(win) - 1)])
+            if need > window_s + EPS:
+                _err(errors, "vuelta %s fase %d: la ventana de %.2f s no cubre k = %g x (recorrido %.2f s + Debug + "
+                             "pulso + laser) = %.2f s" % (lap, p, window_s, k, worst, need))
+            windows_out.append({"lap": lap, "phase": p, "from": list(worst_from) if worst_from else None, "k": k,
+                                "window_s": window_s, "need_s": round(need, 3), "travel_s": round(worst, 3)})
+    report["master_windows"] = windows_out
+
+    # F. Replicas antes de la reconexion.
+    rep_out = []
+    if len(rep_cells) == 2 and all(rep_cells):
+        two_pulses = 2.0 * rules.pulse_pose_s
+        for lap, entry in sorted(laps.items(), key=lambda kv: int(kv[0])):
+            reconnect = float(entry.get("reconnect_s", 10.0))
+            for a_i, b_i in ((0, 1), (1, 0)):
+                worst = 0.0
+                for a in rep_cells[a_i]:
+                    times = _vendor_times(arena, {a: 0.0})
+                    t = min((times[n] for n in rep_cells[b_i] if n in times), default=None)
+                    if t is None:
+                        _err(errors, "replicas: de la %d no se llega a la %d" % (a_i, b_i))
+                        continue
+                    worst = max(worst, t)
+                need = k * (worst + two_pulses)
+                if need > reconnect + EPS:
+                    _err(errors, "vuelta %s: de la replica %d a la %d hacen falta k x (%.2f s + dos pulsos) = %.2f s "
+                                 "y se reconecta a los %.2f s" % (lap, a_i, b_i, worst, need, reconnect))
+                rep_out.append({"lap": lap, "from": a_i, "to": b_i, "travel_s": round(worst, 3),
+                                "need_s": round(need, 3), "reconnect_s": reconnect})
+    report["master_replicas"] = rep_out
+
+    # G. Espejo.
+    mirror = boss.get("mirror", {})
+    delay = float(mirror.get("delay_s", 1.0))
+    fan_warn = float(mirror.get("fan", {}).get("warn_frames", 9)) / fps
+    for lap, entry in sorted(laps.items(), key=lambda kv: int(kv[0])):
+        win2 = float(entry.get("window_s", [6.0, 5.0, 6.0])[1])
+        swap = float(entry.get("swap_s", 8.0))
+        if not 0.5 - EPS <= delay <= win2:
+            _err(errors, "vuelta %s fase 2: el retraso de la copia (%.2f s) debe ir de 0,5 s a la ventana (%.2f s)"
+                 % (lap, delay, win2))
+        if win2 + fan_warn + delay > swap - float(mirror.get("flash_s", 0.3)) + EPS:
+            _err(errors, "vuelta %s fase 2: ventana + aviso + retraso de la copia (%.2f s) no caben antes del "
+                         "siguiente intercambio (%.2f s)" % (lap, win2 + fan_warn + delay, swap))
+    nodes = audio.get("nodes", [])
+    if not any(n.get("class") == "MasterNode" and n.get("signal") == "real_acted" for n in nodes):
+        _err(errors, "fase 2: el real no suena (real_acted sin sonido en data/audio.json)")
+    if any(n.get("class") == "MasterNode" and n.get("signal") == "copy_acted" for n in nodes):
+        _err(errors, "fase 2: la copia suena (copy_acted con sonido en data/audio.json)")
+    if sorted(set(mirror.get("real_slots", []))) != sorted(slots):
+        _err(errors, "fase 2: real_slots debe usar los dos huecos (%s)" % ", ".join(sorted(slots)))
+    report["master_mirror"] = {"delay_s": delay, "fan_warn_s": round(fan_warn, 3),
+                               "real_slots": mirror.get("real_slots", [])}
+
+    # H. Desfragmentar.
+    defrag = boss.get("defrag", {})
+    cols = [int(c) for c in ab.get("data_columns", [])]
+    for c in ab.get("sectors", []):
+        if not (1 <= int(c) <= arena.cols - 2) or not arena.solid(int(c), floor_row + 1):
+            _err(errors, "sector de la columna %s fuera del suelo de la arena" % c)
+    safe = [n for n in floor_cells if n[0] not in cols]
+    if not safe:
+        _err(errors, "fase 3: ninguna celda del suelo fuera de las columnas de datos para el Sismo")
+    abilities = load_json(os.path.join(root, "data", "isak_abilities.json"))
+    squash = float(abilities.get("compress", {}).get("squash_s", 0.15))
+    quake_s = squash + 2.0 * math.sqrt(2.0 * 1.0 * T / rules.gravity) + 0.35
+    lit = float(defrag.get("lit_s", 4.0))
+    if lit + EPS < k * quake_s:
+        _err(errors, "fase 3: los sectores encendidos %.2f s no dan para k x Sismo (%.2f s)" % (lit, k * quake_s))
+    if float(defrag.get("period_s", 10.0)) <= lit + EPS:
+        _err(errors, "fase 3: period_s debe ser mayor que lit_s")
+    col_s = float(defrag.get("warn_frames", 9)) / fps + float(defrag.get("fall_s", 0.35))
+    for lap, entry in sorted(laps.items(), key=lambda kv: int(kv[0])):
+        if col_s >= float(entry.get("beat_s", 1.6)) - EPS:
+            _err(errors, "vuelta %s fase 3: la columna (aviso + caida %.2f s) no cabe en el compas de %.2f s"
+                 % (lap, col_s, float(entry.get("beat_s", 1.6))))
+    report["master_defrag"] = {"safe_cells": len(safe), "quake_s": round(quake_s, 3), "lit_s": lit,
+                               "column_s": round(col_s, 3)}
+
+    # I. Marca y energia torpe.
+    check_mark(arena, boss, errors, report)
+    check_energy(arena, boss, rules, list(upgrades), errors, report, root, lap_fn=energy_lap_vendor)
+    return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
+
+
 def is_pinched_node(n):
     return bool(getattr(n, "pinched", False))
 
@@ -3119,6 +3395,19 @@ def format_text(path, result):
             out.append("  fichas: %d al empezar, %d por plataforma (+%d por caja buena); fase 1 torpe: %s" % (
                 vt["start"], vt["cost"], vt["good_box_bonus"], ", ".join(
                     "vuelta %s paga %d (sobran %d)" % (lap, v["need"], v["spare"]) for lap, v in sorted(vt["laps"].items()))))
+        for p, leg in sorted((rep.get("master_legibility") or {}).items()):
+            out.append("  fase %s, legibilidad: llave %s, señal «%s», pista cada %s s: %s" % (
+                p, leg["key"], leg["label"], leg["hint_repeat_s"], "las cuatro reglas" if leg["ok"] else "INCOMPLETA"))
+        for r in rep.get("master_replicas", []):
+            out.append("  replicas, vuelta %s: de la %d a la %d %.2f s (con k y dos pulsos %.2f s; reconexion %g s)" % (
+                r["lap"], r["from"], r["to"], r["travel_s"], r["need_s"], r["reconnect_s"]))
+        if rep.get("master_defrag"):
+            md = rep["master_defrag"]
+            out.append("  fase 3: %d celda(s) del suelo fuera de las columnas; Sismo %.2f s; sectores %g s; columna %.2f s"
+                       % (md["safe_cells"], md["quake_s"], md["lit_s"], md["column_s"]))
+        for w in rep.get("master_windows", []):
+            out.append("  ventana vuelta %s fase %d desde %s (k = %g): %.2f s; hacen falta %.2f (recorrido %.2f s)" % (
+                w["lap"], w["phase"], w["from"], w["k"], w["window_s"], w["need_s"], w["travel_s"]))
         for w in rep.get("vendor_windows", []):
             out.append("  ventana vuelta %s fase %d desde %s (k = %g, %s): %.2f s; hacen falta %.2f (recorrido %.2f s)" % (
                 w["lap"], w["phase"], w["from"], w["k"], "Debug ya activo" if w["strategy"] == "debug_on" else "con el Debug",

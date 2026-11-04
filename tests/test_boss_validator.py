@@ -754,5 +754,95 @@ class VendorArenaTest(unittest.TestCase):
             self.assertNotIn("vendor_windows", rep, name)
 
 
+
+class MasterNodeArenaTest(unittest.TestCase):
+    """Arena 6-boss del Nodo Maestro (pasos 13-15 de docs/propuesta-mundo-6.md §11, §10.2, 2026-11-04): validador
+    completo (basicas, avisos, LAS CUATRO REGLAS DE LEGIBILIDAD por fase con sus sonidos enganchados, nucleo a tiro
+    de cada rack, ventanas con k = 1,4, replicas antes de la reconexion, espejo que se distingue, Sismo con los tres
+    sectores, marca y energia torpe), con casos negativos sinteticos."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.boss = load(os.path.join(ROOT, "data", "bosses", "master_node.json"))
+        cls.level0 = load(os.path.join(ROOT, "data", "levels", "6-boss.json"))
+        cls.result = vb.validate_arena(cls.level0, ROOT)
+
+    def run_arena(self, boss):
+        return vb.validate_arena(copy.deepcopy(self.level0), ROOT, boss=boss)
+
+    def messages(self, result):
+        return " | ".join(e["message"] for e in result["errors"])
+
+    def test_full_validator_passes(self):
+        self.assertEqual(vls.validate_level(self.level0, ROOT), [])
+        result = vl.validate(self.level0, ROOT)
+        self.assertTrue(result["ok"], result["errors"])
+        self.assertEqual(result["warnings"], [])
+        self.assertIn("master_windows", result["boss"])
+
+    def test_four_legibility_rules_in_every_phase(self):
+        leg = self.result["boss"]["master_legibility"]
+        self.assertEqual(sorted(leg), [1, 2, 3])
+        self.assertTrue(all(v["ok"] for v in leg.values()), leg)
+        self.assertEqual([leg[p]["key"] for p in (1, 2, 3)], ["replicas", "real_rack", "sectors"])
+
+    def test_windows_cover_k_by_phase_and_access(self):
+        windows = self.result["boss"]["master_windows"]
+        self.assertEqual(len(windows), 9)
+        for w in windows:
+            self.assertLessEqual(w["need_s"], w["window_s"] + 1e-6, w)
+            self.assertEqual(w["k"], 1.4)
+
+    def test_energy_margins_of_the_clumsy_fight(self):
+        for lap, scenarios in self.result["boss"]["energy"].items():
+            for name, e in scenarios.items():
+                self.assertGreaterEqual(e["min_margin"], 20.0, (lap, name))
+
+    def test_missing_hint_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["legibility"]["2"]["hint"]["text"] = ""
+        self.assertIn("fase 2, legibilidad: falta pista de Eco", self.messages(self.run_arena(boss)))
+
+    def test_hint_that_does_not_repeat_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["legibility"]["1"]["hint"]["repeat_on_miss"] = False
+        self.assertIn("fase 1, legibilidad: falta repeticion de la pista", self.messages(self.run_arena(boss)))
+
+    def test_wrong_key_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["legibility"]["3"]["key"] = "replicas"
+        self.assertIn("fase 3, legibilidad: falta llave de la fase", self.messages(self.run_arena(boss)))
+
+    def test_unhooked_window_sound_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["legibility"]["1"]["signal"]["sound"] = "sfx_no_existe"
+        self.assertIn("fase 1, legibilidad: falta señal sonora", self.messages(self.run_arena(boss)))
+
+    def test_short_window_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["laps"]["1"]["window_s"] = [1.5, 5.0, 6.0]
+        self.assertIn("vuelta 1 fase 1: la ventana de 1.50 s no cubre", self.messages(self.run_arena(boss)))
+
+    def test_fast_reconnect_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["laps"]["1"]["reconnect_s"] = 3.0
+        self.assertIn("vuelta 1: de la replica 0 a la 1", self.messages(self.run_arena(boss)))
+
+    def test_telegraph_outside_6_12_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["mirror"]["fan"]["warn_frames"] = 4
+        self.assertIn("aviso de fase 2: abanico de 4 cuadros", self.messages(self.run_arena(boss)))
+
+    def test_mirror_without_room_before_the_next_swap_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["laps"]["1"]["swap_s"] = 5.5
+        self.assertIn("no caben antes del siguiente intercambio", self.messages(self.run_arena(boss)))
+
+    def test_sectors_lit_too_short_for_the_quake_fails(self):
+        boss = copy.deepcopy(self.boss)
+        boss["defrag"]["lit_s"] = 0.8
+        self.assertIn("no dan para k x Sismo", self.messages(self.run_arena(boss)))
+
+
 if __name__ == "__main__":
     unittest.main()
