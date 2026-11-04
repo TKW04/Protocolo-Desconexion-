@@ -321,7 +321,10 @@ class World6:
         for x in xs:
             in_wave = x + half > wx0 and x - half < wx1 and feet > wy0 and feet - m.hh < wy1
             if not in_wave and not w.collides(x, feet) and not w.in_hazard(x, feet):
-                for facing in (1.0, -1.0):
+                # De cara al nodo (2026-11-04, segunda prueba del 6-1): como un jugador, que mira lo que pulsa; de
+                # espaldas el celular queda 72 px mas lejos y el bot, al girarse, se salia del alcance.
+                cx = (gate.node_rect[0] + gate.node_rect[2]) * 0.5
+                for facing in ((1.0,) if cx >= x else (-1.0,)):
                     px, py = x + m.rules.phone_x * facing, feet + m.rules.phone_y
                     for rect in rects:
                         qx = min(max(px, rect[0]), rect[2])

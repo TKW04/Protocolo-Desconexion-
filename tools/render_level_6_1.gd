@@ -29,6 +29,9 @@ const SHOTS: Array = [
 	["15_techo_tramo3", 12, 44, true],
 	["16_cima_techo", 10, 12, true],
 	["17_copia_notificacion", 14, 125, false],
+	# 2026-11-04 (segunda prueba): la torre baja pegada al nodo grande; de pie encima y mirandolo, el pulso de 96 px
+	# le llega.
+	["18_torre_nodo_grande", 12, 24, false],
 ]
 
 var _out: String

@@ -1259,7 +1259,7 @@
 			"_notes": "Mundo 6 (paso 7 de docs/propuesta-mundo-6.md §11). Texto de Eco PROPUESTO por el agente con el tono de La Nube (silencioso, sin humor), revisar al jugar.",
 			"category": "object",
 			"title": "Nodo de servidor",
-			"text": "Un nodo de servidor. Corta el paso y, cada poco, suelta una onda de datos a ras del suelo; su luz avisa antes. Dos pulsos o dos golpes al suelo lo desconectan. El grande lleva una tapa que solo rompe la Embestida. El láser rebota.",
+			"text": "Un nodo de servidor. Corta el paso y, cada poco, suelta una onda de datos a ras del suelo; su luz avisa antes. Cada luz es un golpe: pulso o golpe al suelo, de cara al nodo y de cerca, fuera de la onda. El grande tiene tres luces y una tapa que solo rompe la Embestida, en el aire: Deslizar y abajo. El láser rebota.",
 			"first_level": "6-1",
 			"world": 6,
 			"order": 2,

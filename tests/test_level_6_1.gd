@@ -335,6 +335,60 @@ func test_server_nodes_fall_to_the_base_pulse_from_outside_their_wave() -> void:
 			assert_lt(node.get_health(), before, "%s (lado %d): el pulso de 96 px llega desde fuera de la onda" % [id, side])
 
 
+## Bug (segunda prueba del usuario, 2026-11-04): el nodo grande (3 luces) no caia «por mas pulsos que tire». Desde la
+## torre baja que hay delante (el sitio natural: fuera de la onda y desde donde se hace la Embestida) el celular quedaba a
+## 108 px o mas del nodo y el pulso de 96 px no llegaba; solo servia un hueco de 32 px en el suelo entre la onda y la
+## torre. Ahora, rota la tapa, desde cualquier punto encima de la torre, mirando al nodo, cada pulso apaga una luz y
+## tres lo desconectan (Pulso 1-3: el radio solo crece con el Pulso 2, asi que el de 96 px es el peor caso).
+func test_large_node_falls_to_base_pulses_from_the_low_tower_in_front() -> void:
+	_start()
+	await _arrive()
+	assert_almost_eq(_isak.abilities.pulse_radius_px, 96.0, 0.01, "Pulso 1 (sin mejoras)")
+	var node := _obj("nodo_grande") as ServerNode
+	var nr: Rect2 = node.get_node_rect()
+	var grid: Array = _grid()
+	var floor_row: int = int(nr.end.y / TILE) - 1
+	var col: int = int(nr.end.x / TILE)
+	while col < 23 and String(grid[floor_row])[col] != "#":
+		col += 1
+	assert_lt(col, 23, "Hay una torre baja delante del nodo grande")
+	var tower_x0: float = col * TILE
+	var tower_x1: float = tower_x0
+	while String(grid[floor_row])[int(tower_x1 / TILE)] == "#":
+		tower_x1 += TILE
+	var top_row: int = floor_row
+	while String(grid[top_row - 1])[col] == "#":
+		top_row -= 1
+	var feet_y: float = top_row * TILE
+	var half: float = _isak.get_hitbox_size().x * 0.5
+	var x: float = tower_x0 + half
+	while x <= tower_x1 - half + 0.01:
+		node.reconnect()
+		_isak.global_position = Vector2(x, feet_y)
+		_isak.velocity = Vector2.ZERO
+		_isak.input.move_axis = -1.0
+		await wait_physics_frames(1)
+		_isak.input.move_axis = 0.0
+		_isak.global_position.x = x
+		await wait_physics_frames(6)
+		assert_true(node.has_lid(), "La tapa esta puesta al reaparecer")
+		_isak.input.pulse_pressed = true
+		await wait_physics_frames(1)
+		_isak.input.clear_just_pressed()
+		await wait_physics_frames(30)
+		assert_eq(node.get_health(), 3, "Con la tapa puesta el pulso rebota (x=%d)" % x)
+		assert_true(node.break_lid(), "La Embestida rompe la tapa")
+		for i: int in 3:
+			assert_false(LevelLookup.isak_body_rect(_isak).intersects(node.get_wave_rect()), "Encima de la torre, fuera de la onda")
+			_isak.input.pulse_pressed = true
+			await wait_physics_frames(1)
+			_isak.input.clear_just_pressed()
+			await wait_physics_frames(30)
+			assert_eq(node.get_health(), 2 - i, "Pulso %d desde la torre (x=%d) apaga una luz" % [i + 1, x])
+		assert_true(node.is_disconnected(), "Tres pulsos desconectan el nodo grande (x=%d)" % x)
+		x += 16.0
+
+
 
 ## Bug: al llegar arriba subiendo, el techo que separa cada tramo del de encima no se veia y se chocaba con el. De pie
 ## en el piso mas alto de cada tramo de torre, la vista deja ver la fila de techo de encima entera.
