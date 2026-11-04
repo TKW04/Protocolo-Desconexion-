@@ -492,6 +492,18 @@ func _reflex() -> bool:
 	var on_floor: bool = _surface() == S_FLOOR
 	# Onda de datos (fase 1): salta cuando llega.
 	var wave: Rect2 = _boss.get_wave_rect()
+	# Con el aviso y pegado al rack por el lado de la onda (sale de su borde: no
+	# daria tiempo a saltarla al verla salir): se aparta del rack y la salta al
+	# llegar (2026-11-04; las Copias de Notificacion mas duras de 3846cccf le dejan
+	# ahi al empezar la onda).
+	if on_floor and _boss.get_wave_stage() == 1:
+		var rack: Rect2 = _boss.get_base_rack_rect()
+		var wside: int = _boss.get_wave_side()
+		var near: float = (rack.position.x - body.end.x) if wside < 0 else (body.position.x - rack.end.x)
+		if near < 140.0 and near > -body.size.x:
+			_axis = float(wside)
+			_run = true
+			return true
 	if on_floor and wave.size.x > 0.0:
 		var side: int = _boss.get_wave_side()
 		var front: float = wave.position.x if side < 0 else wave.end.x
