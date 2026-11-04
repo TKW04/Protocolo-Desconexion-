@@ -263,7 +263,7 @@ class LevelValidator:
     def _load_catalog(self):
         """Catalogo del mundo del nivel (desde el Mundo 2, con los tipos del Mundo 1; tools/level_catalog.py)."""
         try:
-            return level_catalog.load_catalog(self.root, self.level["world"])
+            return level_catalog.load_level_catalog(self.root, self.level)
         except (OSError, ValueError) as exc:
             self.error("no se pudo leer el catalogo de objetos del mundo %s (%s)" % (self.level.get("world"), exc))
             return None

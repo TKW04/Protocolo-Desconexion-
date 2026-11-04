@@ -554,7 +554,7 @@ class LevelModel:
         self.hw = rules.hitbox_w * 0.5
         self.hh = rules.hitbox_h
         world = int(level.get("world", 1))
-        self.catalog = level_catalog.load_catalog(rules.root, world)
+        self.catalog = level_catalog.load_level_catalog(rules.root, level)
         self.hazard_data = load_json(os.path.join(rules.root, "data", "hazards.json"))
         self.pulse = bool(level.get("abilities_available", {}).get("pulse", False))
         self.laser_base = bool(level.get("abilities_available", {}).get("laser", False))
@@ -3619,9 +3619,47 @@ def without_memories(text):
     return [m for m in world6_model.DEFAULT_MEMORIES if m not in drop]
 
 
+def lap_allies(level, root=ROOT):
+    """Asistentes conocidos de serie en un nivel de otra vuelta (paso 4 de docs/propuesta-kernel.md,
+    2026-11-04): allies_known del perfil de su lap en data/lap_profiles.json (Kernel: Calc y la
+    Linterna ya se conocen en Caché). None en Caché (se validan los dos casos, como siempre)."""
+    lap = level.get("lap", 1)
+    if not isinstance(lap, int) or isinstance(lap, bool) or lap < 2:
+        return None
+    profile = load_json(os.path.join(root, "data", "lap_profiles.json")).get(str(lap), {})
+    return list(profile.get("allies_known", []))
+
+
+# Objetos que dan cada habilidad (para --without: sin la habilidad ni quien la da). Tras bajar las piezas
+# de los mundos (world2-5_model), los interruptores llegan como dnd_switch con su `ability`.
+def without_abilities(level, abilities):
+    """Copia del nivel sin las habilidades `abilities` (negativo de un componente de Kernel; paso 4 de
+    docs/propuesta-kernel.md): abilities_available a false y fuera los objetos que las dan
+    (ability_pickup, dnd_switch y sus herederos ya bajados, y el encuentro con Eco para el pulso)."""
+    if not abilities:
+        return level
+    level = json.loads(json.dumps(level))
+    drop = set(abilities)
+    kit = level.setdefault("abilities_available", {})
+    for name in drop:
+        kit[name] = False
+    kept = []
+    for obj in level.get("objects", []):
+        p = obj.get("params") or {}
+        if obj.get("type") == "ability_pickup" and str(p.get("ability", "")) in drop:
+            continue
+        if obj.get("type") == "dnd_switch" and str(p.get("ability", "dash")) in drop:
+            continue
+        if obj.get("type") == "eco_encounter" and "pulse" in drop:
+            continue
+        kept.append(obj)
+    level["objects"] = kept
+    return level
+
+
 def validate(level, root=ROOT, limit=DEFAULT_LIMIT, jump_efficiency=DEFAULT_JUMP_EFFICIENCY, run=False,
              physics_path=None, check_schema=True, upgrades=(), time_margin=None, export=None, allies=None,
-             buy=False, memories=None):
+             buy=False, memories=None, without=()):
     """Valida un nivel ya cargado. Devuelve el dict de resultado (ok, errors, warnings, path, margins...).
     time_margin: margen de tiempo minimo (s) de las ventanas y cuentas (None: el del nivel o 1,5 s).
     export: lista; si se pasa, recibe el camino exportado (formato isak-path/1, tools/level_plan.py).
@@ -3643,20 +3681,24 @@ def validate(level, root=ROOT, limit=DEFAULT_LIMIT, jump_efficiency=DEFAULT_JUMP
                                             jump_efficiency=jump_efficiency, limit=limit)
     # Mundo 2 (2026-10-22, paso 4 de docs/propuesta-mundo-2.md): tarjetas fragiles e Historias como las
     # piezas del Mundo 1 que reutilizan (tools/world2_model.py); sin ellas el nivel no cambia.
-    level = world2_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    level = world2_model.lower(level, level_catalog.load_level_catalog(root, level))
     # Mundo 3 (paso 8a de docs/propuesta-mundo-3.md): la herramienta Recortar como interruptor que da Comprimir
     # (tools/world3_model.py); sin ella el nivel no cambia.
-    level = world3_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    level = world3_model.lower(level, level_catalog.load_level_catalog(root, level))
     # Mundo 4 (paso 9 de docs/propuesta-mundo-4.md): burbujas y pasos en tinta como tablas de una via, el
     # «¿Deshacer escritura?» como interruptor y el muro de texto como pared que se deshace al usarlo
     # (tools/world4_model.py); sin nada del Mundo 4 el nivel no cambia.
-    level = world4_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))), allies or ())
+    level = world4_model.lower(level, level_catalog.load_level_catalog(root, level), allies or ())
     # Mundo 5 (paso 8 de docs/propuesta-mundo-5.md): tachon, cuentas, lista de deseos y «Prueba gratis» como piezas
     # conocidas (tools/world5_model.py); sin nada del Mundo 5 el nivel no cambia.
-    level = world5_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    level = world5_model.lower(level, level_catalog.load_level_catalog(root, level))
     # Mundo 6 (paso 6 de docs/propuesta-mundo-6.md): fotos de la galeria encendidas como terreno y copias
     # optimizadas mas rapidas (tools/world6_model.py); sin nada del Mundo 6 el nivel no cambia.
-    level = world6_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))), memories, root)
+    level = world6_model.lower(level, level_catalog.load_level_catalog(root, level), memories, root)
+    # Kernel (paso 4 de docs/propuesta-kernel.md): negativo de un componente (--without) y asistentes de serie.
+    level = without_abilities(level, without)
+    if allies is None:
+        allies = lap_allies(level, root)
     rules = Rules(root, physics_path, jump_efficiency, limit, run or bool(level.get("allow_run", False)),
                   tuple(upgrades), tuple(allies or ()))
     rules.time_margin = time_margin
@@ -4000,6 +4042,9 @@ def main(argv):
     parser.add_argument("--without-memory", default="",
                         help="Mundo 6: recuerdos (boss_w<n>_l1, separados por comas) que no se tienen: sus fotos de la "
                              "galeria quedan apagadas (por defecto, los cinco de Cache)")
+    parser.add_argument("--without", default="",
+                        help="Kernel: habilidades (pulse, laser, debug, dash, ground_pound, compress, combo; por "
+                             "comas) que NO se tienen, ni los objetos que las dan: negativo de un componente")
     parser.add_argument("--buy", action="store_true",
                         help="Mundo 5: camino del comprador (paga los atajos que cruza, compra y pide las Devoluciones); "
                              "con --export-path se exporta ese")
@@ -4036,6 +4081,7 @@ def main(argv):
                               upgrades=upgrades,
                               time_margin=args.time_margin, export=export, buy=args.buy,
                               memories=without_memories(args.without_memory),
+                              without=[a.strip() for a in args.without.split(",") if a.strip()],
                               allies=None if args.allies is None else
                               [a.strip() for a in args.allies.split(",") if a.strip()])
         except (OSError, ValueError, KeyError) as exc:

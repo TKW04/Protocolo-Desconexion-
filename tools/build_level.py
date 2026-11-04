@@ -462,7 +462,7 @@ def build_scene(level, root=ROOT, warnings=None):
     t = int(level["tile_size"])
     grid = level["grid"]
     rows, cols = len(grid), len(grid[0])
-    catalog = level_catalog.load_catalog(root, world)
+    catalog = level_catalog.load_level_catalog(root, level)
     tilemap = load_json(level_catalog.tileset_json(root, world))
     hazards = load_json(os.path.join(root, HAZARDS_JSON))
     if int(tilemap["tile_size"]) != t or int(catalog["tile_size"]) != t:

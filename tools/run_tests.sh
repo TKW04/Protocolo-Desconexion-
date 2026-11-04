@@ -336,7 +336,7 @@ if command -v python3 >/dev/null 2>&1; then
 			tests/test_world5_validator.py tests/test_world6_copies_schema.py tests/test_world6_gallery_schema.py \
 			tests/test_world6_validator.py \
 		tests/test_hub_update_validator.py tests/test_import_boss_seen.py tests/test_import_troll.py \
-			tests/test_build_lap_level.py \
+			tests/test_build_lap_level.py tests/test_kernel_validator.py \
 		&& python3 tools/build_lap_level.py --check \
 		&& python3 tools/validate_level_schema.py data/levels/*.json \
 		&& _validate_levels \

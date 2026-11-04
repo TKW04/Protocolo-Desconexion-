@@ -6,6 +6,8 @@ docs/propuesta-mundo-2.md §8).
   vortices, recogidas...) mas los del mundo: se unen los `types` (gana el del mundo)
   y las demas secciones del mundo se anaden o sustituyen a las del Mundo 1. Desde el
   Mundo 3, tambien los de los mundos intermedios (1, 2, 3: gana el mas alto).
+- load_level_catalog(root, level): el del mundo del nivel; en Kernel y Raiz (lap >= 2) el de
+  todos los mundos unidos (catalog_world; paso 4 de docs/propuesta-kernel.md).
 - tileset_json(root, world) y background_res(root, world): el tileset y el fondo del
   mundo; si aun no existen (el arte del Mundo 2 es el paso 10), los del Mundo 1 como
   PROVISIONALES.
@@ -49,6 +51,25 @@ def load_catalog(root, world):
             else:
                 merged[key] = copy.deepcopy(value)
     return merged
+
+
+# Mundo mas alto con catalogo (La Nube).
+MAX_WORLD = 6
+
+
+def catalog_world(level):
+    """Mundo del catalogo de un nivel: el suyo en Caché; en otra vuelta (lap >= 2; paso 4 de
+    docs/propuesta-kernel.md, 2026-11-04) el de todos los mundos unidos (MAX_WORLD), porque los
+    componentes de Kernel usan piezas de mundos posteriores (persiana del M5 en el 1-2k...)."""
+    lap = level.get("lap", 1)
+    if isinstance(lap, int) and not isinstance(lap, bool) and lap >= 2:
+        return MAX_WORLD
+    return int(level.get("world", 1))
+
+
+def load_level_catalog(root, level):
+    """Catalogo de objetos del nivel `level` (load_catalog con catalog_world)."""
+    return load_catalog(root, catalog_world(level))
 
 
 def tileset_json(root, world):

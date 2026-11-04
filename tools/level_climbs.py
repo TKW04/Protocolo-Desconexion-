@@ -64,15 +64,15 @@ def climbs(level, root=ROOT):
     # Mundo 3 (paso 12 de docs/propuesta-mundo-3.md, el 3-2 real, 2026-10-27): la herramienta «Recortar» como el
     # interruptor que da Comprimir, igual que en validate_level.validate (sin crop_tool el nivel no cambia); sin
     # esto el marco pequeno de la salida del Estudio cerraba el paso y el 3-2 salia con 0 subidas.
-    level = world3_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    level = world3_model.lower(level, level_catalog.load_level_catalog(root, level))
     # Mundo 4 (paso 11 de docs/propuesta-mundo-4.md, el 4-1 real, 2026-10-28): las burbujas (fijas, «escribiendo…»
     # ya escritas y el autocorrector corregido) son plataformas de una via, como en validate_level.validate; sin
     # esto el 4-1 solo tenia las subidas del vestibulo. Sin objetos del Mundo 4 el nivel no cambia.
-    level = world4_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    level = world4_model.lower(level, level_catalog.load_level_catalog(root, level))
     # Mundo 5 (paso 10 de docs/propuesta-mundo-5.md, el 5-1 real, 2026-10-29): la cuenta regresiva como plataforma
     # que parpadea, el tachon como pared con glitch y la «Prueba gratis» como interruptor, como en
     # validate_level.validate. Sin objetos del Mundo 5 el nivel no cambia.
-    level = world5_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    level = world5_model.lower(level, level_catalog.load_level_catalog(root, level))
     validator = vl.Validator(level, rules)
     model = validator.model
     # Acertijo de Calc (tanda H2 del paso 14, 2026-10-17): con sus piezas hechas la pared con glitch es
