@@ -602,9 +602,11 @@ func _pulse_step(s: Dictionary) -> bool:
 	var node: Node = _object(String(target.get("id", "")))
 	if node is PulseBridge:
 		# El camino nombra el puente que abre: el objetivo es su receptor.
+		var bridge_id: Variant = (node as PulseBridge).object_id
 		for other: Node in _level.get_node(^"Objects").get_children():
-			if other is PulseReceiver and (other as PulseReceiver).target_id == (node as PulseBridge).object_id:
+			if other is PulseReceiver and (other as PulseReceiver).target_id == bridge_id:
 				node = other
+				break
 	var at: Vector2 = _px(s["at"]) if s.has("at") else _isak.global_position
 	var facing: float = float(s.get("facing", 1))
 	var stand: float = _pulse_stand_x(node, at, float(s.get("x_px", at.x)), facing)

@@ -1,0 +1,105 @@
+"""Mundo 1 en Kernel (tanda K1 de docs/propuesta-kernel.md §8, pasos 7-10, 2026-11-04).
+
+Cada nivel de Kernel se genera desde su nivel de Caché, data/lap_profiles.json y su parche
+(data/levels/kernel/<id>.patch.json; tools/build_lap_level.py). Se comprueba:
+- el JSON generado esta al dia con su parche y la escena con el JSON;
+- valida sin errores ni avisos con el kit completo y su camino queda en el 40-55 % del objetivo;
+- el negativo de cada componente (§2.4): sin la habilidad que exige (--without), no se completa (o su secreto
+  «Sector dañado» no se alcanza);
+- las piezas de la remezcla estan (copias, enemigos de otros mundos, componentes) y la fila del hub es jugable.
+Uso: python3 -m unittest tests/test_kernel_world1.py (unos 2-3 min: las pasadas del validador van en paralelo)."""
+import json
+import os
+import subprocess
+import sys
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build_lap_level as blb  # noqa: E402
+
+# id -> (negativos: habilidad -> texto que debe salir en algun error, tipos que el parche añade)
+LEVELS = {
+    "1-1k": {
+        "without": {"dash": "no hay camino", "ground_pound": "muro Cargando mas", "compress": "sector_danado"},
+        "types": {"loading_wall", "small_frame", "commenter", "sticker"},
+        "copies": 2,
+    },
+}
+
+
+def _load(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _validate(args):
+    env = dict(os.environ)
+    env["PATH"] = "/usr/bin:" + env.get("PATH", "")
+    run = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "validate_level.py"), "--json"] + args,
+                         cwd=ROOT, capture_output=True, text=True, env=env)
+    out = json.loads(run.stdout)
+    return next(iter(out.values()))
+
+
+class KernelWorld1Test(unittest.TestCase):
+    results = {}
+
+    @classmethod
+    def setUpClass(cls):
+        jobs = {}
+        for lid, spec in LEVELS.items():
+            path = "data/levels/%s.json" % lid
+            jobs[(lid, None)] = [path]
+            for ability in spec["without"]:
+                jobs[(lid, ability)] = ["--without", ability, path]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futures = {key: pool.submit(_validate, args) for key, args in jobs.items()}
+            cls.results = {key: f.result() for key, f in futures.items()}
+
+    def test_generated_and_scene_up_to_date(self):
+        for lid in LEVELS:
+            out, text = blb.build_from_patch(os.path.join(ROOT, blb.PATCH_DIR, "%s.patch.json" % lid))
+            with open(out, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), text, "%s generado al dia" % lid)
+        run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_level.py"), "--check"]
+                             + [os.path.join(ROOT, "data", "levels", "%s.json" % lid) for lid in LEVELS],
+                             cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_validates_without_warnings(self):
+        for lid in LEVELS:
+            res = self.results[(lid, None)]
+            self.assertTrue(res["ok"], "%s: %s" % (lid, res["errors"]))
+            self.assertEqual(res["warnings"], [], lid)
+
+    def test_component_negatives(self):
+        for lid, spec in LEVELS.items():
+            for ability, text in spec["without"].items():
+                res = self.results[(lid, ability)]
+                self.assertFalse(res["ok"], "%s sin %s deberia fallar" % (lid, ability))
+                self.assertTrue(any(text in e["message"] for e in res["errors"]),
+                                "%s sin %s: %s" % (lid, ability, [e["message"] for e in res["errors"]][:4]))
+
+    def test_remix_pieces(self):
+        hub = _load("data/hub.json")
+        rows = {lv["id"]: lv for w in hub["worlds"] for lv in w.get("levels", [])}
+        for lid, spec in LEVELS.items():
+            level = _load("data/levels/%s.json" % lid)
+            self.assertEqual((level["lap"], level["lap_look"], level["base_level"]), (2, "kernel", lid[:-1]))
+            kinds = {o["type"] for o in level["objects"]} | {e["type"] for e in level["enemies"]}
+            self.assertTrue(spec["types"] <= kinds, "%s: faltan %s" % (lid, spec["types"] - kinds))
+            copies = [e for e in level["enemies"] if (e.get("params") or {}).get("optimized") is True]
+            self.assertEqual(len(copies), spec["copies"], "%s: Copias de Notificación" % lid)
+            self.assertTrue(rows[lid]["playable"], "%s jugable desde el hub" % lid)
+
+    def test_1_1k_failing_receiver(self):
+        level = _load("data/levels/1-1k.json")
+        receiver = next(o for o in level["objects"] if o["type"] == "receiver" and o["x"] == 56)
+        self.assertIs(receiver["params"].get("fails"), True, "El receptor del 2a falla")
+        self.assertNotIn("ability_pickup", [o["type"] for o in level["objects"]], "Chip del laser inerte: fuera")
+
+
+if __name__ == "__main__":
+    unittest.main()

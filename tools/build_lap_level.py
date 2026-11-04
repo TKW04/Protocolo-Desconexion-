@@ -18,7 +18,8 @@ Formato del parche (todas las claves son opcionales salvo base):
    "set": {clave de primer nivel: valor},            # sustituye (p. ej. name, target_duration_s)
    "grid": [{"x": col, "y": fila, "rows": ["..."]}], # sobrescribe caracteres del grid
    "remove": ["id", ...],                            # enemies[].id, objects[].params.id, secrets[].id,
-                                                     # checkpoints[].id (error si no existe)
+                                                     # checkpoints[].id (error si no existe); un objeto
+                                                     # sin id, por posicion: "tipo@x,y" (receiver@56,9)
    "set_params": {"id": {"param": valor | null}},    # null borra el param
    "add_enemies": [...], "add_objects": [...], "add_secrets": [...], "add_checkpoints": [...]}
 
@@ -216,6 +217,18 @@ def apply_profile(base, profile, lap, root=ROOT):
 
 
 def _find(level, entry_id):
+    """Por id, o por posicion «tipo@x,y» (objetos del base sin id, p. ej. receiver@56,9)."""
+    if "@" in entry_id:
+        kind, _, where = entry_id.partition("@")
+        try:
+            x, y = (int(v) for v in where.split(","))
+        except ValueError:
+            return None
+        for key in ("objects", "enemies"):
+            for i, item in enumerate(level.get(key, [])):
+                if item.get("type") == kind and item.get("x") == x and item.get("y") == y:
+                    return key, i, item
+        return None
     for key in ("enemies", "secrets", "checkpoints"):
         for i, item in enumerate(level.get(key, [])):
             if item.get("id") == entry_id:

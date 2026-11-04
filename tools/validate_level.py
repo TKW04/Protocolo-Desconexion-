@@ -660,6 +660,8 @@ class LevelModel:
         T = self.T
         receivers = {}
         relays = {}  # id del puente -> id del receptor enlazado que lo extiende
+        # Puentes de un receptor que falla (Kernel): no se exige que hagan falta (_check_mandatory).
+        self.failed_bridges = set()
         cfg_receiver = self.catalog.get("receiver", {})
         hit = cfg_receiver.get("hit_rect", [0, 0, T, T])
 
@@ -674,6 +676,7 @@ class LevelModel:
             # progreso lo abre solo si el camino dispara al lector y llega a tiempo; ver relay_plan).
             if obj["type"] == "receiver" and p.get("fails") is True:
                 # Kernel (paso 3 de docs/propuesta-kernel.md): el receptor falla y su puente no se extiende.
+                self.failed_bridges.add(str(p.get("target", "")))
                 continue
             if obj["type"] in ("receiver", "relay_receiver"):
                 rhit = self.catalog.get(obj["type"], {}).get("hit_rect", hit) if obj["type"] == "relay_receiver" else hit
@@ -2701,6 +2704,11 @@ class Validator:
         near = (lambda g: abs(g.row - far[1]) <= 4) if self.model.is_vertical() else (
             lambda g: g.col_span[0] <= far[0] + self.model.K + 4)
         for g in pending:
+            if g.kind == "bridge" and g.gid.split(":", 1)[-1] in self.model.failed_bridges:
+                # Kernel: el receptor falla a proposito (fails); el camino tiene que ir por otro lado.
+                if near(g):
+                    rep.error("%s: su receptor falla (fails) y no se extiende" % g.label(), g.row, g.col, g.label())
+                continue
             special = self._explain_gate_failure(g, state, last["cost"], near(g))
             if special is not None:
                 if special:
@@ -3338,6 +3346,7 @@ class Validator:
         secret = self.secret_gates()
         for g in self.model.gates:
             if g.bypassable or g.kind in ("pickup", "pound") or g.gid in self.model.initial or (
+                    g.kind == "bridge" and g.gid.split(":", 1)[-1] in self.model.failed_bridges) or (
                     self.model.w5 is not None and g.kind in world5_model.GATE_KINDS) or (
                     self.model.w6 is not None and g.kind in world6_model.GATE_KINDS):
                 # Las tarjetas fragiles (Mundo 2) son atajos a proposito: no se exige que hagan falta.

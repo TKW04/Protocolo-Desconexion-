@@ -101,6 +101,16 @@ class PatchTest(unittest.TestCase):
         self.assertEqual(level["name"], "Bandeja de entrada (Kernel)")
         self.assertEqual(level["grid"][0][:2], "##")
 
+    def test_objects_without_id_by_position(self):
+        patch = {"base": "1-1", "set_params": {"receiver@56,9": {"fails": True}},
+                 "remove": ["receiver@153,9"]}
+        level = blb.generate(self.base, patch)
+        receiver = next(o for o in level["objects"] if o["type"] == "receiver" and o["x"] == 56)
+        self.assertIs(receiver["params"]["fails"], True)
+        self.assertFalse(any(o["type"] == "receiver" and o["x"] == 153 for o in level["objects"]))
+        with self.assertRaises(blb.PatchError):
+            blb.generate(self.base, {"base": "1-1", "remove": ["receiver@1,1"]})
+
     def test_errors(self):
         with self.assertRaises(blb.PatchError):
             blb.generate(self.base, {"base": "1-1", "remove": ["no_existe"]})

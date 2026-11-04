@@ -731,8 +731,11 @@ class LevelValidator:
         if entry.get("type") not in types:
             self.error("enemigo '%s': %s no tiene copia optimizada (admiten optimized: %s)"
                        % (eid, entry.get("type"), ", ".join(k for k in sorted(types) if not k.startswith("_"))))
-        if value and self.level.get("world") != 6:
-            self.error("enemigo '%s': las copias optimizadas (optimized) solo van en niveles del Mundo 6" % eid)
+        # En Kernel (lap >= 2) las copias vuelven a su mundo de origen (docs/propuesta-kernel.md §2.3).
+        lap = self.level.get("lap", 1)
+        if value and self.level.get("world") != 6 and not (isinstance(lap, int) and lap >= 2):
+            self.error("enemigo '%s': las copias optimizadas (optimized) solo van en niveles del Mundo 6 "
+                       "(o de Kernel)" % eid)
 
     def _check_enemy_params(self, entry, params, spec):
         """Params por instancia segun level_params del JSON del enemigo (2026-10-16: punto rojo y

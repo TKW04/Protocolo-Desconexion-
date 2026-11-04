@@ -1,0 +1,164 @@
+{
+	"_notes": "1-1k (paso 7 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el receptor del 2a FALLA (fails: chispa y el puente no sale) y su foso, ahora de 3 tiles, solo se cruza con Deslizar; el 2b pierde sus dos puentes y sus receptores (con el kit completo el Filo los hacia opcionales): sus fosos de 5 tiles se cruzan con salto + dash aereo desde el escalon del foso (o con el Filo); la sala del laser pierde su primer puente (receptor del suelo y puente_laser_1: dos plataformas de una via en su lugar y el hueco hasta la repisa con salto + dash) y el chip del laser y su linea (con el laser ya obtenido son inertes). Componentes: Deslizar en el 2a y el 2b (--without dash falla) y muro «Cargando más…» (M2) en el 3c bajo una columna de terreno: 3 golpes al suelo (--without ground_pound falla). Enemigos: dos Copias de Notificación (M6), un Comentarista (M2) y un Sticker (M4). Secreto nuevo «Sector dañado» en el 3c: sala de 1 tile de alto tras un marco pequeño (Comprimir; --without compress lo deja inalcanzable) con 1 punto (el fragmento 1 llega en la tanda K2). Objetivo 200 s (no 165): el camino del validador dura 99,6 s y el bot unos 106 s y tiene que quedar en el 40-55 %.",
+	"base": "1-1",
+	"lap": 2,
+	"set_params": {
+		"receiver@56,9": {
+			"fails": true
+		},
+		"puente_1": {
+			"length_tiles": 3
+		}
+	},
+	"remove": [
+		"receiver@74,8",
+		"puente_2",
+		"receiver@83,8",
+		"puente_3",
+		"receiver@153,9",
+		"puente_laser_1",
+		"laser_1_1",
+		"eco_laser"
+	],
+	"grid": [
+		{
+			"x": 62,
+			"y": 10,
+			"rows": [
+				"###",
+				"###"
+			]
+		},
+		{
+			"x": 160,
+			"y": 8,
+			"rows": [
+				"--"
+			]
+		},
+		{
+			"x": 196,
+			"y": 0,
+			"rows": [
+				"#",
+				"#",
+				"#",
+				"#",
+				"#",
+				"#",
+				"#"
+			]
+		},
+		{
+			"x": 199,
+			"y": 8,
+			"rows": [
+				"#####",
+				"...S#"
+			]
+		},
+		{
+			"x": 67,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 270,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 114,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 220,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		}
+	],
+	"add_enemies": [
+		{
+			"id": "copia_notificacion_1",
+			"type": "alert_bubble",
+			"x": 67,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_2",
+			"type": "alert_bubble",
+			"x": 270,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			}
+		},
+		{
+			"id": "comentarista_k",
+			"type": "commenter",
+			"x": 114,
+			"y": 9,
+			"params": {
+				"facing": 1,
+				"health": 3
+			}
+		},
+		{
+			"id": "sticker_k",
+			"type": "sticker",
+			"x": 220,
+			"y": 9,
+			"params": {
+				"chase_speed_px_s": 138.0
+			}
+		}
+	],
+	"add_objects": [
+		{
+			"type": "loading_wall",
+			"x": 196,
+			"y": 7,
+			"params": {
+				"id": "muro_carga_k"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 199,
+			"y": 9,
+			"params": {
+				"id": "marco_sector",
+				"orientation": "wall",
+				"length_tiles": 3
+			}
+		}
+	],
+	"add_secrets": [
+		{
+			"id": "sector_danado",
+			"x": 202,
+			"y": 9,
+			"reward": "attention_points",
+			"points": 1,
+			"note": "«Sector dañado» del 1-1k (§2.5 y §4.1): sala de 1 tile de alto tras el marco pequeño de las columnas 199-201; solo se entra comprimido (en Kernel el kit completo ya trae Comprimir: el negativo es --without compress). El fragmento msg_6_boss_f1 se añade en la tanda K2 (paso 14)."
+		}
+	],
+	"set": {
+		"target_duration_s": 200
+	}
+}

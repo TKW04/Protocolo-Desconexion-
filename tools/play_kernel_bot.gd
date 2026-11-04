@@ -1,0 +1,22 @@
+## Lanzador del bot de Kernel (tanda K1 de docs/propuesta-kernel.md; logica en tools/kernel_bot.gd, que extiende
+## tools/cloud_bot.gd y toda su cadena). Sigue el camino que exporta tools/validate_level.py con la fisica real y las
+## acciones del Input Map, con el progreso de quien llega a Kernel tras el rollback de fin de Caché.
+## Uso (sin ventana; codigo 0 si completa el nivel y vuelve al hub sin morir, sin golpes y con la duracion entre el
+## 40 y el 55 % del objetivo; 1 si no):
+##   Godot --headless --fixed-fps 60 --path . -s tools/play_kernel_bot.gd
+##        [-- --level 1-1k|1-2k|1-3k] [--path <camino.json>] [--verbose] [--shots <carpeta>]
+## Sin --path el bot exporta el camino con el validador. Con ventana: quita --headless.
+extends SceneTree
+
+const BOT_SCRIPT: String = "res://tools/kernel_bot.gd"
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var bot: Node = Node.new()
+	bot.set_script(load(BOT_SCRIPT))
+	bot.connect(&"finished", func(code: int) -> void: quit(code))
+	root.add_child(bot)

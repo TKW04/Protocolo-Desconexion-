@@ -183,7 +183,7 @@
 			{"id": "1-2", "name": "Centro de notificaciones", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_2_00.png"},
 			{"id": "1-3", "name": "No molestar", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_3_00.png"},
 			{"id": "1-boss", "name": "Alerta Mayor", "kind": "boss", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_boss_00.png"},
-			{"id": "1-1k", "name": "Bandeja de entrada", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_1_1_00.png", "base_level": "1-1"},
+			{"id": "1-1k", "name": "Bandeja de entrada", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_1_00.png", "base_level": "1-1"},
 			{"id": "1-2k", "name": "Centro de notificaciones", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_1_2_00.png", "base_level": "1-2"},
 			{"id": "1-3k", "name": "No molestar", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_1_3_00.png", "base_level": "1-3"},
 			{"id": "1-bossk", "name": "Alerta Mayor", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_1_boss_00.png", "base_level": "1-boss"}
