@@ -409,3 +409,36 @@ func test_respawn_restarts_the_phase_with_its_replicas() -> void:
 	_advance(DT)
 	assert_eq(_boss.get_replicas().size(), 2)
 	assert_true(_boss.is_replica_connected(0) and _boss.is_replica_connected(1), "Fase 1 desde el principio")
+
+
+# --- Arte final (AutoSprite, 2026-11-04; docs/plan-arte-mundo-6.md) ---
+
+func test_final_art_follows_its_state() -> void:
+	await _setup()
+	assert_true(_boss.has_final_art(), "Cuadros de tools/import_boss_master_node.py")
+	assert_eq(String(_boss.get_art_frame()[0]), "idle", "Reposo")
+	assert_not_null(_boss.get_art_texture(), "Textura del cuadro")
+	_open_window()
+	assert_eq(String(_boss.get_art_frame()[0]), "window_open", "Ventana: la escotilla se abre")
+	_advance(2.0)
+	assert_eq(int(_boss.get_art_frame()[1]), int(MasterNode.ART_ANIMS["window_open"][0]) - 1,
+		"Y se queda abierta")
+	_mark_and_shoot()
+	_advance(DT)
+	_win_phase()
+	assert_eq(_boss.get_phase(), 2)
+	_advance_until(func() -> bool: return _boss.is_window_open(), 12.0)
+	assert_eq(String(_boss.get_art_frame()[0]), "swap", "Fase 2: tras el intercambio, el destello")
+	assert_eq(String(_boss.get_art_frame(true)[0]), "idle", "La copia lo repite 1 s tarde")
+	_advance(1.05)
+	assert_eq(String(_boss.get_art_frame()[0]), "window_open", "Y despues la escotilla")
+	assert_eq(String(_boss.get_art_frame(true)[0]), "swap", "La copia, su destello")
+	_win_phase()
+	assert_eq(_boss.get_phase(), 3)
+	_advance(DT)
+	assert_eq(String(_boss.get_art_frame()[0]), "rise", "Fase 3: arriba reordena sus bahias")
+	_open_window()
+	assert_eq(String(_boss.get_art_frame()[0]), "window_open", "Abajo, la ventana")
+	_win_phase()
+	assert_true(_boss.is_defeated())
+	assert_eq(String(_boss.get_art_frame()[0]), "defeat", "Golpe final: se apaga")

@@ -1,4 +1,6 @@
-## Aspecto PROVISIONAL por codigo del Nodo Maestro (paleta B del Mundo 6;
+## Con el arte final (AutoSprite, 2026-11-04) el rack es el cuadro de
+## MasterNode.get_art_texture() y aqui solo va el LED por codigo encima; sin el,
+## aspecto PROVISIONAL por codigo del Nodo Maestro (paleta B del Mundo 6;
 ## docs/propuesta-mundo-6.md §5; 2026-11-04). Dos capas: `front` falso (detras de
 ## Isak: el rack, su LED, los cables de las replicas y los sectores del suelo) y
 ## verdadero (delante: lo que avisa y lo que dana: anillo y cuenta de la ventana,
@@ -43,27 +45,35 @@ func _draw_back() -> void:
 	if boss.get_phase() == 1 and boss.is_fighting():
 		_draw_cables()
 	if boss.is_mirror_active():
-		_draw_rack(boss.get_slot_rect(boss.get_real_slot()), boss.is_led_red(), boss.is_fan_warning(boss.get_real_slot()))
-		_draw_rack(boss.get_copy_rect(), boss.is_copy_led_red(), boss.is_fan_warning(boss.get_copy_slot()))
+		_draw_rack(boss.get_slot_rect(boss.get_real_slot()), boss.is_led_red(), boss.is_fan_warning(boss.get_real_slot()), false)
+		_draw_rack(boss.get_copy_rect(), boss.is_copy_led_red(), boss.is_fan_warning(boss.get_copy_slot()), true)
 	else:
-		_draw_rack(boss.get_rack_rect(), boss.is_led_red(), false)
+		_draw_rack(boss.get_rack_rect(), boss.is_led_red(), false, false)
 
 
-func _draw_rack(r: Rect2, red: bool, warn: bool) -> void:
+func _draw_rack(r: Rect2, red: bool, warn: bool, copy: bool) -> void:
 	if r.size.x <= 0.0:
 		return
-	var body: Color = boss.color("body_color", Color("#4a5366"))
-	var trim: Color = boss.color("trim_color", Color("#8e98ab"))
 	var panel: Color = boss.color("panel_color", Color("#2a3140"))
-	draw_rect(r, body)
-	draw_rect(r, trim, false, 4.0)
-	var y: float = r.position.y + 40.0
-	while y < r.end.y - 20.0:
-		draw_rect(Rect2(r.position.x + 12.0, y, r.size.x - 24.0, 20.0), panel)
-		draw_rect(Rect2(r.end.x - 26.0, y + 7.0, 6.0, 6.0), boss.color("led_dim_color", Color("#3b5a85")))
-		y += 32.0
-	# Franja de LED que «mira» a Isak (rojo fijo con la ventana abierta).
 	var strip := Rect2(r.position.x + 10.0, r.position.y + 14.0, r.size.x - 20.0, 12.0)
+	# Arte final (AutoSprite): el dibujo del rack; el LED por codigo va encima de su franja.
+	var art: Texture2D = boss.get_art_texture(copy)
+	if art != null:
+		draw_texture(art, boss.get_art_position(r))
+		strip = Rect2(r.position + MasterNode.ART_LED_RECT.position, MasterNode.ART_LED_RECT.size)
+		if boss.is_defeated():
+			return
+	else:
+		var body: Color = boss.color("body_color", Color("#4a5366"))
+		var trim: Color = boss.color("trim_color", Color("#8e98ab"))
+		draw_rect(r, body)
+		draw_rect(r, trim, false, 4.0)
+		var y: float = r.position.y + 40.0
+		while y < r.end.y - 20.0:
+			draw_rect(Rect2(r.position.x + 12.0, y, r.size.x - 24.0, 20.0), panel)
+			draw_rect(Rect2(r.end.x - 26.0, y + 7.0, 6.0, 6.0), boss.color("led_dim_color", Color("#3b5a85")))
+			y += 32.0
+	# Franja de LED que «mira» a Isak (rojo fijo con la ventana abierta).
 	draw_rect(strip, panel)
 	if red:
 		draw_rect(strip, boss.color("window_color", Color("#ff4a2a")))

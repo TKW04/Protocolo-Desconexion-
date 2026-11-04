@@ -44,7 +44,8 @@
 ##   (BossDefeat con defeat.reward «custom»: play_reward): el sobre sellado
 ##   msg_6_boss; al tocarlo, Eco vuela a el y lo absorbe cerrado y dice sus dos
 ##   lineas; despues, el vortice al hub (pagina 3). Sin rollback.
-## Arte PROVISIONAL por codigo (MasterNodeFx, paleta B). Tiempo del mundo (advance;
+## Arte final del rack con AutoSprite (ART_ANIMS; sin los cuadros, el provisional
+## por codigo de MasterNodeFx, paleta B). Tiempo del mundo (advance;
 ## las pruebas lo llaman a mano con auto_process falso).
 class_name MasterNode
 extends BossBase
@@ -94,6 +95,29 @@ const KEY_REPLICAS: String = "replicas"
 const KEY_REAL_RACK: String = "real_rack"
 const KEY_SECTORS: String = "sectors"
 ## help_id por defecto de las piezas (paso 25; la seccion help de data/bosses/master_node.json manda).
+## Arte final con AutoSprite (2026-11-04; tools/import_boss_master_node.py,
+## docs/plan-arte-mundo-6.md): anim -> [cuadros, fps, bucle]. idle por defecto;
+## window_open al abrirse la ventana (la escotilla se abre y se queda abierta);
+## swap tras cada intercambio de la fase 2; rise con el rack subido en la fase 3
+## (bucle: reordena sus bahias); descend mientras baja; defeat desde el golpe final
+## (se queda en el ultimo). La copia de la fase 2 repite lo del real delay_s tarde.
+## Sin los cuadros, el provisional de MasterNodeFx. El LED que mira a Isak (rojo
+## con la ventana), el anillo y la cuenta siguen por codigo encima.
+const ART_ANIMS: Dictionary = {
+	"idle": [24, 10.0, true],
+	"window_open": [25, 30.0, false],
+	"swap": [25, 25.0, false],
+	"rise": [24, 12.0, true],
+	"descend": [25, 50.0, false],
+	"defeat": [25, 12.0, false],
+}
+## Esquina del lienzo (256 x 416) respecto a la del rack (arena.rack): lo fija
+## tools/import_boss_master_node.py (BODY_OFFSET_PX).
+const ART_BODY_OFFSET: Vector2 = Vector2(-32.0, -16.0)
+const ART_DIR: String = "res://assets/sprites/bosses/master_node/"
+## Franja de LED del arte (respecto al rack): el LED por codigo va encima.
+const ART_LED_RECT: Rect2 = Rect2(24.0, 28.0, 144.0, 12.0)
+
 const HELP_DEFAULTS: Dictionary = {"boss": &"master_node_boss", "replica": &"master_node_replica",
 	"mirror": &"master_node_mirror", "sector": &"master_node_sector"}
 
@@ -118,6 +142,10 @@ var _hidden: bool = false
 var _burst: PixelBurst
 var _defeat_seq: BossDefeat
 var _attack: StringName = &""
+# Arte final
+var _textures: Dictionary = {}
+var _art_window_at: float = -INF
+var _art_off_at: float = INF
 
 # Legibilidad
 var _window_hit: bool = false
@@ -554,6 +582,77 @@ func get_body_texture() -> Texture2D:
 	return _body_tex
 
 
+# --- Arte final (AutoSprite, 2026-11-04; docs/plan-arte-mundo-6.md) ---
+
+## El rack se ve con el arte final (cuadros de tools/import_boss_master_node.py).
+func has_final_art() -> bool:
+	return _art_texture(["idle", 0]) != null
+
+
+## [animacion, cuadro] del arte final del rack real (`copy` falso) o de la copia de
+## la fase 2 (`copy` verdadero: lo mismo que el real delay_s tarde).
+func get_art_frame(copy: bool = false) -> Array:
+	var delay: float = float(section("mirror").get("delay_s", 1.0)) if copy else 0.0
+	var t: float = _time - delay
+	if _off:
+		return ["defeat", _art_cell("defeat", _time - _art_off_at)]
+	if get_phase() == 3 and is_fighting():
+		if _descending:
+			return ["descend", _art_progress("descend", 1.0 - _lift)]
+		if is_window_open():
+			return ["window_open", _art_cell("window_open", _time - _art_window_at)]
+		if _lift > 0.001:
+			return ["rise", _art_cell("rise", _time)]
+	var red: bool = is_copy_led_red() if copy else is_window_open()
+	if get_phase() == 2 and is_fighting():
+		# Tras cada intercambio, el destello (swap) y despues la escotilla se abre.
+		var since: float = _since_swap - delay
+		var swap_s: float = _art_duration("swap")
+		if since >= 0.0 and since < swap_s:
+			return ["swap", _art_cell("swap", since)]
+		if red:
+			return ["window_open", _art_cell("window_open", since - swap_s)]
+	elif red:
+		return ["window_open", _art_cell("window_open", _time - _art_window_at)]
+	return ["idle", _art_cell("idle", t)]
+
+
+## Textura del cuadro que toca (null sin el arte final).
+func get_art_texture(copy: bool = false) -> Texture2D:
+	return _art_texture(get_art_frame(copy))
+
+
+## Esquina de arriba a la izquierda del lienzo para el rack `r` (global).
+func get_art_position(r: Rect2) -> Vector2:
+	return (r.position + ART_BODY_OFFSET).round()
+
+
+func _art_duration(anim: String) -> float:
+	var spec: Array = ART_ANIMS[anim]
+	return float(spec[0]) / maxf(float(spec[1]), 1.0)
+
+
+func _art_progress(anim: String, f: float) -> int:
+	var n: int = int(ART_ANIMS[anim][0])
+	return clampi(floori(clampf(f, 0.0, 1.0) * float(n)), 0, n - 1)
+
+
+## Cuadro de `anim` `since` segundos despues de empezar (bucle o se queda en el ultimo).
+func _art_cell(anim: String, since: float) -> int:
+	var spec: Array = ART_ANIMS[anim]
+	var n: int = int(spec[0])
+	var i: int = floori(maxf(since, 0.0) * float(spec[1]))
+	return posmod(i, n) if bool(spec[2]) else clampi(i, 0, n - 1)
+
+
+func _art_texture(frame: Array) -> Texture2D:
+	var file_name: String = "master_node_%s_%02d.png" % [frame[0], int(frame[1])]
+	if not _textures.has(file_name):
+		var path: String = ART_DIR + file_name
+		_textures[file_name] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _textures[file_name]
+
+
 # --- Pelea ---
 
 func begin_intro() -> void:
@@ -632,6 +731,7 @@ func _on_advance(dt: float) -> void:
 
 
 func _on_window_opened(duration_s: float) -> void:
+	_art_window_at = _time
 	_window_total = duration_s
 	_window_hit = false
 	_since_window = 0.0
@@ -676,6 +776,7 @@ func _on_defeated() -> void:
 	_attack = &""
 	_core.set_enabled(false)
 	_off = true
+	_art_off_at = _time
 	var line: String = String(_texts.get("final_system", ""))
 	if not line.is_empty():
 		_system_line(line)
@@ -705,7 +806,13 @@ func play_disarm() -> PixelBurst:
 	_core.set_enabled(false)
 	_hidden = true
 	var root: Node = _level_root()
-	_burst = PixelBurst.spawn(_body_tex, get_rack_rect().get_center(), 1.0, root if root != null else self, cfg)
+	# Con el arte final se suelta el ultimo cuadro de defeat (apagado y vacio).
+	var last: Texture2D = _art_texture(["defeat", int(ART_ANIMS["defeat"][0]) - 1])
+	var tex: Texture2D = last if last != null else _body_tex
+	var at: Vector2 = get_rack_rect().get_center()
+	if last != null:
+		at = get_art_position(get_rack_rect()) + last.get_size() * 0.5
+	_burst = PixelBurst.spawn(tex, at, 1.0, root if root != null else self, cfg)
 	disarmed.emit()
 	_refresh()
 	return _burst
