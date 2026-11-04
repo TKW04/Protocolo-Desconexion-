@@ -1,6 +1,6 @@
 # Propuesta: la vuelta Kernel (2.ª vuelta, interna «Normal»)
 
-**Estado:** **PROPUESTA, pendiente de aprobar por el usuario** (2026-11-04). No hay nada implementado de lo que aquí se describe. Cada punto lleva su origen: **Decisión del usuario** (dada en el encargo de esta propuesta o en decisiones anteriores, citada), **Doc** (viene de otro documento de diseño o del código actual) o **PROPUESTA** (del orquestador; se puede cambiar). Lo que depende de ideas que el usuario aún no ha dado va marcado **PREGUNTA** y se recoge en §7. Valores orientativos: se ajustan jugando y con el validador. **Todos los textos son borradores «propuestos».** La UI **nunca** dice vuelta, Easy, Normal ni Hard: para el jugador esto es **«Acceso: Kernel»**.
+**Estado:** **PROPUESTA con las 8 preguntas de §7 respondidas por el usuario el 2026-11-04** (marcadas «Decisión del usuario 2026-11-04»). El avance de la implementación va en §8.1. Cada punto lleva su origen: **Decisión del usuario** (dada en el encargo de esta propuesta o en decisiones anteriores, citada), **Doc** (viene de otro documento de diseño o del código actual) o **PROPUESTA** (del orquestador; se puede cambiar). Lo que depende de ideas que el usuario aún no ha dado va marcado **PREGUNTA** y se recoge en §7. Valores orientativos: se ajustan jugando y con el validador. **Todos los textos son borradores «propuestos».** La UI **nunca** dice vuelta, Easy, Normal ni Hard: para el jugador esto es **«Acceso: Kernel»**.
 
 **Fuentes:** `propuesta-mundo-6.md` (§5.8, §5.9, §5.11, §6.5, §7.7, §7.9 y el avance de los pasos 19-24 en §11.1), `preguntas.md` («Decisiones del 2026-10-15: tres vueltas, hub y guardado», «Sugerencia de dificultad»), `propuesta-hub-mundos-4-6.md` §4.3, `propuesta-asistentes-y-vidas.md` §2.5 y §5.3-§5.4, `propuesta-mejoras.md` (niveles 4 con `min_lap: 2`), `propuesta-recuerdos.md` §10 (mensajes que reaparecen) y las propuestas de los Mundos 1-5 (inventario de enemigos y piezas). Código consultado: `data/hub.json` (todos los subniveles con `laps: [1]`), `scripts/hub/hub_worlds.gd` (`levels_for_lap`, `is_in_lap`, `final_boss_entry` por vuelta), `scripts/bosses/isak_optimized.gd` («Vuelta sin diseñar»), `data/bosses/*.json` (tablas `laps.2` ya hechas para los seis jefes de mundo), `data/upgrades.json`, `data/memories.json` (`msg_6_boss` con `kind: "sealed"` y `fragmented_on_lap: 2`).
 
@@ -9,11 +9,11 @@
 ## 0. Resumen
 
 - **Ideas del usuario (base obligatoria, cita):** «cuando matas al final boss, más adelante agregaremos un video del juego haciendo rollback y eco salvando tu info en la papelera. Por el momento dejémoslo así. Quiero que los iconos o las imágenes de los niveles cambien, por ejemplo la imagen de notificaciones se vea como extraña, como si pasara algo con el mundo, y todas las demás se desactivan. Entonces adentro del mundo, tenemos las notificaciones fortificadas del mundo 6 y adicional uno que otro enemigo de los otros mapas. En kernel debemos subir un poco más la dificultad del nivel y agregar uno que otro componente que requiera usar las habilidades ya adquiridas. En calc ya se desbloquea el nivel 4 de cada habilidad.»
-- **Hub (§1):** al llegar a Kernel la Papelera está llena; al recuperarla, la carpeta **M1 se ve «extraña»** (glitch por script) y **M2-M6 están desactivadas**. Los mundos se abren **uno a uno** como en Caché; cada carpeta se vuelve «extraña» al desbloquearse. Las piezas de la foto empiezan apagadas y se encienden con cada jefe de Kernel. El espejo está roto (Caché) y la entrada al jefe final de Kernel es PREGUNTA.
-- **Niveles (§2):** **remezcla de los mapas de Caché** (recomendado por coste): cada nivel de Kernel es un **parche de datos** sobre su nivel de Caché que genera un JSON completo (`data/levels/<id>k.json`), así el validador, los bots y `build_level.py` sirven sin cambios. En cada mundo entran las **copias optimizadas del Mundo 6 de ese mundo** (en M1, la **Copia de Notificación**: las «notificaciones fortificadas») y **1-2 enemigos de otros mundos**; **dificultad +1 moderada** con números concretos; **1-2 componentes por nivel** que exigen habilidades u objetos ya obtenidos en Caché (sobre todo los de mundos posteriores: Comprimir, Combinación, golpe al suelo, Linterna, Modo Avión).
+- **Hub (§1):** al llegar a Kernel la Papelera está llena; al recuperarla, la carpeta **M1 se ve «extraña»** (glitch por script) y **M2-M6 están desactivadas**. Los mundos se abren **uno a uno** como en Caché; cada carpeta se vuelve «extraña» al desbloquearse. Las piezas de la foto empiezan apagadas y se encienden con cada jefe de Kernel. El espejo está roto (Caché) y no vuelve: **en Kernel el jefe final aparece desde la Papelera del hub** (Decisión del usuario 2026-11-04, §1.6).
+- **Niveles (§2):** **remezcla de los mapas de Caché** (Decisión del usuario 2026-11-04: no mapas nuevos): cada nivel de Kernel es un **parche de datos** sobre su nivel de Caché que genera un JSON completo (`data/levels/<id>k.json`), así el validador, los bots y `build_level.py` sirven sin cambios. En cada mundo entran las **copias optimizadas del Mundo 6 de ese mundo** (en M1, la **Copia de Notificación**: las «notificaciones fortificadas») y **1-2 enemigos de otros mundos**; **dificultad +1 moderada** con números concretos; **1-2 componentes por nivel** que exigen habilidades u objetos ya obtenidos en Caché (sobre todo los de mundos posteriores: Comprimir, Combinación, golpe al suelo, Linterna, Modo Avión).
 - **Habilidades (§3):** el rollback las manda a la **Papelera** (regla vigente) y se recuperan **todas de una vez** antes de poder abrir ninguna carpeta: los componentes de Kernel son justos desde el 1-1k. **Calc** abre los **niveles 4** que ya existen en datos (Ocultarte, Láser potente, Más ralentización, Sync reforzado III, Batería ampliada III); nada nuevo. Ningún nivel de Kernel exige una mejora comprada.
 - **Fragmentos (§4):** **6 fragmentos** de `msg_6_boss`, **uno por mundo**: los de M1-M5 en un secreto nuevo de Kernel («Sector dañado») y el sexto lo suelta el Nodo Maestro de Kernel. La carpeta «extraña» **es la señal**: late más fuerte mientras su mundo guarda un fragmento sin encontrar. Al reunir los seis, el mensaje queda **recompuesto** en Notas (**contenido pendiente del usuario**).
-- **Jefes (§5):** los seis jefes de mundo ya tienen su tabla `laps.2` (más golpes, marca más corta, cargador más lento); Kernel la usa y añade como mucho una pieza por jefe (PREGUNTA). **Isak Optimizado en Kernel**: solo lo fijado (la copia **engaña a Isak para que sea él quien haga el rollback**) y un perfil de dificultad; fases, entrada y engaño son PREGUNTA.
+- **Jefes (§5):** los seis jefes de mundo ya tienen su tabla `laps.2` (más golpes, marca más corta, cargador más lento); Kernel la usa **sin piezas nuevas**, salvo el Nodo Maestro (variantes Kernel y fragmento 6) (Decisión del usuario 2026-11-04). **Isak Optimizado en Kernel**: **aparece desde la Papelera del hub** (Decisión del usuario 2026-11-04); fases, cómo es el engaño y el papel del mensaje recompuesto siguen siendo PREGUNTA (§5.2).
 - **Video (§6):** gancho `RollbackCinematic` entre la última línea del escape de Caché y la llegada al hub de Kernel; sin archivo, se salta (como hoy).
 - **Arte:** **0 créditos de AutoSprite** (glitch, carpetas, fragmentos y remezcla por script/sombreador). Saldo actual **163** (dato de `propuesta-mundo-6.md` §11.1).
 - **Tamaño (§8):** 34 pasos en 9 tandas; ≈ **150-200 %** del Mundo 1 (18 niveles y 6 jefes remezclados, sin mecánicas nuevas, más el sistema de vueltas en datos).
@@ -48,7 +48,7 @@
 |---|---|---|---|
 | **Desactivada** | Mundo no disponible en Kernel (su `unlocked_by` de la vuelta 2 sin cumplir) | Icono gris (`texto_tenue`), sin miniatura, sin parpadeo | «Sin señal» + «Completa el mundo anterior» |
 | **Extraña** | Disponible en Kernel | Icono de siempre con **glitch continuo**: cada 2-4 s una franja de 2-4 px se desplaza 1-3 px, la miniatura parpadea entre su dibujo y un ruido de bloques del color del Debug de su mundo, 1 cuadro de cada 20 en negativo. **Más fuerte** mientras el mundo guarda un fragmento sin encontrar (§4.3) | Subniveles de Kernel (`1-1k`…); título «Notificaciones» con dos letras sustituidas por «▒» al abrir (propuesto: «Notif▒cacio▒es») |
-| **Estable** | Jefe de Kernel del mundo vencido **y** su fragmento encontrado | Glitch residual: solo una franja cada 8 s | Normal, con «- Fragmento ✓» (§4.3) |
+| **Estable** (Decisión del usuario 2026-11-04) | Jefe de Kernel del mundo vencido **y** su fragmento encontrado | Glitch residual: solo una franja cada 8 s | Normal, con «- Fragmento ✓» (§4.3) |
 
 **Regla del sombreador:** solo estético; nunca cambia la colisión ni la repisa de la carpeta. Respeta «Reducir efectos de Sync bajo» (con el ajuste, el glitch se reduce a un parpadeo suave de la miniatura; sin destellos en negativo).
 
@@ -74,16 +74,18 @@ Dentro de cada mundo, los subniveles van uno tras otro como en Caché (`Xk-1` �
 - Los **recuerdos de jefe** de Kernel (`boss_w<n>_l2`) se entregan con `BossReward.grant(n, 2)` (ya existe por datos). Los de Caché se conservan (regla vigente).
 - **El candado de M6** (página 3) vuelve a mostrar las 5 ranuras **apagadas** y se enciende con las capas Kernel `boss_w1_l2`…`boss_w5_l2` (mismo dibujo; condición real `unlocked_by_lap`).
 
-### 1.6 El espejo (PROPUESTA mínima; el resto, PREGUNTA)
+### 1.6 El espejo y la entrada al jefe final
 
-- Tras el escape de Caché el espejo **se rompe** y sus trozos se desvanecen (hecho). **En Kernel no hay espejo** hasta que se cumpla la condición del jefe final (`6-bossk` vencido).
-- Cómo se entra al jefe final de Kernel depende del **engaño** (decisión anterior: «en Normal la copia engaña a Isak para que sea él quien haga el rollback»), del que el usuario tiene ideas propias → **PREGUNTA 5**. Recomendación provisional para no bloquear la arquitectura: **el espejo se recompone** en la carpeta M3 con los trozos que se desvanecieron (misma estación, `final_boss.entry.by_lap.2`), con una revelación corta en datos (`reveal.by_lap.2`).
+- Tras el escape de Caché el espejo **se rompe** y sus trozos se desvanecen (hecho). **En Kernel no hay espejo** (ni se recompone).
+- **Decisión del usuario 2026-11-04** («el final boss aparece ahora desde la papelera»): en Kernel el jefe final **Isak Optimizado aparece desde la Papelera del hub** (la estación de la columna 10 del dock), no por un espejo. **Sustituye** la recomendación anterior del «espejo recompuesto».
+- **PROPUESTA de arquitectura:** `final_boss.entry.by_lap.2` en `data/hub.json` apunta a la Papelera (estación `papelera`), con condición `6-bossk` vencido; hasta entonces la Papelera se comporta como siempre.
+- **PREGUNTA 5 (pendiente de ideas del usuario):** cómo es esa aparición (qué ve el jugador, si la Papelera tiene que estar vacía, si hay revelación previa), las fases de Kernel, cómo es el engaño y qué papel tiene el mensaje recompuesto. No se diseña nada de esto hasta que el usuario dé sus ideas.
 
 ---
 
 ## 2. Los niveles de Kernel, mundo a mundo
 
-### 2.1 Mapas: remezcla de Caché (recomendado)
+### 2.1 Mapas: remezcla de Caché (Decisión del usuario 2026-11-04)
 
 | Opción | Coste | Ventaja | Riesgo |
 |---|---|---|---|
@@ -200,7 +202,7 @@ Va en `data/lap_profiles.json` (`"2"`), y lo aplica **el generador** al escribir
 | Sync Rate | **Sync reforzado III** | Máximo 120 → 130 | 30 | Acceso Kernel + Sync 3 |
 | Energía | **Batería ampliada III** | Máximo 120 → 130 | 30 | Acceso Kernel + Energía 3 |
 
-**Total de los cinco: 145 puntos** (sin power banks; los niveles 5 son de Raíz). **Economía:** Kernel devuelve ~9 puntos por mapa (18 mapas ≈ 160) más los de los secretos «Sector dañado» (≈ 6-12) y lo que se recupere de la Papelera: alcanza para los cinco niveles 4 y lo que falte de los niveles 2-3, sin sobrar mucho (lo que pide `propuesta-mejoras.md`: exigente a propósito). **Nota:** el Ocultarte es una mejora aprobada con acción propia; esta propuesta lo considera **mejora, no habilidad nueva** → **PREGUNTA 8**.
+**Total de los cinco: 145 puntos** (sin power banks; los niveles 5 son de Raíz). **Economía:** Kernel devuelve ~9 puntos por mapa (18 mapas ≈ 160) más los de los secretos «Sector dañado» (≈ 6-12) y lo que se recupere de la Papelera: alcanza para los cinco niveles 4 y lo que falte de los niveles 2-3, sin sobrar mucho (lo que pide `propuesta-mejoras.md`: exigente a propósito). **Nota:** el Ocultarte es una mejora aprobada con acción propia; **no es habilidad nueva** (Decisión del usuario 2026-11-04).
 
 **Calc al llegar a Kernel** (propuesto, una vez, no importante): «Acceso Kernel. Nivel 4 disponible en las cinco pistas. Precio: el de siempre. Atención.».
 
@@ -227,26 +229,26 @@ Se **conservan** tras el rollback de fin de vuelta; el **game over deja 3** (`re
 | `msg_6_boss_f5` | M5 | **5-2k**, tras una persiana | Embestida |
 | `msg_6_boss_f6` | M6 | **Lo suelta el Nodo Maestro de Kernel** (`6-bossk`) al vencerlo: «la esquina del sobre» | Vencer al jefe |
 
-Los de M1-M5 son **opcionales** (secretos); el sexto llega en el camino principal, para que el jugador vea siempre al menos uno y entienda qué busca. **PREGUNTA 2** (reparto).
+Los de M1-M5 son **opcionales** (secretos «Sector dañado»); el sexto llega en el camino principal, para que el jugador vea siempre al menos uno y entienda qué busca. **Decisión del usuario 2026-11-04:** 6 fragmentos, 5 en secretos opcionales «Sector dañado» y el 6.º lo suelta el Nodo Maestro de Kernel (los sitios concretos de la tabla siguen siendo PROPUESTA).
 
 ### 4.2 Cómo se encuentran (PROPUESTA)
 
 - **Objeto:** `memory_pickup` con `skin: "fragment"` (un trozo de sobre con borde roto y el sello partido, que **glitchea** como la carpeta; por script). Al tocarlo: aviso del sistema (propuesto) «Fragmento recuperado: ???.» / «Fragmentos: n/6. Guarda en Notas para conservarlo.».
 - **Señal en el nivel:** a menos de 10 tiles del fragmento, el borde de la pantalla muestra franjas de glitch que se intensifican al acercarse (solo visual; respeta «Reducir efectos»); **sin Q de Eco**: Eco **no ve** los fragmentos («Ahí no hay nada, {apodo}.» si Isak se queda quieto junto al secreto; propuesto). La primera vez, Isak (interlocutor `isak`, propuesto): «Esto… es lo que se llevó Eco.».
-- **Señal en el hub (la idea del usuario):** la carpeta «extraña» de un mundo **late más fuerte** mientras guarda su fragmento; al encontrarlo, se calma (estado «Estable», §1.3, con el jefe vencido). El panel de la carpeta añade «- Fragmento ?» / «- Fragmento ✓» (como los power banks).
+- **Señal en el hub (la idea del usuario):** la carpeta «extraña» de un mundo **late más fuerte** mientras guarda su fragmento; al encontrarlo, se calma (estado «Estable», §1.3, con el jefe vencido; Decisión del usuario 2026-11-04). El panel de la carpeta añade «- Fragmento ?» / «- Fragmento ✓» (como los power banks).
 
 ### 4.3 Notas y estados
 
 - **Estados** (ya previstos en `propuesta-mundo-6.md` §5.11): `sealed` (Caché) → `lost` (rollback; hecho) → `partial` (1-5) → `complete` (6).
-- **Notas, pestaña «Recuerdos» de la carpeta M6:** «Mensaje perdido» con «Fragmentos: n/6» mientras esté incompleto; cada fragmento recogido se ve como **una ficha con el texto tapado** («▒▒▒ ▒▒▒▒▒ ▒▒»): **no se lee nada por partes** (recomendación, **PREGUNTA 3**), para no adelantar el contenido.
-- **Al reunir los seis:** secuencia corta en el hub la próxima vez que se llega (los seis trozos vuelan de Notas al centro de la página 1 y se unen; Eco, atenuado, **intenta absorberlo y no puede**: «Sin cobertura.»; propuesto) y el mensaje pasa a **«Mensaje recompuesto»** en Notas con su texto: **contenido pendiente del usuario**. Qué provoca en la historia (¿lo usa la copia en su engaño?, ¿desbloquea algo del jefe final?) es **PREGUNTA 5**.
+- **Notas, pestaña «Recuerdos» de la carpeta M6:** «Mensaje perdido» con «Fragmentos: n/6» mientras esté incompleto; cada fragmento recogido se ve como **una ficha con el texto tapado** («▒▒▒ ▒▒▒▒▒ ▒▒»): **no se lee nada por partes** (Decisión del usuario 2026-11-04: el mensaje solo se lee entero), para no adelantar el contenido.
+- **Al reunir los seis:** secuencia corta en el hub la próxima vez que se llega (los seis trozos vuelan de Notas al centro de la página 1 y se unen; Eco, atenuado, **intenta absorberlo y no puede**: «Sin cobertura.»; propuesto) y el mensaje pasa a **«Mensaje recompuesto»** en Notas con su texto: **contenido pendiente del usuario**. Qué provoca en la historia (¿lo usa la copia en su engaño?, ¿desbloquea algo del jefe final?) sigue siendo **PREGUNTA 5**.
 - **Datos** (`propuesta-mundo-6.md` §5.11): entradas `fragment_of: "msg_6_boss"` en `data/memories.json` con `world`, `level`, `secret` y `first_lap: 2`; `GameState.get_fragment_progress("msg_6_boss")`; `tools/validate_memories.py` comprueba que cada fragmento lo ofrece su secreto y es alcanzable en Kernel.
 
-### 4.4 Guardado, rollbacks y final real (PROPUESTA; conflictos de §5.11 del M6)
+### 4.4 Guardado, rollbacks y final real (conflictos de §5.11 del M6)
 
-- **Guardado:** los fragmentos son recuerdos: lo guardado se conserva, lo no guardado se pierde en un game over (regla vigente).
-- **Kernel → Raíz:** los fragmentos encontrados **se conservan** (como todo recuerdo); los que falten **reaparecen en su secreto en Raíz** (regla de los mensajes aplicada a fragmentos).
-- **Final real:** `msg_6_boss` cuenta como **un mensaje** y está completo con sus 6 fragmentos (recomendación; **PREGUNTA 4**). `has_all_memories()` se toca solo cuando se decida.
+- **Guardado (PROPUESTA):** los fragmentos son recuerdos: lo guardado se conserva, lo no guardado se pierde en un game over (regla vigente).
+- **Kernel → Raíz (Decisión del usuario 2026-11-04):** los fragmentos encontrados **se conservan** (como todo recuerdo); los que falten **reaparecen en su secreto en Raíz** (regla de los mensajes aplicada a fragmentos).
+- **Final real (Decisión del usuario 2026-11-04):** `msg_6_boss` cuenta como **un mensaje completo** para el final real y está completo con sus 6 fragmentos. `has_all_memories()` se ajusta en la tanda K2.
 
 ---
 
@@ -254,11 +256,11 @@ Los de M1-M5 son **opcionales** (secretos); el sexto llega en el camino principa
 
 ### 5.1 Jefes de mundo (Doc + PROPUESTA)
 
-**Doc:** los seis tienen ya su tabla `laps.2` en `data/bosses/*.json`, validada y con bots en Kernel (ideal, torpe y quieto). **Línea general (PROPUESTA):** cada jefe de Kernel usa **su tabla `laps.2` tal cual** en su arena de siempre (`X-bossk` es solo una fila nueva del hub que carga la misma arena con `lap` 2) y entrega su capa Kernel `boss_w<n>_l2`.
+**Decisión del usuario 2026-11-04:** los jefes de mundo usan **solo los números de Kernel ya hechos**, salvo el Nodo Maestro (variantes Kernel y fragmento 6). **Doc:** los seis tienen ya su tabla `laps.2` en `data/bosses/*.json`, validada y con bots en Kernel (ideal, torpe y quieto). **Línea general (PROPUESTA):** cada jefe de Kernel usa **su tabla `laps.2` tal cual** en su arena de siempre (`X-bossk` es solo una fila nueva del hub que carga la misma arena con `lap` 2) y entrega su capa Kernel `boss_w<n>_l2`.
 
-| Jefe | Lo que ya cambia en Kernel (datos) | Añadido opcional (PREGUNTA 6) |
+| Jefe | Lo que ya cambia en Kernel (datos) | Añadido (Decisión del usuario 2026-11-04: solo el Nodo Maestro) |
 |---|---|---|
-| Alerta Mayor | Golpes 3 → 4 por fase, marca 4 → 3 s, cargador 4 → 5 s, pop-ups 2 → 3, compás 2,0 → 2,0/1,6 s | Una Copia de Notificación en la fase 1 |
+| Alerta Mayor | Golpes 3 → 4 por fase, marca 4 → 3 s, cargador 4 → 5 s, pop-ups 2 → 3, compás 2,0 → 2,0/1,6 s | — |
 | Autoplay | Golpes 4 → 5, cuenta 5 → 4 s, cabezal que se mueve en la ventana (0,75 tiles/s) | — |
 | La Curadora | Golpes 3 → 4, 2 flashes por sesión, ventana a un lado al azar, reflejo 0,5 → 0,4 s | — |
 | El Visto | Golpes 3 → 4, 1 señuelo, escudo de 2 capas | — |
@@ -269,10 +271,11 @@ Los de M1-M5 son **opcionales** (secretos); el sexto llega en el camino principa
 
 ### 5.2 Jefe final en Kernel: Isak Optimizado (solo línea general)
 
-- **Fijo (decisión del 2026-10-15/18):** en Kernel **la copia engaña a Isak para que sea él quien haga el rollback**; la capa Kernel `boss_w6_l2` se entrega **antes** del rollback.
-- **PROPUESTA de arquitectura (ya prevista):** `laps.2` en `data/bosses/isak_optimized.json` con `ending: "trick_rollback"` (`BossEnding*` vacío hoy), entrada `final_boss.entry.by_lap.2` y revelación `reveal.by_lap.2`; hasta que se diseñe sigue saliendo «Vuelta sin diseñar (Kernel)» y la fila no aparece.
-- **PROPUESTA de dificultad** (sobre las fases de Caché o las que se decidan): golpes [3, 4, 3] → [4, 5, 4]; «Recalculando» 1,5 → 1,2 s; huecos entre series −20 %; aturdimiento 2,0 → 1,6 s; enfriamiento de la zona sin señal 4 → 5 s; avisos siempre 9 cuadros.
-- **PREGUNTA 5:** fases de Kernel (¿las mismas tres con otro orden y otra llave, o fases nuevas?), cómo es el engaño (qué hace Isak creyendo que gana), cómo se entra (espejo recompuesto, otra puerta) y qué papel tiene el mensaje recompuesto.
+- **Doc (decisión de diseño del usuario del 2026-10-15, `preguntas.md`, «Decisiones del 2026-10-15: tres vueltas, hub y guardado», con su corrección del mismo día):** «**Normal:** el jefe final **engaña** al jugador para que sea **él** quien haga el rollback». Es una decisión explícita del usuario registrada en un doc aprobado, así que se mantiene; **cómo** es el engaño no está decidido (PREGUNTA 5). La capa Kernel `boss_w6_l2` se entrega **antes** del rollback (decisión del 2026-10-18, `propuesta-recuerdos.md`).
+- **Entrada (Decisión del usuario 2026-11-04):** aparece **desde la Papelera del hub** (§1.6), no por un espejo.
+- **PROPUESTA de arquitectura:** `laps.2` en `data/bosses/isak_optimized.json` con `ending: "trick_rollback"` (`BossEnding*` vacío hoy) y entrada `final_boss.entry.by_lap.2` en la Papelera; hasta que se diseñe sigue saliendo «Vuelta sin diseñar (Kernel)» y no hay entrada.
+- **PROPUESTA de dificultad** (sobre las fases que se decidan): golpes [3, 4, 3] → [4, 5, 4]; «Recalculando» 1,5 → 1,2 s; huecos entre series −20 %; aturdimiento 2,0 → 1,6 s; enfriamiento de la zona sin señal 4 → 5 s; avisos siempre 9 cuadros.
+- **PREGUNTA 5 (sigue abierta):** fases de Kernel (¿las mismas tres con otro orden y otra llave, o fases nuevas?), cómo es el engaño (qué hace Isak creyendo que gana), cómo es la aparición desde la Papelera y qué papel tiene el mensaje recompuesto. **Bloqueado** hasta las ideas del usuario.
 - **Después del rollback de Kernel → Raíz:** misma regla (Papelera, vidas conservadas, `lap` 3); su video y su secuencia, fuera de esta propuesta.
 
 ---
@@ -291,16 +294,27 @@ Los de M1-M5 son **opcionales** (secretos); el sexto llega en el camino principa
 
 ---
 
-## 7. Preguntas abiertas para el usuario (con recomendación)
+## 7. Preguntas para el usuario (respondidas el 2026-11-04)
+
+Queda abierta solo la parte de la **PREGUNTA 5** que el usuario reservó para sus ideas (fases, engaño, aparición desde la Papelera y papel del mensaje recompuesto).
+
 
 1. **Mapas de Kernel: ¿remezcla de los de Caché o mapas nuevos?** Recomendación: **remezcla** (§2.1): cada nivel cambia una ruta, añade copias y 1-2 componentes; cuesta ≈ un tercio y todo lo hecho (validador, bots) sirve.
+   - **Decisión del usuario 2026-11-04:** remezclar los mapas de Caché (no mapas nuevos).
 2. **Fragmentos: ¿6, uno por mundo (5 en secretos opcionales y el 6.º lo suelta el Nodo Maestro de Kernel)?** Recomendación: **sí** (§4.1); la carpeta «extraña» que late más fuerte es la pista.
+   - **Decisión del usuario 2026-11-04:** sí: 6 fragmentos, 5 en secretos opcionales «Sector dañado» y el 6.º lo suelta el Nodo Maestro de Kernel.
 3. **¿Los fragmentos se leen por partes o solo el mensaje entero?** Recomendación: **solo entero** (las fichas de fragmento salen tapadas), para mantener la incógnita hasta reunirlos.
+   - **Decisión del usuario 2026-11-04:** el mensaje solo se lee entero (fichas tapadas hasta reunirlos).
 4. **Final real: ¿`msg_6_boss` cuenta como un mensaje completo (con sus 6 fragmentos) y los fragmentos se conservan de Kernel a Raíz?** Recomendación: **sí a las dos**; los que falten reaparecen en Raíz.
+   - **Decisión del usuario 2026-11-04:** sí a ambas: `msg_6_boss` cuenta como un mensaje completo para el final real y los fragmentos se conservan de Kernel a Raíz; los que falten reaparecen en Raíz.
 5. **Jefe final en Kernel: fases, el engaño, la entrada y qué hace el mensaje recompuesto.** Recomendación provisional para no bloquear: entrada por el **espejo recompuesto** en M3 tras `6-bossk` y fases de Caché con el perfil de §5.2 hasta que des tus ideas; el mensaje recompuesto, sin efecto en el combate.
+   - **Decisión del usuario 2026-11-04:** «el final boss aparece ahora desde la papelera»: en Kernel Isak Optimizado aparece desde la Papelera del hub (no por un espejo); sustituye la propuesta del espejo recompuesto. **Sus fases, el engaño, cómo es la aparición y el papel del mensaje recompuesto siguen siendo PREGUNTA**, pendientes de ideas del usuario.
 6. **Jefes de mundo en Kernel: ¿solo los números que ya tienen o una pieza nueva cada uno?** Recomendación: **solo los números** (ya validados) salvo el Nodo Maestro, que hace su §5.8 y suelta el fragmento 6.
+   - **Decisión del usuario 2026-11-04:** de acuerdo: solo los números de Kernel ya hechos, salvo el Nodo Maestro (variantes Kernel y fragmento 6).
 7. **Carpetas: ¿el glitch se calma al terminar el mundo en Kernel o se queda siempre?** Recomendación: se calma («Estable») con el jefe de Kernel vencido **y** el fragmento del mundo encontrado; así la carpeta sigue avisando si falta el fragmento.
+   - **Decisión del usuario 2026-11-04:** sí: el glitch de una carpeta se calma al vencer su jefe de Kernel y encontrar su fragmento.
 8. **¿El Ocultarte (Pulso 4) cuenta como «habilidad nueva»?** Recomendación: **no**; es una mejora de Calc ya aprobada e implementada (2026-10-17) y los cinco niveles 4 se quedan como están.
+   - **Decisión del usuario 2026-11-04:** no: el Ocultarte (Pulso 4) no es habilidad nueva.
 
 ---
 
@@ -312,7 +326,7 @@ Pasos pequeños, como en los Mundos 2-6. Cada paso termina con **las pruebas foc
 
 | Paso | Qué | Archivos probables | Terminado cuando | Tamaño |
 |---|---|---|---|---|
-| 0 | Respuestas del usuario volcadas en este documento | `docs/propuesta-kernel.md` | §7 respondida | S |
+| 0 | Respuestas del usuario volcadas en este documento | `docs/propuesta-kernel.md` | §7 respondida (hecho el 2026-11-04) | S |
 | 1 | **Hub por vuelta:** subniveles `laps: [2]` con sufijo `k`, `unlocked_by_lap`, `base_level`, `room.pieces` con `lit_by_lap`, candado de M6 por capa Kernel | `data/hub.json`, `scripts/hub/hub_worlds.gd`, `tests/test_hub_worlds_kernel.gd` | GUT: en Kernel M1 disponible tras la Papelera y M2-M6 bloqueadas; cada `X-bossk` abre el siguiente; Caché sin cambios | M |
 | 2 | **Carpetas «desactivada / extraña / estable»** (sombreador `folder_glitch`, icono gris, «Sin señal», título con «▒») y la escena de llegada (§1.2) | `scripts/hub/folder_station.gd`, `shaders/folder_glitch.gdshader`, `tools/gen_hub_objects.py`, `data/hub.json` (`kernel_intro`), `tests/test_hub_kernel_folders.gd` | GUT de los tres estados y de «Reducir efectos»; capturas | M |
 | 3 | **Generador de niveles por vuelta** (`tools/build_lap_level.py`: base + parche + `data/lap_profiles.json` → `<id>k.json`, `--check` en la suite) y `relay_receiver.fails` | `tools/build_lap_level.py`, `data/lap_profiles.json`, `tests/test_build_lap_level.py` | Un parche vacío da el nivel de Caché con el perfil aplicado; `--check` detecta desfases | M-L |
@@ -355,12 +369,12 @@ Cada tanda: **tres niveles** (parche + validación + bot de su mundo con `--lap 
 
 | Paso | Qué | Terminado cuando | Tamaño |
 |---|---|---|---|
-| 33 | **Jefe final en Kernel** — **bloqueado** hasta la PREGUNTA 5; hasta entonces, «Vuelta sin diseñar» y sin fila | Diseño del usuario volcado y su propio plan | — |
+| 33 | **Jefe final en Kernel**: entrada **por la Papelera del hub** (Decisión del usuario 2026-11-04; `final_boss.entry.by_lap.2` → `papelera`, tras `6-bossk`). **Fases, engaño y aparición bloqueados** hasta la PREGUNTA 5; hasta entonces, «Vuelta sin diseñar» y sin entrada | Diseño del usuario volcado y su propio plan | — |
 | 34 | Pruebas de conjunto (Caché idéntico, negativos por mundo, fragmentos y rollbacks), capturas `assets/levels_preview/<id>k/`, docs (`05-hub.md`, `CLAUDE.md`, `INDEX.md`, `preguntas.md`) y lista de revisión | En verde (suite completa solo si el usuario la pide) | S-M |
 
 **Orden:** 0 → 1, 3 y 6 a la vez → 2, 4 y 5 → K1 (7-10) → **11 (el usuario prueba)** → K2 (12-14) → K3-K4 → **23 (el usuario prueba)** → K5-K7 → 34. El 33 entra cuando el usuario dé sus ideas.
 
-**AutoSprite: 0 créditos** (carpetas, glitch, fragmento, aspecto Kernel y espejo recompuesto por script o sombreador; las copias y los enemigos ya tienen arte). Saldo **163**. Si al probar se quiere algo de arte (p. ej. una carpeta rota dibujada), se pedirá permiso con el total antes.
+**AutoSprite: 0 créditos** (carpetas, glitch, fragmento y aspecto Kernel por script o sombreador; las copias y los enemigos ya tienen arte). Saldo **163**. Si al probar se quiere algo de arte (p. ej. una carpeta rota dibujada), se pedirá permiso con el total antes.
 
 **Tamaño relativo:** sin habilidades ni mecánicas nuevas (solo `relay_receiver.fails` y el aspecto), pero **18 niveles y 6 jefes remezclados**, el **sistema de vueltas en datos** (hub, generador, validador) y los **fragmentos** → **≈ 150-200 %** del Mundo 1, la mayor parte en las tandas K3-K7, que son repetitivas y paralelizables por mundo.
 
@@ -376,4 +390,4 @@ Cada tanda: **tres niveles** (parche + validación + bot de su mundo con `--lap 
 - **Enemigos de otros mundos fuera de su paleta:** pueden verse fuera de lugar. Mitigación: se leen como «filtrados» (como las zonas remix); **revisar** en capturas.
 - **Ids `Xk` y `completed_levels`:** el álbum, las líneas «Puntos n/N» de las carpetas y los mensajes que reaparecen deben mirar `base_level`. Pruebas en el paso 1.
 - **Economía de Calc:** si Kernel no da para los niveles 4, se suben los puntos de los secretos «Sector dañado» (medido en el paso 28).
-- **Jefe final sin diseñar:** Kernel se puede jugar hasta `6-bossk`; el final de la vuelta espera a las ideas del usuario.
+- **Jefe final sin diseñar:** Kernel se puede jugar hasta `6-bossk`; la entrada por la Papelera y el final de la vuelta esperan a las ideas del usuario.
