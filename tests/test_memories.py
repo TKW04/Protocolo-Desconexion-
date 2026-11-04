@@ -109,7 +109,7 @@ class RealData(unittest.TestCase):
             self.assertTrue(cache["text"].split("\n")[-1].startswith("Eco: «"), cache["id"])
             self.assertNotIn("Eco: «", kernel["text"], kernel["id"])
             self.assertTrue(root["text"].split("\n")[-1].startswith("Eco: «"), root["id"])
-        self.assertEqual(bosses["boss_w6_l1"]["title"], "Fragmento de pausa")
+        self.assertEqual(bosses["boss_w6_l1"]["title"], "Sin cobertura")
 
     def test_family_is_the_abuelito_and_mama(self):
         """Decisión del 2026-10-19: Mamá escribe los mensajes y el Abuelito sale en ellos. En el Mundo 4 (decisión del

@@ -21,7 +21,7 @@ Escenas (data/memories.json, capa Kernel de cada mundo):
     e Isak poniendo la cadena mientras sus amigos aplauden.
   5 Fragmento de voluntad: la puerta de casa con el letrero «Se arreglan
     cosas», la caja de radios, Isak soldando y la vecina con su radio.
-  6 Fragmento de pausa: el escalón de la entrada de noche, el Abuelito e Isak
+  6 Sin cobertura (antes «Fragmento de pausa»): el escalón de la entrada de noche, el Abuelito e Isak
     sentados con dos tazas, la farola y la luna.
 
 Paleta: SOLO colores de assets/palettes/mundo1.gpl + effects_pulse.gpl (como el

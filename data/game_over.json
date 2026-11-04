@@ -27,5 +27,10 @@
 		"no_copy": [
 			"Otra vez, {apodo}. No había nada guardado. Guarda con Notas."
 		]
+	},
+	"_final_boss_notes": "Rollback de FIN DE VUELTA (paso 22 de docs/propuesta-mundo-6.md §7.7; GameState.apply_rollback(ROLLBACK_FINAL_BOSS)): Isak Optimizado escapo por el espejo y Eco restaura su «copia de seguridad». with_trash: lo de Isak esta en la papelera; empty: no habia nada que tirar. {acceso}: el acceso al que se llega (Kernel). Textos PROPUESTOS, revisar al jugar; no dicen vuelta ni Easy/Normal/Hard. El mensaje sellado se pierde: sin pistas de sus fragmentos (diseño del usuario, §5.11).",
+	"final_boss": {
+		"with_trash": ["Copia de seguridad restaurada, {apodo}. Acceso: {acceso}.", "Todo vuelve a estar en su sitio. Lo que tenías lo he dejado en la papelera: recupéralo y guarda en Notas.", "Aquel mensaje que guardaba ya no está. Se ha perdido en la restauración."],
+		"empty": ["Copia de seguridad restaurada, {apodo}. Acceso: {acceso}.", "Aquel mensaje que guardaba ya no está. Se ha perdido en la restauración."]
 	}
 }

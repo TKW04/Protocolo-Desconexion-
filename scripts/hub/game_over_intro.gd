@@ -54,6 +54,16 @@ static func variant_for(rollback: Dictionary) -> String:
 ## Lineas para el informe (first o again segun rollback.first).
 static func lines_for(rollback: Dictionary) -> PackedStringArray:
 	var data: Dictionary = load_data()
+	# Rollback de fin de vuelta del jefe final (paso 22 de docs/propuesta-mundo-6.md
+	# §7.7): rama final_boss (with_trash / empty); {acceso} = el acceso al que se llega.
+	if String(rollback.get("reason", "")) == String(GameState.ROLLBACK_FINAL_BOSS):
+		var branch: Dictionary = data.get("final_boss", {})
+		var key: String = "with_trash" if bool(rollback.get("trash_has_content", false)) else "empty"
+		var lines := PackedStringArray()
+		for text: Variant in branch.get(key, []):
+			if not String(text).is_empty():
+				lines.append(String(text).replace("{acceso}", HubWorlds.access_name(int(rollback.get("lap", GameState.lap)))))
+		return lines
 	var group: Dictionary = data.get("first" if bool(rollback.get("first", false)) else "again", {})
 	var out := PackedStringArray()
 	for text: Variant in group.get(variant_for(rollback), []):

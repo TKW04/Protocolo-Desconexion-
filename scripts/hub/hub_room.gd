@@ -256,6 +256,9 @@ func _ready() -> void:
 	_build_update_puzzle()
 	_build_installer_decor()
 	_build_final_reveal()
+	if String(rollback_report.get("reason", "")) == String(GameState.ROLLBACK_FINAL_BOSS):
+		# Tras el escape de Caché el espejo se rompe: sus trozos se desvanecen en el dock (§6.5).
+		HubFinalReveal.spawn_shards(self, HubWorlds.final_boss_entry(int(rollback_report.get("from_lap", 1))))
 	EventBus.ally_met.connect(_on_ally_met)
 	page_changed.connect(_on_page_changed)
 	if not rollback_report.is_empty():

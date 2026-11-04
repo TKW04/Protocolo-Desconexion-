@@ -125,6 +125,9 @@ signal save_wiped(path: String)
 ## Game over: se aplico el rollback (`report` de GameState.apply_rollback) y se
 ## carga el hub.
 signal game_over(report: Dictionary)
+## Rollback de fin de vuelta (el jefe final escapo; paso 22 de
+## docs/propuesta-mundo-6.md §7.7): `report` de GameState.apply_rollback.
+signal final_rollback(report: Dictionary)
 
 ## Si es false, _process no avanza el flujo (las pruebas llaman a advance()).
 @export var auto_advance: bool = true
@@ -187,6 +190,7 @@ func _ready() -> void:
 	_notices.name = "AbilityNotices"
 	add_child(_notices)
 	EventBus.level_completed.connect(_on_level_completed)
+	EventBus.final_boss_escaped.connect(_on_final_boss_escaped)
 	var forced: String = start_level_id
 	if forced.is_empty() and OS.is_debug_build():
 		forced = debug_start_arg(OS.get_cmdline_user_args())
@@ -694,6 +698,32 @@ func _game_over_now() -> void:
 	_game_overs += 1
 	_show_hub(level_id, GameState.attention_points, report)
 	game_over.emit(report)
+
+
+## El jefe final escapo por el espejo (FinalEndingEscape): funde y hace el rollback
+## de fin de vuelta.
+func _on_final_boss_escaped(_lap: int) -> void:
+	if _level == null or _hub != null:
+		return
+	_fade_out_then(_final_rollback_now)
+
+
+## Rollback de fin de vuelta (§7.7): GameState.apply_rollback(ROLLBACK_FINAL_BOSS)
+## (lap + 1, mapas restaurados, Papelera llena, vidas conservadas, el mensaje sellado
+## perdido) y llegada al hub por la pagina 1 con el informe (Eco lo cuenta; los
+## trozos del espejo se desvanecen). El «ultimo nivel» (tecla R) deja de ser la arena.
+func _final_rollback_now() -> void:
+	_notices.stop()
+	_clear_level()
+	var report: Dictionary = GameState.apply_rollback(GameState.ROLLBACK_FINAL_BOSS)
+	DebugMode.reset()
+	Engine.time_scale = 1.0
+	GameState.world_time_scale = GameState.WORLD_TIME_SCALE_NORMAL
+	GameState.sync_rate = GameState.get_sync_rate_max()
+	GameState.refill_debug_energy()
+	_level_id = resume_level_id()
+	_show_hub("", GameState.attention_points, report)
+	final_rollback.emit(report)
 
 
 ## Sale al hub perdiendo el intento (como la tecla R, sin vidas ni rollback).

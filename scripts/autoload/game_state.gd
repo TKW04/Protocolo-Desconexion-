@@ -97,6 +97,8 @@ const LIVES_MAX_DEFAULT: int = 3
 ## §5.3: una sola regla para el game over y el rollback del jefe final). Hoy
 ## solo existe el game over; el del jefe final (paso 16) anadira el suyo.
 const ROLLBACK_GAME_OVER: StringName = &"game_over"
+## Rollback de fin de vuelta del jefe final (paso 22 de docs/propuesta-mundo-6.md §7.7).
+const ROLLBACK_FINAL_BOSS: StringName = &"final_boss"
 ## Claves del contenido de la papelera (get_trash) y del informe de apply_rollback.
 const TRASH_POINTS: String = "attention_points"
 const TRASH_POWER_BANKS: String = "power_banks"
@@ -1832,8 +1834,9 @@ func _emit_lives() -> void:
 ##   en disco (load_game): lo obtenido despues de guardar se pierde (no va a la
 ##   papelera) y los niveles completados despues hay que rejugarlos. Sin copia,
 ##   se empieza de cero.
-## - (Futuro, paso 16) rollback del jefe final: partira del estado en memoria
-##   con lap + 1 y los mapas restaurados; anade aqui su rama y reutiliza el resto.
+## - ROLLBACK_FINAL_BOSS (el jefe final escapa al final de la vuelta; desde el
+##   2026-11-04): _apply_final_boss_rollback, del estado en memoria con lap + 1 y los
+##   mapas restaurados; las vidas se conservan.
 ## Despues, en todos los casos:
 ## - Nunca se pierde (registro y regalo de Eco; decision del usuario): Eco,
 ##   Notas, Calc y demas asistentes conocidos, el apodo, las ayudas aprendidas
@@ -1848,6 +1851,8 @@ func _emit_lives() -> void:
 ## Devuelve el informe {reason, had_copy, first, trash_has_content, trash} y lo
 ## emite con EventBus.rollback_applied. Vacio si `reason` no se conoce.
 func apply_rollback(reason: StringName = ROLLBACK_GAME_OVER) -> Dictionary:
+	if reason == ROLLBACK_FINAL_BOSS:
+		return _apply_final_boss_rollback()
 	if reason != ROLLBACK_GAME_OVER:
 		push_error("GameState: rollback desconocido '%s'" % reason)
 		return {}
@@ -1893,6 +1898,64 @@ func apply_rollback(reason: StringName = ROLLBACK_GAME_OVER) -> Dictionary:
 		"first": first,
 		"trash_has_content": not trash.is_empty(),
 		"trash": trash.duplicate(true),
+	}
+	EventBus.rollback_applied.emit(report)
+	return report
+
+
+## Rollback de FIN DE VUELTA (el jefe final escapa en Caché; paso 22 de
+## docs/propuesta-mundo-6.md §7.7, paso 16 de propuesta-asistentes-y-vidas.md §5.3):
+## la rama nueva de la regla unica. Parte del estado EN MEMORIA (no de la copia de
+## disco) y:
+## - lap + 1 (Caché -> Kernel; nunca pasa de Raíz);
+## - los puntos de atencion y los objetos de un solo uso de los mapas vuelven
+##   (captured_points y collected_pickups se vacian) y los puntos de sincronizacion;
+## - se CONSERVAN los secretos encontrados, los niveles completados, los upgrades del
+##   hub y los recuerdos obtenidos, SALVO los que se pierden en esa vuelta
+##   (MemoryCatalog.fragmented_on_lap: msg_6_boss; decision del usuario 2026-11-03,
+##   el diseño de sus fragmentos queda pendiente, §5.11);
+## - Eco desecha a la Papelera lo de siempre (habilidades salvo el pulso, power banks,
+##   puntos y mejoras; discard_to_trash) y todo queda SIN GUARDAR (al recuperar la
+##   Papelera sigue sin guardar: se guarda en Notas);
+## - las VIDAS SE CONSERVAN (decision del usuario 2026-11-03: no es un game over).
+## Informe {reason, had_copy, first, trash_has_content, trash, from_lap, lap,
+## lost_memories}, emitido con EventBus.rollback_applied.
+func _apply_final_boss_rollback() -> Dictionary:
+	ally_arrivals.clear()
+	_refundable.clear()
+	_attempt_spent.clear()
+	var from_lap: int = lap
+	lap = mini(lap + 1, LAP_HARD)
+	captured_points.clear()
+	collected_pickups.clear()
+	last_checkpoint.clear()
+	var lost: Array[String] = []
+	var catalog: MemoryCatalog = MemoryCatalog.shared()
+	for id: StringName in memories.keys():
+		var on_lap: int = catalog.fragmented_on_lap(id)
+		if on_lap > 0 and on_lap == lap:
+			memories.erase(id)
+			memories_read.erase(id)
+			lost.append(String(id))
+	var first: bool = not allies_met.has(ALLY_PAPELERA)
+	allies_met[ALLY_PAPELERA] = true
+	if first:
+		EventBus.ally_met.emit(ALLY_PAPELERA)
+	var trash: Dictionary = discard_to_trash()
+	# Nada de esto esta guardado: tras recuperar la Papelera sigue «sin guardar».
+	_unsaved_after_trash = true
+	if trash.is_empty():
+		_set_unsaved(true)
+		_unsaved_after_trash = false
+	var report: Dictionary = {
+		"reason": ROLLBACK_FINAL_BOSS,
+		"had_copy": true,
+		"first": first,
+		"trash_has_content": not trash.is_empty(),
+		"trash": trash.duplicate(true),
+		"from_lap": from_lap,
+		"lap": lap,
+		"lost_memories": lost,
 	}
 	EventBus.rollback_applied.emit(report)
 	return report

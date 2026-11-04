@@ -69,6 +69,13 @@ func is_sealed(id: StringName) -> bool:
 	return kind(id) == KIND_SEALED
 
 
+## Vuelta en la que el rollback de fin de vuelta PIERDE el recuerdo (0 = nunca; paso
+## 22 de docs/propuesta-mundo-6.md §5.11: msg_6_boss, sellado en Caché, se pierde al
+## pasar a Kernel; el diseño de sus fragmentos es del usuario).
+func fragmented_on_lap(id: StringName) -> int:
+	return int(entry(id).get("fragmented_on_lap", 0))
+
+
 ## Lineas del aviso del sistema al recogerlo (vacio = las de siempre).
 func notice_lines(id: StringName) -> PackedStringArray:
 	var out: PackedStringArray = []

@@ -79,6 +79,23 @@ var _folder_base: Dictionary = {}
 var _sprite_offset: Vector2 = Vector2.ZERO
 
 
+## Trozos del espejo que se desvanecen en el dock (llegada tras el escape de Caché,
+## §6.5): `entry` es la entrada de la vuelta de la que se viene. Devuelve el nodo.
+static func spawn_shards(hub: HubRoom, entry: Dictionary) -> Node2D:
+	if hub == null or entry.is_empty():
+		return null
+	var shards := _MirrorShards.new()
+	shards.name = "MirrorShards"
+	var t: float = HubData.tile_size()
+	var page: int = int(entry.get("page", 1))
+	var cell: Array = entry.get("cell", [13, 5])
+	var size: Array = entry.get("size_tiles", [2, 3])
+	shards.position = Vector2(float(page - 1) * float(hub.get_page_size_tiles().x) * t + float(cell[0]) * t, hub.get_floor_y())
+	shards.width = float(size[0]) * t
+	hub.add_child(shards)
+	return shards
+
+
 ## Reinicia la marca de la sesion (pruebas).
 static func reset_session() -> void:
 	long_seen_this_session = false
@@ -600,3 +617,31 @@ class _RevealFx:
 				var head: Vector2 = from.lerp(to, p)
 				draw_line(from, head, Color(1.0, 1.0, 1.0, 0.5), 6.0)
 				draw_circle(head, 12.0, Color(1.0, 1.0, 1.0, 0.9))
+
+
+## Trozos del espejo roto en el dock: se desvanecen en fade_s y desaparecen.
+class _MirrorShards:
+	extends Node2D
+	var width: float = 128.0
+	var fade_s: float = 3.0
+	var _t: float = 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+		if _t >= fade_s:
+			queue_free()
+
+	func get_alpha() -> float:
+		return clampf(1.0 - _t / fade_s, 0.0, 1.0)
+
+	func _draw() -> void:
+		var gold := Color("#b0a064")
+		var glass := Color("#5a6b86")
+		gold.a = get_alpha()
+		glass.a = get_alpha()
+		for i: int in 7:
+			var x: float = width * float(i) / 6.0
+			var w: float = 10.0 + float((i * 7) % 9)
+			draw_colored_polygon(PackedVector2Array([Vector2(x, -2.0), Vector2(x + w, -2.0), Vector2(x + w * 0.5, -10.0 - float(i % 3) * 4.0)]),
+				glass if i % 2 == 0 else gold)
