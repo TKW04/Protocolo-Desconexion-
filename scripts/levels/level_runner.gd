@@ -145,6 +145,8 @@ var _phase: Phase = Phase.PLAYING
 var _timer: float = 0.0
 var _alpha: float = 0.0
 var _after_fade: Callable = Callable()
+var _cinematic: RollbackCinematic = null
+var _cinematic_paused: bool = false
 var _level: GeneratedLevel
 var _level_id: String = ""
 var _isak: Isak
@@ -701,12 +703,47 @@ func _game_over_now() -> void:
 	game_over.emit(report)
 
 
-## El jefe final escapo por el espejo (FinalEndingEscape): funde y hace el rollback
-## de fin de vuelta.
+## El jefe final escapo por el espejo (FinalEndingEscape): funde, reproduce el video
+## de rollback si lo hay (RollbackCinematic, paso 6 de docs/propuesta-kernel.md) y
+## hace el rollback de fin de vuelta.
 func _on_final_boss_escaped(_lap: int) -> void:
 	if _level == null or _hub != null:
 		return
-	_fade_out_then(_final_rollback_now)
+	_fade_out_then(_play_rollback_cinematic)
+
+
+## Video de rollback (final_boss.cinematic.by_lap de data/hub.json) con la pantalla
+## en negro y el arbol en pausa; al terminar, el rollback y el fundido al hub. Sin
+## video, el rollback directo (como antes).
+func _play_rollback_cinematic() -> void:
+	var lap: int = GameState.lap
+	if not RollbackCinematic.can_play(lap):
+		_final_rollback_now()
+		return
+	_cinematic = RollbackCinematic.new()
+	_cinematic.name = "RollbackCinematic"
+	add_child(_cinematic)
+	_cinematic_paused = not get_tree().paused
+	if _cinematic_paused:
+		get_tree().paused = true
+	_cinematic.finished.connect(_on_rollback_cinematic_finished, CONNECT_ONE_SHOT)
+	_cinematic.play(lap)
+
+
+func _on_rollback_cinematic_finished() -> void:
+	if _cinematic_paused:
+		get_tree().paused = false
+	_cinematic_paused = false
+	if _cinematic != null and is_instance_valid(_cinematic):
+		_cinematic.queue_free()
+	_cinematic = null
+	_set_alpha(1.0)
+	_final_rollback_now()
+
+
+## Video de rollback en curso (pruebas).
+func get_rollback_cinematic() -> RollbackCinematic:
+	return _cinematic
 
 
 ## Rollback de fin de vuelta (§7.7): GameState.apply_rollback(ROLLBACK_FINAL_BOSS)

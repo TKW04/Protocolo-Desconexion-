@@ -530,6 +530,13 @@
 		"after_level": "6-boss",
 		"requires_upgrade": "hub_update_4_6",
 		"flip_s": 0.4,
+		"cinematic": {
+			"_notes": "Gancho del video de rollback (paso 6 de docs/propuesta-kernel.md §6, 2026-11-04; RollbackCinematic, LevelRunner._play_rollback_cinematic): by_lap.<vuelta de la que se sale>: video (ruta res:// a un .ogv Ogg Theora; vacia o sin archivo = sin video, se salta sin error), skippable_after_first (desde la segunda vez en la sesion se salta con aceptar) y audio_id (vacio = ninguno). El video del usuario (rollback y Eco salvando la info en la Papelera) aun no existe: res://assets/video/rollback_cache.ogv cuando llegue.",
+			"by_lap": {
+				"1": {"video": "", "skippable_after_first": true, "audio_id": ""},
+				"2": {"video": "", "skippable_after_first": true, "audio_id": ""}
+			}
+		},
 		"entry": {
 			"by_lap": {
 				"1": {"kind": "mirror", "from_world": 3, "page": 1, "cell": [13, 5], "size_tiles": [2, 3], "approach_tiles": 4.0}
