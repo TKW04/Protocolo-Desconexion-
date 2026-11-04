@@ -185,6 +185,7 @@ var _previous_abilities: Dictionary = {}
 var _companion: EcoCompanion
 var _text_box: EcoTextBox
 var _notas_intro: NotasIntro
+var _kernel_intro: KernelIntro
 var _papelera: Papelera
 var _charger: Charger
 var _game_over_intro: GameOverIntro
@@ -273,6 +274,13 @@ func _ready() -> void:
 		_notas_intro.station = get_notas()
 		_notas_intro.text_box = _text_box
 		add_child(_notas_intro)
+	if KernelIntro.is_pending():
+		# Llegada a Kernel (paso 2 de docs/propuesta-kernel.md §1.2): al recuperar la Papelera.
+		_kernel_intro = KernelIntro.new()
+		_kernel_intro.name = "KernelIntro"
+		_kernel_intro.text_box = _text_box
+		add_child(_kernel_intro)
+		_kernel_intro.folder = get_folder(_kernel_intro.get_burst_world())
 	if rollback_report.is_empty() and CalcIntro.is_pending():
 		_calc_intro = CalcIntro.new()
 		_calc_intro.name = "CalcIntro"
@@ -348,6 +356,10 @@ func get_notas() -> NotasStation:
 
 
 ## Presentacion de Notas (null si Notas ya era conocida al entrar).
+func get_kernel_intro() -> KernelIntro:
+	return _kernel_intro if _kernel_intro != null and is_instance_valid(_kernel_intro) else null
+
+
 func get_notas_intro() -> NotasIntro:
 	return _notas_intro if _notas_intro != null and is_instance_valid(_notas_intro) else null
 

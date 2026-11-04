@@ -252,6 +252,76 @@ static func unlocked_by(world_entry: Dictionary, lap: int = -1) -> Array:
 	return world_entry.get("unlocked_by", [])
 
 
+## Aspecto de las carpetas en Kernel (paso 2 de docs/propuesta-kernel.md §1.3):
+## LOOK_NONE en Caché (y Raíz, sin diseñar); en Kernel, desactivada (mundo
+## bloqueado), extraña (disponible) o estable (jefe de Kernel vencido, es decir,
+## carpeta completada, y su fragmento encontrado: Decision del usuario 2026-11-04).
+const LOOK_NONE: StringName = &""
+const LOOK_DISABLED: StringName = &"disabled"
+const LOOK_STRANGE: StringName = &"strange"
+const LOOK_STABLE: StringName = &"stable"
+## Vuelta con el aspecto de Kernel en las carpetas.
+const KERNEL_LAP: int = 2
+
+
+## Id del fragmento de msg_6_boss del mundo `world` (§4.1; los datos llegan en la
+## tanda K2).
+static func fragment_id(world: int) -> StringName:
+	return StringName("msg_6_boss_f%d" % world)
+
+
+## El mundo guarda un fragmento sin encontrar: existe en data/memories.json y no
+## se tiene. Hasta la tanda K2 no hay fragmentos: nunca pendiente.
+static func is_fragment_pending(world_entry: Dictionary) -> bool:
+	var id: StringName = fragment_id(int(world_entry.get("world", 0)))
+	return MemoryCatalog.shared().has(id) and not GameState.has_memory(id)
+
+
+## Aspecto de la carpeta en la vuelta actual (LOOK_*).
+static func kernel_look(world_entry: Dictionary) -> StringName:
+	if GameState.lap != KERNEL_LAP or world_entry.is_empty():
+		return LOOK_NONE
+	var state: StringName = folder_state(world_entry)
+	if state == STATE_HIDDEN:
+		return LOOK_NONE
+	if state == STATE_LOCKED:
+		return LOOK_DISABLED
+	if state == STATE_COMPLETED and not is_fragment_pending(world_entry):
+		return LOOK_STABLE
+	return LOOK_STRANGE
+
+
+## Nombre con dos letras rotas («Notif▒cacio▒es», propuesto en §1.3): las letras
+## mas cercanas al 37,5 % y al 80 % del nombre.
+static func glitch_name(text: String, glyph: String = "▒") -> String:
+	var out: String = text
+	for at: float in [0.375, 0.8]:
+		var target: int = int(roundf(float(text.length()) * at))
+		for offset: int in text.length():
+			var done: bool = false
+			for i: int in [target - offset, target + offset]:
+				if i >= 0 and i < out.length() and _is_letter(out[i]):
+					out = out.substr(0, i) + glyph + out.substr(i + 1)
+					done = true
+					break
+			if done:
+				break
+	return out
+
+
+static func _is_letter(ch: String) -> bool:
+	return ch.to_lower() != ch.to_upper() or ch in "ñÑáéíóúÁÉÍÓÚü"
+
+
+## Titulo del panel de la carpeta: el de siempre; en Kernel, si la carpeta esta
+## «extraña», con dos letras rotas.
+static func panel_title(world_entry: Dictionary) -> String:
+	if kernel_look(world_entry) != LOOK_STRANGE:
+		return world_title(world_entry)
+	var pattern: String = String((HubData.section("folders").get("texts", {}) as Dictionary).get("title", "Mundo %d - %s"))
+	return pattern % [int(world_entry.get("world", 0)), glitch_name(String(world_entry.get("name", "")))]
+
+
 ## Recuerdos del candado de ranuras (M6) en la vuelta `lap`: lock_slots_by_lap
 ## o lock_slots.
 static func lock_slots(world_entry: Dictionary, lap: int = -1) -> Array:

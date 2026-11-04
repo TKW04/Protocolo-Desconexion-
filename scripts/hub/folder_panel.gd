@@ -84,7 +84,7 @@ func refresh() -> void:
 		set_hints("hub_confirm")
 		super.refresh()
 		return
-	set_title(HubWorlds.world_title(world_entry))
+	set_title(HubWorlds.panel_title(world_entry))
 	var lines: Array = [{"text": HubWorlds.access_label(), "color": String(colors.get("summary", "texto_tenue"))}]
 	# Mundo sin subniveles en la vuelta (Mundo 2 recien desbloqueado): «Próximamente».
 	if HubWorlds.levels_for_lap(world_entry).is_empty():
@@ -147,19 +147,22 @@ func level_text(level: Dictionary) -> String:
 	var texts: Dictionary = _folders.get("texts", {})
 	var id: String = String(level.get("id", ""))
 	var name: String = String(level.get("name", id))
+	# Kernel (paso 2 de docs/propuesta-kernel.md): el jugador ve el numero de siempre
+	# (1-1, no 1-1k: la UI nunca habla de vueltas).
+	var shown: String = String(level.get("base_level", id))
 	var state: StringName = HubWorlds.level_state(world_entry, level)
 	var label: String = state_text(level)
 	if HubWorlds.is_boss(level):
 		return String(texts.get("boss_level", "%s - %s")) % [name, label]
 	if state == HubWorlds.STATE_COMPLETED:
-		var text: String = String(texts.get("level_points", "%s %s %s %d/%d")) % [id, name, label,
+		var text: String = String(texts.get("level_points", "%s %s %s %d/%d")) % [shown, name, label,
 			GameState.get_captured_points(StringName(id)).size(), HubWorlds.level_points_total(id)]
 		# Power banks del mapa (coleccionable puro, 2026-10-25), como los puntos.
 		var banks: Vector2i = GameState.get_level_power_bank_progress(StringName(id))
 		if banks.y > 0:
 			text += String(texts.get("level_power_banks", " %d/%d")) % [banks.x, banks.y]
 		return text
-	return String(texts.get("level", "%s %s")) % [id, name] + " - " + label
+	return String(texts.get("level", "%s %s")) % [shown, name] + " - " + label
 
 
 ## Nombre del estado del subnivel (Completado, Nuevo, Bloqueado, Proximamente).

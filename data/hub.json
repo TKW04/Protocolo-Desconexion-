@@ -105,6 +105,7 @@
 	},
 	"folders": {
 		"_notes": "Carpetas de los mundos (FolderStation + FolderPanel; paso 7 de §6.2, propuesta §3.3). Cada mundo de worlds CON col es una carpeta de size_tiles (2x2) en su columna col (los mundos 4-6, sin col, solo guardan su nombre para el album: aun no tienen carpeta en el hub; HubWorlds.folder_worlds), apoyada en una repisa de una via (tiles shelf; shelf_extra_tiles a cada lado de la carpeta) cuyo borde superior esta shelf_height_px por encima del dock. ALTURA: 160 px (2,5 tiles), alcanzable de un salto: el salto de Isak llega a 192 px en teoria y a ~184 px a 60 Hz (data/isak_physics.json; la prueba test_hub_folders lo mide). El mapa de §2.2 ponia las repisas a 5 tiles (fila 4) y el texto a 3 tiles (192 px, justo el limite): se baja a 2,5. shelf_collision_px: grosor de la colision de una via. Estados de la carpeta (HubWorlds): locked (mundo sin desbloquear: no abre el panel; con Isak cerca sale locked_text), available y completed (todos los subniveles de la vuelta actual completados); animaciones de frames con esos nombres. El numero del mundo va en el hueco central (number_rect_px [x, y, ancho, alto] en px de pantalla, fuente de textos x number_scale, color number_colors por estado). Miniatura del mundo (2026-10-15, decision del usuario): si el mundo tiene `miniature` (icono de 16x16 de tools/gen_hub_objects.py; Mundo 1: campana) y la carpeta no esta bloqueada, el icono va en miniature_rect_px (escalado al tamano del rectangulo, x2) y el numero pasa a number_rect_with_miniature_px, a su derecha. Las carpetas bloqueadas no muestran miniatura (no se adelanta el mundo). Sin insignia de vuelta ni de dificultad. prompt_top_px: borde superior del arte (la tecla del pulso sale encima). folder_sink_px: el arte de la carpeta deja 8 px transparentes abajo; se baja eso para que se apoye en la repisa. Panel: titulo texts.title («Mundo 1 - Notificaciones»; HubWorlds.world_title, el mismo del album) y subniveles del mundo en la vuelta actual (GameState.lap) con su estado: completed (en completed_levels), available (primer subnivel de un mundo desbloqueado o en unlocked_levels) y locked; un subnivel no jugable (playable false, o sin escena) o sin la vuelta actual en laps sale como «Proximamente». Con cambios sin guardar, antes de entrar pide confirmacion: confirm_unsaved_title y la linea confirm_unsaved_risk (el riesgo de game over). Con la papelera llena (game over pendiente de recuperar) ninguna carpeta se abre: con Isak cerca sale trash_blocked_text en lugar de la tecla. Elegir uno disponible o completado cierra el panel, Isak (de espaldas) se va por el vortice de salida y se carga level_runner_scene con ese nivel (LevelRunner.start_level_id). Puntos: capturados (GameState) / total ('o' de la rejilla de data/levels/<id>.json). Power banks (2026-10-25, coleccionable puro): con el subnivel completado y algun power_bank_pickup en su JSON, se anade level_power_banks (recogidos / total del mapa, GameState.get_level_power_bank_progress). Solo glifos de la fuente de textos.",
+		"kernel_glitch": {"_notes": "Aspecto de las carpetas en Kernel (paso 2 de docs/propuesta-kernel.md §1.3, 2026-11-04; FolderStation._apply_kernel_look y HubWorlds.kernel_look): desactivada (mundo bloqueado en Kernel: icono atenuado con disabled_modulate, «Sin señal» + «Completa el mundo anterior»), extraña (disponible: sombreador folder_glitch con strange_strength; pending_strength mientras el mundo guarda un fragmento sin encontrar) y estable (jefe de Kernel vencido y fragmento encontrado, Decision del usuario 2026-11-04: stable_strength, glitch residual). period_s y burst_s: cada cuanto y cuanto dura una rafaga; noise_colors: el ruido de bloques de la miniatura en el color del Debug de cada mundo (M6 cambia por zona: el cian). burst_strength: la rafaga fuerte de la llegada a Kernel (kernel_intro). Con «Reducir efectos de Sync bajo», solo un parpadeo suave. Solo estetico: nunca cambia la colision ni la repisa. Valores PROPUESTOS, por script.", "shader": "res://assets/shaders/folder_glitch.gdshader", "disabled_modulate": "#8a93a6", "strange_strength": 1.0, "pending_strength": 1.6, "stable_strength": 0.25, "burst_strength": 3.0, "period_s": 3.0, "burst_s": 0.18, "noise_colors": {"1": "#3dfff5", "2": "#ffa858", "3": "#a6ff2e", "4": "#ff9f7a", "5": "#ffffff", "6": "#3dfff5"}},
 		"scene": "res://scenes/hub/folder_station.tscn",
 		"frames": "res://assets/sprites/hub/folder_frames.tres",
 		"size_tiles": [2, 2],
@@ -135,6 +136,8 @@
 		"level_data_pattern": "res://data/levels/%s.json",
 		"texts": {
 			"locked_text": "Sin descargar",
+			"kernel_locked_text": "Sin señal",
+			"kernel_locked_condition_text": "Completa el mundo anterior",
 			"locked_condition_text": "Completa el mundo anterior",
 			"title": "Mundo %d - %s",
 			"level": "%s %s",
@@ -399,6 +402,17 @@
 			"message": "texto_claro",
 			"message_saved": "acento_cian"
 		}
+	},
+	"kernel_intro": {
+		"_notes": "Llegada a Kernel (paso 2 de docs/propuesta-kernel.md §1.2, 2026-11-04; KernelIntro): la primera vez que se recupera la Papelera en Kernel (seen_notices kernel_intro), la carpeta M1 hace una rafaga de glitch de burst_s (la camara no se mueve) y despues Eco (atenuado; lineas importantes) y Calc (no importante, se va sola). Textos PROPUESTOS en la propuesta, revisar al jugar.",
+		"burst_world": "m1",
+		"burst_s": 1.0,
+		"duration_s": 4.0,
+		"eco": [
+			"Qué raro. La copia se ha restaurado… pero algo no encaja en Notificaciones.",
+			"Vamos a mirar, {apodo}. Solo para asegurarnos."
+		],
+		"calc": "Acceso Kernel. Tengo cosas nuevas que venderte… quiero decir, que restar."
 	},
 	"notas_intro": {
 		"_notes": "Presentacion de Notas la primera vez que Isak entra al hub (NotasIntro; docs/propuesta-asistentes-y-vidas.md §2.2 y §4, paso 8 de §10; sustituye al tutorial B + C). Momento de historia: al terminar la llegada por el vortice, pausa el juego de principio a fin con lineas IMPORTANTES del cuadro de texto del hub (Espacio / A / Intro las cierran). eco: Eco presenta a Notas (atenuado: sin cobertura en el hub, solo habla para esto; se omite si Eco aun no es conocido). Despues Notas se enciende (destello de power_on_flash_s) y dice `notas` con su nombre e icono (speaker: id de speakers de data/eco_text_box.json). Al cerrarse la ultima, GameState.meet_ally notas: no se repite. Textos de la propuesta §2.2 (ajustables; admiten {apodo}). Voz de Notas: curiosa y un poco desordenada, lo apunta todo (04-personajes.md §12.3). Nunca dicen vuelta, Easy, Normal ni Hard. Solo glifos de la fuente de textos.",

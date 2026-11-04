@@ -63,6 +63,11 @@ var _entering: StringName = &""
 var _lock_open_pending: bool = false
 var _lock_opening: bool = false
 var _lock_tween: Tween
+## Aspecto de Kernel mostrado y rafaga en curso (paso 2 de docs/propuesta-kernel.md).
+var _kernel_look: StringName = &"-"
+var _burst_left: float = 0.0
+var _glitch_material: ShaderMaterial
+var _mini_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -73,6 +78,7 @@ func _ready() -> void:
 	_build_folder()
 	EventBus.trash_changed.connect(_on_trash_changed)
 	EventBus.memory_obtained.connect(_on_memory_obtained)
+	EventBus.reduce_low_sync_effects_changed.connect(_on_reduce_effects_changed)
 	refresh_state()
 
 
@@ -123,6 +129,49 @@ func is_locked_condition_visible() -> bool:
 
 func get_locked_condition_text() -> String:
 	return (_condition_root.get_node(^"Text") as Label).text if _condition_root != null else ""
+
+
+## Aspecto de Kernel aplicado (HubWorlds.LOOK_*; paso 2 de docs/propuesta-kernel.md).
+func get_kernel_look() -> StringName:
+	return _kernel_look
+
+
+## Fuerza del glitch del icono (0 sin glitch; folders.kernel_glitch de data/hub.json).
+func get_glitch_strength() -> float:
+	var mat := _visual.material as ShaderMaterial if _visual != null else null
+	return float(mat.get_shader_parameter(&"strength")) if mat != null else 0.0
+
+
+## El glitch esta en modo reducido («Reducir efectos de Sync bajo»).
+func is_glitch_reduced() -> bool:
+	var mat := _visual.material as ShaderMaterial if _visual != null else null
+	return mat != null and bool(mat.get_shader_parameter(&"reduced"))
+
+
+## Rafaga fuerte de `seconds` (llegada a Kernel, §1.2): la fuerza sube a burst y
+## vuelve a la del estado.
+func play_glitch_burst(seconds: float) -> void:
+	var mat := _visual.material as ShaderMaterial if _visual != null else null
+	if mat == null:
+		return
+	_burst_left = maxf(seconds, 0.0)
+	mat.set_shader_parameter(&"strength", float(_kernel_cfg().get("burst_strength", 3.0)))
+	mat.set_shader_parameter(&"period_s", 0.2)
+
+
+func is_glitch_bursting() -> bool:
+	return _burst_left > 0.0
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if _burst_left <= 0.0:
+		return
+	_burst_left -= delta
+	if _burst_left <= 0.0:
+		_burst_left = 0.0
+		_kernel_look = &"-"
+		_apply_kernel_look()
 
 
 ## Candado de ranuras (lock_slots; M6) visible: la carpeta esta bloqueada.
@@ -281,6 +330,7 @@ func _apply_visuals() -> void:
 	if _miniature != null:
 		_miniature.visible = mini
 	_place_number(mini)
+	_apply_kernel_look()
 	var state: StringName = get_art_state()
 	if state != _shown_state:
 		_shown_state = state
@@ -308,6 +358,73 @@ func _on_trash_changed(_pending: bool) -> void:
 
 func _on_memory_obtained(_id: StringName) -> void:
 	refresh_state()
+
+
+func _on_reduce_effects_changed(_enabled: bool) -> void:
+	_kernel_look = &"-"
+	_apply_kernel_look()
+
+
+func _kernel_cfg() -> Dictionary:
+	return _folders.get("kernel_glitch", {})
+
+
+## Aspecto de Kernel (§1.3): desactivada (icono gris, «Sin señal» + «Completa el
+## mundo anterior»), extraña (glitch continuo; mas fuerte con el fragmento del
+## mundo sin encontrar) o estable (glitch residual). En Caché, nada (ni material ni
+## tinte): el arte de siempre.
+func _apply_kernel_look() -> void:
+	if _visual == null or _burst_left > 0.0:
+		return
+	var look: StringName = HubWorlds.kernel_look(world_entry)
+	var pending: bool = look == HubWorlds.LOOK_STRANGE and HubWorlds.is_fragment_pending(world_entry)
+	var key: StringName = StringName("%s%s%s" % [look, "+" if pending else "", "r" if GameState.reduce_low_sync_effects else ""])
+	if key == _kernel_look:
+		return
+	_kernel_look = key
+	var cfg: Dictionary = _kernel_cfg()
+	var texts: Dictionary = _folders.get("texts", {})
+	var locked_text: String = String(texts.get("locked_text", ""))
+	var condition_text: String = String(texts.get("locked_condition_text", ""))
+	_visual.modulate = Color.WHITE
+	_visual.material = null
+	if _miniature != null:
+		_miniature.material = null
+	match look:
+		HubWorlds.LOOK_DISABLED:
+			_visual.modulate = Color(String(cfg.get("disabled_modulate", "#8a93a6")))
+			locked_text = String(texts.get("kernel_locked_text", locked_text))
+			condition_text = String(texts.get("kernel_locked_condition_text", condition_text))
+		HubWorlds.LOOK_STRANGE, HubWorlds.LOOK_STABLE:
+			var strength: float = float(cfg.get("strange_strength", 1.0))
+			if pending:
+				strength = float(cfg.get("pending_strength", 1.6))
+			elif look == HubWorlds.LOOK_STABLE:
+				strength = float(cfg.get("stable_strength", 0.25))
+			_glitch_material = _make_glitch_material(strength, false)
+			_visual.material = _glitch_material
+			if _miniature != null:
+				_mini_material = _make_glitch_material(strength, true)
+				_miniature.material = _mini_material
+	if _locked_root != null:
+		(_locked_root.get_node(^"Text") as Label).text = locked_text
+	if _condition_root != null:
+		(_condition_root.get_node(^"Text") as Label).text = condition_text
+
+
+func _make_glitch_material(strength: float, with_blocks: bool) -> ShaderMaterial:
+	var cfg: Dictionary = _kernel_cfg()
+	var mat := ShaderMaterial.new()
+	mat.shader = load(String(cfg.get("shader", "res://assets/shaders/folder_glitch.gdshader"))) as Shader
+	mat.set_shader_parameter(&"strength", strength)
+	mat.set_shader_parameter(&"period_s", float(cfg.get("period_s", 3.0)))
+	mat.set_shader_parameter(&"burst_s", float(cfg.get("burst_s", 0.18)))
+	mat.set_shader_parameter(&"blocks", with_blocks)
+	var colors: Dictionary = cfg.get("noise_colors", {})
+	mat.set_shader_parameter(&"noise_color", Color(String(colors.get(str(int(world_entry.get("world", 1))), "#3dfff5"))))
+	mat.set_shader_parameter(&"reduced", GameState.reduce_low_sync_effects)
+	mat.set_shader_parameter(&"seed", float(int(world_entry.get("world", 1))))
+	return mat
 
 
 func _on_level_chosen(level_id: StringName) -> void:
@@ -370,7 +487,9 @@ func _build_folder() -> void:
 	var top: float = prompt_top_px if prompt_top_px >= 0.0 else 0.0
 	var hint_bottom: float = top - float(station_cfg.get("key_gap_px", 8))
 	var condition: String = String(_folders.get("texts", {}).get("locked_condition_text", ""))
-	if not HubWorlds.required_upgrade(world_entry).is_empty() and not condition.is_empty():
+	# En Kernel toda carpeta desactivada lleva la condicion (paso 2 de docs/propuesta-kernel.md).
+	if (not HubWorlds.required_upgrade(world_entry).is_empty() or GameState.lap == HubWorlds.KERNEL_LAP) \
+			and not condition.is_empty():
 		# Segunda linea (debajo): la condicion; «Sin descargar» sube encima.
 		_condition_root = PulsePrompt.make_plate(self, "LockedCondition", condition, font, font_size,
 			int(station_cfg.get("font_scale", 2)),
