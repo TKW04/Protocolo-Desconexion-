@@ -9,9 +9,10 @@
 ## vuelve al hub.
 ## Uso (rapido, sin ventana; codigo 0 si el perfil cumple, 1 si no):
 ##   Godot --headless --fixed-fps 60 --path . -s tools/play_boss_bot.gd
-##        [-- --boss alert_major|autoplay|curator|seen|vendor] [--profile ideal|clumsy|idle] [--lap 1|2|3] [--verbose] [--trace]
+##        [-- --boss alert_major|autoplay|curator|seen|vendor|master_node] [--profile ideal|clumsy|idle] [--lap 1|2|3] [--verbose] [--trace]
 ## --boss: alert_major (por defecto, arena 1-boss), autoplay (arena 2-boss),
-## curator (arena 3-boss), seen (arena 4-boss) o vendor (arena 5-boss).
+## curator (arena 3-boss), seen (arena 4-boss), vendor (arena 5-boss) o master_node (arena 6-boss,
+## tools/master_node_bot.gd; paso 17 de docs/propuesta-mundo-6.md).
 ## --profile: ideal (por defecto, pelea limpia: vence sin morir), clumsy (torpe:
 ## validation_model del JSON del jefe; vence sin quedarse sin energia en una
 ## ventana) o idle (quieto: debe acabar en game over sin vencer).
@@ -25,6 +26,7 @@ const BOT_SCRIPTS: Dictionary = {
 	"curator": "res://tools/curator_bot.gd",
 	"seen": "res://tools/seen_bot.gd",
 	"vendor": "res://tools/vendor_bot.gd",
+	"master_node": "res://tools/master_node_bot.gd",
 }
 
 
@@ -39,7 +41,7 @@ func _run() -> void:
 	if at >= 0 and at + 1 < args.size():
 		boss = args[at + 1]
 	if not BOT_SCRIPTS.has(boss):
-		print("play_boss_bot: jefe desconocido «%s» (alert_major, autoplay, curator, seen, vendor)" % boss)
+		print("play_boss_bot: jefe desconocido «%s» (alert_major, autoplay, curator, seen, vendor, master_node)" % boss)
 		quit(1)
 		return
 	var bot: Node = Node.new()
