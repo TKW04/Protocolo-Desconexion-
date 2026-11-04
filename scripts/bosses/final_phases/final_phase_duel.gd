@@ -88,7 +88,7 @@ func on_copy_laser(_damage: float) -> bool:
 	_steps += 1
 	var lines: Array = (boss.get_config().get("texts", {}) as Dictionary).get("step_lines", [])
 	if _steps - 1 < lines.size():
-		boss.say(String(lines[_steps - 1]), IsakOptimized.SPEAKER_OPTIMIZED)
+		boss.say_copy(String(lines[_steps - 1]))
 	boss.step_hit.emit(_steps)
 	boss.close_window()
 	_mode = Mode.SERIES

@@ -407,7 +407,7 @@ var _mirror_broken: bool = false
 ## Pies de la copia al pie del espejo de la pared (arena.mirror).
 func get_mirror_point() -> Vector2:
 	var m: Array = _arena.get("mirror", [19, 6, 3])
-	return _cell(float(m[0]), float(m[1]) + float(m[2]))
+	return _cell(float(m[0]), float(m[1]) + float(m[2])) + Vector2(12.0, 0.0)
 
 
 ## Rectangulo del espejo de la pared (globales).
@@ -968,12 +968,17 @@ func _advance_ticks() -> void:
 
 
 ## Mensaje en el cuadro de texto (no importante salvo `important`). Sin cuadro, por EventBus.
-func say(text: String, speaker: StringName, important: bool = false, top: bool = true) -> void:
+func say(text: String, speaker: StringName, important: bool = false, top: bool = true, duration_s: float = -1.0) -> void:
 	var box: Node = _text_box()
 	if box != null:
-		box.call(&"show_line", text, -1.0, important, speaker, top)
+		box.call(&"show_line", text, duration_s, important, speaker, top)
 	else:
 		EventBus.eco_line_requested.emit(text, -1.0, important)
+
+
+## Frase corta de la copia (sin pausa, 2 s: no retrasa las pistas en la cola).
+func say_copy(text: String) -> void:
+	say(text, SPEAKER_OPTIMIZED, false, true, float(get_config().get("copy_line_s", 2.0)))
 
 
 ## Linea importante que llama a `done` al cerrarse (o enseguida sin cuadro de texto).
@@ -1028,7 +1033,8 @@ func _build() -> void:
 	_sprite.name = "CopySprite"
 	_sprite.sprite_frames = frames
 	_sprite.top_level = true
-	_sprite.z_index = 5
+	# Por delante del cuarto dibujado (IsakOptimizedFx, z 40): la copia es señal, pasa por delante de los muebles.
+	_sprite.z_index = 41
 	add_child(_sprite)
 	if frames != null and frames.has_animation(&"idle"):
 		_sprite.play(&"idle")

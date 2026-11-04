@@ -916,6 +916,14 @@ class FinalArenaTest(unittest.TestCase):
         boss["moves"]["edge"]["prep_s"] = 4.0
         self.assertIn("la serie al vacio del router no cae dentro de la zona", self.messages(self.run_arena(boss)))
 
+    def test_pit_between_wardrobe_and_wall_fails(self):
+        level = copy.deepcopy(self.level0)
+        for r in (6, 7, 8, 9):
+            row = list(level["grid"][r])
+            row[18] = "."
+            level["grid"][r] = "".join(row)
+        self.assertIn("trampa: desde la celda (18, 9)", self.messages(self.run_arena(level=level)))
+
     def test_quake_in_phase_3_fails(self):
         boss = copy.deepcopy(self.boss)
         boss["phase_series"]["3"] = ["A", "B", "C"]

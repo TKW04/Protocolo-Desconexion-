@@ -186,4 +186,4 @@ func _draw_cables() -> void:
 				draw_rect(rect.grow(4.0), Color(cable, 0.35 * pulse_a))
 			draw_rect(rect, c)
 	var done: int = phase.get_cuts()
-	_text("Cables: %d/%d" % [done, phase.get_cable_count()], Vector2(560.0, 120.0), _c("text_color", "#dde3ec"))
+	_text("Cables: %d/%d" % [done, phase.get_cable_count()], Vector2(560.0, 176.0), _c("text_color", "#dde3ec"))

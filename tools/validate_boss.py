@@ -3211,7 +3211,7 @@ def validate_master_node_arena(level, boss, root=ROOT, upgrades=(), physics_path
 # debug_world_scale) y los de Rules. La copia NO es solida (es señal). POR VUELTA: solo las vueltas con entrada en
 # laps (Caché); Kernel y Raíz sin diseñar se informan (§7.9). Reglas:
 #   A. Las basicas (_basic_geometry): cabe en pantalla, carril del suelo desde P y cargadores a
-#      <= arena.charger_max_tiles.
+#      <= arena.charger_max_tiles. A2. Sin trampas: desde toda celda alcanzable se vuelve al carril del suelo.
 #   B. Avisos de 6-12 cuadros en TODOS los movimientos de la copia (moves.<id>.warn_frames); con el Debug duran
 #      1 / debug_world_scale mas en tiempo real.
 #   C. Legibilidad declarada por fase (§7.2): señal (rotulo, brillo o parpadeo) con su sonido, cuenta (segmentos y
@@ -3310,6 +3310,14 @@ def validate_final_arena(level, boss, root=ROOT, upgrades=(), physics_path=None,
     report = {"boss": boss.get("id"), "reachable_cells": len(arena.reachable)}
     _basic_geometry(arena, boss, errors, report)
     report["final_laps"] = {str(n): ("diseñada" if str(n) in laps else "sin diseñar") for n in (1, 2, 3)}
+    # A2. Sin trampas: desde toda celda alcanzable se vuelve al carril del suelo (el bot cayo en un pasillo de 1
+    # tile entre el armario y la pared del que no se salia).
+    lane = set((c[0], c[1]) for c in arena.lane_cells("floor")) if "floor" in arena.lanes else set()
+    traps = [n for n in sorted(arena.reachable) if (n[0], n[1]) not in lane and not is_pinched_node(n)
+             and not any((c[0], c[1]) in lane and not is_pinched_node(c) for c in _vendor_times(arena, {n: 0.0}))]
+    for n in traps:
+        _err(errors, "trampa: desde la celda (%d, %d) no se vuelve al suelo de la arena" % (n[0], n[1]), n[1], n[0])
+    report["final_traps"] = len(traps)
     standing = [n for n in sorted(arena.reachable) if not is_pinched_node(n)]
     pinched = [n for n in sorted(arena.reachable) if is_pinched_node(n)]
     floor_row = int(ab.get("floor_row", 9))

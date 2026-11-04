@@ -20,7 +20,7 @@
 		"bed": [2, 8, 4],
 		"desk": [12, 8, 4],
 		"shelf": [7, 6, 2],
-		"wardrobe": [16, 6, 2],
+		"wardrobe": [16, 6, 3],
 		"window": [0, 3, 3],
 		"mirror": [19, 6, 3],
 		"edge_band_y_px": 488.0,
@@ -78,6 +78,7 @@
 		"3": {"signal": {"label": "", "blink": true, "sound": "sfx_w6_airplane_ready"}, "countdown": {"segments": 6, "tick_sound": "sfx_w6_airplane_tick"}, "hint": {"text": "Apaga la señal. Dentro no me encuentra.", "repeat_on_miss": true, "repeat_s": 15.0, "until_first_hit": true}, "key": "devices"}
 	},
 	"hint_speaker": "isak",
+	"copy_line_s": 2.0,
 	"intro_delay_s": 2.0,
 	"_texts_notes": "PROPUESTOS (§7.4-§7.7). step_lines: la copia tras cada paso de la fase 1 (sin dudas; la primera, Doc). cable_lines: tras cada corte; the last (Doc) «¿Y si me equivoco?». distract: Eco distrae en la fase 3 (sin pausa); zone_eco: Eco atenuado dentro de una zona. after_phone: la voz de Isak tras el celular. escape: la copia antes de entrar al espejo (importante). eco_restore: Eco (importante) antes del rollback. final_system: aviso del sistema en el panel del recuerdo. undesigned: el aviso de una vuelta sin diseñar.",
 	"texts": {

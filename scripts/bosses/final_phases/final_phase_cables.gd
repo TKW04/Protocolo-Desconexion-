@@ -116,5 +116,5 @@ func _cut_cable(i: int) -> void:
 	boss.cable_cut.emit(i)
 	var lines: Array = (boss.get_config().get("texts", {}) as Dictionary).get("cable_lines", [])
 	if _cuts - 1 < lines.size():
-		boss.say(String(lines[_cuts - 1]), IsakOptimized.SPEAKER_OPTIMIZED)
+		boss.say_copy(String(lines[_cuts - 1]))
 	boss.take_core_hit(1)
