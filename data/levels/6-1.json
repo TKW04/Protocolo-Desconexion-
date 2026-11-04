@@ -1,0 +1,732 @@
+{
+	"_notes": "NIVEL 6-1 «Almacenamiento» (paso 8 de docs/propuesta-mundo-6.md §11; diseño en su §4.1, desvíos en §11.1).",
+	"id": "6-1",
+	"name": "Almacenamiento",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"target_duration_s": 600,
+	"difficulty": 5,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "sections",
+		"limits": "grid"
+	},
+	"scroll": {
+		"section": [
+			70,
+			109
+		],
+		"start_resume_row": 105,
+		"default_speed_tiles_s": 0.4,
+		"stages": [
+			{
+				"y_from": 70,
+				"y_to": 109,
+				"speed_tiles_s": 0.4
+			}
+		],
+		"stops": [
+			{
+				"id": "mitad",
+				"at_row": 89,
+				"resume_row": 87
+			}
+		],
+		"safe_respawn": [
+			[
+				17,
+				106
+			],
+			[
+				11,
+				104
+			],
+			[
+				5,
+				102
+			],
+			[
+				11,
+				100
+			],
+			[
+				17,
+				98
+			],
+			[
+				11,
+				96
+			],
+			[
+				5,
+				94
+			],
+			[
+				11,
+				92
+			],
+			[
+				17,
+				90
+			],
+			[
+				11,
+				88
+			],
+			[
+				5,
+				86
+			],
+			[
+				17,
+				82
+			],
+			[
+				11,
+				80
+			],
+			[
+				5,
+				78
+			],
+			[
+				11,
+				76
+			],
+			[
+				17,
+				74
+			],
+			[
+				11,
+				72
+			],
+			[
+				5,
+				70
+			]
+		]
+	},
+	"validation": {
+		"time_margin_s": 0.2,
+		"ceiling_margin_px": 16,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio «Ingesta»",
+			"y_from": 140,
+			"y_to": 149
+		},
+		{
+			"name": "Tramo 1 «Torres»",
+			"y_from": 110,
+			"y_to": 139
+		},
+		{
+			"name": "Tramo 2 «Subida»",
+			"y_from": 70,
+			"y_to": 109
+		},
+		{
+			"name": "Descanso",
+			"y_from": 64,
+			"y_to": 69
+		},
+		{
+			"name": "Tramo 3 «Sala de mantenimiento»",
+			"y_from": 40,
+			"y_to": 63
+		},
+		{
+			"name": "Tramo 4 «Archivo»",
+			"y_from": 9,
+			"y_to": 39
+		},
+		{
+			"name": "Cierre",
+			"y_from": 0,
+			"y_to": 8
+		}
+	],
+	"grid": [
+		"########################",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#...G..................#",
+		"####################--##",
+		"#...................--.#",
+		"#......................#",
+		"#...................--.#",
+		"#...........o..........#",
+		"#...----------------...#",
+		"#.--...................#",
+		"#......................#",
+		"#...----------------...#",
+		"#...................--.#",
+		"#......................#",
+		"#...----------------...#",
+		"#......................#",
+		"##--####################",
+		"#......................#",
+		"#.--...................#",
+		"#......................#",
+		"#.--..........##.......#",
+		"#.............##.......#",
+		"####################--##",
+		"#......................#",
+		"#...................--.#",
+		"#......................#",
+		"#...................--.#",
+		"#......................#",
+		"####--##################",
+		"#......................#",
+		"#...--.................#",
+		"#......................#",
+		"#...--.................#",
+		"#...........E..........#",
+		"####################--##",
+		"#......................#",
+		"#...................--.#",
+		"#......................#",
+		"#...................--.#",
+		"#..............o.......#",
+		"##--####################",
+		"#......................#",
+		"#.--...................#",
+		"#......................#",
+		"#.--...................#",
+		"#..............E.......#",
+		"####################--##",
+		"#......................#",
+		"#...................--.#",
+		"#......................#",
+		"#.............####..--.#",
+		"#.............####.....#",
+		"##--####################",
+		"#......................#",
+		"#.--...................#",
+		"#......................#",
+		"#.--...................#",
+		"#......................#",
+		"####################--##",
+		"#......................#",
+		"#...................--.#",
+		"#......................#",
+		"#...................--.#",
+		"#......C...............#",
+		"###------###############",
+		"#......................#",
+		"#..------..............#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#..............------..#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#E.------..............#",
+		"#................o.....#",
+		"#........------........#",
+		"#......................#",
+		"#..............------..#",
+		"#......................#",
+		"#..................#####",
+		"#......................#",
+		"#..------..............#",
+		"#..................----#",
+		"#........------........#",
+		"#......................#",
+		"#..............------..#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#..------..............#",
+		"#.....o................#",
+		"#........------......E.#",
+		"#......................#",
+		"#..............------..#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#..------..............#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#..............------..#",
+		"#......................#",
+		"####################--##",
+		"#...................--.#",
+		"#......................#",
+		"#...................--.#",
+		"#......................#",
+		"#...----------------...#",
+		"#.--...................#",
+		"#..............o.......#",
+		"#...----------^-----...#",
+		"#...................--.#",
+		"#.........E............#",
+		"#...----------------...#",
+		"#......................#",
+		"#.--...................#",
+		"#.........####.........#",
+		"#.--......#.o..--......#",
+		"#.........#oS..........#",
+		"#...----------------...#",
+		"#...................--.#",
+		"#......................#",
+		"#...-----^----------...#",
+		"#.--...................#",
+		"#......................#",
+		"#...----------------...#",
+		"#...................--.#",
+		"#...........E..........#",
+		"#...----------------...#",
+		"#.--...................#",
+		"#.......o..............#",
+		"#...----------------...#",
+		"#...................--.#",
+		"#......................#",
+		"#...--------^-------...#",
+		"#.--...................#",
+		"#......................#",
+		"#...----------------...#",
+		"#...................--.#",
+		"#...........o..........#",
+		"#...----------------...#",
+		"#..P...................#",
+		"########################"
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 7,
+			"y": 68
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_foto",
+			"x": 12,
+			"y": 125,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 0,
+			"memory_id": "msg_6_1",
+			"needs_debug": true,
+			"forbid_abilities": [
+				"dash"
+			],
+			"note": "A. Foto en la torre (§4.1): pared con glitch visible solo con el Debug (columna 13, filas 124-125) en la torre de servidores de la banda alta del Tramo 1, dentro de la zona remix del Mundo 1 (Debug cian); dentro, 2 puntos y msg_6_1 de Mamá. Ruta sin dash."
+		},
+		{
+			"id": "secreto_cache_antiguo",
+			"x": 21,
+			"y": 87,
+			"object": "power_bank_pickup",
+			"reward": "power_bank",
+			"note": "B. Cache antiguo (§4.1): repisa del borde derecho en la parada «mitad» del scroll (columnas 19-22, fila 88, con techo en la 85); se llega con salto + dash aereo desde la plataforma de la fila 89. Power bank."
+		},
+		{
+			"id": "secreto_vida_extra",
+			"x": 1,
+			"y": 32,
+			"object": "extra_life_pickup",
+			"reward": "extra_life",
+			"gates": [
+				"sesion_c",
+				"modo_avion_c"
+			],
+			"note": "C. Vida extra (§4.1): nicho junto a la pared izquierda de la sala 2 del Archivo, tras un nodo de sesion; su interruptor Modo Avion esta junto a la entrada. vida_extra_6_1 (N = 3: la anterior, la del 5-1)."
+		}
+	],
+	"enemies": [
+		{
+			"id": "copia_notificacion_1",
+			"type": "alert_bubble",
+			"x": 12,
+			"y": 134,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_2",
+			"type": "alert_bubble",
+			"x": 10,
+			"y": 119,
+			"params": {
+				"patrol_range_px": 256.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_feed_1",
+			"type": "autoplay_video",
+			"x": 21,
+			"y": 97,
+			"params": {
+				"clip": "ray",
+				"facing": -1,
+				"ray_tiles": 5,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_feed_2",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 79,
+			"params": {
+				"clip": "ray",
+				"facing": 1,
+				"ray_tiles": 5,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_chat",
+			"type": "ghost",
+			"x": 15,
+			"y": 50,
+			"params": {
+				"start_direction": -1,
+				"patrol_range_px": 256,
+				"appear": "front",
+				"optimized": true
+			}
+		},
+		{
+			"id": "copia_notificacion_3",
+			"type": "alert_bubble",
+			"x": 12,
+			"y": 38,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		}
+	],
+	"objects": [
+		{
+			"type": "eco_line",
+			"x": 5,
+			"y": 145,
+			"params": {
+				"id": "eco_bienvenida_6_1",
+				"text": "Aquí no hay ruido, {apodo}. Aquí todo está en su sitio.",
+				"duration_s": 4.0,
+				"height_tiles": 4
+			}
+		},
+		{
+			"type": "overlay_popup",
+			"x": 8,
+			"y": 134,
+			"params": {
+				"id": "popup_torres",
+				"text": "Copia guardada. ¿Guardar otra copia?",
+				"width_tiles": 5,
+				"height_tiles": 4,
+				"close_button_px": [
+					8,
+					224
+				]
+			}
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 128,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 13,
+			"y": 124,
+			"params": {
+				"id": "pared_foto",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true,
+				"cover": [
+					11,
+					124,
+					2,
+					2
+				]
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 12,
+			"y": 125,
+			"params": {
+				"id": "mensaje_6_1",
+				"memory_id": "msg_6_1"
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 1,
+			"y": 110,
+			"params": {
+				"id": "remix_m1",
+				"zone": [
+					1,
+					110,
+					22,
+					30
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 1,
+			"y": 70,
+			"params": {
+				"id": "remix_m2",
+				"zone": [
+					1,
+					70,
+					22,
+					39
+				],
+				"world": 2
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 10,
+			"y": 85,
+			"params": {
+				"id": "fragil_1",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 21,
+			"y": 87,
+			"params": {
+				"id": "power_bank_6_1"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 13,
+			"y": 66,
+			"params": {
+				"id": "nodo_1"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 9,
+			"y": 42,
+			"params": {
+				"id": "nodo_2"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 8,
+			"y": 60,
+			"params": {
+				"id": "sesion_ensenar"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 11,
+			"y": 62,
+			"params": {
+				"id": "modo_avion_ensenar"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 16,
+			"y": 52,
+			"params": {
+				"id": "sesion_alto"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 13,
+			"y": 56,
+			"params": {
+				"id": "modo_avion_alto"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 7,
+			"y": 48,
+			"params": {
+				"id": "sesion_copia"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 10,
+			"y": 50,
+			"params": {
+				"id": "modo_avion_copia"
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 1,
+			"y": 46,
+			"params": {
+				"id": "remix_m4",
+				"zone": [
+					1,
+					46,
+					22,
+					5
+				],
+				"world": 4
+			}
+		},
+		{
+			"type": "charger",
+			"x": 5,
+			"y": 44,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 1,
+			"y": 34,
+			"params": {
+				"id": "remix_m1_archivo",
+				"zone": [
+					1,
+					34,
+					22,
+					5
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 8,
+			"y": 36,
+			"params": {
+				"id": "nodo_3"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 16,
+			"y": 36,
+			"params": {
+				"id": "sesion_archivo"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 19,
+			"y": 38,
+			"params": {
+				"id": "modo_avion_archivo"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 16,
+			"y": 30,
+			"params": {
+				"id": "nodo_4"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 3,
+			"y": 30,
+			"params": {
+				"id": "sesion_c"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 6,
+			"y": 32,
+			"params": {
+				"id": "modo_avion_c"
+			}
+		},
+		{
+			"type": "extra_life_pickup",
+			"x": 1,
+			"y": 32,
+			"params": {
+				"id": "vida_extra_6_1",
+				"secret_id": "C"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 10,
+			"y": 22,
+			"params": {
+				"id": "nodo_grande",
+				"size": "large"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 4,
+			"y": 6,
+			"params": {
+				"id": "terminal_almacenamiento",
+				"text": "Almacenamiento: 100 %",
+				"width_tiles": 1,
+				"height_tiles": 2
+			}
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "6-2"
+		}
+	]
+}

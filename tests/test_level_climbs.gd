@@ -90,6 +90,11 @@ const CLIMBS_PATH_4_3: String = "res://tests/fixtures/climbs_4-3.json"
 const LEVEL_SCENE_5_1: String = "res://scenes/levels/5-1.tscn"
 const LEVEL_PATH_5_1: String = "res://data/levels/5-1.json"
 const CLIMBS_PATH_5_1: String = "res://tests/fixtures/climbs_5-1.json"
+## 6-1 «Almacenamiento» (paso 8 de docs/propuesta-mundo-6.md, 2026-11-03): escalones de una via de las pasarelas de la
+## torre (Tramo 1 y Archivo), la banda del scroll y las repisas de salida de las salas del Tramo 3 y del Archivo.
+const LEVEL_SCENE_6_1: String = "res://scenes/levels/6-1.tscn"
+const LEVEL_PATH_6_1: String = "res://data/levels/6-1.json"
+const CLIMBS_PATH_6_1: String = "res://tests/fixtures/climbs_6-1.json"
 ## 5-2 «Prueba gratis» (paso 13 de docs/propuesta-mundo-5.md, 2026-10-29): escalones de una via del Tramo 1 (repisas de
 ## las persianas), del Tramo 2 y del Tramo 4 (las dos subidas), con las persianas rotas y las estanterias tumbadas.
 const LEVEL_SCENE_5_2: String = "res://scenes/levels/5-2.tscn"
@@ -591,6 +596,14 @@ func test_every_climb_of_5_2_lands_with_headroom_using_the_real_isak() -> void:
 	var climbs: Array = fixture["climbs"]
 	assert_gt(climbs.size(), 8, "Subidas del 5-2 en %s" % CLIMBS_PATH_5_2)
 	await _load(LEVEL_SCENE_5_2, LEVEL_PATH_5_2)
+	await _measure_all(climbs)
+
+
+func test_every_climb_of_6_1_lands_with_headroom_using_the_real_isak() -> void:
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CLIMBS_PATH_6_1))
+	var climbs: Array = fixture["climbs"]
+	assert_gt(climbs.size(), 12, "Subidas del 6-1 en %s" % CLIMBS_PATH_6_1)
+	await _load(LEVEL_SCENE_6_1, LEVEL_PATH_6_1)
 	await _measure_all(climbs)
 
 

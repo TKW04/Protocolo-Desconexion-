@@ -48,8 +48,8 @@ Salidas (assets/sprites/hub/):
                con el texto en fondo_profundo; margen de 3 px)       16x16
                world_icon_m1_00 (miniatura del Mundo 1:
                campana de notificaciones, en la carpeta)       16x16
-               world_icon_m2_00, world_icon_m3_00, world_icon_m4_00, world_icon_m5_00
-               (miniaturas de los Mundos 2-5 para el album)    16x16
+               world_icon_m2_00, world_icon_m3_00, world_icon_m4_00, world_icon_m5_00, world_icon_m6_00
+               (miniaturas de los Mundos 2-6 para el album)    16x16
                page_dot_current_00, page_dot_other_00          8x8
   menu/        menu_<opcion>_00 y menu_level_<id>_00 (+ _off_00):
                iconos de las opciones de Notas y de las carpetas 12x12
@@ -678,6 +678,21 @@ def world_icon_chat():
     return cv.img
 
 
+def world_icon_cloud():
+    """Miniatura del Mundo 6 (album y carpeta; paso 8 de docs/propuesta-mundo-6.md §4.6): nube con una flecha de
+    subida (todo se guarda)."""
+    cv = Canvas(16, 16)
+    for y, x0, x1 in ((4, 6, 9), (5, 4, 11), (6, 3, 12), (7, 2, 13), (8, 1, 14), (9, 1, 14), (10, 1, 14),
+                      (11, 2, 13)):
+        cv.hline(x0, x1, y, TT)
+    cv.hline(3, 12, 12, BO)
+    cv.vline(7, 6, 10, CA)
+    cv.vline(8, 6, 10, CA)
+    cv.hline(6, 9, 7, CA)
+    cv.halo(FP)
+    return cv.img
+
+
 def world_icon_shop():
     """Miniatura del Mundo 5 (album y carpeta; paso 10 de docs/propuesta-mundo-5.md §4.6): etiqueta de precio
     colgada de su hilo con el rombo de los puntos de atencion."""
@@ -1041,6 +1056,37 @@ def _menu_hourglass(cv):  # 5-3 Ultima oportunidad: reloj de arena
     cv.hline(3, 8, 10, AM)
 
 
+def _menu_storage(cv):  # 6-1 Almacenamiento: rack de servidor con sus bandejas y un LED
+    cv.rect(2, 0, 9, 11, TT)
+    for y in (2, 5, 8):
+        cv.hline(3, 8, y, FP)
+        cv.hline(3, 8, y + 1, FP)
+    cv.p(7, 2, CA)
+    cv.p(7, 5, CA)
+    cv.p(7, 8, AM)
+
+
+def _menu_network(cv):  # 6-2 Red: tres nodos unidos por cables
+    cv.hline(2, 9, 2, TT)
+    cv.vline(2, 2, 9, TT)
+    cv.rect(0, 0, 3, 3, TC)
+    cv.rect(8, 0, 11, 3, TC)
+    cv.rect(0, 8, 3, 11, CA)
+
+
+def _menu_core(cv):  # 6-3 Nucleo: anillos alrededor de un centro
+    cv.rect(1, 1, 10, 10, TT)
+    cv.rect(3, 3, 8, 8, FP)
+    cv.rect(4, 4, 7, 7, CA)
+
+
+def _menu_boss_master_node(cv):  # Jefe Nodo Maestro: torre grande con la tapa
+    cv.rect(2, 0, 9, 2, AM)
+    cv.rect(3, 3, 8, 11, TT)
+    for y in (5, 8):
+        cv.hline(4, 7, y, FP)
+
+
 def _menu_boss_vendor(cv):  # Jefe El Vendedor: maquina con la sonrisa de neon
     cv.rect(1, 1, 10, 10, TT)
     cv.rect(2, 2, 9, 6, SO)
@@ -1235,6 +1281,8 @@ MENU_DRAW = {"back": _menu_back, "yes": _menu_yes, "no": _menu_no, "enter": _men
              "level_4_boss": _menu_boss_seen,
              "level_5_1": _menu_offer, "level_5_2": _menu_gift, "level_5_3": _menu_hourglass,
              "level_5_boss": _menu_boss_vendor,
+             "level_6_1": _menu_storage, "level_6_2": _menu_network, "level_6_3": _menu_core,
+             "level_6_boss": _menu_boss_master_node,
              "pause_resume": _pause_resume, "pause_settings": _pause_settings, "pause_exit_hub": _pause_exit_hub,
              "pause_quit": _pause_quit, "pause_eco_help": _pause_eco_help, "pause_low_sync": _pause_low_sync,
              "pause_debug_outline": _pause_debug_outline, "pause_rhythm": _pause_rhythm,
@@ -1246,7 +1294,8 @@ MENU_ICONS = ["save", "album", "nickname", "back", "yes", "no", "enter",
               "level_2_1", "level_2_2", "level_2_3", "level_2_boss",
               "level_3_1", "level_3_2", "level_3_3", "level_3_boss",
               "level_4_1", "level_4_2", "level_4_3", "level_4_boss",
-              "level_5_1", "level_5_2", "level_5_3", "level_5_boss", "level_unknown",
+              "level_5_1", "level_5_2", "level_5_3", "level_5_boss",
+              "level_6_1", "level_6_2", "level_6_3", "level_6_boss", "level_unknown",
               "attention", "access_cache", "access_kernel", "access_root",
               "pause_resume", "pause_settings", "pause_exit_hub", "pause_quit", "pause_eco_help",
               "pause_low_sync", "pause_debug_outline", "pause_rhythm", "pause_sound", "pause_display",
@@ -2075,6 +2124,7 @@ def outputs():
     out["icons/world_icon_m3_00.png"] = world_icon_photo()
     out["icons/world_icon_m4_00.png"] = world_icon_chat()
     out["icons/world_icon_m5_00.png"] = world_icon_shop()
+    out["icons/world_icon_m6_00.png"] = world_icon_cloud()
     out["icons/icon_notas_00.png"] = icon_notas()
     out["icons/icon_calc_00.png"] = icon_calc()
     out["icons/icon_papelera_00.png"] = icon_papelera()

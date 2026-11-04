@@ -125,7 +125,11 @@ func test_vendor_row_is_playable_after_5_3_and_world_6_waits_for_it() -> void:
 	GameState.mark_level_completed(&"5-boss")
 	assert_eq(HubWorlds.folder_state(_m5()), HubWorlds.STATE_COMPLETED, "M5 completada con el jefe")
 	assert_eq(HubWorlds.folder_state(_m6()), HubWorlds.STATE_AVAILABLE, "M6 disponible al vencer a El Vendedor")
-	assert_true(HubWorlds.levels(_m6()).is_empty(), "M6 sin subniveles: «Próximamente»")
+	# Desde el paso 8 del Mundo 6 (2026-11-03) la carpeta lista el 6-1 jugable; el resto, «Próximamente».
+	var m6_levels: Array = HubWorlds.levels(_m6())
+	assert_eq(m6_levels.size(), 4, "M6: 6-1, 6-2, 6-3 y el jefe")
+	assert_true(HubWorlds.can_enter(&"6-1"), "El 6-1, jugable tras El Vendedor")
+	assert_true(HubWorlds.is_coming_soon(m6_levels[1]), "El 6-2, «Próximamente»")
 
 
 func test_white_piece_hidden_then_blinking_then_lit_and_the_wallpaper_complete() -> void:

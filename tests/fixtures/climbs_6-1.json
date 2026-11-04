@@ -1,0 +1,648 @@
+{
+ "format": "isak-climbs/1",
+ "level": "6-1",
+ "tile_size": 64.0,
+ "note": "Generado por tools/level_climbs.py; no editar a mano.",
+ "climbs": [
+  {
+   "id": "4,148->4,146",
+   "section": "Inicio «Ingesta»",
+   "from": {
+    "cell": [
+     4,
+     148
+    ],
+    "ledge": [
+     1,
+     22
+    ],
+    "row": 148
+   },
+   "to": {
+    "cell": [
+     4,
+     146
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 146
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 320.0,
+   "target_x_px": 320.0,
+   "debug": false
+  },
+  {
+   "id": "19,146->20,144",
+   "section": "Inicio «Ingesta»",
+   "from": {
+    "cell": [
+     19,
+     146
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 146
+   },
+   "to": {
+    "cell": [
+     20,
+     144
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 144
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "20,144->19,143",
+   "section": "Inicio «Ingesta»",
+   "from": {
+    "cell": [
+     20,
+     144
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 144
+   },
+   "to": {
+    "cell": [
+     19,
+     143
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 143
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "4,143->3,141",
+   "section": "Inicio «Ingesta»",
+   "from": {
+    "cell": [
+     4,
+     143
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 143
+   },
+   "to": {
+    "cell": [
+     3,
+     141
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 141
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "3,141->4,140",
+   "section": "Inicio «Ingesta»",
+   "from": {
+    "cell": [
+     3,
+     141
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 141
+   },
+   "to": {
+    "cell": [
+     4,
+     140
+    ],
+    "ledge": [
+     4,
+     11
+    ],
+    "row": 140
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "19,140->20,138",
+   "section": "Inicio «Ingesta»",
+   "from": {
+    "cell": [
+     19,
+     140
+    ],
+    "ledge": [
+     13,
+     19
+    ],
+    "row": 140
+   },
+   "to": {
+    "cell": [
+     20,
+     138
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 138
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "20,138->19,137",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     20,
+     138
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 138
+   },
+   "to": {
+    "cell": [
+     19,
+     137
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 137
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "4,137->3,135",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     4,
+     137
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 137
+   },
+   "to": {
+    "cell": [
+     3,
+     135
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 135
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "3,135->4,134",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     3,
+     135
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 135
+   },
+   "to": {
+    "cell": [
+     4,
+     134
+    ],
+    "ledge": [
+     4,
+     9
+    ],
+    "row": 134
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "19,134->20,132",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     19,
+     134
+    ],
+    "ledge": [
+     15,
+     19
+    ],
+    "row": 134
+   },
+   "to": {
+    "cell": [
+     20,
+     132
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 132
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "20,132->19,131",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     20,
+     132
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 132
+   },
+   "to": {
+    "cell": [
+     19,
+     131
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 131
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "4,131->3,129",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     4,
+     131
+    ],
+    "ledge": [
+     4,
+     19
+    ],
+    "row": 131
+   },
+   "to": {
+    "cell": [
+     3,
+     129
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 129
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "3,129->4,128",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     3,
+     129
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 129
+   },
+   "to": {
+    "cell": [
+     4,
+     128
+    ],
+    "ledge": [
+     4,
+     8
+    ],
+    "row": 128
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "19,128->20,126",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     19,
+     128
+    ],
+    "ledge": [
+     10,
+     19
+    ],
+    "row": 128
+   },
+   "to": {
+    "cell": [
+     20,
+     126
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 126
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "20,126->19,125",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     20,
+     126
+    ],
+    "ledge": [
+     20,
+     21
+    ],
+    "row": 126
+   },
+   "to": {
+    "cell": [
+     19,
+     125
+    ],
+    "ledge": [
+     14,
+     19
+    ],
+    "row": 125
+   },
+   "rise_tiles": 1,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1280.0,
+   "target_x_px": 1280.0,
+   "debug": false
+  },
+  {
+   "id": "4,125->3,123",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     4,
+     125
+    ],
+    "ledge": [
+     4,
+     9
+    ],
+    "row": 125
+   },
+   "to": {
+    "cell": [
+     3,
+     123
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 123
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "16,125->16,123",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     16,
+     125
+    ],
+    "ledge": [
+     14,
+     19
+    ],
+    "row": 125
+   },
+   "to": {
+    "cell": [
+     16,
+     123
+    ],
+    "ledge": [
+     15,
+     16
+    ],
+    "row": 123
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 1088.0,
+   "target_x_px": 1088.0,
+   "debug": false
+  },
+  {
+   "id": "3,123->3,121",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     3,
+     123
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 123
+   },
+   "to": {
+    "cell": [
+     3,
+     121
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 121
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  },
+  {
+   "id": "15,123->13,122",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     15,
+     123
+    ],
+    "ledge": [
+     15,
+     16
+    ],
+    "row": 123
+   },
+   "to": {
+    "cell": [
+     13,
+     122
+    ],
+    "ledge": [
+     10,
+     13
+    ],
+    "row": 122
+   },
+   "rise_tiles": 1,
+   "direction": -1,
+   "speed": "run",
+   "takeoff_x_px": 960.0,
+   "target_x_px": 896.0,
+   "debug": false
+  },
+  {
+   "id": "3,121->4,119",
+   "section": "Tramo 1 «Torres»",
+   "from": {
+    "cell": [
+     3,
+     121
+    ],
+    "ledge": [
+     2,
+     3
+    ],
+    "row": 121
+   },
+   "to": {
+    "cell": [
+     4,
+     119
+    ],
+    "ledge": [
+     4,
+     7
+    ],
+    "row": 119
+   },
+   "rise_tiles": 2,
+   "direction": 1,
+   "speed": "walk",
+   "takeoff_x_px": 256.0,
+   "target_x_px": 256.0,
+   "debug": false
+  }
+ ]
+}
