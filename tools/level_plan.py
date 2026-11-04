@@ -96,6 +96,19 @@ SCROLL_HEAD_MARGIN_PX = 8.0
 # a la vista activa sus clips), paso (px) con el que se busca el terreno que apaga un proyectil y golpes al suelo
 # que el plan puede anadir para limpiar zonas de clones.
 FEED_KINDS = ("shot", "ray")
+
+
+def ray_offsets(count, spacing):
+    """Columnas de los rayos de un video respecto a la de Isak (AutoplayVideo.ray_offsets; 2026-11-04, la Copia de
+    Feed del Mundo 6 lanza 3): 0, -s, +s, -2s, +2s..."""
+    out = [0]
+    k = 1
+    while len(out) < max(int(count), 1):
+        out.append(-k * spacing)
+        if len(out) < count:
+            out.append(k * spacing)
+        k += 1
+    return tuple(out)
 VIEW_W_PX = 1280.0
 VIEW_H_PX = 720.0
 SHOT_PROBE_PX = 4.0
@@ -1723,6 +1736,7 @@ class Planner:
                                 "wave": wave, "interval": interval, "phase": (-delay) % interval if delay else 0.0,
                                 "rhythm": "", "dw": dw,
                                 "top": top, "bottom_px": bottom, "view": view,
+                                "offsets": ray_offsets(int(p.get("ray_count", 1)), int(p.get("ray_spacing_tiles", 2))),
                                 "band": (c0 * T, top, (c1 + 1) * T, bottom), "bottom": bottom, "cell": (x, y)})
                 else:
                     attack = float(p.get("count_attack_s", 0.5))
@@ -1773,8 +1787,11 @@ class Planner:
             return [h["band"]]  # sin saber donde estaba Isak al empezar el clip: toda su franja
         if col < 0:
             return []
-        cx = (col + 0.5) * self.T
-        return [(cx - h["dw"] * 0.5, h["top"], cx + h["dw"] * 0.5, h["bottom_px"])]
+        out = []
+        for off in h.get("offsets", (0,)):
+            cx = (col + off + 0.5) * self.T
+            out.append((cx - h["dw"] * 0.5, h["top"], cx + h["dw"] * 0.5, h["bottom_px"]))
+        return out
 
     def feed_hits(self, h, tw, zs, box, margin):
         t = (tw + h["phase"]) % h["interval"]

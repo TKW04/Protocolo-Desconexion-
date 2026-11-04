@@ -83,6 +83,11 @@ var outline_px: float = 3.0
 var speech: String = "No olviden suscribirse"
 var countdown_text: Array = ["3", "2", "1", "¡Sonríe!"]
 var drops: Dictionary = {}
+## Copia de Vitrina (2026-11-04, ajustes del Mundo 6): tras el flash vuelve a cargar
+## una vez enseguida (otro aviso completo de anticipation_frames y otro flash) antes
+## del enfriamiento. Los Influencer de siempre, false.
+var copy_double_flash: bool = false
+var _second_flash: bool = false
 ## Copia de Vitrina del Mundo 6 (2026-11-03, docs/propuesta-mundo-6.md §3.3;
 ## params.optimized del nivel): OptimizedCopy (enfriamiento / 1,25, sin sonido, plata con
 ## filo verde acido que destella en la carga, sin bocadillo ni «¡Sonrie!» y sin soltar
@@ -314,6 +319,7 @@ func stun(duration_scale: float = 1.0) -> void:
 	if not _ready_ok or _state == STATE_DEFEATED:
 		return
 	_stun_left = stun_s * maxf(duration_scale, 0.0)
+	_second_flash = false
 	_change_state(STATE_STUNNED)
 	stunned.emit()
 
@@ -334,6 +340,7 @@ func reset_patrol() -> void:
 	_stun_left = 0.0
 	_deflect_left = 0.0
 	_flashes = 0
+	_second_flash = false
 	if _opt != null:
 		_opt.reset()
 	if facing != 0:
@@ -365,7 +372,13 @@ func _fire() -> void:
 		FlashVeil.for_node(self).blind(get_veil_peak(), veil_hold_s, veil_fade_s,
 			World3ObjectsConfig.color(veil_color_name, Color.WHITE),
 			World3ObjectsConfig.color(outline_color_name), outline_px, veil_z_index)
-	_change_state(STATE_COOLDOWN)
+	if copy_double_flash and not _second_flash and _opt != null and _opt.can_track():
+		_second_flash = true
+		_change_state(STATE_CHARGE)
+		charge_started.emit()
+	else:
+		_second_flash = false
+		_change_state(STATE_COOLDOWN)
 	flashed.emit(blinded)
 
 

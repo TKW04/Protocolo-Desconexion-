@@ -408,7 +408,12 @@ func _server_step(s: Dictionary) -> bool:
 	var at: Vector2 = _px(s["at"])
 	var facing: float = float(s.get("facing", 1))
 	var how: String = String(s.get("with", "pulse"))
-	if not await _walk_to(at.x, at.y):
+	# Con el pulso va directo a su sitio fuera de la onda (2026-11-04: el centro de la celda del camino puede caer
+	# dentro de la onda de 1 tile).
+	var first_x: float = at.x
+	if how == "pulse" and not bool(s.get("cap", false)):
+		first_x = _server_stand_x(server, float(s.get("x_px", at.x)), facing)
+	if not await _walk_to(first_x, at.y):
 		return false
 	if bool(s.get("cap", false)) and server.has_lid():
 		for attempt: int in 2:
@@ -462,6 +467,10 @@ func _server_step(s: Dictionary) -> bool:
 ## Un tramo andando sobre una tarjeta con cuenta seguido de un salto en la misma direccion: el bot no lo anda; el
 ## salto despega corriendo desde donde esta (ver _jump).
 func _do_step(s: Dictionary) -> bool:
+	var act: String = String(s.get("action", ""))
+	if act in ["walk", "jump", "dash"] and s.has("from") and s.has("to"):
+		if not await _clear_rays_before(s):
+			return false
 	if String(s.get("action", "")) == "walk" and _on_timed_now() and s.has("from") and s.has("to"):
 		var dir: float = signf(_px(s["to"]).x - _px(s["from"]).x)
 		var k: int = _step_index + 1
@@ -512,7 +521,30 @@ func _set_axis(a: float) -> void:
 			and _isak.test_move(_isak.global_transform, Vector2(signf(a) * HEAD_PROBE_PX.x, -HEAD_PROBE_PX.y)) \
 			and not _isak.test_move(_isak.global_transform, Vector2(0.0, -HEAD_PROBE_PX.y)):
 		a = 0.0
+	if a != 0.0 and _ray_ahead(signf(a)):
+		a = 0.0
 	super._set_axis(a)
+
+
+## Andando hacia un rayo de una Copia de Feed que avisa o cae (2026-11-04: tres a la vez), el bot se para antes de
+## entrar (como un jugador que ve las lineas); si ya esta dentro de uno, sigue para salir.
+func _ray_ahead(dir: float) -> bool:
+	if _isak == null or not _isak.is_on_floor() or not is_instance_valid(_level):
+		return false
+	var body: Rect2 = LevelLookup.isak_body_rect(_isak)
+	var ahead := Rect2(body.position + Vector2(dir * 40.0, 0.0), body.size)
+	var hits_now: bool = false
+	var hits_ahead: bool = false
+	for video: Node in _ray_videos():
+		for bell: AlarmBell in (video as AutoplayVideo).get_ray_bells():
+			if not (bell.is_warning() or bell.is_wave()):
+				continue
+			var rect: Rect2 = bell.get_wave_rect()
+			if body.grow(4.0).intersects(rect):
+				hits_now = true
+			elif ahead.intersects(rect):
+				hits_ahead = true
+	return hits_ahead and not hits_now
 
 
 ## X de los pies (por el lado del nodo del camino) desde la que el pulso (centrado en el celular, pulse_radius_px)
@@ -652,7 +684,10 @@ func _wait_phase(s: Dictionary) -> bool:
 			# bot llega con otro desfase que el camino), el rayo lo apunta: el bot sale andando poco antes de que
 			# empiece el clip siguiente (RAY_LEAD_S), asi el rayo apunta a una columna que deja atras; si el clip de
 			# ahora ya lo apunta, se aparta (_ray_dodge_x).
-			if ref is AutoplayVideo and (ref as AutoplayVideo).get_clip() == AutoplayVideo.CLIP_RAY:
+			# Con varios rayos (Copia de Feed del Mundo 6, 2026-11-04) salir andando al empezar el clip lleva a la
+			# columna de un rayo de al lado: el bot sigue la fase del camino, que ya los cuenta (tools/level_plan.py).
+			if ref is AutoplayVideo and (ref as AutoplayVideo).get_clip() == AutoplayVideo.CLIP_RAY \
+					and (ref as AutoplayVideo).ray_count <= 1:
 				ray_after = period - RAY_LEAD_S
 				_ray_late += 1
 			break
@@ -717,8 +752,9 @@ func _wait_dodging(at: Vector2, done: Callable, seconds: float) -> bool:
 			_note("rayo de %s apuntado a Isak quieto: se aparta a x=%.0f (%s)" % [video.name, dodge, _where()])
 			if not await _walk_to(dodge, at.y):
 				return false
-			var bell := video.get_node_or_null(^"Ray") as AlarmBell
-			await _wait_until(func() -> bool: return not bell.is_warning() and not bell.is_wave(), 2.0)
+			var bells: Array[AlarmBell] = (video as AutoplayVideo).get_ray_bells()
+			await _wait_until(func() -> bool: return bells.all(func(b: AlarmBell) -> bool:
+				return not b.is_warning() and not b.is_wave()), 2.0)
 			if not await _walk_to(at.x, at.y):
 				return false
 			limit += 30
@@ -733,6 +769,61 @@ func _wait_dodging(at: Vector2, done: Callable, seconds: float) -> bool:
 	return bool(done.call())
 
 
+## Copias de Feed con varios rayos (2026-11-04): antes de un movimiento cuyo recorrido (de los pies de salida a los de
+## llegada, con la altura del cuerpo) cruza un rayo que avisa o cae, el bot espera a que caiga (y, si el rayo lo
+## apunta quieto, se aparta como en las esperas). El camino ya los cuenta; esto corrige el desfase del bot.
+func _clear_rays_before(s: Dictionary) -> bool:
+	if _isak == null or not is_instance_valid(_level) or _on_timed_now():
+		return true  # sobre una tarjeta que cae no se espera
+	var videos: Array[Node] = _ray_videos()
+	var a: Vector2 = _px(s["from"])
+	var b: Vector2 = _px(s["to"])
+	var half: float = _isak.hitbox_size.x * 0.5 + 8.0
+	var top: float = minf(a.y, b.y) - _isak.hitbox_size.y - 16.0
+	var sweep := Rect2(Vector2(minf(a.x, b.x) - half, top), Vector2(absf(a.x - b.x) + half * 2.0, maxf(a.y, b.y) - top))
+	# Saltos y dashes que acaban junto a un nodo de servidor (onda de 1 tile desde el 2026-11-04): no salen si la
+	# onda llega antes de aterrizar y apartarse (en el aire no se salta).
+	var air: bool = String(s.get("action", "")) != "walk"
+	var limit: int = _frame + 240
+	while _frame < limit:
+		var blocked: bool = false
+		if air:
+			for node: Node in _level.get_node(^"Objects").get_children():
+				var server := node as ServerNode
+				if server != null and not server.is_disconnected() \
+						and sweep.intersects(server.get_wave_rect().grow(24.0)) \
+						and _time_to_wave(server) < float(s.get("duration_s", 1.0)) + 0.5:
+					blocked = true
+		for video: Node in videos:
+			var dodge: float = _ray_dodge_x(video)
+			if not is_nan(dodge):
+				_ray_dodges += 1
+				_note("rayo de %s apuntado a Isak antes del paso %d: se aparta a x=%.0f (%s)" % [video.name, _step_index,
+					dodge, _where()])
+				if not await _walk_to(dodge, _isak.global_position.y):
+					return false
+				blocked = true
+				break
+			for bell: AlarmBell in (video as AutoplayVideo).get_ray_bells():
+				if (bell.is_warning() or bell.is_wave()) and sweep.intersects(bell.get_wave_rect()):
+					blocked = true
+			# Un clip que empieza con Isak en el aire apunta adonde no puede apartarse: el bot espera en el suelo
+			# a que empiece (y se aparta del rayo que lo apunta) si el siguiente llega durante el movimiento.
+			var vid := video as AutoplayVideo
+			var ct: float = _clip_time(vid)
+			if ct >= 0.0 and air and (vid.get_view_rect().grow(TILE * 2.0).intersects(sweep)):
+				var to_clip: float = vid.get_clip_s() - ct
+				if to_clip > 0.0 and to_clip < float(s.get("duration_s", 1.0)) + 0.25:
+					blocked = true
+		if not blocked:
+			break
+		_set_axis(0.0)
+		await _tick()
+	if _isak.global_position.distance_to(a) > TILE * 0.6:
+		return await _walk_to(a.x, a.y)
+	return true
+
+
 func _ray_videos() -> Array[Node]:
 	var out: Array[Node] = []
 	if not is_instance_valid(_level):
@@ -745,10 +836,15 @@ func _ray_videos() -> Array[Node]:
 
 
 ## El rayo de la Copia de Feed `video` avisa (o cae) sobre Isak.
+## Con varios rayos (Copia de Feed del Mundo 6, 2026-11-04), cualquiera de ellos.
 func _ray_locked(video: Node) -> bool:
-	var bell := video.get_node_or_null(^"Ray") as AlarmBell
-	return bell != null and (bell.is_warning() or bell.is_wave()) \
-		and LevelLookup.isak_body_rect(_isak).grow(6.0).intersects(bell.get_wave_rect())
+	if not video is AutoplayVideo:
+		return false
+	for bell: AlarmBell in (video as AutoplayVideo).get_ray_bells():
+		if (bell.is_warning() or bell.is_wave()) \
+				and LevelLookup.isak_body_rect(_isak).grow(6.0).intersects(bell.get_wave_rect()):
+			return true
+	return false
 
 
 ## X de los pies (en la misma plataforma) fuera de la columna del rayo de la Copia de Feed `video` si el rayo avisa
@@ -756,18 +852,24 @@ func _ray_locked(video: Node) -> bool:
 func _ray_dodge_x(video: Node) -> float:
 	if not video is AutoplayVideo or _isak == null or not _isak.is_on_floor():
 		return NAN
-	var bell := video.get_node_or_null(^"Ray") as AlarmBell
-	if bell == null or not bell.is_warning():
-		return NAN
-	var rect: Rect2 = bell.get_wave_rect()
 	var body: Rect2 = LevelLookup.isak_body_rect(_isak)
-	if not body.grow(6.0).intersects(rect):
+	var rects: Array[Rect2] = []
+	var rect := Rect2()
+	for bell: AlarmBell in (video as AutoplayVideo).get_ray_bells():
+		if bell.is_warning():
+			rects.append(bell.get_wave_rect())
+			if body.grow(6.0).intersects(bell.get_wave_rect()):
+				rect = bell.get_wave_rect()
+	if not rect.has_area():
 		return NAN
 	var first: float = signf(body.get_center().x - rect.get_center().x)
 	if first == 0.0:
 		first = 1.0
 	for d: float in [first, -first]:
 		var x: float = rect.end.x + body.size.x * 0.5 + 12.0 if d > 0.0 else rect.position.x - body.size.x * 0.5 - 12.0
+		var spot := Rect2(Vector2(x - body.size.x * 0.5, body.position.y), body.size).grow(6.0)
+		if rects.any(func(r: Rect2) -> bool: return spot.intersects(r)):
+			continue
 		if _walkable(_isak.global_position.x, x, _isak.global_position.y):
 			return x
 	return NAN
@@ -780,3 +882,15 @@ func _clip_time(node: Node) -> float:
 			return -1.0
 		return video.get_clip_time()
 	return -1.0
+
+
+# --- Copias con mas vida (2026-11-04) ---
+
+## La Copia de Notificacion aguanta 4 disparos: el bot solo la remata si le sobra energia para todos y para lo que
+## queda del camino (40); si no, la deja aturdida y sigue (como un jugador que no se para a matarlas todas).
+func _try_finish(node: Node, rect: Rect2) -> bool:
+	if node is AlertBubble and OptimizedCopy.is_optimized(node):
+		var need: float = _isak.abilities.laser_energy_cost * ceilf((node as AlertBubble).get_health()) + 40.0
+		if GameState.debug_energy < need:
+			return false
+	return super._try_finish(node, rect)

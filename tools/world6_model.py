@@ -54,6 +54,7 @@ SERVER_PULSE_MARGIN_PX = 12.0
 # dentro, entre dos ondas). El plan solo pulsa con el cuerpo de Isak (hitbox real) a SERVER_WAVE_CLEAR_PX o mas de la
 # onda; tools/cloud_bot.gd se coloca igual.
 SERVER_WAVE_CLEAR_PX = 4.0
+SERVER_STEP_TILES = 2
 PULSE_SAMPLE_PX = 4.0
 MIN_WARN_FRAMES = 6
 BUDGET = (0.40, 0.55)
@@ -134,14 +135,18 @@ def lower(level, catalog, memories=None, root=None):
         data = _load(root, "data", "enemies", "%s.json" % kind)
         spec = types.get(kind, {})
         params = dict(params)
+        k = float(spec.get("speed_scale", scale)) or 1.0
         for field in spec.get("speed_fields", []):
             key = _json_key(data, field)
             if key is not None:
-                params[key] = float(params.get(key, data[key])) * scale
+                params[key] = float(params.get(key, data[key])) * k
         for field in spec.get("time_fields", []):
             key = _json_key(data, field)
             if key is not None:
-                params[key] = float(params.get(key, data[key])) / scale
+                params[key] = float(params.get(key, data[key])) / k
+        # Params propios de la copia (2026-11-04; OptimizedCopy los aplica sobre los del nivel).
+        for key, value in spec.get("params", {}).items():
+            params[key] = value
         enemy["params"] = params
     out["grid"] = ["".join(row) for row in grid]
     out["_w6_photos"] = photos
@@ -297,8 +302,23 @@ class World6:
         wx0, wy0, wx1, wy1 = self.wave_rect(gate)
         rects = self.server_rects(gate)
         radius = m.rules.pulse_radius
-        x = c * T
-        while x <= (c + 1) * T + EPS:
+        # Desde la celda del camino o andando por el mismo suelo hasta SERVER_STEP_TILES a cada lado (el sitio fuera de
+        # la onda puede estar en la celda de al lado).
+        cols = [c]
+        for d in (1, -1):
+            for k in range(1, SERVER_STEP_TILES + 1):
+                cc = c + d * k
+                if not (0 <= cc < m.cols) or r + 1 >= m.rows or w.solid[r][cc] or not w.support[r + 1][cc]:
+                    break
+                cols.append(cc)
+        xs = []
+        for cc in cols:
+            x = cc * T
+            while x <= (cc + 1) * T + EPS:
+                xs.append(x)
+                x += PULSE_SAMPLE_PX
+        xs.sort(key=lambda v: abs(v - (c + 0.5) * T))
+        for x in xs:
             in_wave = x + half > wx0 and x - half < wx1 and feet > wy0 and feet - m.hh < wy1
             if not in_wave and not w.collides(x, feet) and not w.in_hazard(x, feet):
                 for facing in (1.0, -1.0):
@@ -308,7 +328,6 @@ class World6:
                         qy = min(max(py, rect[1]), rect[3])
                         if math.hypot(px - qx, py - qy) <= radius + EPS:
                             return {"x": x, "facing": facing}
-            x += PULSE_SAMPLE_PX
         return None
 
     def server_method(self, gate, node, state, debug=False):

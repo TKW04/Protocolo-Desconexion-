@@ -364,7 +364,7 @@
 		"ready_text": "Protocolo de Desconexión: listo"
 	},
 	"optimized": {
-		"_notes": "Copias optimizadas (paso 3 de docs/propuesta-mundo-6.md §11, reglas de §3.3 y efecto 2 de §3.1; OptimizedCopy). No son tipos: un enemigo de types con params.optimized = true (solo en niveles del Mundo 6; lo exige el esquema) va speed_scale veces mas rapido (speed_fields x 1,25; time_fields / 1,25), no suena (AudioManager no reproduce las senales de sus nodos ni de lo que lanza), conserva su aviso visual de al menos min_warn_frames cuadros, se pinta en plata (silver, silver_strength) con un filo (edge del tipo, 2026-11-04: outline = contorno de la silueta por el sombreador, shape = el enemigo dibuja su forma, rect = rectangulo de su caja solo en cuerpos rectangulares; antes, rectangulo en todas, que en la Copia de Notificacion se veia como un recuadro) de edge_px del Debug de su mundo de origen (edge_colors = debug_colors de data/hud.json; regla 5 de tools/palette_mundo6_provisional.py) que DESTELLA (flash_px, flash_hz) mientras avisa (warn_states; la Oferta, mientras tira) (accesibilidad: no suena), y sus textos no tienen chistes ni la Copia de Vitrina suelta corazones (overrides: propiedades que se sustituyen). Las que persiguen o apuntan (tracks) pierden el rastro con Isak dentro de una zona sin senal: se paran copy_lost_s (seccion airplane_switch) con un «?» y no lo vuelven a buscar hasta que sale o la zona se cierra; siguen danando por contacto y lo ya lanzado sigue. Que es buscar en cada una: alert_bubble no busca (solo patrulla); autoplay_video no apunta el rayo a la columna de Isak (cae en la de delante de la tarjeta); influencer_bot no empieza a cargar; ghost no detecta (y si estaba esfumado vuelve visible a su sitio); offer_sign no tira ni quita Sync. Parametros propios por instancia (level_params de cada enemigo): autoplay_video.pre_trigger_tiles (empieza el clip con la tarjeta a esos tiles de la vista), ghost.appear (behind o front), offer_sign.pull_scale y no_blink. Valores PROPUESTOS, ajustables jugando.",
+		"_notes": "Copias optimizadas (paso 3 de docs/propuesta-mundo-6.md §11, reglas de §3.3 y efecto 2 de §3.1; OptimizedCopy). No son tipos: un enemigo de types con params.optimized = true (solo en niveles del Mundo 6; lo exige el esquema) va speed_scale veces mas rapido (speed_fields x 1,25; time_fields / 1,25), no suena (AudioManager no reproduce las senales de sus nodos ni de lo que lanza), conserva su aviso visual de al menos min_warn_frames cuadros, se pinta en plata (silver, silver_strength) con un filo (edge del tipo, 2026-11-04: outline = contorno de la silueta por el sombreador, shape = el enemigo dibuja su forma, rect = rectangulo de su caja solo en cuerpos rectangulares; antes, rectangulo en todas, que en la Copia de Notificacion se veia como un recuadro) de edge_px del Debug de su mundo de origen (edge_colors = debug_colors de data/hud.json; regla 5 de tools/palette_mundo6_provisional.py) que DESTELLA (flash_px, flash_hz) mientras avisa (warn_states; la Oferta, mientras tira) (accesibilidad: no suena), y sus textos no tienen chistes ni la Copia de Vitrina suelta corazones (overrides: propiedades que se sustituyen). Las que persiguen o apuntan (tracks) pierden el rastro con Isak dentro de una zona sin senal: se paran copy_lost_s (seccion airplane_switch) con un «?» y no lo vuelven a buscar hasta que sale o la zona se cierra; siguen danando por contacto y lo ya lanzado sigue. Que es buscar en cada una: alert_bubble no busca (solo patrulla); autoplay_video no apunta el rayo a la columna de Isak (cae en la de delante de la tarjeta); influencer_bot no empieza a cargar; ghost no detecta (y si estaba esfumado vuelve visible a su sitio); offer_sign no tira ni quita Sync. Parametros propios por instancia (level_params de cada enemigo): autoplay_video.pre_trigger_tiles (empieza el clip con la tarjeta a esos tiles de la vista), ghost.appear (behind o front), offer_sign.pull_scale y no_blink. Valores PROPUESTOS, ajustables jugando. 2026-11-04 (ajustes del 6-1 tras la prueba del usuario: las copias eran igual de simples que los originales): cada tipo puede tener su speed_scale (gana al comun) y params (con los nombres de los params del nivel; health = vida) que la copia aplica sobre los del nivel y que tools/world6_model.py (lower) tambien da al validador: Notificacion x1,6, vida 4 y ACELERON (copy_burst_*: cada 2,4 s se para 0,5 s avisando con el filo y sale 0,6 s al doble, sin salir de su patrulla); Feed vida 3 y TRES RAYOS a la vez (ray_count, ray_spacing_tiles: la columna de Isak y dos a 2 columnas); Vitrina x1,5, vida 3, ve 10 tiles y DOBLE FLASH (copy_double_flash: tras el flash otro aviso completo y otro flash antes del enfriamiento); Chat x1,5, vida 3 y embestida de 6 tiles; Tienda vida 3 y tira desde 6 tiles. Los enemigos de los Mundos 1-5 no cambian.",
 		"speed_scale": 1.25,
 		"min_warn_frames": 6,
 		"silver": "plata_clara",
@@ -381,6 +381,8 @@
 		},
 		"types": {
 			"alert_bubble": {
+				"speed_scale": 1.6,
+				"params": {"health": 4, "copy_burst_every_s": 2.4, "copy_burst_warn_s": 0.5, "copy_burst_s": 0.6, "copy_burst_scale": 2.0},
 				"edge": "outline",
 				"name": "Copia de Notificación",
 				"world": 1,
@@ -394,6 +396,8 @@
 				"help_id": "optimized_alert_bubble"
 			},
 			"autoplay_video": {
+				"speed_scale": 1.25,
+				"params": {"health": 3, "ray_count": 3, "ray_spacing_tiles": 2},
 				"edge": "rect",
 				"name": "Copia de Feed",
 				"world": 2,
@@ -407,6 +411,8 @@
 				"help_id": "optimized_autoplay_video"
 			},
 			"influencer_bot": {
+				"speed_scale": 1.5,
+				"params": {"health": 3, "sight_tiles": 10, "copy_double_flash": true},
 				"edge": "outline",
 				"name": "Copia de Vitrina",
 				"world": 3,
@@ -429,6 +435,8 @@
 				"help_id": "optimized_influencer_bot"
 			},
 			"ghost": {
+				"speed_scale": 1.5,
+				"params": {"health": 3, "charge_tiles": 6.0},
 				"edge": "shape",
 				"name": "Copia de Chat",
 				"world": 4,
@@ -444,6 +452,8 @@
 				"help_id": "optimized_ghost"
 			},
 			"offer_sign": {
+				"speed_scale": 1.25,
+				"params": {"health": 3, "radius_tiles": 6.0},
 				"edge": "rect",
 				"name": "Copia de Tienda",
 				"world": 5,

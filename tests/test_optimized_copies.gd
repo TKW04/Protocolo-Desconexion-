@@ -165,7 +165,7 @@ func test_level_param_applies_after_the_other_params() -> void:
 	assert_null(bubble.get_optimized_copy(), "Aun no")
 	await wait_frames(1)
 	assert_not_null(bubble.get_optimized_copy(), "Aplicada tras los params")
-	assert_almost_eq(bubble.speed_px_s, 125.0, EPS, "x1,25 de la velocidad del nivel")
+	assert_almost_eq(bubble.speed_px_s, 160.0, EPS, "x1,6 de la velocidad del nivel (2026-11-04)")
 
 
 # --- Copia de Notificacion (Burbuja) ---
@@ -173,7 +173,7 @@ func test_level_param_applies_after_the_other_params() -> void:
 func test_notification_copy_is_faster_silent_and_flashes_its_warning() -> void:
 	var normal := _add(BUBBLE_SCENE, 2.0, false) as AlertBubble
 	var copy := _add(BUBBLE_SCENE, 8.0, true) as AlertBubble
-	assert_almost_eq(copy.speed_px_s, normal.speed_px_s * 1.25, EPS, "x1,25")
+	assert_almost_eq(copy.speed_px_s, normal.speed_px_s * 1.6, EPS, "x1,6 (2026-11-04)")
 	assert_false(_sounds(copy, &"stunned", [], &"sfx_pulse_hit_enemy"), "La copia no suena")
 	assert_false(_sounds(copy, &"popped", [], &"sfx_enemy_popped"), "Ni al reventar")
 	if AudioManager.has_stream(&"sfx_pulse_hit_enemy"):
@@ -207,8 +207,8 @@ func test_chat_copy_appears_in_front() -> void:
 	copy.appear = Ghost.APPEAR_FRONT
 	assert_lt(normal.compute_appear_point().x, _isak.global_position.x, "El de siempre, detras")
 	assert_gt(copy.compute_appear_point().x, _isak.global_position.x, "La copia, delante")
-	assert_almost_eq(copy.speed_px_s, normal.speed_px_s * 1.25, EPS, "Patrulla x1,25")
-	assert_almost_eq(copy.charge_speed_px_s, normal.charge_speed_px_s * 1.25, EPS, "Embestida x1,25")
+	assert_almost_eq(copy.speed_px_s, normal.speed_px_s * 1.5, EPS, "Patrulla x1,5 (2026-11-04)")
+	assert_almost_eq(copy.charge_speed_px_s, normal.charge_speed_px_s * 1.5, EPS, "Embestida x1,5 (2026-11-04)")
 	assert_false(_sounds(copy, &"appearing", [Vector2.ZERO], &"sfx_w4_ghost_appear"), "Sin sonido")
 
 
@@ -274,7 +274,7 @@ func test_vitrine_copy_has_no_jokes_nor_hearts_and_waits_less() -> void:
 	assert_eq(copy.speech, "", "Sin bocadillo")
 	assert_false(copy.countdown_text.has("¡Sonríe!"), "Sin «¡Sonrie!»")
 	assert_eq(copy.heart_drops, 0, "No pierde likes")
-	assert_almost_eq(copy.cooldown_s, normal.cooldown_s / 1.25, EPS, "Espera / 1,25")
+	assert_almost_eq(copy.cooldown_s, normal.cooldown_s / 1.5, EPS, "Espera / 1,5 (2026-11-04)")
 	assert_false(_sounds(copy, &"flashed", [true], &"sfx_w3_flash"), "Sin sonido")
 
 
@@ -392,6 +392,96 @@ func test_room_loads_with_the_five_copies() -> void:
 	worlds.sort()
 	assert_eq(worlds, [1, 2, 3, 4, 5], "Una copia de cada mundo")
 	assert_eq(get_tree().get_nodes_in_group(AirplaneSwitch.GROUP).size(), 1, "Un interruptor")
+
+
+# --- Copias mas duras y con movimientos propios (2026-11-04, ajustes del 6-1 tras la prueba del usuario) ---
+
+func test_every_copy_has_more_health_than_its_original() -> void:
+	var cases: Array = [BUBBLE_SCENE, VIDEO_SCENE, INFLUENCER_SCENE, GHOST_SCENE, OFFER_SCENE]
+	var col: float = 2.0
+	for scene: PackedScene in cases:
+		var normal: Node2D = _add(scene, col, false)
+		var copy: Node2D = _add(scene, col + 3.0, true)
+		col += 7.0
+		assert_gt(float(copy.call("get_health")), float(normal.call("get_health")), "%s: mas vida" % copy.name)
+		assert_gte(float(copy.call("get_health")), 3.0, "%s: aguanta mas de 2 disparos" % copy.name)
+
+
+func test_notification_copy_takes_four_shots() -> void:
+	var copy := _add(BUBBLE_SCENE, 6.0, true) as AlertBubble
+	assert_almost_eq(copy.get_health(), 4.0, EPS, "Vida 4")
+	for i: int in 3:
+		copy.take_damage(1.0)
+	assert_ne(copy.get_state(), AlertBubble.STATE_POPPED, "Tres disparos no bastan")
+	copy.take_damage(1.0)
+	assert_eq(copy.get_state(), AlertBubble.STATE_POPPED, "Al cuarto revienta")
+
+
+func test_notification_copy_bursts_after_a_visible_warning() -> void:
+	var normal := _add(BUBBLE_SCENE, 2.0, false) as AlertBubble
+	var copy := _add(BUBBLE_SCENE, 12.0, true) as AlertBubble
+	copy.patrol_range_px = 512.0
+	assert_false(normal.is_bursting() or normal.is_burst_warning(), "La Burbuja de siempre no acelera")
+	var warned: bool = false
+	var warn_s: float = 0.0
+	var max_speed: float = 0.0
+	var x: float = copy.global_position.x
+	var inside: bool = true
+	for i: int in roundi(copy.copy_burst_every_s * 2.0 / DT):
+		copy.step(DT)
+		if copy.is_burst_warning():
+			warned = true
+			warn_s += DT
+			assert_true(copy.get_optimized_copy().is_warning(), "El filo destella en el aviso del aceleron")
+		if copy.is_bursting():
+			assert_true(warned, "El aceleron siempre va tras su aviso")
+			max_speed = maxf(max_speed, absf(copy.global_position.x - x) / DT)
+		x = copy.global_position.x
+		inside = inside and absf(copy.global_position.x - (12.5 * T)) <= copy.patrol_range_px * 0.5 + 4.0
+	assert_true(warned, "Avisa")
+	assert_gte(warn_s, 6.0 / 12.0 - DT, "Aviso de al menos 6 cuadros")
+	assert_gt(max_speed, copy.speed_px_s * 1.5, "Acelera (x%.1f)" % copy.copy_burst_scale)
+	assert_true(inside, "Sin salir de su patrulla")
+
+
+func test_feed_copy_drops_three_rays_at_once() -> void:
+	var normal := _add(VIDEO_SCENE, 2.0, false) as AutoplayVideo
+	normal.clip = "ray"
+	var copy := _add(VIDEO_SCENE, 14.0, true) as AutoplayVideo
+	copy.clip = "ray"
+	assert_eq(normal.get_ray_bells().size(), 1, "El video de siempre: un rayo")
+	var bells: Array[AlarmBell] = copy.get_ray_bells()
+	assert_eq(bells.size(), 3, "La copia: tres rayos a la vez")
+	_stand_at(20.0)
+	copy.view_rect_override = _in_view
+	copy.reset_patrol()
+	_steps(copy, DT)
+	_steps(copy, DT)
+	assert_eq(copy.get_state(), AutoplayVideo.STATE_WARN, "Empieza el clip")
+	var cols: Array = []
+	for bell: AlarmBell in bells:
+		assert_true(bell.is_warning(), "Todos avisan a la vez")
+		cols.append(int(floor(bell.get_wave_rect().get_center().x / T)))
+		assert_true(OptimizedCopy.is_silenced(bell), "Sin sonido")
+	cols.sort()
+	assert_eq(cols, [18, 20, 22], "La columna de Isak y dos a 2 columnas")
+
+
+func test_vitrine_copy_flashes_twice_before_cooling_down() -> void:
+	var copy := _add(INFLUENCER_SCENE, 6.0, true) as InfluencerBot
+	copy.facing = -1
+	copy.reset_patrol()
+	_stand_at(3.0)
+	var flashes: Array[int] = [0]
+	copy.flashed.connect(func(_b: bool) -> void: flashes[0] += 1)
+	var charges: Array[int] = [0]
+	copy.charge_started.connect(func() -> void: charges[0] += 1)
+	for i: int in roundi((copy.get_warn_s() * 2.0 + 0.3) / DT):
+		copy.step(DT)
+	assert_eq(flashes[0], 2, "Dos flashes seguidos")
+	assert_eq(charges[0], 2, "Cada uno con su aviso completo")
+	assert_eq(copy.get_state(), InfluencerBot.STATE_COOLDOWN, "Despues, el enfriamiento")
+
 
 
 ## Bug (2026-11-04): la Copia de Notificacion llevaba un recuadro alrededor (el filo era un rectangulo de su caja).

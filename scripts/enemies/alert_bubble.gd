@@ -95,6 +95,16 @@ var optimized: bool = false:
 			apply_optimized.call_deferred()
 var gravity: float
 var max_fall_speed_px_s: float
+## Copia de Notificacion (2026-11-04, ajustes del Mundo 6; params de la copia en la
+## seccion optimized de data/world6_objects.json): ACELERON. Cada copy_burst_every_s
+## (tiempo del mundo; 0 = nunca, las Burbujas de siempre) se para copy_burst_warn_s
+## (aviso: el filo destella) y sale copy_burst_s a copy_burst_scale veces su
+## velocidad, sin salir de su patrulla. Solo dana por contacto, como siempre.
+var copy_burst_every_s: float = 0.0
+var copy_burst_warn_s: float = 0.5
+var copy_burst_s: float = 0.6
+var copy_burst_scale: float = 2.0
+var _burst_t: float = 0.0
 var edge_probe_depth_px: float
 var contact_damage: float
 var body_size: Vector2
@@ -180,7 +190,7 @@ func step(delta: float) -> void:
 		_opt.update(dt)
 	match _state:
 		STATE_PATROL:
-			_move(dt, _direction * speed_px_s)
+			_move(dt, _direction * speed_px_s * _burst_factor(dt))
 			_update_direction()
 		STATE_STUNNED, STATE_ANTICIPATE:
 			_move(dt, 0.0)
@@ -213,6 +223,33 @@ func get_optimized_copy() -> OptimizedCopy:
 ## No se dibuja el filo reventada.
 func is_copy_drawn() -> bool:
 	return _state != STATE_POPPED
+
+
+## La copia avisa (el filo destella): fin del aturdimiento o antes del aceleron.
+func is_copy_warning() -> bool:
+	return _state == STATE_ANTICIPATE or (_state == STATE_PATROL and is_burst_warning())
+
+
+## Parada de aviso del aceleron (copia con copy_burst_every_s > 0).
+func is_burst_warning() -> bool:
+	if _opt == null or copy_burst_every_s <= 0.0:
+		return false
+	var at: float = copy_burst_every_s - copy_burst_s
+	return _burst_t >= at - copy_burst_warn_s and _burst_t < at
+
+
+## En pleno aceleron.
+func is_bursting() -> bool:
+	return _opt != null and copy_burst_every_s > 0.0 and _burst_t >= copy_burst_every_s - copy_burst_s
+
+
+func _burst_factor(dt: float) -> float:
+	if _opt == null or copy_burst_every_s <= 0.0:
+		return 1.0
+	_burst_t = fmod(_burst_t + dt, maxf(copy_burst_every_s, copy_burst_s + copy_burst_warn_s + 0.1))
+	if is_burst_warning():
+		return 0.0
+	return copy_burst_scale if is_bursting() else 1.0
 
 
 # --- Consultas ---
@@ -344,6 +381,7 @@ func reset_patrol() -> void:
 	_world_velocity = Vector2.ZERO
 	_direction = 1.0 if start_direction >= 0.0 else -1.0
 	_has_prev = false
+	_burst_t = 0.0
 	if _opt != null:
 		_opt.reset()
 	_change_state(STATE_PATROL)

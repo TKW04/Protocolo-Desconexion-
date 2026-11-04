@@ -96,11 +96,26 @@ class LowerTest(unittest.TestCase):
         bubble = next(e for e in out["enemies"] if e["id"] == "copia_notificacion")
         with open(os.path.join(ROOT, "data", "enemies", "alert_bubble.json"), encoding="utf-8") as h:
             base = json.load(h)["patrol_speed_px_s"]
-        self.assertAlmostEqual(bubble["params"]["patrol_speed_px_s"], base * 1.25)
+        # 2026-11-04 (ajustes del Mundo 6): cada copia con su escala y sus params (vida y movimientos propios).
+        self.assertAlmostEqual(bubble["params"]["patrol_speed_px_s"], base * 1.6)
+        self.assertEqual(bubble["params"]["health"], 4, "La Copia de Notificacion aguanta mas de 2 disparos")
+        self.assertGreater(bubble["params"]["copy_burst_every_s"], 0.0, "Aceleron")
         vitrina = next(e for e in out["enemies"] if e["id"] == "copia_vitrina")
         with open(os.path.join(ROOT, "data", "enemies", "influencer_bot.json"), encoding="utf-8") as h:
             cooldown = json.load(h)["cooldown_s"]
-        self.assertAlmostEqual(vitrina["params"]["cooldown_s"], cooldown / 1.25)
+        self.assertAlmostEqual(vitrina["params"]["cooldown_s"], cooldown / 1.5)
+        self.assertTrue(vitrina["params"]["copy_double_flash"])
+        feed = next(e for e in out["enemies"] if e["id"] == "copia_feed")
+        self.assertEqual(feed["params"]["ray_count"], 3, "La Copia de Feed lanza 3 rayos a la vez")
+        for e in out["enemies"]:
+            self.assertGreaterEqual(e["params"]["health"], 3, "%s: mas vida que el original" % e["id"])
+
+    def test_feed_copy_rays_in_the_plan(self):
+        """Los rayos de mas de la Copia de Feed estan en el modelo de amenazas (level_plan.ray_offsets)."""
+        import level_plan  # noqa: E402
+        self.assertEqual(level_plan.ray_offsets(1, 2), (0,))
+        self.assertEqual(level_plan.ray_offsets(3, 2), (0, -2, 2))
+        self.assertEqual(level_plan.ray_offsets(2, 3), (0, -3))
 
     def test_level_without_world6_is_unchanged(self):
         level = load("tower_test")

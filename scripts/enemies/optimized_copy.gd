@@ -154,7 +154,8 @@ func _setup(cfg: Dictionary) -> void:
 	tracks = bool(cfg.get("tracks", false))
 	for state: Variant in cfg.get("warn_states", []):
 		warn_states.append(String(state))
-	speed_scale = float(all.get("speed_scale", 1.25))
+	# 2026-11-04 (ajustes del Mundo 6): cada tipo puede ir mas rapido que el comun.
+	speed_scale = float(cfg.get("speed_scale", all.get("speed_scale", 1.25)))
 	edge_px = float(all.get("edge_px", 2.0))
 	flash_px = float(all.get("flash_px", 4.0))
 	flash_hz = float(all.get("flash_hz", 10.0))
@@ -172,6 +173,14 @@ func _setup(cfg: Dictionary) -> void:
 	for key: Variant in overrides:
 		if String(key) in host:
 			host.set(String(key), overrides[key])
+	# Params de la copia (2026-11-04: mas vida y movimientos propios), con los nombres de
+	# los params del nivel (health -> max_health, como GeneratedLevel); los lee tambien
+	# tools/world6_model.py (lower) para el validador.
+	var params: Dictionary = cfg.get("params", {})
+	for key: Variant in params:
+		var prop: String = "max_health" if String(key) == "health" else String(key)
+		if prop in host:
+			host.set(prop, params[key])
 	var min_frames: int = int(all.get("min_warn_frames", 6))
 	if "anticipation_frames" in host:
 		host.set("anticipation_frames", maxi(int(host.get("anticipation_frames")), min_frames))

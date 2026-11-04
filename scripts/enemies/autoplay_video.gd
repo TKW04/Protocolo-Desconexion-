@@ -83,6 +83,14 @@ var wave_row_offset: int = 0
 var ray_tiles: int = 5
 var ray_top_offset: int = 0
 var ray_wave_s: float = 0.4
+## Rayos a la vez (2026-11-04, Copia de Feed del Mundo 6: 3; los videos de siempre, 1): el
+## de la columna de Isak y los demas a ray_spacing_tiles columnas a cada lado
+## (ray_offsets: 0, -s, +s, -2s...), todos con el mismo aviso.
+var ray_count: int = 1:
+	set(value):
+		ray_count = maxi(value, 1)
+		_ensure_ray_bells()
+var ray_spacing_tiles: int = 2
 var fan_count: int = 3
 var fan_deg: Array = [-20.0, 0.0, 20.0]
 var shot_speed_px_s: float = 320.0
@@ -129,6 +137,8 @@ var _health: EnemyHealth
 var _opt: OptimizedCopy
 var _banner: SpamBanner
 var _bell: AlarmBell
+## Rayos de mas (ray_count > 1), hijos «Ray2», «Ray3»...
+var _extra_bells: Array[AlarmBell] = []
 var _shots: Array[NotificationShot] = []
 var _body: StaticBody2D
 var _clips: int = 0
@@ -166,6 +176,7 @@ func _ready() -> void:
 	_bell.draw_bell = false
 	_bell.hit_player.connect(_on_child_hit)
 	_bell.set_physics_process(false)
+	_ensure_ray_bells()
 	EventBus.pulse_fired.connect(_on_pulse_fired)
 	_ready_ok = true
 	reset_patrol()
@@ -253,8 +264,10 @@ func is_broken() -> bool:
 
 ## Algo de su clip puede danar ahora (la ola barriendo, el rayo o un proyectil).
 func is_dangerous() -> bool:
-	return (_banner != null and _banner.is_dangerous()) or (_bell != null and _bell.is_dangerous()) \
-		or not get_shots().is_empty()
+	for bell: AlarmBell in get_ray_bells():
+		if bell.is_dangerous():
+			return true
+	return (_banner != null and _banner.is_dangerous()) or not get_shots().is_empty()
 
 
 ## En combate (PassiveRegen): con un clip en marcha o algo suyo volando.
@@ -335,6 +348,28 @@ func get_banner() -> SpamBanner:
 
 func get_bell() -> AlarmBell:
 	return _bell
+
+
+## Todos los rayos (el de la columna de Isak primero).
+func get_ray_bells() -> Array[AlarmBell]:
+	var out: Array[AlarmBell] = []
+	if _bell != null:
+		out.append(_bell)
+	for i: int in mini(_extra_bells.size(), ray_count - 1):
+		out.append(_extra_bells[i])
+	return out
+
+
+## Desplazamientos en columnas de los rayos respecto a la columna apuntada: 0, -s, +s, -2s, +2s...
+static func ray_offsets(count: int, spacing: int) -> PackedInt32Array:
+	var out := PackedInt32Array([0])
+	var k: int = 1
+	while out.size() < count:
+		out.append(-k * spacing)
+		if out.size() < count:
+			out.append(k * spacing)
+		k += 1
+	return out
 
 
 ## Proyectiles de la cuenta que siguen volando.
@@ -432,7 +467,8 @@ func apply_optimized() -> void:
 		return
 	_opt = OptimizedCopy.attach(self, "autoplay_video")
 	OptimizedCopy.silence(_banner)
-	OptimizedCopy.silence(_bell)
+	for bell: AlarmBell in get_ray_bells():
+		OptimizedCopy.silence(bell)
 
 
 func get_optimized_copy() -> OptimizedCopy:
@@ -464,7 +500,8 @@ func _start_clip() -> void:
 			_banner.trigger()
 		CLIP_RAY:
 			_place_bell()
-			_bell.trigger()
+			for bell: AlarmBell in get_ray_bells():
+				bell.trigger()
 
 
 ## La ola sale de la columna de la tarjeta del lado de facing, por su fila de
@@ -489,15 +526,37 @@ func _place_bell() -> void:
 		col = int(floor((isak.global_position.x - get_card_rect().position.x) / TILE))
 	var left: float = get_card_rect().position.x
 	var top_row_y: float = get_card_rect().position.y + float(ray_top_offset) * TILE
-	_bell.wave_tiles = ray_tiles
-	_bell.wave_s = ray_wave_s
-	_bell.contact_damage = contact_damage
-	_bell.anticipation_frames = anticipation_frames
-	_bell.anim_fps = anim_fps
-	# La onda de la campana empieza un tile por encima de sus pies.
-	_bell.global_position = Vector2(left + (float(col) + 0.5) * TILE, top_row_y + TILE)
-	_bell.target = isak
-	_bell.reset_patrol()
+	var bells: Array[AlarmBell] = get_ray_bells()
+	var offsets: PackedInt32Array = ray_offsets(bells.size(), ray_spacing_tiles)
+	for i: int in bells.size():
+		var bell: AlarmBell = bells[i]
+		bell.wave_tiles = ray_tiles
+		bell.wave_s = ray_wave_s
+		bell.contact_damage = contact_damage
+		bell.anticipation_frames = anticipation_frames
+		bell.anim_fps = anim_fps
+		# La onda de la campana empieza un tile por encima de sus pies.
+		bell.global_position = Vector2(left + (float(col + offsets[i]) + 0.5) * TILE, top_row_y + TILE)
+		bell.target = isak
+		bell.reset_patrol()
+
+
+## Crea los rayos de mas que pide ray_count (una vez; no se borran: get_ray_bells
+## solo devuelve los que tocan).
+func _ensure_ray_bells() -> void:
+	if _bell == null:
+		return
+	while _extra_bells.size() < ray_count - 1:
+		var bell := BELL_SCENE.instantiate() as AlarmBell
+		bell.name = "Ray%d" % (_extra_bells.size() + 2)
+		add_child(bell)
+		bell.manual = true
+		bell.draw_bell = false
+		bell.hit_player.connect(_on_child_hit)
+		bell.set_physics_process(false)
+		if _opt != null:
+			OptimizedCopy.silence(bell)
+		_extra_bells.append(bell)
 
 
 ## La cuenta: fan_count proyectiles desde el centro de la tarjeta hacia facing.
@@ -531,7 +590,8 @@ func _fire_fan() -> void:
 func _step_children(delta: float, started: bool = false) -> void:
 	if not started:
 		_banner.step(delta)
-		_bell.step(delta)
+		for bell: AlarmBell in get_ray_bells():
+			bell.step(delta)
 	# Los proyectiles que tocan terreno se apagan (el abanico no atraviesa forjados).
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state if is_inside_tree() else null
 	for shot: NotificationShot in get_shots():
@@ -549,8 +609,8 @@ func _step_children(delta: float, started: bool = false) -> void:
 func _cancel_attacks() -> void:
 	if _banner != null:
 		_banner.reset_patrol()
-	if _bell != null:
-		_bell.reset_patrol()
+	for bell: AlarmBell in get_ray_bells():
+		bell.reset_patrol()
 	for shot: NotificationShot in _shots:
 		if is_instance_valid(shot):
 			shot.queue_free()
