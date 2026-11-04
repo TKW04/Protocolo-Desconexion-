@@ -246,6 +246,7 @@ Notas, la papelera y Calc se presentan con momentos de historia, no con Q.
   - Solo se puede coger **una vez por mapa**.
   - No hay una en todos los mapas: hay **una cada N mapas, con N = 3** (una por mundo en cada vuelta: 1-1, 2-1, 3-1…). **N es ajustable jugando:** no está en el código; se decide al colocar `extra_life_pickup` en cada nivel (el esquema solo impide más de una por mapa).
   - La del 1-1 está en el **secreto D** (§7.3).
+- **Game over y vidas (2026-11-04, pedido del usuario: «cuando me dan game over las vidas que tenia deben perderse y quedarme solo con las 3 iniciales»):** tras el game over `lives_max` y las vidas vuelven a las **3 iniciales** (la base de partida nueva), no al `lives_max` guardado ni a las que se tenían; se apuntan en la copia de disco (cerrar y abrir también da 3; `GameState.reset_lives_after_game_over`). Una vida extra **guardada** sigue recogida (`found_secrets` de la copia) y **no reaparece**; una **no guardada** se pierde con el rollback y **reaparece** en su nivel. El rollback de fin de vuelta del jefe final no es un game over: **conserva** las vidas y `lives_max`. Pruebas `tests/test_lives_all_paths.gd`, `tests/test_hub_lives.gd`, `tests/test_extra_life.gd` y `tests/test_final_boss_rollback.gd`.
 - **HUD:** iconos de vidas junto a la señal (Sync Rate). En el hub no se muestran.
 - **Desde cuándo cuentan:** pregunta 1.
 
@@ -256,7 +257,7 @@ Notas, la papelera y Calc se presentan con momentos de historia, no con Q.
 3. **Transición de rollback:** efecto glitch a pantalla completa y fundido.
 4. **Rollback al último guardado:** el estado vuelve a la última copia guardada en Notas. **Todo lo obtenido después de esa copia se pierde** (puntos, power banks, habilidades, mejoras, niveles completados y desbloqueados, objetos de mapa recogidos). Ejemplo del usuario: si pasas el 1-2, no guardas, vas al 1-3 y mueres, tienes que hacer el 1-2 de nuevo.
 5. **Lo guardado lo «desecha» Eco**, pero no lo borra. Habilidades, power banks, puntos de atención y mejoras de esa copia aparecen en la **papelera**; Isak llega sin ellos.
-6. **Llegada al hub** por el vórtice, con Eco. Energía y Sync Rate llenos.
+6. **Llegada al hub** por el vórtice, con Eco. Energía y Sync Rate llenos y **las 3 vidas iniciales** (2026-11-04; §5.1).
 7. **Primera vez:** la papelera se activa (momento de historia; Eco: «Lo que guardaste está en la papelera. Acércate y es tuyo otra vez.»).
 8. La papelera **parpadea y se mueve**. Las carpetas avisan **«Recupera tus archivos de la papelera»** y no se abren.
 9. **Recuperar:** al acercarse se recupera todo de una vez. El estado queda igual que la última copia, así que **no hay cambios sin guardar**.

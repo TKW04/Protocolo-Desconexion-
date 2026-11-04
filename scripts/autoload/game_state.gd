@@ -1747,14 +1747,27 @@ func are_lives_active() -> bool:
 	return has_met_ally(ALLY_NOTAS)
 
 
-## Repone las vidas a lives_max. Desde el 2026-11-03 solo lo hacen el game
-## over (apply_rollback: rellena hasta el lives_max de la copia cargada) y una
-## partida nueva (reset_progress); guardar en Notas (save_game) guarda las vidas
+## Repone las vidas a lives_max. Guardar en Notas (save_game) guarda las vidas
 ## actuales sin reponerlas, y entrar a un nivel, la tecla R y los puntos de
-## sincronizacion tampoco las reponen.
+## sincronizacion tampoco las reponen. El game over no la usa: deja las 3
+## iniciales (reset_lives_after_game_over).
 func refill_lives() -> void:
 	lives = lives_max
 	_store_lives_on_disk()
+	_emit_lives()
+
+
+## Game over (2026-11-04, pedido del usuario: «cuando me dan game over las vidas
+## que tenia deben perderse y quedarme solo con las 3 iniciales»): lives_max y
+## lives vuelven a la base de partida nueva (LIVES_MAX_DEFAULT), aunque la copia
+## cargada tuviera vidas extra guardadas. Esas vidas extra siguen recogidas
+## (found_secrets de la copia) y no reaparecen; las no guardadas se pierden con
+## la copia y su vida extra reaparece. Se apuntan las dos en la copia de disco
+## (lives y lives_max) para que cerrar y abrir tambien muestre 3.
+func reset_lives_after_game_over() -> void:
+	lives_max = LIVES_MAX_DEFAULT
+	lives = lives_max
+	_store_lives_on_disk(true)
 	_emit_lives()
 
 
@@ -1810,15 +1823,22 @@ func collect_extra_life(level: StringName, secret_id: StringName) -> bool:
 ## Apunta las vidas actuales en la copia de disco que ya exista (bug del
 ## 2026-11-03: perder vidas no marca «sin guardar», asi que cerrar y abrir el
 ## juego volvia a las vidas del ultimo guardado). Solo cambia el campo «lives»
-## de la copia: el resto del progreso sigue siendo el guardado a mano (sin tocar
-## saved_at, la marca «sin guardar» ni el .bak). Sin copia en disco no escribe.
-func _store_lives_on_disk() -> void:
+## de la copia (y «lives_max» con `with_max`, solo tras un game over: fuera de
+## el, un lives_max subido sin guardar no debe llegar a disco sin su secreto):
+## el resto del progreso sigue siendo el guardado a mano (sin tocar saved_at, la
+## marca «sin guardar» ni el .bak). Sin copia en disco no escribe.
+func _store_lives_on_disk(with_max: bool = false) -> void:
 	if save_path.is_empty() or not FileAccess.file_exists(save_path):
 		return
 	var data: Dictionary = SaveFile.read(save_path)
-	if data.is_empty() or int(data.get("lives", -1)) == lives:
+	if data.is_empty():
+		return
+	var same_max: bool = not with_max or int(data.get("lives_max", -1)) == lives_max
+	if int(data.get("lives", -1)) == lives and same_max:
 		return
 	data["lives"] = lives
+	if with_max:
+		data["lives_max"] = lives_max
 	SaveFile.write(save_path, data, false)
 
 
@@ -1847,7 +1867,9 @@ func _emit_lives() -> void:
 ## - Eco «desecha» lo guardado (habilidades salvo el pulso, power banks, puntos
 ##   de atencion y mejoras): pasa a la papelera (discard_to_trash) y se recupera
 ##   todo de golpe en el hub (recover_trash).
-## - La papelera queda activada (allies_met "papelera") y las vidas, repuestas.
+## - La papelera queda activada (allies_met "papelera") y las vidas, en las 3
+##   iniciales (reset_lives_after_game_over; las vidas extra guardadas no
+##   reaparecen, las no guardadas si).
 ## Devuelve el informe {reason, had_copy, first, trash_has_content, trash} y lo
 ## emite con EventBus.rollback_applied. Vacio si `reason` no se conoce.
 func apply_rollback(reason: StringName = ROLLBACK_GAME_OVER) -> Dictionary:
@@ -1891,7 +1913,7 @@ func apply_rollback(reason: StringName = ROLLBACK_GAME_OVER) -> Dictionary:
 	if trash.is_empty():
 		_set_unsaved(_unsaved_after_trash)
 		_unsaved_after_trash = false
-	refill_lives()
+	reset_lives_after_game_over()
 	var report: Dictionary = {
 		"reason": reason,
 		"had_copy": had_copy,

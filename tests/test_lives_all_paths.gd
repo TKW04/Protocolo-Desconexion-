@@ -232,8 +232,10 @@ func test_game_over_refills_and_disk_matches() -> void:
 	assert_eq(GameState.lives, 3, "Tras el game over, al abrir: llenas")
 
 
-# Bug del usuario 2026-11-03: el game over rellena hasta el lives_max guardado
-# (vidas extra ya guardadas), no hasta las 3 iniciales. Tambien tras cerrar y abrir.
+# Pedido del usuario 2026-11-04: «cuando me dan game over las vidas que tenia
+# deben perderse y quedarme solo con las 3 iniciales». Aunque la copia tenga
+# vidas extra guardadas (lives_max 4 o 5), tras el game over quedan 3; las vidas
+# extra guardadas siguen recogidas. Tambien tras cerrar y abrir.
 func _game_over_with_saved_max(lives_max: int, reopen_before: bool) -> void:
 	_veteran(3)
 	for i: int in lives_max - GameState.LIVES_MAX_DEFAULT:
@@ -249,29 +251,34 @@ func _game_over_with_saved_max(lives_max: int, reopen_before: bool) -> void:
 		await _die_by_damage()
 	assert_eq(_main.get_game_over_count(), 1, "Game over con lives_max %d" % lives_max)
 	assert_true(_main.is_in_hub())
-	assert_eq(GameState.lives_max, lives_max, "El game over no quita vidas extra guardadas")
-	_assert_lives(lives_max, "hub tras game over (max %d)" % lives_max)
-	# Cerrar y abrir tras el game over: siguen todas.
+	assert_eq(GameState.lives_max, 3, "El game over deja las 3 iniciales (max %d)" % lives_max)
+	_assert_lives(3, "hub tras game over (max %d)" % lives_max)
+	for i: int in lives_max - GameState.LIVES_MAX_DEFAULT:
+		assert_true(GameState.is_secret_found(&"1-1", StringName("vida_%d" % i)),
+				"La vida extra guardada %d sigue recogida" % i)
+	assert_eq(int(SaveFile.read(PATH).get("lives_max", -1)), 3, "Disco: lives_max 3")
+	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 3, "Disco: lives 3")
+	# Cerrar y abrir tras el game over: siguen las 3.
 	_main.free()
 	_main = null
 	GameState.reset_progress()
 	GameState.use_save_path(PATH, false)
-	assert_eq(GameState.lives_max, lives_max, "Al abrir tras el game over: lives_max")
-	assert_eq(GameState.lives, lives_max, "Al abrir tras el game over: llenas")
+	assert_eq(GameState.lives_max, 3, "Al abrir tras el game over: lives_max 3")
+	assert_eq(GameState.lives, 3, "Al abrir tras el game over: 3")
 	await _boot("hub")
-	_assert_lives(lives_max, "hub al abrir tras game over (max %d)" % lives_max)
+	_assert_lives(3, "hub al abrir tras game over (max %d)" % lives_max)
 
 
-func test_game_over_refills_to_saved_max_4() -> void:
+func test_game_over_with_saved_max_4_leaves_three() -> void:
 	await _game_over_with_saved_max(4, false)
 
 
-func test_game_over_refills_to_saved_max_5_after_reopen() -> void:
+func test_game_over_with_saved_max_5_after_reopen_leaves_three() -> void:
 	await _game_over_with_saved_max(5, true)
 
 
 # Una vida extra recogida y NO guardada se pierde con el game over (como todo lo
-# no guardado; vuelve a estar en su secreto): rellena hasta el maximo guardado.
+# no guardado; vuelve a estar en su secreto); la guardada sigue recogida. Quedan 3.
 func test_game_over_loses_unsaved_extra_life_but_keeps_saved_ones() -> void:
 	_veteran(3)
 	assert_true(GameState.collect_extra_life(&"1-1", &"vida_guardada"))
@@ -282,8 +289,9 @@ func test_game_over_loses_unsaved_extra_life_but_keeps_saved_ones() -> void:
 	for i: int in 5:
 		await _die_by_damage()
 	assert_eq(_main.get_game_over_count(), 1)
-	assert_eq(GameState.lives_max, 4, "Solo se pierde la vida extra sin guardar")
-	_assert_lives(4, "hub tras game over")
+	assert_eq(GameState.lives_max, 3, "Tras el game over, las 3 iniciales")
+	_assert_lives(3, "hub tras game over")
+	assert_true(GameState.is_secret_found(&"1-1", &"vida_guardada"), "La guardada no reaparece")
 	assert_false(GameState.is_secret_found(&"1-2", &"vida_sin_guardar"), "La vida sin guardar reaparece")
 
 
@@ -353,7 +361,7 @@ func test_unsaved_real_extra_life_is_lost_on_game_over_and_reappears() -> void:
 	assert_eq(GameState.lives_max, 4, "Recogida otra vez: 4")
 
 
-# (B) Vida extra recogida y GUARDADA: game over → lives_max 4 con las 4 llenas,
+# (B) Vida extra recogida y GUARDADA: game over → las 3 iniciales (2026-11-04),
 # y la vida extra no reaparece en el 1-1. Tambien tras cerrar y abrir.
 func test_saved_real_extra_life_survives_game_over_and_does_not_reappear() -> void:
 	_veteran(3)
@@ -368,19 +376,19 @@ func test_saved_real_extra_life_survives_game_over_and_does_not_reappear() -> vo
 	await _reenter_1_1()
 	assert_null(_extra_life_pickup(), "Guardada: la vida extra no esta en el 1-1")
 	await _game_over_in_current_level()
-	assert_eq(GameState.lives_max, 4, "El game over conserva la vida extra guardada")
-	_assert_lives(4, "hub tras game over (B)")
+	assert_eq(GameState.lives_max, 3, "El game over deja las 3 iniciales")
+	_assert_lives(3, "hub tras game over (B)")
 	assert_true(GameState.is_secret_found(&"1-1", &"D"))
 	await _reenter_1_1()
 	assert_null(_extra_life_pickup(), "Tras el game over la vida extra no reaparece")
-	_assert_lives(4, "1-1 tras game over (B)")
-	# Cerrar y abrir: sigue el maximo guardado y la vida extra no vuelve.
+	_assert_lives(3, "1-1 tras game over (B)")
+	# Cerrar y abrir: siguen 3 y la vida extra no vuelve.
 	_main.free()
 	_main = null
 	GameState.reset_progress()
 	GameState.use_save_path(PATH, false)
-	assert_eq(GameState.lives_max, 4, "Al abrir: lives_max 4")
-	assert_eq(GameState.lives, 4, "Al abrir: llenas")
+	assert_eq(GameState.lives_max, 3, "Al abrir: lives_max 3")
+	assert_eq(GameState.lives, 3, "Al abrir: 3")
 	await _boot("1-1")
 	assert_null(_extra_life_pickup(), "Al abrir: la vida extra no reaparece")
-	_assert_lives(4, "1-1 al abrir (B)")
+	_assert_lives(3, "1-1 al abrir (B)")

@@ -218,13 +218,16 @@ func test_game_over_without_saving_gives_the_life_back() -> void:
 	assert_not_null(_pickup(), "Vuelve a estar en el mapa")
 
 
-func test_saved_life_survives_game_over() -> void:
+# 2026-11-04 (pedido del usuario): tras el game over quedan las 3 iniciales, pero
+# la vida extra guardada sigue recogida y no reaparece.
+func test_saved_life_stays_taken_after_game_over_with_three_lives() -> void:
 	GameState.collect_extra_life(LEVEL, SECRET)
 	assert_true(GameState.save_game())
 	GameState.apply_rollback(GameState.ROLLBACK_GAME_OVER)
 	GameState.recover_trash()
-	assert_eq(GameState.lives_max, 4, "Guardada, el game over no la quita")
-	assert_true(GameState.is_secret_found(LEVEL, SECRET))
+	assert_eq(GameState.lives_max, 3, "Tras el game over, las 3 iniciales")
+	assert_eq(GameState.lives, 3)
+	assert_true(GameState.is_secret_found(LEVEL, SECRET), "Guardada: no reaparece")
 
 
 # --- Objeto suelto ---

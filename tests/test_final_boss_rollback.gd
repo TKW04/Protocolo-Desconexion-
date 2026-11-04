@@ -103,8 +103,22 @@ func test_game_over_is_unchanged() -> void:
 	var report: Dictionary = GameState.apply_rollback(GameState.ROLLBACK_GAME_OVER)
 	assert_eq(String(report["reason"]), "game_over")
 	assert_eq(GameState.lap, GameState.LAP_EASY, "El game over no cambia de vuelta")
-	assert_eq(GameState.lives, GameState.lives_max, "El game over repone las vidas")
+	assert_eq(GameState.lives, GameState.LIVES_MAX_DEFAULT, "El game over deja las 3 iniciales")
 	assert_true(GameState.has_memory(&"msg_6_boss"), "El mensaje guardado vuelve con la copia")
+
+
+# 2026-11-04: el game over deja las 3 iniciales, pero el rollback de fin de vuelta
+# no es un game over: conserva las vidas extra y las que se tenian.
+func test_final_rollback_keeps_extra_lives() -> void:
+	_progress()
+	GameState.lives_max = 5
+	GameState.lives = 5
+	GameState.save_game()
+	GameState.lose_life()
+	var report: Dictionary = GameState.apply_rollback(GameState.ROLLBACK_FINAL_BOSS)
+	assert_eq(String(report["reason"]), "final_boss")
+	assert_eq(GameState.lives_max, 5, "Fin de vuelta: lives_max se conserva")
+	assert_eq(GameState.lives, 4, "Fin de vuelta: las vidas que tenia")
 
 
 func test_final_lines_name_the_new_access() -> void:

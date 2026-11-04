@@ -229,7 +229,9 @@ func test_lost_lives_alone_are_not_something_to_save() -> void:
 	assert_eq(GameState.lives, 1, "Ni se reponen")
 
 
-func test_game_over_after_saving_with_one_life_refills_to_the_saved_max() -> void:
+# 2026-11-04 (pedido del usuario): el game over deja las 3 iniciales, no el
+# lives_max guardado ni las vidas que se tenian.
+func test_game_over_after_saving_with_one_life_leaves_the_three_initial_lives() -> void:
 	EcoProgress.meet_eco_with_pulse()
 	EcoProgress.meet_notas()
 	GameState.lives_max = 4
@@ -239,9 +241,10 @@ func test_game_over_after_saving_with_one_life_refills_to_the_saved_max() -> voi
 	GameState.lives_max = 5
 	assert_true(GameState.lose_life(), "La ultima vida: game over")
 	GameState.apply_rollback()
-	assert_eq(GameState.lives_max, 4, "lives_max de la copia")
-	assert_eq(GameState.lives, 4, "Rellena hasta el lives_max guardado, no carga con 1")
-	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 4, "Y lo apunta en disco")
+	assert_eq(GameState.lives_max, GameState.LIVES_MAX_DEFAULT, "lives_max vuelve a 3, no al de la copia")
+	assert_eq(GameState.lives, GameState.LIVES_MAX_DEFAULT, "Quedan las 3 iniciales, no carga con 1")
+	assert_eq(int(SaveFile.read(PATH).get("lives", -1)), 3, "Y lo apunta en disco")
+	assert_eq(int(SaveFile.read(PATH).get("lives_max", -1)), 3, "Tambien lives_max en disco")
 
 
 func test_saving_does_nothing_with_the_trash_pending() -> void:
@@ -269,7 +272,7 @@ func test_losing_the_last_life_after_carrying_lives_is_still_game_over() -> void
 	_main.advance(_main.get_death_wait_s() + 0.01)
 	_main.advance(LONG_STEP_S)
 	assert_eq(_main.get_game_over_count(), 1)
-	assert_eq(GameState.lives, GameState.lives_max, "El game over las repone")
+	assert_eq(GameState.lives, GameState.LIVES_MAX_DEFAULT, "El game over deja las 3 iniciales")
 	# Salvaguarda: nunca se entra a un nivel con 0 vidas.
 	GameState.lives = 0
 	assert_true(_main.start_level("1-1"))
@@ -293,7 +296,7 @@ func test_game_over_still_refills_lives_and_keeps_the_rollback() -> void:
 	_main.advance(LONG_STEP_S)
 	assert_eq(_main.get_game_over_count(), 1, "Game over")
 	assert_eq(GameState.attention_points, 0, "Lo no guardado se pierde (rollback)")
-	_assert_hub_shows_lives(GameState.lives_max)
+	_assert_hub_shows_lives(GameState.LIVES_MAX_DEFAULT)
 
 
 func _start_in_hub() -> void:

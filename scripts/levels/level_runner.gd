@@ -72,8 +72,9 @@
 ##   Linterna es conocida, una lucecita bajo Eco que se enciende en las zonas oscuras.
 ## - Vidas (intentos; docs/propuesta-asistentes-y-vidas.md §5.1, 2026-10-16):
 ##   se conservan entre niveles y hub (2026-10-31): start_level y la tecla R no
-##   las reponen (GameState.keep_lives_for_attempt); solo el game over, una
-##   partida nueva y guardar en Notas; los puntos de sincronizacion no. Cada
+##   las reponen (GameState.keep_lives_for_attempt) ni guardar en Notas; el
+##   game over las deja en las 3 iniciales (2026-11-04) y una partida nueva
+##   tambien; los puntos de sincronizacion no. Cada
 ##   muerte resta una (GameState.lose_life; antes de la primera llegada al hub
 ##   no cuentan) y reaparece como siempre. Con la ultima: GAME OVER: tras la
 ##   animacion de muerte funde, aplica el rollback a la ultima copia
