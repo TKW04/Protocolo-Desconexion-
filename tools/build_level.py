@@ -85,6 +85,7 @@ HUD_SCENE = "res://scenes/ui/hud.tscn"
 ECO_SCENE = "res://scenes/ui/eco_text_box.tscn"
 POINT_SCENE = "res://scenes/levels/attention_point.tscn"
 HIDDEN_SCENE = "res://scenes/levels/hidden_platform.tscn"
+KERNEL_GLITCH_SCRIPT = "res://scripts/levels/kernel_glitch.gd"
 HELP_SCRIPT = "res://scripts/levels/help_system.gd"
 HELP_GROUP = "help_target"
 HAZARDS_JSON = "data/hazards.json"
@@ -508,6 +509,11 @@ def build_scene(level, root=ROOT, warnings=None):
             ]
     scene.node("Background", parent=".", instance=scene.ext_resource("PackedScene", background),
                props=bg_props)
+    if level.get("lap_look") == "kernel":
+        # Aspecto Kernel (paso 5 de docs/propuesta-kernel.md): franjas de glitch encima del fondo y
+        # detras de los tiles (scripts/levels/kernel_glitch.gd); solo estetico.
+        scene.node("KernelGlitch", "Node2D", parent=".",
+                   props=[("script", scene.ext_resource("Script", KERNEL_GLITCH_SCRIPT))])
 
     hidden_spikes = filter_hidden_spikes(level, catalog)
     scene.node("Tiles", "TileMapLayer", parent=".", props=[

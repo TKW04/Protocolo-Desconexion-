@@ -142,6 +142,19 @@ def _object_catalog(root):
     return out
 
 
+def glitch_text(text, char="▒"):
+    """El texto con una letra cambiada por `char` (sign_glitch del perfil; paso 5 de
+    docs/propuesta-kernel.md): la letra mas cercana al centro (sin tocar espacios ni signos)."""
+    if not text:
+        return text
+    middle = len(text) // 2
+    for offset in range(len(text)):
+        for i in (middle - offset, middle + offset):
+            if 0 <= i < len(text) and text[i].isalpha():
+                return text[:i] + char + text[i + 1:]
+    return text
+
+
 def apply_profile(base, profile, lap, root=ROOT):
     """Nivel base con el perfil de la vuelta aplicado (sin parche)."""
     level = copy.deepcopy(base)
@@ -189,6 +202,12 @@ def apply_profile(base, profile, lap, root=ROOT):
         for stage in scroll.get("stages", []):
             if isinstance(stage.get("speed_tiles_s"), (int, float)):
                 stage["speed_tiles_s"] = _round(stage["speed_tiles_s"] * factor, 0.0)
+    glitch = profile.get("sign_glitch") or {}
+    for obj in level.get("objects", []):
+        for field in glitch.get("fields", {}).get(obj.get("type"), []):
+            params = obj.get("params") or {}
+            if isinstance(params.get(field), str):
+                params[field] = glitch_text(params[field], str(glitch.get("char", "▒")))
     ids = _lap_ids(root, lap)
     for unlock in level.get("unlocks", []):
         if unlock.get("type") == "level" and str(unlock.get("id")) in ids:

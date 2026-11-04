@@ -157,6 +157,44 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(blb.main(["build_lap_level.py", "--check"]), 0)
 
 
+class KernelLookTest(unittest.TestCase):
+    """Aspecto Kernel (paso 5): carteles con una letra «▒» y la capa KernelGlitch en la escena."""
+
+    def test_glitch_text(self):
+        self.assertEqual(blb.glitch_text("Notificaciones"), "Notific▒ciones")
+        self.assertEqual(blb.glitch_text("a b"), "▒ b")
+        self.assertEqual(blb.glitch_text("..."), "...")
+        self.assertEqual(blb.glitch_text(""), "")
+
+    def test_feed_signs_get_a_broken_letter(self):
+        base = _load("data/levels/2-1.json")
+        level = blb.generate(base, {"base": "2-1"})
+        before = [o["params"]["text"] for o in base["objects"] if o["type"] == "feed_sign"]
+        after = [o["params"]["text"] for o in level["objects"] if o["type"] == "feed_sign"]
+        self.assertTrue(before, "El 2-1 tiene carteles")
+        for old, new in zip(before, after):
+            self.assertEqual(new.count("▒"), 1, new)
+            self.assertEqual(len(new), len(old))
+
+    def test_scene_has_the_glitch_layer_only_in_kernel(self):
+        import build_level
+        base = _load("data/levels/1-1.json")
+        cache = build_level.build_scene(copy.deepcopy(base))
+        kernel = build_level.build_scene(blb.generate(base, {"base": "1-1"}))
+        self.assertNotIn("KernelGlitch", cache, "Caché sin la capa")
+        self.assertIn('[node name="KernelGlitch" type="Node2D" parent="."]', kernel)
+        self.assertIn("res://scripts/levels/kernel_glitch.gd", kernel)
+        self.assertLess(kernel.index('name="Background"'), kernel.index('name="KernelGlitch"'))
+        self.assertLess(kernel.index('name="KernelGlitch"'), kernel.index('name="Tiles"'), "Detras de los tiles")
+
+    def test_glitch_color_is_not_red(self):
+        look = blb.load_profile(2)["kernel_look"]
+        h = look["color"].lstrip("#")
+        r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+        self.assertTrue(b >= r and g >= r, "Rojo = dano: el glitch es gris azulado")
+        self.assertLessEqual(look["alpha"], 0.4)
+
+
 class FailingReceiverSchemaTest(unittest.TestCase):
     def test_fails_must_be_bool(self):
         level = blb.generate(_load("data/levels/1-1.json"), {"base": "1-1"})
