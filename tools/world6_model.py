@@ -45,6 +45,10 @@ ACTIONS = ("airplane", "close_session", "disconnect_node")
 DEFAULT_MEMORIES = tuple("boss_w%d_l1" % n for n in range(1, 6))
 # Distancia del interruptor a su nodo de sesion (tiles, centro del pedestal a centro del nodo; §3.1).
 SWITCH_MIN_TILES = 3.0
+# Holgura del pulso a un nodo de servidor (px; 2026-11-03, hallazgo del bot del paso 9): el camino pulsaba desde el
+# borde exacto del radio (96 px del celular a la torre) y el Isak real, parado unos px antes, no llegaba. El plan
+# pulsa con el nodo a pulse_radius - SERVER_PULSE_MARGIN_PX (lo mismo que el bot, tools/cloud_bot.gd).
+SERVER_PULSE_MARGIN_PX = 12.0
 MIN_WARN_FRAMES = 6
 BUDGET = (0.40, 0.55)
 EPS = 1e-6
@@ -258,11 +262,17 @@ class World6:
         reach = self.radius_px + T if gate.kind == "session" else self.m.rules.pulse_radius + 2 * T
         return any(o[0] - reach <= x <= o[2] + reach for o in gate.openers)
 
+    def server_rects(self, gate):
+        """Rectangulos del nodo de servidor encogidos SERVER_PULSE_MARGIN_PX: tocarlos con el radio del pulso es
+        tocar el nodo con esa holgura."""
+        k = SERVER_PULSE_MARGIN_PX
+        return [(o[0] + k, o[1] + k, o[2] - k, o[3] - k) + tuple(o[4:]) for o in gate.openers]
+
     def server_method(self, gate, node, state, debug=False):
         m = self.m
         if gate.large and not (m.w5 is not None and m.w5.can_ram(state)):
             return None
-        if m.has_pulse(state) and m.pulse_hits(gate.openers, node, state, debug):
+        if m.has_pulse(state) and m.pulse_hits(self.server_rects(gate), node, state, debug):
             return "pulse"
         if m.has_pound(state) and m.pound_hits(gate, node, state, debug):
             return "ground_pound"
@@ -431,7 +441,7 @@ class World6:
                      "switch": sw.obj_id if sw else None, "target": {"type": "session_node", "id": g.obj_id}}]
         if g.kind == "server":
             how = self.server_method(g, n, state) or "pulse"
-            shot = m.pulse_shot(g.openers, n, state) if how == "pulse" else {"x": m.pound_x(g, n, state, False),
+            shot = m.pulse_shot(self.server_rects(g), n, state) if how == "pulse" else {"x": m.pound_x(g, n, state, False),
                                                                              "facing": 1}
             step = {"action": "disconnect_node", "at": n, "state": state, "with": how, "hits": g.health,
                     "cap": g.large, "shot": shot, "target": {"type": "server_node", "id": g.obj_id}}

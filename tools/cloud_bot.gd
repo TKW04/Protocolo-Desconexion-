@@ -27,6 +27,8 @@ extends "res://tools/mall_bot.gd"
 const CLOUD_LEVELS: PackedStringArray = ["6-1", "6-2", "6-3"]
 ## Margen (s) que el bot quiere antes de la onda de un nodo para empezar un pulso (pose 0,33 s).
 const WAVE_PULSE_LEAD_S: float = 0.55
+## Margen a cada lado de la onda de un nodo con el que la defensa salta (px).
+const WAVE_GUARD_PX: float = 96.0
 ## Margen (s) para la Embestida (salto, dash, caida y pose de aterrizaje).
 const WAVE_RAM_LEAD_S: float = 1.7
 ## Cuadros que se mantiene el salto que esquiva la onda (salto entero).
@@ -221,7 +223,23 @@ func _tick(guard: bool = true) -> void:
 ## (como un jugador). Despues, la de la tienda.
 func _guard() -> void:
 	_wave_guard()
+	if _wave_near():
+		return
 	super._guard()
+
+
+## Con la onda de un nodo a punto de salir y Isak en su alcance, la defensa de la tienda no remata ni pulsa: la pose
+## del laser o del pulso le quita el control y no saltaria la onda (2026-11-03: golpe de nodo_3 en el 6-1 rematando
+## una Copia de Notificacion aturdida).
+func _wave_near() -> bool:
+	if _isak == null or not is_instance_valid(_level):
+		return false
+	for node: Node in _level.get_node(^"Objects").get_children():
+		var server := node as ServerNode
+		if server != null and not server.is_disconnected() and _in_wave(server, 56.0) \
+				and _time_to_wave(server) < WAVE_PULSE_LEAD_S + 0.2:
+			return true
+	return false
 
 
 func _wave_guard() -> void:
@@ -239,8 +257,9 @@ func _wave_guard() -> void:
 		var server := node as ServerNode
 		if server == null or server.is_disconnected() or not server.is_warning():
 			continue
-		# Mas ancho que la onda: andando hacia ella, el salto sale antes de entrar.
-		if not body.intersects(server.get_wave_rect().grow_individual(48.0, 6.0, 48.0, 6.0)):
+		# Mas ancho que la onda: andando (corriendo, 2026-11-03: nodo_3 del 6-1) hacia ella, el salto sale antes de
+		# entrar.
+		if not body.intersects(server.get_wave_rect().grow_individual(WAVE_GUARD_PX, 6.0, WAVE_GUARD_PX, 6.0)):
 			continue
 		if not _isak.can_jump():
 			_note("onda de %s con Isak sin poder saltar (%s; estado %s)" % [server.name, _where(), _isak.get_state_name()])

@@ -1626,6 +1626,22 @@ class Planner:
         cx, cy = (card[0] + card[2]) * 0.5, (card[1] + card[3]) * 0.5
         hx = max(VIEW_W_PX * 0.5 - (card[2] - card[0]) * 0.5, 0.0) + grow
         hy = max(VIEW_H_PX * 0.5 - (card[3] - card[1]) * 0.5, 0.0) + grow
+        if self.m.w6 is not None:
+            # Mundo 6 (2026-11-03, hallazgo del bot del paso 9): la camara no pasa de los bordes del nivel en x (la
+            # torre del 6-1 mide 24 tiles, la vista 20): con Isak cerca de un borde la tarjeta se ve entera desde
+            # mas lejos que con la camara centrada en Isak y el rayo cae donde el plan creia que no habia clip.
+            # Centro de la camara = clamp(x, vista / 2, ancho - vista / 2); la tarjeta se ve con el centro entre
+            # card[2] - vista / 2 - grow y card[0] + vista / 2 + grow. Los Mundos 1-5 siguen sin el borde (su
+            # salida no cambia).
+            width = float(self.m.cols * self.T)
+            half = VIEW_W_PX * 0.5
+            lo_cam, hi_cam = (half, width - half) if width > VIEW_W_PX else (width * 0.5, width * 0.5)
+            need_lo, need_hi = card[2] - half - grow, card[0] + half + grow
+            if need_lo > hi_cam + EPS or need_hi < lo_cam - EPS:
+                return (cx - hx, cy - hy, cx + hx, cy + hy)
+            x0 = -1.0e9 if need_lo <= lo_cam + EPS else need_lo
+            x1 = 1.0e9 if need_hi >= hi_cam - EPS else need_hi
+            return (x0, cy - hy, x1, cy + hy)
         return (cx - hx, cy - hy, cx + hx, cy + hy)
 
     def in_view(self, view, x, feet):
@@ -1701,6 +1717,8 @@ class Planner:
                     bottom = top + int(p["ray_tiles"]) * T
                     view = self.view_rect(card, float(p.get("pre_trigger_tiles", 0)) * T)
                     c0, c1 = int(math.floor(view[0] / T)), int(math.floor(view[2] / T))
+                    if self.m.w6 is not None:
+                        c0, c1 = max(c0, 0), min(c1, self.m.cols - 1)
                     out.append({"id": enemy["id"], "kind": "ray", "feed": "autoplay_video", "warn": warn,
                                 "wave": wave, "interval": interval, "phase": (-delay) % interval if delay else 0.0,
                                 "rhythm": "", "dw": dw,
@@ -2719,6 +2737,20 @@ class Planner:
         # (en zs, sin formar parte de la clave: con ella los estados se multiplicaban por las columnas; asi gana
         # el que llega antes, y lo que se acepta siempre se ha comprobado con su propia columna).
         rays = [h for h in hz["timed"] if h["kind"] == "ray"]
+        # Mundo 6 (2026-11-03, hallazgo del bot del paso 9): una tarjeta con cuenta (frágil o recordatorio) dentro del
+        # tramo con tiempo cuenta desde que Isak la pisa; la busqueda rehacia el cruce de check_reminders sin mirarla
+        # (en el 6-1, andar 3 tiles sobre la frágil de 0,6 s). Su cuenta viaja en zs como la columna del rayo (sin
+        # formar parte de la clave) y de pie sobre ella debe quedar al menos el margen de tiempo del nivel. Los
+        # Mundos 1-5 siguen sin ella (su salida no cambia).
+        card_of = self.m.reminder_group_of if self.m.w6 is not None and self.m.reminder_groups else {}
+        card_margin = float(self.margin)
+        track = bool(rays or card_of)
+
+        def on_card(x, f):
+            r = int(round(f / T))
+            if abs(f - r * T) > 0.5:
+                return None
+            return card_of.get((int(x // T), r))
 
         def zkey(zs):
             return tuple(self.zone_key(z, zs[zid]) for zid, z in zip(zids, zones))
@@ -2731,8 +2763,9 @@ class Planner:
             zstep = step if zstep is None else zstep
             hl = local(samples) if hl is None else hl
             check = bool(hl["timed"] or hl["blinks"])
-            if rays:
+            if track:
                 zs = dict(zs)
+            if rays:
                 ray_clock = [(h, ("ray", h["id"]), (phase_t + h["phase"]) % h["interval"]) for h in rays]
             for k, (x, f, _) in enumerate(samples):
                 tw = phase_t + (k + 1) * step
@@ -2749,6 +2782,16 @@ class Planner:
                             zs[rkey] = int(x // T) if self.in_view(h["view"], x, f) else -1
                         elif zs.get(rkey) != -1 and (a + step) % iv >= h["warn"] + h["wave"]:
                             zs[rkey] = -1
+                if card_of:
+                    for ck in [key for key in zs if isinstance(key, tuple) and key[0] == "card"]:
+                        zs[ck] -= step
+                    g = on_card(x, f)
+                    if g is not None:
+                        ck = ("card", g)
+                        if ck not in zs:
+                            zs[ck] = self.m.reminder_groups[g]["timer"]
+                        elif zs[ck] < card_margin - EPS:
+                            return None
                 if check and self.sample_unsafe(x, f, inv[0] <= k < inv[1], tw, zs, hl, margin):
                     return None
             return zs
