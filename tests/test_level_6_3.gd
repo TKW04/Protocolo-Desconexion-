@@ -7,7 +7,7 @@
 # cuentas regresivas, 2 cargadores, 11 puntos, power bank y msg_6_3), fotos apagadas
 # sin su recuerdo, el secreto A tras la pared con glitch, la linea de Eco del
 # Cierre, el punto de sincronizacion, la terminal del Protocolo -> hub con el 6-3
-# completado y la fila del jefe desbloqueada («Proximamente») y la carpeta del
+# completado y la fila del jefe desbloqueada (jugable desde el paso 14) y la carpeta del
 # Mundo 6 con el 6-3 jugable. La ruta completa la comprueban tools/validate_level.py
 # (tests/test_level_6_3.py) y el bot (tests/test_cloud_bot.gd); aqui Isak se coloca
 # en cada punto. Usa su propia ruta de guardado (nunca user://save.json).
@@ -265,7 +265,8 @@ func test_protocol_terminal_completes_the_level() -> void:
 	assert_true(_main.is_in_hub(), "Vuelve al hub")
 	assert_true(GameState.is_level_completed(&"6-3"), "6-3 en completed_levels")
 	assert_true(GameState.is_level_unlocked(&"6-boss"), "Desbloquea la fila del jefe")
-	assert_true(HubWorlds.is_coming_soon(HubWorlds.levels(HubWorlds.world(&"m6"))[3]), "El jefe, «Proximamente»")
+	assert_false(HubWorlds.is_coming_soon(HubWorlds.levels(HubWorlds.world(&"m6"))[3]), "El jefe, jugable (paso 14)")
+	assert_true(HubWorlds.can_enter(&"6-boss"), "Se entra a la arena del Nodo Maestro")
 	assert_not_null(terminal)
 
 

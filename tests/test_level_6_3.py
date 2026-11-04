@@ -231,7 +231,7 @@ class Level63Test(unittest.TestCase):
         m6 = next(w for w in hub["worlds"] if w["id"] == "m6")
         rows = {lv["id"]: lv for lv in m6["levels"]}
         self.assertTrue(rows["6-3"]["playable"])
-        self.assertFalse(rows["6-boss"].get("playable"), "El jefe, «Proximamente» hasta el paso 14")
+        self.assertTrue(rows["6-boss"].get("playable"), "El jefe, jugable desde el paso 14 (2026-11-04)")
 
 
 if __name__ == "__main__":

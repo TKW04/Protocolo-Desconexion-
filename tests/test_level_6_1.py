@@ -187,7 +187,7 @@ class Level61Test(unittest.TestCase):
         self.assertTrue(m6["levels"][0]["playable"], "6-1 jugable")
         self.assertTrue(m6["levels"][1]["playable"], "6-2 jugable desde el paso 11")
         self.assertTrue(m6["levels"][2]["playable"], "6-3 jugable desde el paso 12")
-        self.assertFalse(any(lv.get("playable") for lv in m6["levels"][3:]), "El jefe, «Proximamente»")
+        self.assertTrue(all(lv.get("playable") for lv in m6["levels"][3:]), "El jefe, jugable desde el paso 14")
         for lv in m6["levels"]:
             self.assertTrue(os.path.exists(os.path.join(ROOT, lv["icon"][len("res://"):])), lv["icon"])
         self.assertTrue(os.path.exists(os.path.join(ROOT, m6["miniature"][len("res://"):])))

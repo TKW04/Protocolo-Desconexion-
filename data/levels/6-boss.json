@@ -1,0 +1,137 @@
+{
+	"_notes": "Arena del jefe del Mundo 6 «Nodo Maestro» (docs/propuesta-mundo-6.md §5.3; paso 14 de §11, 2026-11-04). 20 x 11 (1280 x 704 px, cabe entera, camara fija). El rack (cols 8-10, filas 4-9) lo pone el jefe (no es solido: celdas '.'). Repisas de una via de las replicas en la fila 6 (columnas 2-4 y 15-17; los nodos de servidor de la fase 1 los pone el jefe encima) y bajas en la fila 8 (1-4 y 15-18). Sectores del suelo de la fase 3 en las columnas 3, 9 y 16 (los dibuja el jefe sobre el suelo). Cuatro cargadores (1, 6, 13, 18; enfriamiento por acceso). Dos Copias de Notificacion (alert_bubble optimized) solo en la fase 1 (active_in_phase). Vortice de llegada en (3, 9). Sin puntos, power banks ni vida extra.",
+	"id": "6-boss",
+	"name": "Centro de datos",
+	"world": 6,
+	"kind": "boss",
+	"boss": "master_node",
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"target_duration_s": 300,
+	"difficulty": 5,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"sections": [
+		{
+			"name": "Centro de datos",
+			"x_from": 0,
+			"x_to": 19,
+			"patterns": [
+				"replicas",
+				"espejo",
+				"desfragmentar"
+			]
+		}
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"unlocks": [],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#.---..........---.#",
+		"#..................#",
+		"#----..........----#",
+		"#..P...E....E......#",
+		"####################"
+	],
+	"objects": [
+		{
+			"type": "charger",
+			"x": 1,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 13,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 18,
+			"y": 9,
+			"params": {
+				"id": "cargador_4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "master_node",
+			"x": 8,
+			"y": 4,
+			"params": {
+				"id": "master_node"
+			}
+		}
+	],
+	"enemies": [
+		{
+			"type": "alert_bubble",
+			"id": "copia_notificacion_izq",
+			"x": 7,
+			"y": 9,
+			"active_in_phase": [
+				1
+			],
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			}
+		},
+		{
+			"type": "alert_bubble",
+			"id": "copia_notificacion_der",
+			"x": 12,
+			"y": 9,
+			"active_in_phase": [
+				1
+			],
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			}
+		}
+	]
+}

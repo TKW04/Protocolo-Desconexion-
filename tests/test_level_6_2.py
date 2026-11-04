@@ -190,7 +190,7 @@ class Level62Test(unittest.TestCase):
         row = next(lv for lv in m6["levels"] if lv["id"] == "6-2")
         self.assertTrue(row["playable"])
         self.assertTrue(next(lv for lv in m6["levels"] if lv["id"] == "6-3")["playable"], "6-3 jugable desde el paso 12")
-        self.assertFalse(any(lv.get("playable") for lv in m6["levels"] if lv["id"] == "6-boss"))
+        self.assertTrue(next(lv for lv in m6["levels"] if lv["id"] == "6-boss")["playable"], "Nodo Maestro desde el paso 14")
 
 
 if __name__ == "__main__":

@@ -273,8 +273,7 @@ func test_world_6_folder_lists_6_1_after_the_vendor_and_loads_it() -> void:
 	assert_eq(panel.level_text(levels[0]), "6-1 Almacenamiento - Nuevo")
 	assert_false(HubWorlds.is_coming_soon(levels[1]), "6-2 jugable desde el paso 11")
 	assert_false(HubWorlds.is_coming_soon(levels[2]), "6-3 jugable desde el paso 12")
-	for k: int in [3]:
-		assert_true(HubWorlds.is_coming_soon(levels[k]), "%s «Proximamente»" % levels[k]["id"])
+	assert_false(HubWorlds.is_coming_soon(levels[3]), "Nodo Maestro jugable desde el paso 14")
 	panel.skip_input_delay()
 	assert_true(panel.select_option(&"6-1"))
 	panel.confirm()
