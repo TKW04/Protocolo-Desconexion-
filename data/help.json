@@ -1345,6 +1345,75 @@
 			"radius_tiles": 4.0,
 			"center_px": [0, -32],
 			"prompt_px": [0, -84]
+		},
+		"master_node_boss": {
+			"_notes": "Jefe Nodo Maestro (paso 25 de docs/propuesta-mundo-6.md §11, §5.10; arena 6-boss). Texto PROPUESTO (idea de §5.10), revisar al jugar. Pieza: un punto en el centro del rack real (MasterNode.get_rack_rect) toda la pelea hasta el golpe final.",
+			"category": "enemy",
+			"title": "Nodo Maestro",
+			"text": "Se restaura solo. Cuando se quede sin copias, se le ve el núcleo con el Debug: márcalo con el pulso y dispara.",
+			"first_level": "6-boss",
+			"world": 6,
+			"order": 6,
+			"radius_tiles": 7.0,
+			"center_px": [0, 0],
+			"prompt_px": [0, -230]
+		},
+		"master_node_replica": {
+			"_notes": "Jefe Nodo Maestro (paso 25 de docs/propuesta-mundo-6.md §11, §5.10; arena 6-boss). Texto PROPUESTO (idea de §5.10), revisar al jugar. Pieza: cada replica de la fase 1 (un ServerNode que pone el jefe) mientras esta conectada.",
+			"category": "object",
+			"title": "Réplica",
+			"text": "Lo copia. Desconéctala con el pulso o el golpe al suelo. Si tardas, vuelve.",
+			"first_level": "6-boss",
+			"world": 6,
+			"order": 5,
+			"center_px": [32, 96],
+			"prompt_px": [32, -20]
+		},
+		"master_node_mirror": {
+			"_notes": "Jefe Nodo Maestro (paso 25 de docs/propuesta-mundo-6.md §11, §5.10; arena 6-boss). Texto PROPUESTO (idea de §5.10), revisar al jugar. Pieza: un punto en el centro del rack copia de la fase 2 «Espejo» (MasterNode.get_copy_rect).",
+			"category": "object",
+			"title": "Espejo",
+			"text": "Una de las dos torres llega un segundo tarde, y no suena.",
+			"first_level": "6-boss",
+			"world": 6,
+			"order": 6,
+			"radius_tiles": 6.0,
+			"center_px": [0, 0],
+			"prompt_px": [0, -170]
+		},
+		"master_node_sector": {
+			"_notes": "Jefe Nodo Maestro (paso 25 de docs/propuesta-mundo-6.md §11, §5.10; arena 6-boss). Texto PROPUESTO (idea de §5.10), revisar al jugar. Pieza: cada sector del suelo de la fase 3 «Desfragmentar» (MasterNode.get_sector_rect).",
+			"category": "object",
+			"title": "Sector",
+			"text": "Cuando brillan, hay que romperlos todos a la vez.",
+			"first_level": "6-boss",
+			"world": 6,
+			"order": 7,
+			"center_px": [0, 0],
+			"prompt_px": [0, -84]
+		},
+		"isak_optimized": {
+			"_notes": "Jefe final Isak Optimizado (paso 25 de docs/propuesta-mundo-6.md §11, §7.2; arena 6-final). Texto PROPUESTO por el agente, revisar al jugar. Aqui Eco NO ayuda (esta del lado de la copia, §7.2): la ayuda dice lo que es, sin mentir y sin dar la solucion (las pistas las da la voz de Isak). Pieza: un punto en el centro de la copia (IsakOptimized.get_copy_rect) toda la pelea hasta el golpe final.",
+			"category": "enemy",
+			"title": "Isak Optimizado",
+			"text": "Es tu versión optimizada, {apodo}. No duda, no se cansa y no se para nunca. No tiene punto débil: no hay nada en ella que arreglar.",
+			"first_level": "6-final",
+			"world": 6,
+			"order": 7,
+			"radius_tiles": 7.0,
+			"center_px": [0, 0],
+			"prompt_px": [0, -110]
+		},
+		"final_connector": {
+			"_notes": "Jefe final Isak Optimizado (paso 25 de docs/propuesta-mundo-6.md §11, §7.2; arena 6-final). Texto PROPUESTO por el agente, revisar al jugar. Aqui Eco NO ayuda (esta del lado de la copia, §7.2): la ayuda dice lo que es, sin mentir y sin dar la solucion (las pistas las da la voz de Isak). Pieza: cada conector de un cable de la fase 2 «Cables» una vez encontrado con el Debug, hasta cortarlo.",
+			"category": "object",
+			"title": "Conector",
+			"text": "Una conexión con el núcleo. Es lo que la mantiene perfecta. Yo no la tocaría, {apodo}.",
+			"first_level": "6-final",
+			"world": 6,
+			"order": 8,
+			"center_px": [0, 0],
+			"prompt_px": [0, -52]
 		}
 	}
 }

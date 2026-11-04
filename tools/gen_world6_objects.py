@@ -15,6 +15,12 @@ Objetos (assets/sprites/props/world6/):
   gallery_photo_00.png     foto de la galeria (192 x 32): marco con la ilustracion Cache del recuerdo del Mundo 1
 Copias (assets/sprites/enemies/world6/):
   copy_<tipo>_00.png       el primer cuadro del enemigo de su mundo en plata con el filo de su Debug
+Jefes (assets/sprites/enemies/world6/; paso 25: solo fichas del album, el juego los dibuja por codigo):
+  master_node_placeholder_00.png        rack del Nodo Maestro (96 x 192) con su LED y el nucleo
+  master_node_mirror_placeholder_00.png los dos racks del Espejo (la copia, mas palida y sin LED)
+  master_node_sector_placeholder_00.png un sector de la fase 3 «Desfragmentar» (64 x 48) con su columna de luz
+  final_connector_placeholder_00.png    conector de un cable del jefe final (32 x 32)
+  isak_optimized_placeholder_00.png     Isak Optimizado: el idle de Isak con el halo plateado fino de 1 px
 
 Uso (desde la raiz del repo): python3 -I tools/gen_world6_objects.py [--check]
 --check: sale con 1 si algun PNG no esta al dia o si el contraste de lo jugable con el fondo es < 3:1.
@@ -148,6 +154,66 @@ def gallery_photo():
     return img
 
 
+def master_rack(w=96, h=192, real=True):
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rect(img, 0, 0, w, h, P["gris_torre"] if real else P["cielo_medio"])
+    frame(img, 0, 0, w, h, P["plata"] if real else P["gris_torre"], 4)
+    for y in range(24, h - 16, 32):
+        rect(img, 12, y, w - 12, y + 20, P["gris_jugable"])
+    if real:
+        rect(img, w // 2 - 8, 8, w // 2 + 8, 16, P["azul_cable"])
+        rect(img, w // 2 - 10, h - 46, w // 2 + 10, h - 26, P["azul_palido"])
+        frame(img, w // 2 - 10, h - 46, w // 2 + 10, h - 26, P["nube_noche"], 2)
+    return img
+
+
+def master_node():
+    return master_rack()
+
+
+def master_node_mirror():
+    img = Image.new("RGBA", (152, 144), (0, 0, 0, 0))
+    paste_opaque(img, master_rack(64, 144, True), 0, 0)
+    paste_opaque(img, master_rack(64, 144, False), 88, 0)
+    return img
+
+
+def master_node_sector():
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    rect(img, 22, 0, 42, 20, P["plata_clara"])
+    rect(img, 0, 20, 64, 64, P["azul_palido"])
+    frame(img, 0, 20, 64, 64, P["nube_noche"], 2)
+    for x in range(8, 56, 12):
+        rect(img, x, 30, x + 6, 54, P["azul_cable"])
+    return img
+
+
+def final_connector():
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    rect(img, 4, 8, 28, 28, P["plata_clara"])
+    frame(img, 4, 8, 28, 28, P["nube_noche"], 2)
+    rect(img, 10, 0, 14, 8, P["azul_palido"])
+    rect(img, 18, 0, 22, 8, P["azul_palido"])
+    rect(img, 12, 14, 20, 22, P["azul_sombra"])
+    return img
+
+
+def isak_optimized():
+    src = Image.open(os.path.join(REPO, "assets/sprites/isak/isak_idle_00.png")).convert("RGBA")
+    src = src.crop(src.getbbox())
+    pad = 1
+    img = Image.new("RGBA", (src.width + pad * 2, src.height + pad * 2), (0, 0, 0, 0))
+    paste_opaque(img, src, pad, pad)
+    dp = img.load()
+    body = {(x, y) for y in range(img.height) for x in range(img.width) if dp[x, y][3] == 255}
+    for x, y in body:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in body and 0 <= q[0] < img.width and 0 <= q[1] < img.height:
+                dp[q] = P["plata_clara"]
+    return img
+
+
 def luminance(c):
     def ch(v):
         v = v / 255.0
@@ -197,6 +263,11 @@ def outputs():
     }
     for kind in COPY_SOURCES:
         out[ENEMIES + "/copy_%s_00.png" % kind] = copy_sprite(kind)
+    out[ENEMIES + "/master_node_placeholder_00.png"] = master_node()
+    out[ENEMIES + "/master_node_mirror_placeholder_00.png"] = master_node_mirror()
+    out[ENEMIES + "/master_node_sector_placeholder_00.png"] = master_node_sector()
+    out[ENEMIES + "/final_connector_placeholder_00.png"] = final_connector()
+    out[ENEMIES + "/isak_optimized_placeholder_00.png"] = isak_optimized()
     return out
 
 

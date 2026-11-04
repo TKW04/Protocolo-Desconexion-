@@ -119,8 +119,16 @@ func test_album_lists_every_type_of_world_1_in_two_sections_in_order() -> void:
 	assert_eq(NotasAlbum.album_ids(5, HelpCatalog.CATEGORY_ENEMY),
 		[&"offer_sign", &"subscription", &"vendor_boss"] as Array[StringName],
 		"Mundo 5: Oferta y Suscripcion (5-1) y El Vendedor (paso 20)")
-	assert_eq(NotasAlbum.album_ids(6).size(), 9,
-		"Mundo 6 (paso 7 de docs/propuesta-mundo-6.md): 4 objetos y 5 copias optimizadas")
+	# Mundo 6 (paso 7 de docs/propuesta-mundo-6.md): 4 objetos y 5 copias optimizadas; paso 25: las piezas del
+	# Nodo Maestro (replica, espejo, sector) y el conector del jefe final, y los dos jefes.
+	assert_eq(NotasAlbum.album_ids(6, HelpCatalog.CATEGORY_OBJECT),
+		[&"airplane_switch", &"server_node", &"session_node", &"gallery_photo", &"master_node_replica",
+			&"master_node_mirror", &"master_node_sector", &"final_connector"] as Array[StringName],
+		"Mundo 6: objetos de los niveles y piezas de los jefes (paso 25)")
+	assert_eq(NotasAlbum.album_ids(6, HelpCatalog.CATEGORY_ENEMY),
+		[&"optimized_alert_bubble", &"optimized_autoplay_video", &"optimized_influencer_bot", &"optimized_ghost",
+			&"optimized_offer_sign", &"master_node_boss", &"isak_optimized"] as Array[StringName],
+		"Mundo 6: las cinco copias, el Nodo Maestro y Isak Optimizado (paso 25)")
 
 
 func test_visited_rule() -> void:

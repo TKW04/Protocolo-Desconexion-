@@ -1057,7 +1057,11 @@ func test_every_help_type_is_covered() -> void:
 		&"offer_sign", &"subscription",
 		&"vendor_boss", &"priced_platform", &"vendor_ticket", &"vendor_offer",
 		&"airplane_switch", &"server_node", &"session_node", &"gallery_photo", &"optimized_alert_bubble",
-		&"optimized_autoplay_video", &"optimized_influencer_bot", &"optimized_ghost", &"optimized_offer_sign"]
+		&"optimized_autoplay_video", &"optimized_influencer_bot", &"optimized_ghost", &"optimized_offer_sign",
+		# Jefes del Mundo 6 (paso 25): sus marcas dejan de ayudar tras el golpe final, fuera de su fase o
+		# con el conector cortado (tests/test_world6_step25.gd).
+		&"master_node_boss", &"master_node_replica", &"master_node_mirror", &"master_node_sector",
+		&"isak_optimized", &"final_connector"]
 	for id: StringName in HelpCatalog.shared().ids():
 		assert_true(covered.has(id), "Tipo %s sin prueba de «lo destruido no ayuda»" % id)
 

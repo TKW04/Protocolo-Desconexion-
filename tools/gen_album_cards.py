@@ -194,6 +194,14 @@ SOURCES.update({
     "optimized_influencer_bot": ("assets/sprites/enemies/world6/copy_influencer_bot_00.png", None, 1),
     "optimized_ghost": ("assets/sprites/enemies/world6/copy_ghost_00.png", None, 1),
     "optimized_offer_sign": ("assets/sprites/enemies/world6/copy_offer_sign_00.png", None, 1),
+    # Jefes del Mundo 6 (paso 25): arte PROVISIONAL por script de tools/gen_world6_objects.py (en el juego, por codigo);
+    # la replica es un nodo de servidor.
+    "master_node_boss": ("assets/sprites/enemies/world6/master_node_placeholder_00.png", None, 1),
+    "master_node_replica": ("assets/sprites/props/world6/server_node_00.png", None, 1),
+    "master_node_mirror": ("assets/sprites/enemies/world6/master_node_mirror_placeholder_00.png", None, 1),
+    "master_node_sector": ("assets/sprites/enemies/world6/master_node_sector_placeholder_00.png", None, 1),
+    "isak_optimized": ("assets/sprites/enemies/world6/isak_optimized_placeholder_00.png", None, 1),
+    "final_connector": ("assets/sprites/enemies/world6/final_connector_placeholder_00.png", None, 1),
 })
 
 
