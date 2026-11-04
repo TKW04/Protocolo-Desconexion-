@@ -158,6 +158,7 @@ import world2_model  # noqa: E402
 import world3_model  # noqa: E402
 import world4_model  # noqa: E402
 import world5_model  # noqa: E402
+import world6_model  # noqa: E402
 
 DEFAULT_LIMIT = 0.85
 DEFAULT_JUMP_EFFICIENCY = 0.92
@@ -607,6 +608,9 @@ class LevelModel:
         # Mundo 5 (paso 8): economia, cajas, atajos, Terminos, Combinacion y obstaculos (tools/world5_model.py); None
         # sin nada del Mundo 5.
         self.w5 = None
+        # Mundo 6 (paso 6): Modo Avion, nodos, copias, zonas remix y galeria (tools/world6_model.py); None sin nada
+        # del Mundo 6.
+        self.w6 = None
         self._build_objects()
         self._door_gids = set(self.glitch_doors.values())
         self.has_pound_gates = any(g.kind == "pound" for g in self.gates)
@@ -641,6 +645,9 @@ class LevelModel:
             self.w4 = world4_model.World4(self, Gate)
         if world5_model.has_world5(level):
             self.w5 = world5_model.World5(self, Gate)
+        if world6_model.has_world6(level):
+            self.w6 = world6_model.World6(self, Gate)
+            self.gates.extend(self.w6.gates)
 
     # Objetos.
     def _params(self, obj):
@@ -1238,6 +1245,8 @@ class LevelModel:
         Isak toca su celda."""
         if self.w5 is not None and gate.kind in world5_model.GATE_KINDS:
             return self.w5.can_open(gate, node, state, debug, use_laser)
+        if self.w6 is not None and gate.kind in world6_model.GATE_KINDS:
+            return self.w6.can_open(gate, node, state, debug, use_laser)
         if self.w3 is not None and world3_model.is_pinched(node) and gate.kind not in ("pickup", "bar", "dock"):
             return False  # comprimido no hay pulso, laser ni golpe al suelo
         if gate.kind == "pickup":
@@ -1563,6 +1572,8 @@ class World:
             model.w3.apply_world(self, state, debug)
         if model.w5 is not None:
             model.w5.apply_world(self, state, debug)
+        if model.w6 is not None:
+            model.w6.apply_world(self, state, debug)
 
     def is_solid(self, c, r):
         if c < 0 or c >= self.m.cols:
@@ -2349,6 +2360,8 @@ class Validator:
                 model.w4.check(self, start, goal_cells)
             if model.w5 is not None:
                 model.w5.check(self, start, goal_cells)
+            if model.w6 is not None:
+                model.w6.check(self, start, goal_cells)
         else:
             self._describe_path(main)
         # Regla 2.
@@ -2380,6 +2393,9 @@ class Validator:
             if model.w5 is not None:
                 # Mundo 5 (paso 8): economia, tentacion, cajas, anti-redundancia de los combos y estanterias.
                 model.w5.check(self, start, goal_cells)
+            if model.w6 is not None:
+                # Mundo 6 (paso 6): interruptores, nodos, copias, zonas remix y galeria.
+                model.w6.check(self, start, goal_cells)
             if self.is_advanced() or self.export_requested:
                 self._check_plan()
         return self.finish()
@@ -2404,7 +2420,7 @@ class Validator:
         if self.model.w4 is not None:
             # Mundo 4 (paso 9): plan del camino con las zonas «Visto», las burbujas, Agitar y la ola.
             return True
-        if self.model.w5 is not None:
+        if self.model.w5 is not None or self.model.w6 is not None:
             return True
         if any(o["type"] in kinds for o in self.level.get("objects", [])):
             return True
@@ -2880,6 +2896,9 @@ class Validator:
                 if self.model.w5 is not None and g.kind in world5_model.GATE_KINDS:
                     actions.append(self.model.w5.describe_gate(g, n, stage))
                     continue
+                if self.model.w6 is not None and g.kind in world6_model.GATE_KINDS:
+                    actions.append(self.model.w6.describe_gate(g, n, stage))
+                    continue
                 if g.kind == "switch":
                     # Tanda H2: pulsos de espaldas (y, si es el panel oculto, antes el Debug que lo descubre).
                     actions.append({"action": "pulse", "from": [n[1], n[0]], "object": g.label(),
@@ -3316,7 +3335,8 @@ class Validator:
         secret = self.secret_gates()
         for g in self.model.gates:
             if g.bypassable or g.kind in ("pickup", "pound") or g.gid in self.model.initial or (
-                    self.model.w5 is not None and g.kind in world5_model.GATE_KINDS):
+                    self.model.w5 is not None and g.kind in world5_model.GATE_KINDS) or (
+                    self.model.w6 is not None and g.kind in world6_model.GATE_KINDS):
                 # Las tarjetas fragiles (Mundo 2) son atajos a proposito: no se exige que hagan falta.
                 continue
             run = self.progression(start, frozenset(), INF, forbid=frozenset({g.gid}), targets=goal_cells)
@@ -3415,6 +3435,8 @@ class Validator:
             return True
         if self.model.w5 is not None and gate.kind in world5_model.GATE_KINDS:
             return self.model.w5.near(gate, node)
+        if self.model.w6 is not None and gate.kind in world6_model.GATE_KINDS:
+            return self.model.w6.near(gate, node)
         reach = self.rules.pulse_radius + T
         if gate.kind in ("bubble", "ad", "lswitch") and self.model.laser_possible:
             reach = max(reach, self.rules.laser_range + T)
@@ -3586,9 +3608,17 @@ class Validator:
         return self.result
 
 
+def without_memories(text):
+    """Recuerdos que se tienen sin los de --without-memory (None = los de Cache, tools/world6_model.py)."""
+    drop = {m.strip() for m in (text or "").split(",") if m.strip()}
+    if not drop:
+        return None
+    return [m for m in world6_model.DEFAULT_MEMORIES if m not in drop]
+
+
 def validate(level, root=ROOT, limit=DEFAULT_LIMIT, jump_efficiency=DEFAULT_JUMP_EFFICIENCY, run=False,
              physics_path=None, check_schema=True, upgrades=(), time_margin=None, export=None, allies=None,
-             buy=False):
+             buy=False, memories=None):
     """Valida un nivel ya cargado. Devuelve el dict de resultado (ok, errors, warnings, path, margins...).
     time_margin: margen de tiempo minimo (s) de las ventanas y cuentas (None: el del nivel o 1,5 s).
     export: lista; si se pasa, recibe el camino exportado (formato isak-path/1, tools/level_plan.py).
@@ -3621,6 +3651,9 @@ def validate(level, root=ROOT, limit=DEFAULT_LIMIT, jump_efficiency=DEFAULT_JUMP
     # Mundo 5 (paso 8 de docs/propuesta-mundo-5.md): tachon, cuentas, lista de deseos y «Prueba gratis» como piezas
     # conocidas (tools/world5_model.py); sin nada del Mundo 5 el nivel no cambia.
     level = world5_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))))
+    # Mundo 6 (paso 6 de docs/propuesta-mundo-6.md): fotos de la galeria encendidas como terreno y copias
+    # optimizadas mas rapidas (tools/world6_model.py); sin nada del Mundo 6 el nivel no cambia.
+    level = world6_model.lower(level, level_catalog.load_catalog(root, int(level.get("world", 1))), memories, root)
     rules = Rules(root, physics_path, jump_efficiency, limit, run or bool(level.get("allow_run", False)),
                   tuple(upgrades), tuple(allies or ()))
     rules.time_margin = time_margin
@@ -3811,6 +3844,7 @@ def format_text(path, result):
     out.extend(world3_model.format_lines(result))
     out.extend(world4_model.format_lines(result))
     out.extend(world5_model.format_lines(result))
+    out.extend(world6_model.format_lines(result))
     out.extend(format_plan(result.get("plan")))
     for e in result["errors"]:
         out.append("  ERROR: " + e["message"])
@@ -3960,6 +3994,9 @@ def main(argv):
                         help="asistentes ya conocidos (allies_met, p. ej. calc): las piezas con done_if_ally "
                              "arrancan hechas; sin la opcion se validan los dos casos y se exporta el de "
                              "desconocidos")
+    parser.add_argument("--without-memory", default="",
+                        help="Mundo 6: recuerdos (boss_w<n>_l1, separados por comas) que no se tienen: sus fotos de la "
+                             "galeria quedan apagadas (por defecto, los cinco de Cache)")
     parser.add_argument("--buy", action="store_true",
                         help="Mundo 5: camino del comprador (paga los atajos que cruza, compra y pide las Devoluciones); "
                              "con --export-path se exporta ese")
@@ -3995,6 +4032,7 @@ def main(argv):
                               physics_path=args.physics,
                               upgrades=upgrades,
                               time_margin=args.time_margin, export=export, buy=args.buy,
+                              memories=without_memories(args.without_memory),
                               allies=None if args.allies is None else
                               [a.strip() for a in args.allies.split(",") if a.strip()])
         except (OSError, ValueError, KeyError) as exc:

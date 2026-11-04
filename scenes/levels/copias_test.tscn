@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/generated_level.gd" id="1_generated_level"]
 [ext_resource type="PackedScene" path="res://scenes/levels/world1_background.tscn" id="2_world1_background"]
@@ -6,15 +6,16 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/airplane_switch.tscn" id="4_airplane_switch"]
 [ext_resource type="PackedScene" path="res://scenes/levels/charger.tscn" id="5_charger"]
 [ext_resource type="PackedScene" path="res://scenes/levels/exit_terminal.tscn" id="6_exit_terminal"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/alert_bubble.tscn" id="7_alert_bubble"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/autoplay_video.tscn" id="8_autoplay_video"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/influencer_bot.tscn" id="9_influencer_bot"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/ghost.tscn" id="10_ghost"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/offer_sign.tscn" id="11_offer_sign"]
-[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="12_isak"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="13_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="14_eco_text_box"]
-[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="15_help_system"]
+[ext_resource type="PackedScene" path="res://scenes/levels/remix_zone.tscn" id="7_remix_zone"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/alert_bubble.tscn" id="8_alert_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/autoplay_video.tscn" id="9_autoplay_video"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/influencer_bot.tscn" id="10_influencer_bot"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ghost.tscn" id="11_ghost"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/offer_sign.tscn" id="12_offer_sign"]
+[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="13_isak"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="14_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="15_eco_text_box"]
+[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="16_help_system"]
 
 [node name="Level_copias_test" type="Node2D"]
 script = ExtResource("1_generated_level")
@@ -66,31 +67,61 @@ width_tiles = 1
 level_id = "copias_test"
 metadata/help_id = "exit_terminal"
 
+[node name="remix_m1" parent="Objects" instance=ExtResource("7_remix_zone")]
+position = Vector2(192, 64)
+object_id = &"remix_m1"
+world = 1
+zone = [3, 1, 10, 10]
+
+[node name="remix_m2" parent="Objects" instance=ExtResource("7_remix_zone")]
+position = Vector2(832, 64)
+object_id = &"remix_m2"
+world = 2
+zone = [13, 1, 9, 10]
+
+[node name="remix_m3" parent="Objects" instance=ExtResource("7_remix_zone")]
+position = Vector2(1408, 64)
+object_id = &"remix_m3"
+world = 3
+zone = [22, 1, 9, 10]
+
+[node name="remix_m4" parent="Objects" instance=ExtResource("7_remix_zone")]
+position = Vector2(1984, 64)
+object_id = &"remix_m4"
+world = 4
+zone = [31, 1, 13, 10]
+
+[node name="remix_m5" parent="Objects" instance=ExtResource("7_remix_zone")]
+position = Vector2(2816, 64)
+object_id = &"remix_m5"
+world = 5
+zone = [44, 1, 10, 10]
+
 [node name="Enemies" type="Node2D" parent="."]
 
-[node name="copia_notificacion" parent="Enemies" instance=ExtResource("7_alert_bubble") groups=["help_target"]]
+[node name="copia_notificacion" parent="Enemies" instance=ExtResource("8_alert_bubble") groups=["help_target"]]
 position = Vector2(544, 640)
 patrol_range_px = 192.0
 metadata/params = {"optimized": true, "patrol_range_px": 192.0}
 metadata/help_id = "alert_bubble"
 
-[node name="copia_feed" parent="Enemies" instance=ExtResource("8_autoplay_video") groups=["help_target"]]
+[node name="copia_feed" parent="Enemies" instance=ExtResource("9_autoplay_video") groups=["help_target"]]
 position = Vector2(1184, 448)
 metadata/params = {"clip": "ray", "facing": -1, "optimized": true, "pre_trigger_tiles": 3, "ray_tiles": 5}
 metadata/help_id = "autoplay_video"
 
-[node name="copia_vitrina" parent="Enemies" instance=ExtResource("9_influencer_bot") groups=["help_target"]]
+[node name="copia_vitrina" parent="Enemies" instance=ExtResource("10_influencer_bot") groups=["help_target"]]
 position = Vector2(1760, 640)
 metadata/params = {"facing": -1, "optimized": true}
 metadata/help_id = "influencer_bot"
 
-[node name="copia_chat" parent="Enemies" instance=ExtResource("10_ghost") groups=["help_target"]]
+[node name="copia_chat" parent="Enemies" instance=ExtResource("11_ghost") groups=["help_target"]]
 position = Vector2(2336, 640)
 patrol_range_px = 256
 metadata/params = {"appear": "front", "optimized": true, "patrol_range_px": 256, "start_direction": -1}
 metadata/help_id = "ghost"
 
-[node name="copia_tienda" parent="Enemies" instance=ExtResource("11_offer_sign") groups=["help_target"]]
+[node name="copia_tienda" parent="Enemies" instance=ExtResource("12_offer_sign") groups=["help_target"]]
 position = Vector2(3168, 640)
 metadata/params = {"no_blink": true, "optimized": true, "pull_scale": 1.5}
 metadata/help_id = "offer_sign"
@@ -98,13 +129,13 @@ metadata/help_id = "offer_sign"
 [node name="Goal" type="Marker2D" parent="." groups=["goal"]]
 position = Vector2(3424, 640)
 
-[node name="Isak" parent="." instance=ExtResource("12_isak")]
+[node name="Isak" parent="." instance=ExtResource("13_isak")]
 position = Vector2(160, 640)
 camera_limits = Rect2i(0, 0, 3584, 768)
 
-[node name="Hud" parent="." instance=ExtResource("13_hud")]
+[node name="Hud" parent="." instance=ExtResource("14_hud")]
 
-[node name="EcoTextBox" parent="." instance=ExtResource("14_eco_text_box")]
+[node name="EcoTextBox" parent="." instance=ExtResource("15_eco_text_box")]
 
 [node name="Help" type="Node" parent="."]
-script = ExtResource("15_help_system")
+script = ExtResource("16_help_system")

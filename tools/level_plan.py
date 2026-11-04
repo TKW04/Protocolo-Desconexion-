@@ -45,6 +45,7 @@ import math
 
 import world3_model
 import world5_model
+import world6_model
 
 DT = 1.0 / 60.0
 EPS = 1e-6
@@ -186,6 +187,10 @@ class Planner:
             if self.m.w5 is not None and g.kind in world5_model.GATE_KINDS:
                 # Mundo 5 (paso 8; tools/world5_model.py): pagar, abrir cajas, rechazar, Embestida y Sismo.
                 steps.extend(self.m.w5.gate_steps(self, g, n, state))
+                continue
+            if self.m.w6 is not None and g.kind in world6_model.GATE_KINDS:
+                # Mundo 6 (paso 6; tools/world6_model.py): Modo Avion, cerrar sesiones y desconectar nodos.
+                steps.extend(self.m.w6.gate_steps(self, g, n, state))
                 continue
             if g.kind == "pickup":
                 steps.append(self.pickup_step(g, n))
@@ -378,6 +383,8 @@ class Planner:
         r = self.rules
         if self.m.w5 is not None and a in world5_model.ACTIONS:
             return self.m.w5.duration(self, s)
+        if self.m.w6 is not None and a in world6_model.ACTIONS:
+            return self.m.w6.duration(self, s)
         if a == "move":
             real = self.real_arc(s)
             if real is not None:
@@ -646,6 +653,9 @@ class Planner:
             # Mundo 5 (paso 8; tools/world5_model.py): comprador, tentacion, Suscripciones, deseos, cuentas y saldo.
             steps = self.m.w5.plan(self, steps)
         steps = self.check_energy(steps)
+        if self.m.w6 is not None:
+            # Mundo 6 (paso 6; tools/world6_model.py): tiempo de la zona sin senal al cerrar cada sesion.
+            steps = self.m.w6.plan(self, steps)
         self.check_loop_energy(steps)
         self.info["bars"] = []
         for st in steps:
@@ -663,6 +673,8 @@ class Planner:
         self.steps = steps
         if self.m.w5 is not None and not getattr(self, "w5_buy", False):
             self.m.w5.budget(self)
+        if self.m.w6 is not None and self.m.w5 is None:
+            self.m.w6.budget(self)
         return steps
 
     # --- Scroll forzado (Mundo 2, paso 9 de docs/propuesta-mundo-2.md §7.1) ---
@@ -678,7 +690,7 @@ class Planner:
         activo, la espera se hace antes de encenderlo (asi no gasta energia). Las esperas cuentan para el
         margen. Secciones en bucle: el camino tiene que llegar a la salida antes de que el borde de arriba de
         la vista llegue a la banda (si no, se repetiria)."""
-        if self.level.get("camera", {}).get("vertical") != "autoscroll":
+        if self.level.get("camera", {}).get("vertical") not in ("autoscroll", "sections"):
             return steps
         self.timeline(steps)
         prewaits = {}
@@ -828,11 +840,11 @@ class Planner:
                 # El techo de carga corta el arco (la cabeza no sube mas), pero el salto vale si con el arco
                 # cortado los pies aun suben por encima del sitio donde aterriza (HEAD_MARGIN_PX de holgura).
                 head_min = min(self.feet(s["from"])[1], self.feet(s["to"])[1]) - hh - SCROLL_HEAD_MARGIN_PX
-                if head_min < sim.ceiling() - EPS:
+                if head_min < sim.move_ceiling(self.feet(s["to"])[1], hh) - EPS:
                     fx, ffeet = self.feet(s["from"])
                     saved = sim.copy_state()
                     waited = 0.0
-                    while head_min < sim.ceiling() - EPS and waited < SCROLL_MAX_WAIT_S:
+                    while head_min < sim.move_ceiling(self.feet(s["to"])[1], hh) - EPS and waited < SCROLL_MAX_WAIT_S:
                         sim.step(ffeet, DT * scale, fx)
                         waited += DT
                     if s.get("debug_active") and last_debug_on is not None and not allow_debug_waits:
@@ -860,7 +872,7 @@ class Planner:
                         return ("prewait", entry, max(waited * scale, DT))
                     sim.restore(saved)
                     wait_at(s["from"], waited, scale, idx)
-                    if head_min < sim.ceiling() - EPS:
+                    if head_min < sim.move_ceiling(self.feet(s["to"])[1], hh) - EPS:
                         errors.append(("el camino sube por encima del techo de carga y el scroll no avanza (paso %d)"
                                        % idx, s["from"]))
                     else:
@@ -1607,12 +1619,13 @@ class Planner:
     # no quedan bien desfasados (la ola mide su ciclo desde el barrido): el 2-2 no los empareja.
     # El pulso (pausa 3 s) y el laser no se usan en el plan: basta con esquivarlos.
 
-    def view_rect(self, card):
+    def view_rect(self, card, grow=0.0):
         """Posiciones del centro del cuerpo de Isak con las que la tarjeta `card` (px) se ve entera, con la
-        camara centrada en Isak (VIEW_W_PX x VIEW_H_PX)."""
+        camara centrada en Isak (VIEW_W_PX x VIEW_H_PX). `grow` (px): la Copia de Feed (Mundo 6) amplia la vista
+        pre_trigger_tiles a cada lado."""
         cx, cy = (card[0] + card[2]) * 0.5, (card[1] + card[3]) * 0.5
-        hx = max(VIEW_W_PX * 0.5 - (card[2] - card[0]) * 0.5, 0.0)
-        hy = max(VIEW_H_PX * 0.5 - (card[3] - card[1]) * 0.5, 0.0)
+        hx = max(VIEW_W_PX * 0.5 - (card[2] - card[0]) * 0.5, 0.0) + grow
+        hy = max(VIEW_H_PX * 0.5 - (card[3] - card[1]) * 0.5, 0.0) + grow
         return (cx - hx, cy - hy, cx + hx, cy + hy)
 
     def in_view(self, view, x, feet):
@@ -1686,7 +1699,7 @@ class Planner:
                     dw = float(bell.get("damage_width_px", 48.0))
                     top = card[1] + int(p.get("ray_top_offset", 0)) * T
                     bottom = top + int(p["ray_tiles"]) * T
-                    view = self.view_rect(card)
+                    view = self.view_rect(card, float(p.get("pre_trigger_tiles", 0)) * T)
                     c0, c1 = int(math.floor(view[0] / T)), int(math.floor(view[2] / T))
                     out.append({"id": enemy["id"], "kind": "ray", "feed": "autoplay_video", "warn": warn,
                                 "wave": wave, "interval": interval, "phase": (-delay) % interval if delay else 0.0,
@@ -2947,7 +2960,7 @@ class Planner:
                 need = r.laser_cost
             elif a == "move" and s["edge"].get("dash"):
                 need = s["edge"].get("energy_cost", r.dash_cost)
-            elif self.m.w5 is not None and s.get("energy_w5"):
+            elif (self.m.w5 is not None or self.m.w6 is not None) and s.get("energy_w5"):
                 need = s["energy_w5"]
             elif a == "shake":
                 need = self.m.w4.shake_cost
@@ -3374,6 +3387,8 @@ class Planner:
                 item["energy_after"] = s["energy_after"]
             if self.m.w5 is not None:
                 self.m.w5.export_extra(item, s)
+            if self.m.w6 is not None:
+                self.m.w6.export_extra(item, s)
             out.append(item)
         start = self.v.result.get("start")
         physics = {"walk_speed_px_s": self.rules.walk_speed, "jump_height_px": round(self.rules.jump_height, 1),

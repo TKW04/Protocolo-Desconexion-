@@ -1,5 +1,5 @@
 {
-	"_notes": "NIVEL DE PRUEBA (no es del juego ni se enlaza desde el hub; paso 3 de docs/propuesta-mundo-6.md §11, 2026-11-03): sala de 56x12 de las COPIAS OPTIMIZADAS del Mundo 6 (§3.3; seccion optimized de data/world6_objects.json): plata con el filo del color de su mundo, x1,25 y sin sonido. Isak llega por la izquierda (P, fila 9) con el pulso, el laser, el golpe al suelo, Deslizar y la Combinacion. Copia de Notificacion (Burbuja, columna 8), cargador en la 12, Copia de Feed (video con rayo que empieza 3 tiles antes de verse entero, tarjeta en la 18-19), Copia de Vitrina (Influencer en la 27, sin bocadillo ni corazones), Copia de Chat (Fantasma que reaparece DELANTE, columna 36) con el interruptor Modo Avion a 4 tiles (columna 40: pulso al interruptor y la copia pierde el rastro), Copia de Tienda (Oferta x1,5 sin latido, columna 49) y la terminal al final. La valida el esquema; el validador del Mundo 6 llega en el paso 6.",
+	"_notes": "NIVEL DE PRUEBA (no es del juego ni se enlaza desde el hub; paso 3 de docs/propuesta-mundo-6.md §11, 2026-11-03): sala de 56x12 de las COPIAS OPTIMIZADAS del Mundo 6 (§3.3; seccion optimized de data/world6_objects.json): plata con el filo del color de su mundo, x1,25 y sin sonido. Isak llega por la izquierda (P, fila 9) con el pulso, el laser, el golpe al suelo, Deslizar y la Combinacion. Copia de Notificacion (Burbuja, columna 8), cargador en la 12, Copia de Feed (video con rayo que empieza 3 tiles antes de verse entero, tarjeta en la 18-19), Copia de Vitrina (Influencer en la 27, sin bocadillo ni corazones), Copia de Chat (Fantasma que reaparece DELANTE, columna 36) con el interruptor Modo Avion a 4 tiles (columna 40: pulso al interruptor y la copia pierde el rastro), Copia de Tienda (Oferta x1,5 sin latido, columna 49) y la terminal al final. La valida el esquema; el validador del Mundo 6 llega en el paso 6. Desde el paso 6 (2026-11-03) cada copia esta dentro de la zona remix de su mundo (lo exige el validador).",
 	"id": "copias_test",
 	"name": "Copias (prueba)",
 	"world": 6,
@@ -96,6 +96,81 @@
 			"y": 8,
 			"params": {
 				"id": "terminal_copias"
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 3,
+			"y": 1,
+			"params": {
+				"id": "remix_m1",
+				"zone": [
+					3,
+					1,
+					10,
+					10
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 13,
+			"y": 1,
+			"params": {
+				"id": "remix_m2",
+				"zone": [
+					13,
+					1,
+					9,
+					10
+				],
+				"world": 2
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 22,
+			"y": 1,
+			"params": {
+				"id": "remix_m3",
+				"zone": [
+					22,
+					1,
+					9,
+					10
+				],
+				"world": 3
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 31,
+			"y": 1,
+			"params": {
+				"id": "remix_m4",
+				"zone": [
+					31,
+					1,
+					13,
+					10
+				],
+				"world": 4
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 44,
+			"y": 1,
+			"params": {
+				"id": "remix_m5",
+				"zone": [
+					44,
+					1,
+					10,
+					10
+				],
+				"world": 5
 			}
 		}
 	],
