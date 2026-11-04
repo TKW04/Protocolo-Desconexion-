@@ -43,7 +43,7 @@ static var long_seen_this_session: bool = false
 signal step_changed(step: Step)
 ## Parpadea la ranura `index` (0-4) del candado de M6.
 signal slot_blinked(index: int)
-## Parpadea la pieza de la foto del mundo `world` (audio futuro: sfx_hub_memory_blink_<n>).
+## Parpadea la pieza de la foto del mundo `world` (1-5; sfx_hub_memory_blink_<n> con `when` en data/audio.json).
 signal piece_blinked(world: int)
 signal mirror_risen
 signal optimized_stepped_out

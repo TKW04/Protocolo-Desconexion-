@@ -93,6 +93,9 @@ const SPEAKER_ECO: StringName = &""
 const KEY_REPLICAS: String = "replicas"
 const KEY_REAL_RACK: String = "real_rack"
 const KEY_SECTORS: String = "sectors"
+## help_id por defecto de las piezas (paso 25; la seccion help de data/bosses/master_node.json manda).
+const HELP_DEFAULTS: Dictionary = {"boss": &"master_node_boss", "replica": &"master_node_replica",
+	"mirror": &"master_node_mirror", "sector": &"master_node_sector"}
 
 ## Id del objeto en el nivel.
 @export var object_id: StringName = &""
@@ -161,6 +164,10 @@ var _restock: Array[float] = [0.0, 0.0, 0.0]
 
 # Recompensa
 var _sealed: MemoryPickup
+# Ayudas Q (paso 25)
+var _body_help: HelpMarker
+var _mirror_help: HelpMarker
+var _sector_helps: Array[HelpMarker] = []
 var _reward_done: Callable = Callable()
 var _absorb_left: float = -1.0
 var _eco_line: int = -1
@@ -560,6 +567,7 @@ func begin_intro() -> void:
 
 
 func _on_phase_started(phase_index: int) -> void:
+	_start_music()
 	_clear_attacks()
 	_apply_lap_settings()
 	BossBase.apply_phase_nodes(_level_root(), phase_index)
@@ -662,6 +670,7 @@ func _on_core_hit(_remaining_hits: int) -> void:
 
 
 func _on_defeated() -> void:
+	_stop_music()
 	_clear_attacks()
 	_free_replicas()
 	_attack = &""
@@ -848,6 +857,7 @@ func _setup_replicas() -> void:
 		add_child(node)
 		node.global_position = get_replica_rect(i).position
 		node.disconnected.connect(_on_replica_disconnected.bind(i))
+		HelpCatalog.tag(node, help_id("replica"))
 		_replicas.append(node)
 		_down_t.append(-1.0)
 		_warned_reconnect.append(false)
@@ -1202,6 +1212,7 @@ func _build() -> void:
 	_front.top_level = true
 	_front.z_index = 40
 	add_child(_front)
+	_build_helps()
 	_refresh()
 
 
@@ -1241,6 +1252,91 @@ func _refresh() -> void:
 		_back.queue_redraw()
 	if _front != null:
 		_front.queue_redraw()
+	_place_helps()
+
+
+# --- Ayudas Q (paso 25 de docs/propuesta-mundo-6.md §11, §5.10) ---
+
+## help_id de la pieza `key` (boss, replica, mirror, sector): seccion help de
+## data/bosses/master_node.json.
+func help_id(key: String) -> StringName:
+	return StringName(String((get_config().get("help", {}) as Dictionary).get(key, HELP_DEFAULTS.get(key, ""))))
+
+
+## El rack ayuda toda la pelea (y antes de empezar); tras el golpe final, no.
+func is_body_help_available() -> bool:
+	return not _off and not _hidden and not is_defeated()
+
+
+## La copia del Espejo ayuda en la fase 2.
+func is_mirror_help_available() -> bool:
+	return not _off and is_mirror_active()
+
+
+## Los sectores ayudan en la fase 3.
+func is_sector_help_available(_index: int) -> bool:
+	return not _off and is_fighting() and get_phase() == 3
+
+
+func _build_helps() -> void:
+	_body_help = _make_help_marker("BodyHelp", is_body_help_available, help_id("boss"))
+	_mirror_help = _make_help_marker("MirrorHelp", is_mirror_help_available, help_id("mirror"))
+	_sector_helps.clear()
+	for i: int in get_sector_cols().size():
+		_sector_helps.append(_make_help_marker("SectorHelp%d" % i, is_sector_help_available.bind(i), help_id("sector")))
+
+
+func _make_help_marker(node_name: String, available: Callable, id: StringName) -> HelpMarker:
+	var marker := HelpMarker.new()
+	marker.name = node_name
+	marker.top_level = true
+	marker.available = available
+	add_child(marker)
+	HelpCatalog.tag(marker, id)
+	return marker
+
+
+func _place_helps() -> void:
+	if _body_help != null:
+		_body_help.global_position = get_rack_rect().get_center()
+	if _mirror_help != null:
+		var copy: Rect2 = get_copy_rect()
+		_mirror_help.global_position = copy.get_center() if copy.size != Vector2.ZERO \
+			else get_slot_rect(get_copy_slot()).get_center()
+	for i: int in _sector_helps.size():
+		_sector_helps[i].global_position = get_sector_rect(i).get_center()
+
+
+# --- Musica (paso 25 de docs/propuesta-mundo-6.md §9.3) ---
+
+var _music: MasterNodeMusic
+
+
+## Musica de la pelea (null fuera de ella).
+func get_music() -> MasterNodeMusic:
+	return _music if _music != null and is_instance_valid(_music) else null
+
+
+func _start_music() -> void:
+	if _music == null or not is_instance_valid(_music):
+		_music = MasterNodeMusic.new()
+		_music.name = "MasterNodeMusic"
+		add_child(_music)
+
+
+func _stop_music() -> void:
+	if _music != null and is_instance_valid(_music):
+		_music.queue_free()
+	_music = null
+
+
+## Marca de una ayuda Q de una pieza del jefe sin nodo propio (el rack, la copia
+## del Espejo, los sectores): solo ayuda mientras `available` diga que se ve.
+class HelpMarker extends Node2D:
+	var available: Callable
+
+	func is_help_available() -> bool:
+		return available.is_valid() and bool(available.call())
 
 
 # --- Utilidades ---

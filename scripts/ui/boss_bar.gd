@@ -44,6 +44,22 @@
 ## contorno de tinta y su numero. Icono de ticket por codigo (icon_shape
 ## "receipt"). Legible sin color: lineas enteras frente a tachadas (forma), el
 ## numero de fichas y el contador. Paleta B del Mundo 5.
+## style "copy" (Nodo Maestro, 2026-11-04, paso 25 de docs/propuesta-mundo-6.md §5.2):
+## BARRA DE «RESTAURANDO…»: una pista con un capitulo por fase cuyo relleno (lo que
+## le queda por restaurar) RETROCEDE con cada golpe, con la marca de la copia (un
+## trazo al final del relleno); el titulo `title` va tras el nombre («Nodo Maestro ·
+## Restaurando…») y el icono dice la FASE Y SU LLAVE (icon_shape "phase_keys",
+## phase_icons por fase: node = un nodo con su LED, mirror = dos torres, sectors =
+## tres bloques). Legible sin color: relleno macizo frente a pista hueca, la forma
+## del icono y el contador. Paleta B del Mundo 6.
+## style "sync" (Isak Optimizado, paso 25, §7.1 y §7.6): «Sincronizacion con Eco»
+## (title) con su porcentaje en el contador, que BAJA con cada acierto de las fases
+## anteriores a exhaust_from_phase (relleno macizo con una muesca por acierto; no es
+## vida: es lo que la mantiene perfecta); desde exhaust_from_phase la barra pasa a
+## «Agotamiento» (exhaust_title) y SE LLENA por tercios con cada serie al vacio, con
+## el porcentaje (0 -> 33 -> 67 -> 100) y su color (exhaust_fill). Icono de dos
+## anillos enlazados (sincronizacion) o de bateria (agotamiento), por codigo. Legible
+## sin color: el titulo, el porcentaje y el relleno frente a la pista.
 class_name BossBar
 extends Control
 
@@ -193,7 +209,7 @@ func get_boss() -> BossBase:
 
 
 ## Estilo de la barra: "segments" (Alerta Mayor), "playback" (Autoplay), "portrait" (La Curadora),
-## "conversation" (El Visto) o "ticket" (El Vendedor).
+## "conversation" (El Visto), "ticket" (El Vendedor), "copy" (Nodo Maestro) o "sync" (Isak Optimizado).
 func get_style() -> String:
 	return String(_cfg.get("style", "segments"))
 
@@ -319,6 +335,167 @@ func _sync() -> void:
 	_remaining = _boss.get_remaining_hits()
 	_label = _boss.get_counter_label()
 	_phase = maxi(_boss.get_phase(), 1)
+	if get_style() == "sync":
+		_label = "%d %%" % (get_exhaust_percent() if is_exhaust_mode() else get_sync_percent())
+
+
+# --- Estilos del Mundo 6 (paso 25) ---
+
+## Fase desde la que la barra «sync» cuenta el agotamiento (0: nunca).
+func _exhaust_from() -> int:
+	return int(_cfg.get("exhaust_from_phase", 0)) if get_style() == "sync" else 0
+
+
+## La barra «sync» esta en «Agotamiento» (fase >= exhaust_from_phase).
+func is_exhaust_mode() -> bool:
+	var from: int = _exhaust_from()
+	return from > 0 and _phase >= from
+
+
+func _exhaust_total() -> int:
+	var from: int = _exhaust_from()
+	var n: int = 0
+	if from <= 0:
+		return 0
+	for p: int in range(from - 1, _hits.size()):
+		n += _hits[p]
+	return n
+
+
+## Porcentaje de «Sincronizacion con Eco» (100 al empezar; baja con cada acierto antes del agotamiento).
+func get_sync_percent() -> int:
+	var tail: int = _exhaust_total()
+	var drain: int = get_segment_count() - tail
+	if drain <= 0:
+		return 0
+	return roundi(100.0 * float(clampi(_remaining - tail, 0, drain)) / float(drain))
+
+
+## Porcentaje de «Agotamiento» (0 al llegar a la fase; 100 con la ultima serie al vacio).
+func get_exhaust_percent() -> int:
+	var tail: int = _exhaust_total()
+	if tail <= 0:
+		return 0
+	return roundi(100.0 * float(tail - clampi(_remaining, 0, tail)) / float(tail))
+
+
+## Titulo que se ve en la fila de arriba (nombre del jefe, o el titulo del estilo).
+func get_title_text() -> String:
+	var boss_name: String = String(_boss.get_config().get("name", "")) if _boss != null and is_instance_valid(_boss) else ""
+	match get_style():
+		"copy":
+			var title: String = String(_cfg.get("title", ""))
+			return boss_name if title.is_empty() else "%s · %s" % [boss_name, title]
+		"sync":
+			return String(_cfg.get("exhaust_title", "Agotamiento")) if is_exhaust_mode() \
+				else String(_cfg.get("title", boss_name))
+	return boss_name
+
+
+## Icono de la fase y su llave (style "copy": phase_icons; "" en los demas).
+func get_phase_icon() -> String:
+	if get_style() != "copy":
+		return ""
+	var icons: Array = _cfg.get("phase_icons", [])
+	return String(icons[clampi(_phase - 1, 0, icons.size() - 1)]) if not icons.is_empty() else ""
+
+
+func _draw_phase_key_icon(at: Vector2, sz: float) -> void:
+	var s: float = _scale
+	var ink: Color = _color("icon", "#c4cbd8")
+	var lit: Color = _color("fill", "#6f9fd8")
+	match get_phase_icon():
+		"node":
+			draw_rect(Rect2((at + Vector2(sz * 0.25, 0.0)) * s, Vector2(sz * 0.5, sz) * s), ink, false, s)
+			draw_rect(Rect2((at + Vector2(sz * 0.5 - 1.0, 2.0)) * s, Vector2(2.0, 2.0) * s), lit)
+			draw_rect(Rect2((at + Vector2(sz * 0.35, sz * 0.55)) * s, Vector2(sz * 0.3, 1.0) * s), ink)
+		"mirror":
+			draw_rect(Rect2(at * s, Vector2(sz * 0.38, sz) * s), ink, false, s)
+			draw_rect(Rect2((at + Vector2(sz * 0.62, 0.0)) * s, Vector2(sz * 0.38, sz) * s), Color(ink, 0.5), false, s)
+			draw_rect(Rect2((at + Vector2(sz * 0.19 - 1.0, 2.0)) * s, Vector2(2.0, 2.0) * s), lit)
+		"sectors":
+			var w: float = floorf((sz - 2.0) / 3.0)
+			for i: int in 3:
+				draw_rect(Rect2((at + Vector2(i * (w + 1.0), sz * 0.45)) * s, Vector2(w, sz * 0.55) * s), lit)
+			draw_rect(Rect2((at + Vector2(sz * 0.5 - 1.0, 0.0)) * s, Vector2(2.0, sz * 0.4) * s), ink)
+
+
+func _draw_sync_icon(at: Vector2, sz: float) -> void:
+	var s: float = _scale
+	var ink: Color = _color("icon", "#c4cbd8")
+	if is_exhaust_mode():
+		var body := Rect2((at + Vector2(0.0, sz * 0.25)) * s, Vector2(sz - 2.0, sz * 0.5) * s)
+		draw_rect(body, ink, false, s)
+		draw_rect(Rect2((at + Vector2(sz - 2.0, sz * 0.4)) * s, Vector2(2.0, sz * 0.2) * s), ink)
+		var level: float = (sz - 4.0) * (1.0 - float(get_exhaust_percent()) / 100.0)
+		if level > 0.0:
+			draw_rect(Rect2((at + Vector2(1.0, sz * 0.25 + 1.0)) * s, Vector2(level, sz * 0.5 - 2.0) * s),
+				_color("exhaust_fill", "#a9c6ec"))
+	else:
+		var r: float = sz * 0.3
+		draw_arc((at + Vector2(r + 0.5, sz * 0.5)) * s, r * s, 0.0, TAU, 16, ink, s)
+		draw_arc((at + Vector2(sz - r - 0.5, sz * 0.5)) * s, r * s, 0.0, TAU, 16, ink, s)
+
+
+## Barra «Restaurando…» (style "copy"): capitulos por fase y relleno que retrocede.
+func _draw_copy(n: int, fill: Color, shade: Color, empty: Color, text_c: Color) -> void:
+	var s: float = _scale
+	var x0: float = float(_cfg.get("bar_x_px", 22))
+	var bar_w: float = float(_cfg.get("bar_width_px", 150))
+	var y: float = float(_cfg.get("bar_y_px", 18))
+	var h: float = float(_cfg.get("segment_height_px", 5))
+	var gap: float = float(_cfg.get("chapter_gap_px", 3))
+	var fill_x: float = x0 + bar_w * get_playback_fraction()
+	var lost_x: float = x0 + bar_w * float(_remaining + 1) / float(n)
+	var start: int = 0
+	for p: int in _hits.size():
+		var a: float = x0 + bar_w * float(start) / float(n)
+		var b: float = x0 + bar_w * float(start + _hits[p]) / float(n)
+		if p < _hits.size() - 1:
+			b -= gap
+		start += _hits[p]
+		draw_rect(Rect2(Vector2(a, y) * s, Vector2(b - a, h) * s), empty, false, s * 0.5)
+		var fb: float = minf(b, fill_x)
+		if fb > a:
+			draw_rect(Rect2(Vector2(a, y) * s, Vector2(fb - a, h) * s), fill)
+			draw_rect(Rect2(Vector2(a, y + h - 1.0) * s, Vector2(fb - a, 1.0) * s), shade)
+		if _hit_flash > 0.0 and _lost_segment >= 0:
+			var la: float = maxf(a, fill_x)
+			var lb: float = minf(b, lost_x)
+			if lb > la:
+				draw_rect(Rect2(Vector2(la, y) * s, Vector2(lb - la, h) * s), text_c)
+	# Marca de la copia: un trazo alto al final de lo que queda por restaurar.
+	if _remaining > 0:
+		draw_rect(Rect2(Vector2(fill_x - 1.0, y - 2.0) * s, Vector2(2.0, h + 4.0) * s), text_c)
+
+
+## Barra «Sincronizacion» / «Agotamiento» (style "sync").
+func _draw_sync_bar(fill: Color, shade: Color, empty: Color, text_c: Color) -> void:
+	var s: float = _scale
+	var x0: float = float(_cfg.get("bar_x_px", 22))
+	var bar_w: float = float(_cfg.get("bar_width_px", 150))
+	var y: float = float(_cfg.get("bar_y_px", 18))
+	var h: float = float(_cfg.get("segment_height_px", 5))
+	var exhaust: bool = is_exhaust_mode()
+	var steps: int = _exhaust_total() if exhaust else get_segment_count() - _exhaust_total()
+	var frac: float = float(get_exhaust_percent() if exhaust else get_sync_percent()) / 100.0
+	var col: Color = _color("exhaust_fill", "#a9c6ec") if exhaust else fill
+	draw_rect(Rect2(Vector2(x0, y) * s, Vector2(bar_w, h) * s), empty, false, s * 0.5)
+	var fw: float = roundf(bar_w * frac)
+	if fw > 0.0:
+		draw_rect(Rect2(Vector2(x0, y) * s, Vector2(fw, h) * s), col)
+		draw_rect(Rect2(Vector2(x0, y + h - 1.0) * s, Vector2(fw, 1.0) * s), shade)
+	if _hit_flash > 0.0 and steps > 0:
+		var step_w: float = bar_w / float(steps)
+		var fx: float = x0 + fw
+		if exhaust:
+			draw_rect(Rect2(Vector2(maxf(fx - step_w, x0), y) * s, Vector2(minf(step_w, fw), h) * s), text_c)
+		else:
+			draw_rect(Rect2(Vector2(fx, y) * s, Vector2(minf(step_w, x0 + bar_w - fx), h) * s), text_c)
+	# Una muesca por paso (acierto o serie al vacio).
+	for i: int in range(1, steps):
+		var mx: float = x0 + roundf(bar_w * float(i) / float(steps))
+		draw_rect(Rect2(Vector2(mx - 0.5, y) * s, Vector2(1.0, h) * s), Color(_color("back", "#0b0e15"), 0.9))
 
 
 # --- Dibujo ---
@@ -383,6 +560,10 @@ func _draw() -> void:
 		_draw_camera_icon(Vector2(float(icon_at[0]), float(icon_at[1])), float(_cfg.get("icon_size_px", 12)))
 	elif String(_cfg.get("icon_shape", "")) == "receipt":
 		_draw_receipt_icon(Vector2(float(icon_at[0]), float(icon_at[1])), float(_cfg.get("icon_size_px", 14)))
+	elif String(_cfg.get("icon_shape", "")) == "phase_keys":
+		_draw_phase_key_icon(Vector2(float(icon_at[0]), float(icon_at[1])), float(_cfg.get("icon_size_px", 14)))
+	elif String(_cfg.get("icon_shape", "")) == "sync":
+		_draw_sync_icon(Vector2(float(icon_at[0]), float(icon_at[1])), float(_cfg.get("icon_size_px", 14)))
 	elif String(_cfg.get("icon_shape", "")) == "checks":
 		var isz2: float = float(_cfg.get("icon_size_px", 14))
 		var ink: Color = _color("icon", "#a6abb8")
@@ -393,7 +574,7 @@ func _draw() -> void:
 		var fs: int = int(_cfg.get("font_size", 12))
 		var text_y: float = float(_cfg.get("text_baseline_px", 12))
 		var name_x: float = float(_cfg.get("bar_x_px", 22))
-		var boss_name: String = String(_boss.get_config().get("name", "")) if _boss != null and is_instance_valid(_boss) else ""
+		var boss_name: String = get_title_text()
 		draw_set_transform(Vector2(name_x, text_y) * s, 0.0, Vector2(s, s))
 		draw_string(_font, Vector2.ZERO, boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_c)
 		var w: float = _font.get_string_size(_label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -410,6 +591,12 @@ func _draw() -> void:
 		return
 	if get_style() == "playback":
 		_draw_playback(n, fill, shade, empty, text_c, back)
+		return
+	if get_style() == "copy":
+		_draw_copy(n, fill, shade, empty, text_c)
+		return
+	if get_style() == "sync":
+		_draw_sync_bar(fill, shade, empty, text_c)
 		return
 	var x0: float = float(_cfg.get("bar_x_px", 22))
 	var bar_w: float = float(_cfg.get("bar_width_px", 150))

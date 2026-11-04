@@ -185,6 +185,7 @@ def build(rng: np.random.Generator) -> dict[str, np.ndarray]:
     hub_4_6(s, rng)
     world4(s, rng)
     world5(s, rng)
+    world6(s, rng)
     return s
 
 
@@ -594,6 +595,85 @@ def world5(s: dict[str, np.ndarray], rng: np.random.Generator) -> None:
     s["sfx_hub_photo_complete"] = arp
     d = 0.5
     s["sfx_hub_lock_open"] = mix_at(pad(0.5 * note(900, 0.1, tri, 2.5), d), 0.5 * note(1318, 0.3, sine, 1.0), 0.12)
+
+
+def world6(s: dict[str, np.ndarray], rng: np.random.Generator) -> None:
+    """Mundo 6 «La Nube», el Nodo Maestro, la revelacion del hub e Isak Optimizado (paso 25 de
+    docs/propuesta-mundo-6.md, §9.3): provisionales con los IDs de data/audio.json; los definitivos los hace el
+    amigo del usuario con el mismo nombre. Va despues de world5 (el generador de ruido es comun: asi los anteriores
+    no cambian). Tono de servidor: frio, limpio y sin calidez; las copias no suenan."""
+    # Ambiente de la nube (bucle de 12 s): zumbido de ventiladores y un pitido lejano de disco.
+    d = 12.0
+    fans = lowpass(noise(d, rng), 300)
+    beep = np.zeros(len(t_axis(d)))
+    for k in range(3):
+        beep = mix_at(beep, 0.06 * note(1760, 0.05, sine, 2), 2.0 + k * 3.7)
+    s["amb_w6_cloud"] = normalize(fans / max(np.max(np.abs(fans)), 1e-9) * 0.7 + 0.06 * sine(60, d) + beep,
+        10 ** (-18 / 20))
+    # Musica del nivel (menor, lenta, con eco), sus capas remix (una voz por mundo, el mismo compas) y los jefes.
+    s["mus_w6_level"] = normalize(loop_bars([440, 523, 659, 523], 0.5, sine, [110, 110, 98, 82], 1.0),
+        10 ** (-15 / 20))
+    for n, f in enumerate((880, 988, 1046, 1175, 1318), start=1):
+        s["mus_w6_layer_w%d" % n] = normalize(loop_bars([f, 0.75 * f, f, 0.84 * f], 0.5, tri, [55, 55, 49, 41], 1.0),
+            10 ** (-20 / 20))
+    s["mus_boss6"] = normalize(loop_bars([440, 523, 440, 659, 587, 523], 0.125, soft_square, [110, 110, 82, 98],
+        0.375), 10 ** (-14 / 20))
+    s["mus_final_boss"] = normalize(loop_bars([392, 466, 523, 466, 392, 349], 0.25, tri, [98, 98, 87, 78], 0.5),
+        10 ** (-14 / 20))
+    # Nodos de servidor: la onda de datos (barrido grave) y desconectado (dos notas que se apagan).
+    d = 0.4
+    s["sfx_w6_node_pulse"] = 0.6 * sine(sweep(180, 90, d), d) * env(len(t_axis(d)), 0.005, 0.2, 1.4)
+    s["sfx_w6_node_off"] = np.concatenate([note(659, 0.08, tri, 1.6), note(330, 0.25, sine, 1.0)])
+    # Nodo de sesion: empieza su cuenta (tic; senal de ritmo) y se cierra (clic que baja).
+    s["sfx_w6_session_tick"] = note(1318, 0.04, soft_square, 2.5)
+    d = 0.2
+    s["sfx_w6_session_closed"] = 0.5 * tri(sweep(990, 440, d), d) * env(len(t_axis(d)), 0.002, 0.08, 1.6)
+    # Modo Avion: encendido (sube), tic de la cuenta (senal de ritmo), apagado (baja) y listo otra vez (dos notas).
+    d = 0.3
+    s["sfx_w6_airplane_on"] = 0.5 * sine(sweep(440, 880, d), d) * env(len(t_axis(d)), 0.005, 0.12, 1.2)
+    s["sfx_w6_airplane_tick"] = note(1046, 0.04, tri, 2.4)
+    s["sfx_w6_airplane_off"] = 0.5 * sine(sweep(880, 440, d), d) * env(len(t_axis(d)), 0.005, 0.12, 1.2)
+    s["sfx_w6_airplane_ready"] = np.concatenate([note(784, 0.06, sine, 1.6), note(1046, 0.12, sine, 1.2)])
+    # Terminal del Protocolo: cada ranura que se llena (campanilla limpia).
+    s["sfx_w6_protocol_slot"] = note(1568, 0.18, sine, 1.4)
+    # Nodo Maestro: ventana (tres notas que suben), tic de la cuenta, cierre, intercambio del Espejo, golpe a la
+    # copia (chispa gris), el real actua, el compas de la fase 3 y los sectores encendidos.
+    s["sfx_boss6_window_open"] = np.concatenate([note(523, 0.08, tri, 1.4), note(659, 0.08, tri, 1.4),
+        note(784, 0.18, tri, 1.0)])
+    s["sfx_boss6_window_tick"] = note(880, 0.05, soft_square, 2.5)
+    s["sfx_boss6_window_close"] = np.concatenate([note(784, 0.06, tri, 1.6), note(392, 0.18, tri, 1.0)])
+    d = 0.35
+    s["sfx_boss6_swap"] = (0.4 * sine(sweep(300, 1200, d), d) + 0.2 * lowpass(noise(d, rng), 4000)) \
+        * env(len(t_axis(d)), 0.002, 0.15, 1.4)
+    d = 0.15
+    s["sfx_boss6_copy_hit"] = 0.4 * lowpass(noise(d, rng), 2500) * env(len(t_axis(d)), 0.001, 0.08, 3)
+    s["sfx_boss6_act"] = note(220, 0.12, soft_square, 1.6)
+    s["sfx_boss6_beat"] = note(110, 0.08, sine, 2.0)
+    s["sfx_boss6_sector_ready"] = np.concatenate([note(659, 0.06, sine, 1.4), note(659, 0.06, sine, 1.4),
+        note(988, 0.14, sine, 1.0)])
+    # Revelacion del hub: cinco parpadeos de recuerdo (una nota por mundo), el espejo que sube y al entrar.
+    for n, f in enumerate((523, 587, 659, 784, 880), start=1):
+        s["sfx_hub_memory_blink_%d" % n] = note(f, 0.16, sine, 1.2)
+    d = 1.2
+    s["sfx_hub_mirror_rise"] = 0.4 * sine(sweep(220, 660, d), d) * env(len(t_axis(d)), 0.05, 0.3, 1.0)
+    d = 0.6
+    s["sfx_hub_mirror_enter"] = (0.4 * sine(sweep(880, 220, d), d) + 0.2 * lowpass(noise(d, rng), 3000)) \
+        * env(len(t_axis(d)), 0.01, 0.25, 1.2)
+    # Isak Optimizado: «RECALCULANDO» (senal de ritmo), conector encontrado, cable cortado, serie al vacio,
+    # escape y el espejo que se rompe.
+    s["sfx_final_recalc"] = np.concatenate([note(988, 0.05, soft_square, 2), note(740, 0.05, soft_square, 2),
+        note(988, 0.05, soft_square, 2)])
+    s["sfx_final_cable_ready"] = note(1175, 0.2, sine, 1.0)
+    d = 0.25
+    s["sfx_final_cable_cut"] = (0.4 * lowpass(noise(d, rng), 6000) + 0.3 * tri(sweep(1200, 300, d), d)) \
+        * env(len(t_axis(d)), 0.001, 0.1, 2.0)
+    d = 0.4
+    s["sfx_final_miss"] = 0.4 * lowpass(noise(d, rng), 1200) * np.sin(np.pi * t_axis(d) / d) ** 2
+    d = 1.0
+    s["sfx_final_escape"] = 0.4 * tri(sweep(660, 165, d), d) * env(len(t_axis(d)), 0.02, 0.4, 1.0)
+    d = 0.7
+    s["sfx_mirror_break"] = (0.6 * lowpass(noise(d, rng), 9000) + 0.25 * sine(sweep(3000, 1000, d), d)) \
+        * env(len(t_axis(d)), 0.001, 0.35, 2.2)
 
 
 def write_wav(path: str, data: np.ndarray) -> None:

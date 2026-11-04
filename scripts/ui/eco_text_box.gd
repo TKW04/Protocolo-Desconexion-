@@ -624,7 +624,16 @@ func _text_left() -> int:
 
 
 func _text_width() -> float:
-	return _config.width_px - _text_left() - _config.padding_px - _demo_reserve()
+	return _max_width() - _text_left() - _config.padding_px - _demo_reserve()
+
+
+## Ancho maximo del panel: width_px, o boss_top_width_px en las lineas forzadas
+## arriba con un jefe activo (paso 25: debajo de la barra del jefe, mas ancho y
+## mas bajo, para no tapar lo que el jefe escribe en la arena).
+func _max_width() -> int:
+	if _force_top and is_boss_layout():
+		return maxi(_config.boss_top_width_px, _config.width_px)
+	return _config.width_px
 
 
 ## Ancho que la mini animacion le quita al texto (0 sin demo).
@@ -693,11 +702,11 @@ func _layout() -> void:
 	var width: int = panel_width_for(_lines)
 	var hint_w: int = ceili(_width(_font, _hint.text, c.font_size))
 	if _important:
-		width = clampi(maxi(width, _text_left() + hint_w + c.padding_px), c.min_width_px, c.width_px)
+		width = clampi(maxi(width, _text_left() + hint_w + c.padding_px), c.min_width_px, _max_width())
 	_panel.size = Vector2(width, height)
 	var top: float = c.top_px
-	if is_boss_layout() and not _force_top:
-		top = _frame.size.y - height - c.boss_bottom_px
+	if is_boss_layout():
+		top = c.boss_top_px if _force_top else _frame.size.y - height - c.boss_bottom_px
 	_panel.position = Vector2(floorf((_frame.size.x - width) * 0.5), top)
 	var left: int = _text_left()
 	var inner: float = width - left - c.padding_px - _demo_reserve()
@@ -781,7 +790,7 @@ func panel_width_for(lines: PackedStringArray) -> int:
 	var widest: float = _width(_font, _speaker.text, c.font_size)
 	for line: String in lines:
 		widest = maxf(widest, _width(_font, line, c.font_size))
-	return clampi(_text_left() + ceili(widest) + c.padding_px + _demo_reserve(), c.min_width_px, c.width_px)
+	return clampi(_text_left() + ceili(widest) + c.padding_px + _demo_reserve(), c.min_width_px, _max_width())
 
 
 ## Pone un TextureRect por cada glifo de icono en linea del texto partido

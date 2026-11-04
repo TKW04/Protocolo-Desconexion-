@@ -17,6 +17,12 @@ var top_px: int = 22
 ## Con un jefe activo (2026-10-22: las lineas por el jefe tapaban su barra y el
 ## badge) el cuadro va abajo, a boss_bottom_px del borde inferior (px de arte).
 var boss_bottom_px: int = 8
+## Las lineas forzadas arriba con un jefe activo (pistas de los jefes del Mundo 6,
+## 2026-11-04, paso 25) van a boss_top_px del borde superior (px de arte): debajo
+## de la barra del jefe (top_px 20 + alto 30 de boss_bar en data/hud.json), no encima.
+var boss_top_px: int = 56
+## y con un ancho maximo de boss_top_width_px (mas bajas: no tapan los rotulos del jefe).
+var boss_top_width_px: int = 400
 ## Ancho maximo del panel; el panel se ajusta al texto sin bajar de min_width_px.
 var width_px: int = 280
 var min_width_px: int = 160

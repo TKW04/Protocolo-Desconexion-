@@ -15,6 +15,10 @@ class_name IsakOptimizedFx
 extends Node2D
 
 var boss: IsakOptimized
+## Que dibuja (paso 25): &"room" solo el cuarto (debajo de la penumbra, z 38),
+## &"front" todo lo demas (avisos, ataques, cuentas y cables, por encima: lo jugable
+## se ve siempre) y &"all" las dos cosas (sin penumbra).
+var layer: StringName = &"all"
 var _font: Font
 
 
@@ -35,7 +39,10 @@ func _c(key: String, fallback: String) -> Color:
 func _draw() -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
-	_draw_room()
+	if layer != &"front":
+		_draw_room()
+	if layer == &"room":
+		return
 	_draw_warns()
 	_draw_attacks()
 	match boss.get_phase():

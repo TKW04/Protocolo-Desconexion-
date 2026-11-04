@@ -51,10 +51,13 @@ signal zone_lost
 signal final_blow
 signal kneeled
 signal escaped
+## El espejo del cuarto se rompe (sfx_mirror_break; paso 25).
+signal mirror_broke
 ## Vuelta sin diseñar (Kernel o Raíz).
 signal undesigned(lap: int)
 
 const COPY_SCRIPT_GROUP: StringName = &"isak_optimized_copy"
+const OPTIMIZED_SHADER: Shader = preload("res://assets/shaders/optimized_copy.gdshader")
 const ISAK_FRAMES: String = "res://scenes/player/isak_frames.tres"
 const PHASE_SCRIPTS: Dictionary = {
 	&"duel": preload("res://scripts/bosses/final_phases/final_phase_duel.gd"),
@@ -74,6 +77,8 @@ const SPEAKER_ECO: StringName = &""
 const SPEAKER_OPTIMIZED: StringName = &"isak_optimized"
 const COPY_SIZE: Vector2 = Vector2(32.0, 96.0)
 const COPY_COMPRESSED: Vector2 = Vector2(32.0, 40.0)
+## help_id por defecto de las piezas (paso 25; la seccion help de data/bosses/isak_optimized.json manda).
+const HELP_DEFAULTS: Dictionary = {"boss": &"isak_optimized", "connector": &"final_connector"}
 
 ## Id del objeto en el nivel.
 @export var object_id: StringName = &""
@@ -93,6 +98,8 @@ var _phases: Array[FinalPhase] = []
 var _current: FinalPhase
 var _ending: Node
 var _fx: Node2D
+var _room_fx: Node2D
+var _light: FinalRoomLight
 var _sprite: AnimatedSprite2D
 var _copy_area: Area2D
 var _window_area: Area2D
@@ -115,6 +122,10 @@ var _sparks: Array[Dictionary] = []
 var _hidden: bool = false
 var _label: String = ""
 var _label_left: float = 0.0
+
+# Ayudas Q (paso 25)
+var _body_help: HelpMarker
+var _connector_helps: Array[HelpMarker] = []
 
 # Legibilidad
 var _hint_count: int = 0
@@ -434,6 +445,8 @@ func is_kneeling() -> bool:
 
 
 func set_mirror_broken(value: bool) -> void:
+	if value and not _mirror_broken:
+		mirror_broke.emit()
 	_mirror_broken = value
 	_refresh()
 
@@ -507,6 +520,7 @@ func begin_intro() -> void:
 
 
 func _on_phase_started(phase_index: int) -> void:
+	_start_music()
 	if _current != null:
 		_current.exit()
 	cancel_series()
@@ -556,6 +570,7 @@ func _on_core_hit(_remaining_hits: int) -> void:
 
 
 func _on_defeated() -> void:
+	_stop_music()
 	if _current != null:
 		_current.exit()
 	cancel_series()
@@ -1035,6 +1050,10 @@ func _build() -> void:
 	_sprite.top_level = true
 	# Por delante del cuarto dibujado (IsakOptimizedFx, z 40): la copia es señal, pasa por delante de los muebles.
 	_sprite.z_index = 41
+	# Halo plateado fino y saturacion +15 % (§7.1; paso 25): assets/shaders/optimized_copy.gdshader.
+	var shader_mat := ShaderMaterial.new()
+	shader_mat.shader = OPTIMIZED_SHADER
+	_sprite.material = shader_mat
 	add_child(_sprite)
 	if frames != null and frames.has_animation(&"idle"):
 		_sprite.play(&"idle")
@@ -1052,9 +1071,27 @@ func _build() -> void:
 	_fx = fx_script.new() as Node2D
 	_fx.name = "IsakOptimizedFx"
 	_fx.set(&"boss", self)
+	_fx.set(&"layer", &"front")
 	_fx.top_level = true
 	_fx.z_index = 40
 	add_child(_fx)
+	# Penumbra del cuarto (paso 25, §7.3): el cuarto dibujado debajo (z 38), la penumbra
+	# con el cono del celular (z 39) y los avisos encima (z 40).
+	_room_fx = fx_script.new() as Node2D
+	_room_fx.name = "IsakOptimizedRoom"
+	_room_fx.set(&"boss", self)
+	_room_fx.set(&"layer", &"room")
+	_room_fx.top_level = true
+	_room_fx.z_index = 38
+	add_child(_room_fx)
+	_light = FinalRoomLight.new()
+	_light.name = "RoomLight"
+	_light.boss = self
+	_light.top_level = true
+	_light.z_index = 39
+	_light.visible = bool((_arena.get("light", {}) as Dictionary).get("enabled", true))
+	add_child(_light)
+	_build_helps()
 	_refresh()
 
 
@@ -1103,8 +1140,76 @@ func _refresh() -> void:
 			tint = tint.lerp(World6ObjectsConfig.color(String(_arena.get("glitch_color", "debug_lavanda")), Color("#b7a2ff")), 0.7)
 		_sprite.modulate = tint
 		_set_anim(_anim_for_state())
+	if _sprite != null and _sprite.material is ShaderMaterial:
+		var halo: Dictionary = _arena.get("halo", {})
+		var mat := _sprite.material as ShaderMaterial
+		mat.set_shader_parameter(&"pulse", 0.5 + 0.5 * sin(_time * TAU / maxf(float(halo.get("pulse_s", 1.6)), 0.1)))
+		mat.set_shader_parameter(&"saturation", float(halo.get("saturation", 1.15)))
+		mat.set_shader_parameter(&"halo_color", World6ObjectsConfig.color(String(halo.get("color", "plata_clara")), Color("#c4cbd8")))
+		mat.set_shader_parameter(&"halo_alpha", float(halo.get("alpha", 0.9)))
+		# Humanizada (tras el cuarto corte) y de rodillas, el halo se apaga.
+		mat.set_shader_parameter(&"halo_enabled", not _kneeling)
 	if _fx != null:
 		_fx.queue_redraw()
+	if _room_fx != null:
+		_room_fx.queue_redraw()
+	if _light != null and _light.visible:
+		_light.place(arena_point(Vector2.ZERO), Vector2(20.0, 11.0) * _tile)
+		_light.refresh()
+	_place_helps()
+
+
+## Penumbra del cuarto (pruebas y capturas).
+func get_room_light() -> FinalRoomLight:
+	return _light
+
+
+# --- Ayudas Q (paso 25 de docs/propuesta-mundo-6.md §11; Eco no ayuda: §7.2) ---
+
+## help_id de la pieza `key` (boss, connector): seccion help de data/bosses/isak_optimized.json.
+func help_id(key: String) -> StringName:
+	return StringName(String((get_config().get("help", {}) as Dictionary).get(key, HELP_DEFAULTS.get(key, ""))))
+
+
+## La copia ayuda mientras se ve y hasta el golpe final.
+func is_body_help_available() -> bool:
+	return not _undesigned and not _hidden and not is_defeated()
+
+
+## Un conector ayuda en la fase 2 una vez encontrado con el Debug y mientras no se corte.
+func is_connector_help_available(index: int) -> bool:
+	if not is_fighting() or get_phase() != 2:
+		return false
+	var cables := get_phase_module(2) as FinalPhaseCables
+	return cables != null and index < cables.get_cable_count() and cables.is_found(index) and not cables.is_cut(index)
+
+
+func _build_helps() -> void:
+	_body_help = _make_help_marker("BodyHelp", is_body_help_available, help_id("boss"))
+	_connector_helps.clear()
+	var n: int = ((get_config().get("cables", {}) as Dictionary).get("list", []) as Array).size()
+	for i: int in n:
+		_connector_helps.append(_make_help_marker("ConnectorHelp%d" % i, is_connector_help_available.bind(i),
+			help_id("connector")))
+
+
+func _make_help_marker(node_name: String, available: Callable, id: StringName) -> HelpMarker:
+	var marker := HelpMarker.new()
+	marker.name = node_name
+	marker.top_level = true
+	marker.available = available
+	add_child(marker)
+	HelpCatalog.tag(marker, id)
+	return marker
+
+
+func _place_helps() -> void:
+	if _body_help != null:
+		_body_help.global_position = get_copy_rect().get_center()
+	var cables := get_phase_module(2) as FinalPhaseCables
+	for i: int in _connector_helps.size():
+		if cables != null and i < cables.get_cable_count():
+			_connector_helps[i].global_position = cables.get_rect(i).get_center()
 
 
 func _anim_for_state() -> StringName:
@@ -1178,6 +1283,38 @@ func _all_nodes(root: Node) -> Array[Node]:
 		for child: Node in node.get_children():
 			stack.append(child)
 	return out
+
+
+# --- Musica (paso 25 de docs/propuesta-mundo-6.md §9.3) ---
+
+var _music: FinalBossMusic
+
+
+## Musica de la pelea (null fuera de ella).
+func get_music() -> FinalBossMusic:
+	return _music if _music != null and is_instance_valid(_music) else null
+
+
+func _start_music() -> void:
+	if _music == null or not is_instance_valid(_music):
+		_music = FinalBossMusic.new()
+		_music.name = "FinalBossMusic"
+		add_child(_music)
+
+
+func _stop_music() -> void:
+	if _music != null and is_instance_valid(_music):
+		_music.queue_free()
+	_music = null
+
+
+## Marca de una ayuda Q de una pieza del jefe sin nodo propio (la copia, los
+## conectores): solo ayuda mientras `available` diga que se ve.
+class HelpMarker extends Node2D:
+	var available: Callable
+
+	func is_help_available() -> bool:
+		return available.is_valid() and bool(available.call())
 
 
 ## Diana del laser de Isak (la copia y la ventana): reenvia on_laser_hit.

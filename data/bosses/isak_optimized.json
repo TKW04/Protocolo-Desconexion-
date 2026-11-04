@@ -27,7 +27,7 @@
 		"laser_dy_px": 58.0,
 		"lanes": {"floor": {"surface_row": 10, "from_col": 1, "to_col": 15}},
 		"charger_max_tiles": 7.0,
-		"system_top_px": 190.0,
+		"system_top_px": 236.0,
 		"copy_tint": [0.86, 0.98, 1.25, 1.0],
 		"copy_tint_human": [1.0, 1.0, 1.0, 1.0],
 		"body_color": "plata",
@@ -42,6 +42,10 @@
 		"window_color": "cielo_medio",
 		"mirror_color": "plata",
 		"night_color": "nube_noche",
+		"_light_notes": "Penumbra del cuarto (paso 25 de docs/propuesta-mundo-6.md §7.3; FinalRoomLight + assets/shaders/final_room_dark.gdshader; PROVISIONAL): todo en dark_color con dark_alpha salvo el cono del celular de Isak (cone_tiles de largo, cone_half_angle_deg de abertura, hacia donde mira) y un halo de isak_glow_tiles a su alrededor, la luz fria de la copia (copy_glow_tiles, copy_light), la pantalla del celular del cuarto mientras no esta en Modo Avion (phone_glow_tiles, phone_light), el aparato que toca (device_glow_tiles) y las zonas sin senal abiertas (zone_light). Con el celular del cuarto ya desconectado: dark_alpha_off y sin cono (el cuarto a oscuras salvo la copia). steps: escalones de la luz; pixel_px: tamano del pixel de la luz (pixel art); dentro de la luz, un velo tint_color con tint_alpha. Lo jugable (avisos, ataques, cuentas, cables y la copia) se dibuja por encima.",
+		"light": {"enabled": true, "dark_color": "nube_noche", "dark_alpha": 0.68, "dark_alpha_off": 0.8, "tint_color": "plata_clara", "tint_alpha": 0.1, "cone_tiles": 5.5, "cone_half_angle_deg": 30.0, "isak_glow_tiles": 1.3, "copy_glow_tiles": 1.6, "copy_light": 0.8, "phone_glow_tiles": 1.4, "phone_light": 0.7, "device_glow_tiles": 1.0, "zone_light": 0.45, "steps": 3, "pixel_px": 4},
+		"_halo_notes": "Halo plateado fino de la copia (§7.1; paso 25; assets/shaders/optimized_copy.gdshader en CopySprite): 1 texel de color alrededor de la silueta con alpha, que late cada pulse_s; saturation: la de las hojas de Isak (+15 %). De rodillas, sin halo.",
+		"halo": {"color": "plata_clara", "alpha": 0.9, "saturation": 1.15, "pulse_s": 1.6},
 		"font": "res://assets/sprites/ui/text_font.fnt"
 	},
 	"_moves_notes": "Movimientos de la copia (el kit de Isak, §7.4; sin Agitar, retirado): prep_s (preparacion sin dano: el salto a la cama, la subida a la estanteria), warn_frames (AVISO de 6-12 cuadros, regla fija), act_s (lo que dura el dano) y su forma. dash: hasta length_tiles hacia Isak, el cuerpo dana. pound: onda de radius_tiles a cada lado a ras de suelo (height_px). pulse: circulo de radius_px. edge (Filo): la copia comprimida cruza a la altura de la cama (edge_band_y_px) pasando over_tiles mas alla de Isak. laser: rayo a la altura del celular (laser_dy_px) hasta la pared (thick_px). ram (Embestida): desde la estanteria en diagonal hasta Isak. quake (Sismo): onda por todo el suelo (height_px): saltar o estar en un mueble. Dano damage (Sync). move_gap_s: entre movimientos de una serie. doubt_s: la copia duda con un glitch antes de la serie al vacio (fase 3).",
@@ -95,6 +99,8 @@
 	},
 	"_ending_notes": "Final de Caché (escape_rollback, §7.7; FinalEndingEscape): la copia cae de rodillas pixelandose (kneel_s), BossReward.grant(6, 1) entrega boss_w6_l1 «Sin cobertura» SIN GUARDAR con su panel (linea final_system), la copia se levanta y camina hasta el espejo de la pared (walk_s), dice escape (importante), entra y el espejo se rompe (break_s); Eco dice eco_restore (importante) y EventBus.final_boss_escaped: LevelRunner hace el rollback de fin de vuelta (GameState.apply_rollback(ROLLBACK_FINAL_BOSS)).",
 	"ending": {"kneel_s": 1.4, "walk_s": 1.6, "break_s": 0.8, "memory_world": 6},
+	"_help_notes": "AYUDAS DE ECO CON Q (paso 25 de docs/propuesta-mundo-6.md §11, §7.2; textos PROPUESTOS en data/help.json, world 6, first_level 6-final). Eco NO ayuda aqui: la ayuda dice lo que es la pieza sin mentir y sin dar la solucion (las pistas son de la voz de Isak). pieza -> help_id: boss = la copia (IsakOptimized.HelpMarker en su centro, hasta el golpe final); connector = cada conector de la fase 2 ya encontrado con el Debug y sin cortar. Los aparatos de la fase 3 son airplane_switch (su ayuda de siempre, aprendida en el 6-1).",
+	"help": {"boss": "isak_optimized", "connector": "final_connector"},
 	"_validation_notes": "Pelea torpe para tools/validate_boss.py (validate_final_arena) y el bot (perfil clumsy): window_k (k de las ventanas), min_margin (energia), misses: ventanas perdidas de la fase 1 por acceso, debug_s por cable (torpe, s del mundo), un laser fallado por ventana de la fase 1 y dashes por fase.",
 	"validation_model": {"window_k": 1.4, "min_margin": 30.0, "laps": {"1": {"misses": 1, "debug_s_per_cable": 4.0, "lasers_missed": 1, "dashes": [3, 0, 3]}}}
 }

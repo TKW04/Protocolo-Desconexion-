@@ -123,7 +123,11 @@
 				"tokens_text_dy_px": 4,
 				"token_flash_s": 0.3,
 				"colors": {"back": "#0f0d16", "border": "#757087", "paper": "#ece4cc", "paper_shadow": "#b2aa92", "text": "#1b1626", "fill": "#1b1626", "fill_shadow": "#757087", "empty": "#757087", "notch": "#1b1626", "strike": "#ff40f2", "icon": "#b2aa92", "token": "#ffe600", "token_shadow": "#a69200", "token_ink": "#1b1626", "tokens_text": "#1b1626"}
-			}
+			},
+			"_master_node_notes": "Nodo Maestro (paso 25 de docs/propuesta-mundo-6.md §5.2): style copy, la barra de «Restaurando…» que retrocede con cada golpe, con el icono de la fase y su llave (phase_icons). Paleta B del Mundo 6 (tools/palette_mundo6_provisional.py): back nube_noche, border plata, text texto_claro, fill azul_cable, fill_shadow azul_sombra, empty texto_tenue, icon plata_clara.",
+			"master_node": {"style": "copy", "title": "Restaurando…", "frame": "", "icon": "", "icon_shape": "phase_keys", "phase_icons": ["node", "mirror", "sectors"], "icon_px": [4, 8], "icon_size_px": 14, "size_px": [236, 30], "bar_width_px": 204, "bar_y_px": 20, "segment_height_px": 5, "chapter_gap_px": 3, "colors": {"back": "#0b0e15", "border": "#8e98ab", "text": "#dde3ec", "fill": "#6f9fd8", "fill_shadow": "#3b5a85", "empty": "#7d8698", "notch": "#dde3ec", "icon": "#c4cbd8"}},
+			"_isak_optimized_notes": "Isak Optimizado (paso 25, §7.1 y §7.6): style sync, «Sincronización con Eco» con su porcentaje, que baja con cada acierto de las fases 1-2; desde la fase 3 (exhaust_from_phase) «Agotamiento», que se llena por tercios con cada serie al vacío (exhaust_fill azul_palido). Paleta B del Mundo 6: fill plata_clara, fill_shadow plata, empty texto_tenue, icon plata_clara.",
+			"isak_optimized": {"style": "sync", "title": "Sincronización con Eco", "exhaust_title": "Agotamiento", "exhaust_from_phase": 3, "frame": "", "icon": "", "icon_shape": "sync", "icon_px": [4, 8], "icon_size_px": 14, "size_px": [236, 30], "bar_width_px": 204, "bar_y_px": 20, "segment_height_px": 5, "colors": {"back": "#0b0e15", "border": "#8e98ab", "text": "#dde3ec", "fill": "#c4cbd8", "fill_shadow": "#8e98ab", "empty": "#7d8698", "exhaust_fill": "#a9c6ec", "icon": "#c4cbd8"}}
 		}
 	},
 	"clock": {
