@@ -51,6 +51,9 @@ signal hit_player(damage: float)
 @export var size: StringName = &"normal"
 ## Desfase del ciclo de la onda (s).
 @export var phase_s: float = 0.0
+## Falso: sin onda de datos propia (las replicas del Nodo Maestro: la onda es del
+## rack; 2026-11-04). Por defecto, la de siempre.
+@export var wave_enabled: bool = true
 ## Isak al que alcanza la onda (null = se busca en el nivel).
 var target: Isak
 
@@ -95,7 +98,7 @@ func advance(dt: float) -> void:
 	_clock += dt
 	_deflect_left = maxf(_deflect_left - dt, 0.0)
 	_flash_left = maxf(_flash_left - dt, 0.0)
-	if not _off:
+	if not _off and wave_enabled:
 		_t += dt
 		var cycle: float = get_interval_s()
 		while _t >= cycle:
@@ -173,12 +176,12 @@ func get_wave_s() -> float:
 ## antes de la onda. El ciclo acaba con la onda: aviso y onda al final.
 func is_warning() -> bool:
 	var wave_at: float = get_interval_s() - get_wave_s()
-	return not _off and _t >= wave_at - get_warn_s() and _t < wave_at
+	return wave_enabled and not _off and _t >= wave_at - get_warn_s() and _t < wave_at
 
 
 ## La onda esta fuera (dana): los ultimos wave_s del ciclo.
 func is_wave() -> bool:
-	return not _off and _t >= get_interval_s() - get_wave_s()
+	return wave_enabled and not _off and _t >= get_interval_s() - get_wave_s()
 
 
 ## Onda en coordenadas globales: wave_tiles a cada lado, a ras del suelo de su base.
@@ -231,6 +234,18 @@ func break_lid() -> bool:
 func reset() -> void:
 	if not _off:
 		_restore()
+
+
+## Vuelve a conectarlo (replicas del Nodo Maestro, 2026-11-04): solido, con su
+## vida y su ciclo. Los nodos de los niveles no lo usan (desconectado = para
+## siempre en el intento).
+func reconnect() -> void:
+	_off = false
+	collision_layer = LAYER_WORLD
+	if _shape != null:
+		_shape.set_deferred(&"disabled", false)
+	_restore()
+	queue_redraw()
 
 
 # --- Interno ---

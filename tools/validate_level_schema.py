@@ -140,7 +140,7 @@ NON_SOLID_PLACED = {"receiver", "exit_door", "exit_terminal", "charger", "abilit
                     "memory_pickup",
                     "laser_receiver", "relay_receiver", "snooze_button", "power_switch", "debug_switch",
                     "laser_switch", "charge_dock", "calc_actor", "dnd_switch", "exceptions_panel", "boss_dummy",
-                    "alert_major", "pause_player", "autoplay", "curator", "seen", "vendor",
+                    "alert_major", "pause_player", "autoplay", "curator", "seen", "vendor", "master_node",
                     "heart_pickup", "like_source", "like_reset", "crop_tool", "mirror",
                     "hunter_mirror", "pose_plate", "seen_zone", "flashlight_pickup", "undo_prompt",
                     "papelera_actor"}
@@ -153,8 +153,10 @@ LEVEL_KINDS = ("level", "boss")
 BOSS_LEVEL_ID = re.compile(r"\d+-boss")
 # Autoplay (jefe del Mundo 2, 2026-10-23): su pantalla de 8 x 4 tiles desde su celda. La Curadora (Mundo 3,
 # 2026-10-27): su marco de 8 x 4. El Visto (Mundo 4, 2026-10-28): su doble check de 6 x 3. El Vendedor
-# (Mundo 5, 2026-10-29): su maquina de 4 x 5 (solida, la pone el jefe; en el grid, celdas '.').
-BOSS_FOOTPRINT_TILES = {"alert_major": (4, 4), "autoplay": (8, 4), "curator": (8, 4), "seen": (6, 3), "vendor": (4, 5)}
+# (Mundo 5, 2026-10-29): su maquina de 4 x 5 (solida, la pone el jefe; en el grid, celdas '.'). El Nodo Maestro
+# (Mundo 6, 2026-11-04): su rack de 3 x 6 (no solido; celdas '.').
+BOSS_FOOTPRINT_TILES = {"alert_major": (4, 4), "autoplay": (8, 4), "curator": (8, 4), "seen": (6, 3), "vendor": (4, 5),
+                        "master_node": (3, 6)}
 # Acertijo de la azotea del 1-2 (encuentro con Calc, 2026-10-17, tanda H1 del paso 14):
 # interruptores (piezas que se «hacen»), punto de carga de 2x1 y acciones del guion de Eco.
 SWITCH_TYPES = ("power_switch", "debug_switch", "laser_switch")
