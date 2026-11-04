@@ -11,6 +11,10 @@ Comprueba:
     mundo y registrado en worlds de data/hub.json; secret no vacio y, si el nivel ya tiene su
     data/levels/<level>.json, uno de los ids de su array secrets; first_lap entero 1-3 y una de
     las vueltas (laps) del subnivel en data/hub.json (reaparece en las siguientes si no se obtuvo);
+  - mensaje sellado (sealed, 2026-11-04, paso 16 de docs/propuesta-mundo-6.md §5.9): sin layer ni
+    secret; sender, subject y title no vacios; text puede ir vacio (contenido desconocido); level
+    «W-boss» del mismo mundo y registrado en worlds de data/hub.json; first_lap una de sus vueltas;
+    notice_lines (si va) lista de textos; ningun memory_pickup de los niveles lo ofrece (lo suelta el jefe);
   - textos solo con glifos de la fuente de textos (data/text_font.json) y sin las palabras de las
     vueltas (la UI nunca dice vuelta, Easy, Normal ni Hard);
   - coherencia mensaje <-> secreto del nivel (2026-10-19, paso 4 de docs/propuesta-recuerdos.md): si
@@ -33,9 +37,10 @@ DEFAULT_PATH = os.path.join(REPO, "data", "memories.json")
 WORLDS = range(1, 7)
 LAYERS = (1, 2, 3)
 LAPS = (1, 2, 3)
-KINDS = ("boss", "secret")
+KINDS = ("boss", "secret", "sealed")
 ID_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 LEVEL_RE = re.compile(r"^(\d+)-(\d+)$")
+BOSS_LEVEL_RE = re.compile(r"^(\d+)-boss$")
 MESSAGE_FIELDS = ("sender", "subject", "level", "secret", "first_lap")
 TEXT_FIELDS = ("title", "text", "sender", "subject")
 LAP_WORDS = re.compile(r"\b(vuelta|vueltas|easy|normal|hard)\b", re.IGNORECASE)
@@ -144,8 +149,10 @@ def validate(data, repo=REPO, glyphs="auto", levels=None, secrets_of=None, links
             world = None
         kind = m.get("kind")
         if kind not in KINDS:
-            errors.append("%s: kind debe ser boss o secret" % where)
+            errors.append("%s: kind debe ser boss, secret o sealed" % where)
         for field in ("title", "text"):
+            if kind == "sealed" and field == "text" and isinstance(m.get(field), str):
+                continue
             if not isinstance(m.get(field), str) or not m[field].strip():
                 errors.append("%s: falta %s" % (where, field))
         order = m.get("order")
@@ -172,8 +179,11 @@ def validate(data, repo=REPO, glyphs="auto", levels=None, secrets_of=None, links
                     errors.append("%s: un mensaje necesita %s" % (where, field))
             _check_message_place(m, where, world, levels, secrets_of, errors)
             _check_message_links(m, where, links, errors)
-        for field in TEXT_FIELDS:
-            value = m.get(field)
+        elif kind == "sealed":
+            _check_sealed(m, where, world, levels, errors)
+        texts = [(f, m.get(f)) for f in TEXT_FIELDS]
+        texts += [("notice_lines", line) for line in m.get("notice_lines", []) if isinstance(line, str)]
+        for field, value in texts:
             if not isinstance(value, str):
                 continue
             if glyphs:
@@ -215,6 +225,33 @@ def _check_message_place(m, where, world, levels, secrets_of, errors):
         errors.append("%s: first_lap debe ser 1, 2 o 3 (Caché, Kernel, Raíz)" % where)
     elif level is not None and first not in levels[level][1]:
         errors.append("%s: el nivel %s no existe en el acceso %d (laps de data/hub.json)" % (where, level, first))
+
+
+def _check_sealed(m, where, world, levels, errors):
+    for field in ("layer", "secret"):
+        if field in m:
+            errors.append("%s: un mensaje sellado no lleva %s" % (where, field))
+    for field in ("sender", "subject"):
+        if not isinstance(m.get(field), str) or not m[field].strip():
+            errors.append("%s: un mensaje sellado necesita %s" % (where, field))
+    level = m.get("level")
+    match = BOSS_LEVEL_RE.match(level) if isinstance(level, str) else None
+    if match is None:
+        errors.append("%s: level de un mensaje sellado debe ser una arena «W-boss»" % where)
+        level = None
+    elif world is not None and int(match.group(1)) != world:
+        errors.append("%s: la arena %s no es del mundo %d" % (where, level, world))
+    elif level not in levels:
+        errors.append("%s: la arena %s no esta en worlds de data/hub.json" % (where, level))
+        level = None
+    first = m.get("first_lap")
+    if not _is_int(first) or first not in LAPS:
+        errors.append("%s: first_lap debe ser 1, 2 o 3 (Caché, Kernel, Raíz)" % where)
+    elif level is not None and first not in levels[level][1]:
+        errors.append("%s: la arena %s no existe en el acceso %d (laps de data/hub.json)" % (where, level, first))
+    lines = m.get("notice_lines", [])
+    if not isinstance(lines, list) or not all(isinstance(x, str) and x.strip() for x in lines):
+        errors.append("%s: notice_lines debe ser una lista de textos" % where)
 
 
 def _check_message_links(m, where, links, errors):

@@ -163,10 +163,15 @@ static func memory_entries(world: int, lap: int = -1) -> Array[Dictionary]:
 	var current: int = GameState.lap if lap < 0 else lap
 	var catalog: MemoryCatalog = MemoryCatalog.shared()
 	var out: Array[Dictionary] = []
-	for memory_kind: String in [MemoryCatalog.KIND_BOSS, MemoryCatalog.KIND_SECRET]:
+	for memory_kind: String in [MemoryCatalog.KIND_BOSS, MemoryCatalog.KIND_SECRET, MemoryCatalog.KIND_SEALED]:
 		for id: StringName in catalog.ids_of(world, memory_kind):
+			# El sellado (msg_6_boss) solo sale una vez obtenido: «Mensaje sin abrir».
+			if memory_kind == MemoryCatalog.KIND_SEALED and not GameState.has_memory(id):
+				continue
 			if catalog.is_reached(id, current):
-				out.append({"id": id, "memory": true, "kind": memory_kind,
+				# El sellado va con los mensajes (misma cabecera «Mensajes»).
+				var shown_kind: String = MemoryCatalog.KIND_SECRET if memory_kind == MemoryCatalog.KIND_SEALED else memory_kind
+				out.append({"id": id, "memory": true, "kind": shown_kind,
 					"obtained": GameState.has_memory(id), "read": GameState.is_memory_read(id)})
 	return out
 
@@ -737,6 +742,8 @@ func _memory_row_text(e: Dictionary) -> String:
 	if catalog.is_boss(id):
 		row = String(texts.get("layer_row", "%s: %s")) % [HubWorlds.access_name(catalog.layer(id)),
 			catalog.title(id) if obtained else unknown]
+	elif obtained and catalog.is_sealed(id):
+		row = catalog.title(id)
 	elif obtained:
 		row = String(texts.get("message_row", "%s: %s")) % [catalog.sender(id), catalog.subject(id)]
 	else:

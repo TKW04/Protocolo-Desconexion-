@@ -8,7 +8,8 @@
 ##    crea un PixelBurst) durante disarm_s del mundo.
 ## 3. REWARD: BossReward.grant (capa del acceso y las inferiores que falten, SIN
 ##    GUARDAR) y el panel de la recompensa con la linea del sistema del jefe;
-##    en una revancha (nada nuevo) no sale el panel.
+##    en una revancha (nada nuevo) no sale el panel. Con defeat.reward «custom»
+##    (Nodo Maestro, 2026-11-04) el jefe hace la suya: play_reward(done).
 ## 4. LINE: la linea de derrota del jefe (importante: pausa) y se espera a que
 ##    se cierre (el jefe la dice: say_line / line_done).
 ## 5. EXIT: con Isak en el suelo (o tras exit_wait_max_s), vortice de salida
@@ -41,6 +42,10 @@ var _reward: BossReward
 var _granted: Array[StringName] = []
 var _line_done: bool = false
 var _vortex: WarpVortex
+## Recompensa propia del jefe (defeat.reward «custom», 2026-11-04: el Nodo Maestro
+## no entrega capa de recuerdo; su play_reward(done) hace la suya).
+var _custom: bool = false
+var _custom_done: bool = false
 
 
 ## Empieza la secuencia de `boss_node` bajo `level` (nodo del nivel).
@@ -109,7 +114,7 @@ func advance(dt: float) -> void:
 			if _t >= float(_cfg.get("disarm_s", 1.6)):
 				_enter(Stage.REWARD)
 		Stage.REWARD:
-			if get_reward() == null:
+			if (_custom and _custom_done) or (not _custom and get_reward() == null):
 				_enter(Stage.LINE)
 		Stage.LINE:
 			if _line_done:
@@ -136,6 +141,12 @@ func _enter(stage: Stage) -> void:
 			if boss != null and boss.has_method(&"play_disarm"):
 				boss.call(&"play_disarm")
 		Stage.REWARD:
+			if String(_cfg.get("reward", "")) == "custom" and boss != null and boss.has_method(&"play_reward"):
+				_custom = true
+				_custom_done = false
+				boss.call(&"play_reward", func() -> void: _custom_done = true)
+				stage_changed.emit(stage)
+				return
 			var world: int = int(_cfg.get("memory_world", boss.get_config().get("world", 1) if boss != null else 1))
 			var lap: int = GameState.lap if boss == null or boss.lap_override <= 0 else boss.lap_override
 			_granted = BossReward.grant(world, lap)

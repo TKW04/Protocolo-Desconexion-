@@ -28,6 +28,9 @@ static func show_for(memory_id: StringName, host: Node) -> MemoryNotice:
 static func lines_for(memory_id: StringName) -> PackedStringArray:
 	var cfg: Dictionary = World1ObjectsConfig.section("memory_pickup").get("notice", {})
 	var catalog: MemoryCatalog = MemoryCatalog.shared()
+	# Mensaje sellado (msg_6_boss, 2026-11-04): sus propias lineas («Mensaje obtenido: ???.»).
+	if not catalog.notice_lines(memory_id).is_empty():
+		return catalog.notice_lines(memory_id)
 	var sender: String = catalog.sender(memory_id)
 	if sender.is_empty():
 		sender = catalog.title(memory_id)

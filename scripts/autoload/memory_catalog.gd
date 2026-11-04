@@ -11,6 +11,10 @@ extends RefCounted
 const DEFAULT_PATH: String = "res://data/memories.json"
 const KIND_BOSS: String = "boss"
 const KIND_SECRET: String = "secret"
+## Mensaje sellado de contenido desconocido que entrega un jefe (msg_6_boss del
+## Nodo Maestro, 2026-11-04; docs/propuesta-mundo-6.md §5.9): sender «???», sin
+## texto, y notice_lines para el aviso del sistema.
+const KIND_SEALED: String = "sealed"
 
 var _entries: Dictionary[StringName, Dictionary] = {}
 var _order: Array[StringName] = []
@@ -59,6 +63,18 @@ func kind(id: StringName) -> String:
 
 func is_boss(id: StringName) -> bool:
 	return kind(id) == KIND_BOSS
+
+
+func is_sealed(id: StringName) -> bool:
+	return kind(id) == KIND_SEALED
+
+
+## Lineas del aviso del sistema al recogerlo (vacio = las de siempre).
+func notice_lines(id: StringName) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for line: Variant in entry(id).get("notice_lines", []):
+		out.append(String(line))
+	return out
 
 
 func world(id: StringName) -> int:

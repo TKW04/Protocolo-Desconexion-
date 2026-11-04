@@ -44,6 +44,9 @@ func _assert_no_leak() -> void:
 	for id: StringName in catalog.ids():
 		if not GameState.has_memory(id):
 			for value: String in [catalog.sender(id), catalog.subject(id)]:
+				# El sellado (msg_6_boss, 2026-11-04) tiene «???» por remitente y asunto: no hay nada que filtrar.
+				if catalog.is_sealed(id):
+					continue
 				if not value.is_empty() and not value.contains("por escribir"):
 					hidden.append(value)
 			if not catalog.title(id).contains("por escribir"):
