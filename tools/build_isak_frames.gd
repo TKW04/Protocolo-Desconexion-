@@ -95,6 +95,12 @@ const RUN_FPS: float = 14.0
 ##   compress (0,38). Sismo: encogido en la caida (celdas 7-10) y puno en el suelo
 ##   (13, 14) de hojas/combo_quake_right, a 0,38. Sustituyen a la pose provisional
 ##   (Isak.update_combo_pose).
+## kneel (2026-11-04, arte del Mundo 6): Isak Optimizado de rodillas,
+##   pixelandose (final de Cache del jefe final, FinalEndingEscape KNEEL), 13
+##   cuadros a 10 fps = 1,3 s (kneel_s 1,4) sin bucle: quieto de rodillas
+##   (celdas 0, 3, 6, 9) y se deshace en pixeles (11-19) de
+##   hojas/kneel_right/spritesheet.png (AutoSprite; tools/prep_kneel_sheet.py y
+##   comando en docs/guia-sprites-ia.md). Solo la usa IsakOptimized (Isak no).
 const ANIMATIONS: Dictionary[String, Array] = {
 	"idle": [8.0, true, false],
 	"walk": [WALK_FPS, true, false],
@@ -121,6 +127,7 @@ const ANIMATIONS: Dictionary[String, Array] = {
 	"combo_edge": [18.0, false, false],
 	"combo_quake_air": [12.0, false, false],
 	"combo_quake_land": [8.0, false, false],
+	"kneel": [10.0, false, false],
 }
 
 ## Animaciones hechas con cuadros de otra (sin PNG propios):

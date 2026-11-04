@@ -1,162 +1,175 @@
 [gd_resource type="SpriteFrames" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_back_idle_00.png" id="1_5kjoc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_00.png" id="2_woixk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_01.png" id="3_wi2ne"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_02.png" id="4_77gmi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_03.png" id="5_epuki"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_00.png" id="6_okf4f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_01.png" id="7_chg5x"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_02.png" id="8_xvu5v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_03.png" id="9_bd1yj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_land_00.png" id="10_wt1iu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_land_01.png" id="11_0gca5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_ram_00.png" id="12_2w5ck"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_ram_01.png" id="13_r8tep"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_ram_02.png" id="14_qjl2i"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_00.png" id="15_arvpl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_01.png" id="16_sbwdp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_02.png" id="17_qcco8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_03.png" id="18_ag1q2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_00.png" id="19_wgd43"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_01.png" id="20_06ry4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_02.png" id="21_843sy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_03.png" id="22_2r5kh"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_04.png" id="23_qjk11"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_05.png" id="24_1trbp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_06.png" id="25_ytooh"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_07.png" id="26_ak1xa"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_08.png" id="27_me7tn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_09.png" id="28_orekc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_10.png" id="29_hvnn6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_11.png" id="30_o6eyd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_12.png" id="31_nonag"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_dash_00.png" id="32_d7vqj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_dash_01.png" id="33_dqhli"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_dash_02.png" id="34_bsdks"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_00.png" id="35_553ax"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_01.png" id="36_i6baa"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_02.png" id="37_tiomf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_03.png" id="38_gap1f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_04.png" id="39_l1nt3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_05.png" id="40_athcy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_06.png" id="41_522pf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_07.png" id="42_k01h7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_08.png" id="43_1bkrg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_09.png" id="44_m3680"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_10.png" id="45_exr3j"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_11.png" id="46_klshe"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_12.png" id="47_e7fx4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_13.png" id="48_ggp4n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_14.png" id="49_wydnt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_15.png" id="50_k332u"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_16.png" id="51_8sglu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_17.png" id="52_qnmjl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_18.png" id="53_1xbwm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_air_00.png" id="54_uw5r3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_air_01.png" id="55_u8jrm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_land_00.png" id="56_4ai6s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_land_01.png" id="57_pljd1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_00.png" id="58_f6egv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_01.png" id="59_8vp4g"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_02.png" id="60_3i5vi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_03.png" id="61_58tib"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_04.png" id="62_rn7xr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_05.png" id="63_gspyi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_06.png" id="64_amdo2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_00.png" id="65_mb5kg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_01.png" id="66_1buxj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_02.png" id="67_k4ko0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_03.png" id="68_e4yaw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_04.png" id="69_nhxqq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_05.png" id="70_ys027"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_06.png" id="71_6jk83"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_07.png" id="72_5xpiv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_08.png" id="73_2vf1a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_09.png" id="74_gp387"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_10.png" id="75_le4vp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_11.png" id="76_2davc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_12.png" id="77_xyty0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_13.png" id="78_upi2m"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_14.png" id="79_t5g5o"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_15.png" id="80_47na8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_16.png" id="81_2l1ym"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_17.png" id="82_1fiuv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_18.png" id="83_w38mf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_19.png" id="84_xj7bl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_20.png" id="85_6kpsi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_21.png" id="86_vr0vf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_22.png" id="87_46rtt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_23.png" id="88_jsr66"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_24.png" id="89_50hiv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_apex_00.png" id="90_fbo27"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_apex_01.png" id="91_tqhxi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_apex_02.png" id="92_24rxl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_fall_00.png" id="93_0wwvk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_fall_01.png" id="94_pceow"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_fall_02.png" id="95_exv65"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_00.png" id="96_ddk2i"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_01.png" id="97_40swj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_02.png" id="98_frjc2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_03.png" id="99_fmruo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_04.png" id="100_allgu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_rise_00.png" id="101_8cqav"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_rise_01.png" id="102_f66ud"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_rise_02.png" id="103_ynts0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_06.png" id="104_0eoqj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_05.png" id="105_tuo4l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_00.png" id="106_cpe2x"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_01.png" id="107_sfdyp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_02.png" id="108_1otub"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_03.png" id="109_bbhgu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_04.png" id="110_mk17f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_07.png" id="111_qiuhn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_00.png" id="112_kdjeu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_01.png" id="113_45kix"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_02.png" id="114_8wxdr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_03.png" id="115_oyr80"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_04.png" id="116_o63vi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_05.png" id="117_tfg4c"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_hold_00.png" id="118_rvhda"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_hold_01.png" id="119_ex4ut"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_00.png" id="120_vj6v3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_01.png" id="121_gu2nj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_02.png" id="122_0sfoa"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_03.png" id="123_u3dic"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_00.png" id="124_usnqn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_01.png" id="125_k5mvg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_02.png" id="126_eyq66"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_03.png" id="127_fdls2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_00.png" id="128_f0jk4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_01.png" id="129_dfbua"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_02.png" id="130_nrl2m"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_03.png" id="131_84ygw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_04.png" id="132_7u0u3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_05.png" id="133_sq2xk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_06.png" id="134_8fssg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_07.png" id="135_4ahoc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_08.png" id="136_6rv0v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_09.png" id="137_q1gd0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_10.png" id="138_4fj2v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_11.png" id="139_2337t"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_00.png" id="140_88y6i"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_01.png" id="141_m75au"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_02.png" id="142_pkg3r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_03.png" id="143_je4k2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_00.png" id="144_x7r4j"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_01.png" id="145_3g17a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_02.png" id="146_2lo06"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_03.png" id="147_yeb7d"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_04.png" id="148_v4e88"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_05.png" id="149_8xone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_06.png" id="150_d4md0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_07.png" id="151_wbqt6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_back_idle_00.png" id="1_qjl2i"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_00.png" id="2_arvpl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_01.png" id="3_sbwdp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_02.png" id="4_qcco8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_edge_03.png" id="5_ag1q2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_00.png" id="6_wgd43"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_01.png" id="7_06ry4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_02.png" id="8_843sy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_air_03.png" id="9_2r5kh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_land_00.png" id="10_qjk11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_quake_land_01.png" id="11_1trbp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_ram_00.png" id="12_ytooh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_ram_01.png" id="13_ak1xa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_combo_ram_02.png" id="14_me7tn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_00.png" id="15_orekc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_01.png" id="16_hvnn6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_02.png" id="17_o6eyd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_idle_03.png" id="18_nonag"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_00.png" id="19_d7vqj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_01.png" id="20_dqhli"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_02.png" id="21_bsdks"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_03.png" id="22_553ax"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_04.png" id="23_i6baa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_05.png" id="24_tiomf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_06.png" id="25_gap1f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_07.png" id="26_l1nt3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_08.png" id="27_athcy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_09.png" id="28_522pf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_10.png" id="29_k01h7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_11.png" id="30_1bkrg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_compress_walk_12.png" id="31_m3680"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_dash_00.png" id="32_exr3j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_dash_01.png" id="33_klshe"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_dash_02.png" id="34_e7fx4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_00.png" id="35_ggp4n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_01.png" id="36_wydnt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_02.png" id="37_k332u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_03.png" id="38_8sglu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_04.png" id="39_qnmjl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_05.png" id="40_1xbwm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_06.png" id="41_uw5r3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_07.png" id="42_u8jrm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_08.png" id="43_4ai6s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_09.png" id="44_pljd1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_10.png" id="45_f6egv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_11.png" id="46_8vp4g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_12.png" id="47_3i5vi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_13.png" id="48_58tib"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_14.png" id="49_rn7xr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_15.png" id="50_gspyi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_16.png" id="51_amdo2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_17.png" id="52_mb5kg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_death_18.png" id="53_1buxj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_air_00.png" id="54_k4ko0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_air_01.png" id="55_e4yaw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_land_00.png" id="56_nhxqq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_ground_pound_land_01.png" id="57_ys027"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_00.png" id="58_6jk83"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_01.png" id="59_5xpiv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_02.png" id="60_2vf1a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_03.png" id="61_gp387"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_04.png" id="62_le4vp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_05.png" id="63_2davc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_hurt_06.png" id="64_xyty0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_00.png" id="65_upi2m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_01.png" id="66_t5g5o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_02.png" id="67_47na8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_03.png" id="68_2l1ym"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_04.png" id="69_1fiuv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_05.png" id="70_w38mf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_06.png" id="71_xj7bl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_07.png" id="72_6kpsi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_08.png" id="73_vr0vf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_09.png" id="74_46rtt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_10.png" id="75_jsr66"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_11.png" id="76_50hiv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_12.png" id="77_fbo27"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_13.png" id="78_tqhxi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_14.png" id="79_24rxl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_15.png" id="80_0wwvk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_16.png" id="81_pceow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_17.png" id="82_exv65"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_18.png" id="83_ddk2i"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_19.png" id="84_40swj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_20.png" id="85_frjc2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_21.png" id="86_fmruo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_22.png" id="87_allgu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_23.png" id="88_8cqav"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_idle_24.png" id="89_f66ud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_apex_00.png" id="90_ynts0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_apex_01.png" id="91_0eoqj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_apex_02.png" id="92_tuo4l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_fall_00.png" id="93_cpe2x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_fall_01.png" id="94_sfdyp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_fall_02.png" id="95_1otub"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_00.png" id="96_bbhgu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_01.png" id="97_mk17f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_02.png" id="98_qiuhn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_03.png" id="99_kdjeu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_land_04.png" id="100_45kix"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_rise_00.png" id="101_8wxdr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_rise_01.png" id="102_oyr80"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_jump_rise_02.png" id="103_o63vi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_00.png" id="104_tfg4c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_01.png" id="105_rvhda"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_02.png" id="106_ex4ut"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_03.png" id="107_vj6v3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_04.png" id="108_gu2nj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_05.png" id="109_0sfoa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_06.png" id="110_u3dic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_07.png" id="111_usnqn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_08.png" id="112_k5mvg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_09.png" id="113_eyq66"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_10.png" id="114_fdls2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_11.png" id="115_f0jk4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_kneel_12.png" id="116_dfbua"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_06.png" id="117_nrl2m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_05.png" id="118_84ygw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_00.png" id="119_7u0u3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_01.png" id="120_sq2xk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_02.png" id="121_8fssg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_03.png" id="122_4ahoc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_04.png" id="123_6rv0v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_pulse_07.png" id="124_q1gd0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_00.png" id="125_4fj2v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_01.png" id="126_2337t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_02.png" id="127_88y6i"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_03.png" id="128_m75au"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_04.png" id="129_pkg3r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_run_05.png" id="130_je4k2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_hold_00.png" id="131_x7r4j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_hold_01.png" id="132_3g17a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_00.png" id="133_2lo06"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_01.png" id="134_yeb7d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_02.png" id="135_v4e88"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_shockwave_shake_03.png" id="136_8xone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_00.png" id="137_d4md0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_01.png" id="138_wbqt6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_02.png" id="139_xnqrl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_intro_03.png" id="140_ret8s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_00.png" id="141_kblwh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_01.png" id="142_bsdcy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_02.png" id="143_okup7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_03.png" id="144_8t3b1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_04.png" id="145_vxe7n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_05.png" id="146_hsh1y"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_06.png" id="147_78gbs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_07.png" id="148_v3ilw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_08.png" id="149_0yd1g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_09.png" id="150_o86uh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_10.png" id="151_1hivr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_loop_11.png" id="152_hrym2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_00.png" id="153_d028i"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_01.png" id="154_lkive"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_02.png" id="155_74wwh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_terminal_outro_03.png" id="156_o6ak4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_00.png" id="157_jamrk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_01.png" id="158_144j6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_02.png" id="159_e4bge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_03.png" id="160_0lnd4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_04.png" id="161_afhuf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_05.png" id="162_ahlt0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_06.png" id="163_76756"]
+[ext_resource type="Texture2D" path="res://assets/sprites/isak/isak_walk_07.png" id="164_sbr6h"]
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_5kjoc")
+"texture": ExtResource("1_qjl2i")
 }],
 "loop": 1,
 "name": &"back_idle",
@@ -164,16 +177,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_woixk")
+"texture": ExtResource("2_arvpl")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_wi2ne")
+"texture": ExtResource("3_sbwdp")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_77gmi")
+"texture": ExtResource("4_qcco8")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_epuki")
+"texture": ExtResource("5_ag1q2")
 }],
 "loop": 0,
 "name": &"combo_edge",
@@ -181,16 +194,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("6_okf4f")
+"texture": ExtResource("6_wgd43")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_chg5x")
+"texture": ExtResource("7_06ry4")
 }, {
 "duration": 1.0,
-"texture": ExtResource("8_xvu5v")
+"texture": ExtResource("8_843sy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_bd1yj")
+"texture": ExtResource("9_2r5kh")
 }],
 "loop": 0,
 "name": &"combo_quake_air",
@@ -198,10 +211,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_wt1iu")
+"texture": ExtResource("10_qjk11")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_0gca5")
+"texture": ExtResource("11_1trbp")
 }],
 "loop": 0,
 "name": &"combo_quake_land",
@@ -209,13 +222,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("12_2w5ck")
+"texture": ExtResource("12_ytooh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_r8tep")
+"texture": ExtResource("13_ak1xa")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_qjl2i")
+"texture": ExtResource("14_me7tn")
 }],
 "loop": 0,
 "name": &"combo_ram",
@@ -223,16 +236,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("15_arvpl")
+"texture": ExtResource("15_orekc")
 }, {
 "duration": 1.0,
-"texture": ExtResource("16_sbwdp")
+"texture": ExtResource("16_hvnn6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("17_qcco8")
+"texture": ExtResource("17_o6eyd")
 }, {
 "duration": 1.0,
-"texture": ExtResource("18_ag1q2")
+"texture": ExtResource("18_nonag")
 }],
 "loop": 1,
 "name": &"compress_idle",
@@ -240,43 +253,43 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("19_wgd43")
+"texture": ExtResource("19_d7vqj")
 }, {
 "duration": 1.0,
-"texture": ExtResource("20_06ry4")
+"texture": ExtResource("20_dqhli")
 }, {
 "duration": 1.0,
-"texture": ExtResource("21_843sy")
+"texture": ExtResource("21_bsdks")
 }, {
 "duration": 1.0,
-"texture": ExtResource("22_2r5kh")
+"texture": ExtResource("22_553ax")
 }, {
 "duration": 1.0,
-"texture": ExtResource("23_qjk11")
+"texture": ExtResource("23_i6baa")
 }, {
 "duration": 1.0,
-"texture": ExtResource("24_1trbp")
+"texture": ExtResource("24_tiomf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("25_ytooh")
+"texture": ExtResource("25_gap1f")
 }, {
 "duration": 1.0,
-"texture": ExtResource("26_ak1xa")
+"texture": ExtResource("26_l1nt3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("27_me7tn")
+"texture": ExtResource("27_athcy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("28_orekc")
+"texture": ExtResource("28_522pf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("29_hvnn6")
+"texture": ExtResource("29_k01h7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("30_o6eyd")
+"texture": ExtResource("30_1bkrg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("31_nonag")
+"texture": ExtResource("31_m3680")
 }],
 "loop": 1,
 "name": &"compress_walk",
@@ -284,13 +297,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("32_d7vqj")
+"texture": ExtResource("32_exr3j")
 }, {
 "duration": 1.0,
-"texture": ExtResource("33_dqhli")
+"texture": ExtResource("33_klshe")
 }, {
 "duration": 1.0,
-"texture": ExtResource("34_bsdks")
+"texture": ExtResource("34_e7fx4")
 }],
 "loop": 0,
 "name": &"dash",
@@ -298,61 +311,61 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("35_553ax")
+"texture": ExtResource("35_ggp4n")
 }, {
 "duration": 1.0,
-"texture": ExtResource("36_i6baa")
+"texture": ExtResource("36_wydnt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("37_tiomf")
+"texture": ExtResource("37_k332u")
 }, {
 "duration": 1.0,
-"texture": ExtResource("38_gap1f")
+"texture": ExtResource("38_8sglu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("39_l1nt3")
+"texture": ExtResource("39_qnmjl")
 }, {
 "duration": 1.0,
-"texture": ExtResource("40_athcy")
+"texture": ExtResource("40_1xbwm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("41_522pf")
+"texture": ExtResource("41_uw5r3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("42_k01h7")
+"texture": ExtResource("42_u8jrm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("43_1bkrg")
+"texture": ExtResource("43_4ai6s")
 }, {
 "duration": 1.0,
-"texture": ExtResource("44_m3680")
+"texture": ExtResource("44_pljd1")
 }, {
 "duration": 1.0,
-"texture": ExtResource("45_exr3j")
+"texture": ExtResource("45_f6egv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("46_klshe")
+"texture": ExtResource("46_8vp4g")
 }, {
 "duration": 1.0,
-"texture": ExtResource("47_e7fx4")
+"texture": ExtResource("47_3i5vi")
 }, {
 "duration": 1.0,
-"texture": ExtResource("48_ggp4n")
+"texture": ExtResource("48_58tib")
 }, {
 "duration": 1.0,
-"texture": ExtResource("49_wydnt")
+"texture": ExtResource("49_rn7xr")
 }, {
 "duration": 1.0,
-"texture": ExtResource("50_k332u")
+"texture": ExtResource("50_gspyi")
 }, {
 "duration": 1.0,
-"texture": ExtResource("51_8sglu")
+"texture": ExtResource("51_amdo2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("52_qnmjl")
+"texture": ExtResource("52_mb5kg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("53_1xbwm")
+"texture": ExtResource("53_1buxj")
 }],
 "loop": 0,
 "name": &"death",
@@ -360,10 +373,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("54_uw5r3")
+"texture": ExtResource("54_k4ko0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("55_u8jrm")
+"texture": ExtResource("55_e4yaw")
 }],
 "loop": 0,
 "name": &"ground_pound_air",
@@ -371,10 +384,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("56_4ai6s")
+"texture": ExtResource("56_nhxqq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("57_pljd1")
+"texture": ExtResource("57_ys027")
 }],
 "loop": 0,
 "name": &"ground_pound_land",
@@ -382,25 +395,25 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("58_f6egv")
+"texture": ExtResource("58_6jk83")
 }, {
 "duration": 1.0,
-"texture": ExtResource("59_8vp4g")
+"texture": ExtResource("59_5xpiv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("60_3i5vi")
+"texture": ExtResource("60_2vf1a")
 }, {
 "duration": 1.0,
-"texture": ExtResource("61_58tib")
+"texture": ExtResource("61_gp387")
 }, {
 "duration": 1.0,
-"texture": ExtResource("62_rn7xr")
+"texture": ExtResource("62_le4vp")
 }, {
 "duration": 1.0,
-"texture": ExtResource("63_gspyi")
+"texture": ExtResource("63_2davc")
 }, {
 "duration": 1.0,
-"texture": ExtResource("64_amdo2")
+"texture": ExtResource("64_xyty0")
 }],
 "loop": 0,
 "name": &"hurt",
@@ -408,79 +421,79 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("65_mb5kg")
+"texture": ExtResource("65_upi2m")
 }, {
 "duration": 1.0,
-"texture": ExtResource("66_1buxj")
+"texture": ExtResource("66_t5g5o")
 }, {
 "duration": 1.0,
-"texture": ExtResource("67_k4ko0")
+"texture": ExtResource("67_47na8")
 }, {
 "duration": 1.0,
-"texture": ExtResource("68_e4yaw")
+"texture": ExtResource("68_2l1ym")
 }, {
 "duration": 1.0,
-"texture": ExtResource("69_nhxqq")
+"texture": ExtResource("69_1fiuv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("70_ys027")
+"texture": ExtResource("70_w38mf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("71_6jk83")
+"texture": ExtResource("71_xj7bl")
 }, {
 "duration": 1.0,
-"texture": ExtResource("72_5xpiv")
+"texture": ExtResource("72_6kpsi")
 }, {
 "duration": 1.0,
-"texture": ExtResource("73_2vf1a")
+"texture": ExtResource("73_vr0vf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("74_gp387")
+"texture": ExtResource("74_46rtt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("75_le4vp")
+"texture": ExtResource("75_jsr66")
 }, {
 "duration": 1.0,
-"texture": ExtResource("76_2davc")
+"texture": ExtResource("76_50hiv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("77_xyty0")
+"texture": ExtResource("77_fbo27")
 }, {
 "duration": 1.0,
-"texture": ExtResource("78_upi2m")
+"texture": ExtResource("78_tqhxi")
 }, {
 "duration": 1.0,
-"texture": ExtResource("79_t5g5o")
+"texture": ExtResource("79_24rxl")
 }, {
 "duration": 1.0,
-"texture": ExtResource("80_47na8")
+"texture": ExtResource("80_0wwvk")
 }, {
 "duration": 1.0,
-"texture": ExtResource("81_2l1ym")
+"texture": ExtResource("81_pceow")
 }, {
 "duration": 1.0,
-"texture": ExtResource("82_1fiuv")
+"texture": ExtResource("82_exv65")
 }, {
 "duration": 1.0,
-"texture": ExtResource("83_w38mf")
+"texture": ExtResource("83_ddk2i")
 }, {
 "duration": 1.0,
-"texture": ExtResource("84_xj7bl")
+"texture": ExtResource("84_40swj")
 }, {
 "duration": 1.0,
-"texture": ExtResource("85_6kpsi")
+"texture": ExtResource("85_frjc2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("86_vr0vf")
+"texture": ExtResource("86_fmruo")
 }, {
 "duration": 1.0,
-"texture": ExtResource("87_46rtt")
+"texture": ExtResource("87_allgu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("88_jsr66")
+"texture": ExtResource("88_8cqav")
 }, {
 "duration": 1.0,
-"texture": ExtResource("89_50hiv")
+"texture": ExtResource("89_f66ud")
 }],
 "loop": 1,
 "name": &"idle",
@@ -488,13 +501,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("90_fbo27")
+"texture": ExtResource("90_ynts0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("91_tqhxi")
+"texture": ExtResource("91_0eoqj")
 }, {
 "duration": 1.0,
-"texture": ExtResource("92_24rxl")
+"texture": ExtResource("92_tuo4l")
 }],
 "loop": 0,
 "name": &"jump_apex",
@@ -502,13 +515,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("93_0wwvk")
+"texture": ExtResource("93_cpe2x")
 }, {
 "duration": 1.0,
-"texture": ExtResource("94_pceow")
+"texture": ExtResource("94_sfdyp")
 }, {
 "duration": 1.0,
-"texture": ExtResource("95_exv65")
+"texture": ExtResource("95_1otub")
 }],
 "loop": 0,
 "name": &"jump_fall",
@@ -516,19 +529,19 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("96_ddk2i")
+"texture": ExtResource("96_bbhgu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("97_40swj")
+"texture": ExtResource("97_mk17f")
 }, {
 "duration": 1.0,
-"texture": ExtResource("98_frjc2")
+"texture": ExtResource("98_qiuhn")
 }, {
 "duration": 1.0,
-"texture": ExtResource("99_fmruo")
+"texture": ExtResource("99_kdjeu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("100_allgu")
+"texture": ExtResource("100_45kix")
 }],
 "loop": 0,
 "name": &"jump_land",
@@ -536,13 +549,13 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("101_8cqav")
+"texture": ExtResource("101_8wxdr")
 }, {
 "duration": 1.0,
-"texture": ExtResource("102_f66ud")
+"texture": ExtResource("102_oyr80")
 }, {
 "duration": 1.0,
-"texture": ExtResource("103_ynts0")
+"texture": ExtResource("103_o63vi")
 }],
 "loop": 0,
 "name": &"jump_rise",
@@ -550,13 +563,57 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("104_0eoqj")
+"texture": ExtResource("104_tfg4c")
 }, {
 "duration": 1.0,
-"texture": ExtResource("105_tuo4l")
+"texture": ExtResource("105_rvhda")
 }, {
 "duration": 1.0,
-"texture": ExtResource("106_cpe2x")
+"texture": ExtResource("106_ex4ut")
+}, {
+"duration": 1.0,
+"texture": ExtResource("107_vj6v3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("108_gu2nj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("109_0sfoa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("110_u3dic")
+}, {
+"duration": 1.0,
+"texture": ExtResource("111_usnqn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("112_k5mvg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("113_eyq66")
+}, {
+"duration": 1.0,
+"texture": ExtResource("114_fdls2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("115_f0jk4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("116_dfbua")
+}],
+"loop": 0,
+"name": &"kneel",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("117_nrl2m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("118_84ygw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("119_7u0u3")
 }],
 "loop": 0,
 "name": &"laser",
@@ -564,28 +621,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("106_cpe2x")
+"texture": ExtResource("119_7u0u3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("107_sfdyp")
+"texture": ExtResource("120_sq2xk")
 }, {
 "duration": 1.0,
-"texture": ExtResource("108_1otub")
+"texture": ExtResource("121_8fssg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("109_bbhgu")
+"texture": ExtResource("122_4ahoc")
 }, {
 "duration": 1.0,
-"texture": ExtResource("110_mk17f")
+"texture": ExtResource("123_6rv0v")
 }, {
 "duration": 1.0,
-"texture": ExtResource("105_tuo4l")
+"texture": ExtResource("118_84ygw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("104_0eoqj")
+"texture": ExtResource("117_nrl2m")
 }, {
 "duration": 1.0,
-"texture": ExtResource("111_qiuhn")
+"texture": ExtResource("124_q1gd0")
 }],
 "loop": 0,
 "name": &"pulse",
@@ -593,22 +650,22 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("112_kdjeu")
+"texture": ExtResource("125_4fj2v")
 }, {
 "duration": 1.0,
-"texture": ExtResource("113_45kix")
+"texture": ExtResource("126_2337t")
 }, {
 "duration": 1.0,
-"texture": ExtResource("114_8wxdr")
+"texture": ExtResource("127_88y6i")
 }, {
 "duration": 1.0,
-"texture": ExtResource("115_oyr80")
+"texture": ExtResource("128_m75au")
 }, {
 "duration": 1.0,
-"texture": ExtResource("116_o63vi")
+"texture": ExtResource("129_pkg3r")
 }, {
 "duration": 1.0,
-"texture": ExtResource("117_tfg4c")
+"texture": ExtResource("130_je4k2")
 }],
 "loop": 1,
 "name": &"run",
@@ -616,10 +673,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("118_rvhda")
+"texture": ExtResource("131_x7r4j")
 }, {
 "duration": 1.0,
-"texture": ExtResource("119_ex4ut")
+"texture": ExtResource("132_3g17a")
 }],
 "loop": 0,
 "name": &"shockwave_hold",
@@ -627,16 +684,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("120_vj6v3")
+"texture": ExtResource("133_2lo06")
 }, {
 "duration": 1.0,
-"texture": ExtResource("121_gu2nj")
+"texture": ExtResource("134_yeb7d")
 }, {
 "duration": 1.0,
-"texture": ExtResource("122_0sfoa")
+"texture": ExtResource("135_v4e88")
 }, {
 "duration": 1.0,
-"texture": ExtResource("123_u3dic")
+"texture": ExtResource("136_8xone")
 }],
 "loop": 0,
 "name": &"shockwave_shake",
@@ -644,16 +701,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("124_usnqn")
+"texture": ExtResource("137_d4md0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("125_k5mvg")
+"texture": ExtResource("138_wbqt6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("126_eyq66")
+"texture": ExtResource("139_xnqrl")
 }, {
 "duration": 1.0,
-"texture": ExtResource("127_fdls2")
+"texture": ExtResource("140_ret8s")
 }],
 "loop": 0,
 "name": &"terminal_intro",
@@ -661,70 +718,70 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("128_f0jk4")
+"texture": ExtResource("141_kblwh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("129_dfbua")
+"texture": ExtResource("142_bsdcy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("130_nrl2m")
+"texture": ExtResource("143_okup7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("131_84ygw")
+"texture": ExtResource("144_8t3b1")
 }, {
 "duration": 1.0,
-"texture": ExtResource("132_7u0u3")
+"texture": ExtResource("145_vxe7n")
 }, {
 "duration": 1.0,
-"texture": ExtResource("133_sq2xk")
+"texture": ExtResource("146_hsh1y")
 }, {
 "duration": 1.0,
-"texture": ExtResource("134_8fssg")
+"texture": ExtResource("147_78gbs")
 }, {
 "duration": 1.0,
-"texture": ExtResource("135_4ahoc")
+"texture": ExtResource("148_v3ilw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("136_6rv0v")
+"texture": ExtResource("149_0yd1g")
 }, {
 "duration": 1.0,
-"texture": ExtResource("137_q1gd0")
+"texture": ExtResource("150_o86uh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("138_4fj2v")
+"texture": ExtResource("151_1hivr")
 }, {
 "duration": 1.0,
-"texture": ExtResource("139_2337t")
+"texture": ExtResource("152_hrym2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("138_4fj2v")
+"texture": ExtResource("151_1hivr")
 }, {
 "duration": 1.0,
-"texture": ExtResource("137_q1gd0")
+"texture": ExtResource("150_o86uh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("136_6rv0v")
+"texture": ExtResource("149_0yd1g")
 }, {
 "duration": 1.0,
-"texture": ExtResource("135_4ahoc")
+"texture": ExtResource("148_v3ilw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("134_8fssg")
+"texture": ExtResource("147_78gbs")
 }, {
 "duration": 1.0,
-"texture": ExtResource("133_sq2xk")
+"texture": ExtResource("146_hsh1y")
 }, {
 "duration": 1.0,
-"texture": ExtResource("132_7u0u3")
+"texture": ExtResource("145_vxe7n")
 }, {
 "duration": 1.0,
-"texture": ExtResource("131_84ygw")
+"texture": ExtResource("144_8t3b1")
 }, {
 "duration": 1.0,
-"texture": ExtResource("130_nrl2m")
+"texture": ExtResource("143_okup7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("129_dfbua")
+"texture": ExtResource("142_bsdcy")
 }],
 "loop": 1,
 "name": &"terminal_loop",
@@ -732,16 +789,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("140_88y6i")
+"texture": ExtResource("153_d028i")
 }, {
 "duration": 1.0,
-"texture": ExtResource("141_m75au")
+"texture": ExtResource("154_lkive")
 }, {
 "duration": 1.0,
-"texture": ExtResource("142_pkg3r")
+"texture": ExtResource("155_74wwh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("143_je4k2")
+"texture": ExtResource("156_o6ak4")
 }],
 "loop": 0,
 "name": &"terminal_outro",
@@ -749,28 +806,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("144_x7r4j")
+"texture": ExtResource("157_jamrk")
 }, {
 "duration": 1.0,
-"texture": ExtResource("145_3g17a")
+"texture": ExtResource("158_144j6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("146_2lo06")
+"texture": ExtResource("159_e4bge")
 }, {
 "duration": 1.0,
-"texture": ExtResource("147_yeb7d")
+"texture": ExtResource("160_0lnd4")
 }, {
 "duration": 1.0,
-"texture": ExtResource("148_v4e88")
+"texture": ExtResource("161_afhuf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("149_8xone")
+"texture": ExtResource("162_ahlt0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("150_d4md0")
+"texture": ExtResource("163_76756")
 }, {
 "duration": 1.0,
-"texture": ExtResource("151_wbqt6")
+"texture": ExtResource("164_sbr6h")
 }],
 "loop": 1,
 "name": &"walk",

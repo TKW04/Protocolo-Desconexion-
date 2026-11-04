@@ -59,6 +59,8 @@ signal undesigned(lap: int)
 const COPY_SCRIPT_GROUP: StringName = &"isak_optimized_copy"
 const OPTIMIZED_SHADER: Shader = preload("res://assets/shaders/optimized_copy.gdshader")
 const ISAK_FRAMES: String = "res://scenes/player/isak_frames.tres"
+## Animacion de rodillas, pixelandose (tools/build_isak_frames.gd).
+const KNEEL_ANIM: StringName = &"kneel"
 const PHASE_SCRIPTS: Dictionary = {
 	&"duel": preload("res://scripts/bosses/final_phases/final_phase_duel.gd"),
 	&"cables": preload("res://scripts/bosses/final_phases/final_phase_cables.gd"),
@@ -1214,6 +1216,10 @@ func _place_helps() -> void:
 
 func _anim_for_state() -> StringName:
 	if _kneeling:
+		# De rodillas, pixelandose (AutoSprite, 2026-11-04; docs/plan-arte-mundo-6.md);
+		# sin los cuadros, la muerte de Isak.
+		if _sprite != null and _sprite.sprite_frames != null and _sprite.sprite_frames.has_animation(KNEEL_ANIM):
+			return KNEEL_ANIM
 		return &"death"
 	if is_defeated() and get_ending() != null:
 		return &"walk" if int(_ending.call(&"get_stage")) == FinalEndingEscape.Stage.WALK else &"idle"
