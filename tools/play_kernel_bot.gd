@@ -4,7 +4,7 @@
 ## Uso (sin ventana; codigo 0 si completa el nivel y vuelve al hub sin morir, sin golpes y con la duracion entre el
 ## 40 y el 55 % del objetivo; 1 si no):
 ##   Godot --headless --fixed-fps 60 --path . -s tools/play_kernel_bot.gd
-##        [-- --level 1-1k|1-2k|1-3k|2-1k|2-2k|2-3k|3-1k|3-2k|3-3k|4-1k|4-2k|4-3k] [--path <camino.json>] [--verbose] [--shots <carpeta>]
+##        [-- --level 1-1k|1-2k|1-3k|2-1k|2-2k|2-3k|3-1k|3-2k|3-3k|4-1k|4-2k|4-3k|5-1k|5-2k|5-3k] [--path <camino.json>] [--verbose] [--shots <carpeta>]
 ## Sin --path el bot exporta el camino con el validador. Con ventana: quita --headless.
 extends SceneTree
 

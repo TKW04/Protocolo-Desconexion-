@@ -1,0 +1,720 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/5-1.json + data/levels/kernel/5-1k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 5-1k (paso 28 de docs/propuesta-kernel.md §8 y §2.4). Ruta alterada: la tienda cambia de planta (tienda_sync y tienda_energia pasan de la B2 a la B3 del Tramo 2, columnas 104 y 106; la Oferta «Llévate dos» se queda en la B2). Marcos pequenos con el tiron de las Ofertas (M3): en la B2 de los Tramos 1 y 3 (columnas 30 y 165, junto a oferta_colgada_b2 y oferta_b2_t3) una pared de la banda de arriba a la de abajo (filas 6-7 y 9 macizas) con un marco pequeno de 1 tile en la fila 8: solo se pasa comprimido (Comprimir o Filo; --without compress falla). La pared llega hasta la banda de B3: con solo la fila 7 servia de escalon de la B2 a la B3 (atajo). Nodo de servidor (M6) en la B3 del Tramo 4 (columna 222, filas 3-5, con terreno encima hasta el techo): pulso o golpe al suelo (--without pulse,ground_pound falla). Enemigos: Copia de Tienda (offer_sign optimizada, tiron x1,5 sin parpadeo) en la B3 del Tramo 1, Troll (M4, vida 3) en el suelo del Tramo 3 e Influencer bot (M3, vida 3) en el suelo del Tramo 4. Cuatro cargadores en la B3 (columnas 38, 92, 147 y 210): con el kit completo el camino cruza las Ofertas y los pinchos de la B3 con Filos (15 de energia cada uno) y sin ellos se quedaba sin energia (8 desvios a un cargador, 110 % del objetivo).",
+	"id": "5-1k",
+	"name": "Oferta del día",
+	"base_level": "5-1",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 5,
+	"tile_size": 64,
+	"debug_color": "blanco",
+	"target_duration_s": 528,
+	"difficulty": 5,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"validation": {
+		"time_margin_s": 1.5,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio «Entrada»",
+			"x_from": 0,
+			"x_to": 13
+		},
+		{
+			"name": "Tramo 1 «Pasillo de ofertas»",
+			"x_from": 14,
+			"x_to": 80,
+			"patterns": [
+				"resistir"
+			]
+		},
+		{
+			"name": "Tramo 2 «Primera tienda»",
+			"x_from": 81,
+			"x_to": 135
+		},
+		{
+			"name": "Pausa",
+			"x_from": 136,
+			"x_to": 140
+		},
+		{
+			"name": "Tramo 3 «Caja sorpresa»",
+			"x_from": 141,
+			"x_to": 195,
+			"patterns": [
+				"mirar_o_no"
+			]
+		},
+		{
+			"name": "Tramo 4 «Atajo»",
+			"x_from": 196,
+			"x_to": 249,
+			"patterns": [
+				"falsa_urgencia"
+			]
+		},
+		{
+			"name": "Cierre «Caja de pago»",
+			"x_from": 250,
+			"x_to": 259
+		}
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 138,
+			"y": 11
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_devoluciones",
+			"x": 139,
+			"y": 6,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 2,
+			"memory_id": "msg_5_1",
+			"needs_debug": true,
+			"forbid_abilities": [
+				"dash"
+			],
+			"note": "A. Devoluciones (§4.1.1): pared con glitch visible solo con el Debug (columna 140, filas 5-6) en lo alto de la pared izquierda del Tramo 3, junto al escalon de B2 a B3 y antes de las cajas; dentro (columnas 136-139, encima de la Pausa), el mostrador refund_desk (sus 2 puntos propios + lo drenado y lo pagado en el atajo con trampa de este intento) y msg_5_1 del Abuelito. Ruta sin dash."
+		},
+		{
+			"id": "secreto_oferta_de_verdad",
+			"x": 247,
+			"y": 7,
+			"object": "power_bank_pickup",
+			"reward": "power_bank",
+			"note": "B. Oferta de verdad (§4.1.1): repisa sobre la cuenta regresiva del foso (columnas 247-248, fila 8); se llega con salto + dash aereo desde el escalon de las columnas 242-243 (la cuenta que se queda 10 s en el tercer ciclo da tiempo de sobra). Power bank."
+		},
+		{
+			"id": "secreto_vida_extra",
+			"x": 257,
+			"y": 7,
+			"object": "extra_life_pickup",
+			"reward": "extra_life",
+			"note": "C. Vida extra (§4.1.1): repisa alta junto a la pared derecha del Cierre (columnas 256-258, fila 8) con la Oferta colgada que tira hacia ella (la unica tentacion buena): salto + dash aereo desde el escalon de las columnas 251-252. vida_extra_5_1 (N = 3: la anterior, la del 4-1)."
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "5-2k"
+		}
+	],
+	"grid": [
+		"####################################################################################################################################################################################################################################################################",
+		"#...............................................................................#......................................................#...........................................................#..........................#..............#####.................#",
+		"#...............................................................................#......................................................#...........................................................#..........................#..............#####.................#",
+		"#...............................................................................#......................................................#...........................................................#.............................................#.................#",
+		"#.................................................E..................E...............................................E.................######...................................E...................................E.............E................................#",
+		"#...............................^..............^.......o....E..........................^.......o.....^........o..^......o..............#....................................^...............................^..........o......^...................................E#",
+		"#.....................--------#-----------------------------------..------------#------------------------------------------------......#...S...----------------------#-----------------------------#---------------------------------------..----#--...............#",
+		"#...................--........#.....E.............E...............E.............#.............E...............E...........E............######--......................#....E........................#..........E.....................E............#.................#",
+		"#.................................................o.............................#......................................................#...........................................................#.............................................#.....--.......####",
+		"#.....................--------#----------------------..----------------------...###.---------------------------------------------------#.......----------------------#--------------------------...##.-------------------------------------------#.................#",
+		"#...................................E.........................................--#.........................................................................................E......................--#..............................................--.......--......#",
+		"#..P........o....^.E....................................E.......................#............................................E............C.............E................................E.........#..................E.E.................................o...G....#",
+		"############################################...###################...#########################################...###########################...####################################...##########################################...##################.....##########",
+		"############################################...###################...#########################################...###########################...####################################...##########################################...##################.....##########"
+	],
+	"objects": [
+		{
+			"type": "eco_line",
+			"x": 8,
+			"y": 8,
+			"params": {
+				"id": "eco_bienvenida_5_1",
+				"text": "Aquí todo es para ti, {apodo}. Solo tienes que querer.",
+				"duration_s": 4.0,
+				"height_tiles": 4
+			}
+		},
+		{
+			"type": "charger",
+			"x": 95,
+			"y": 11,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 140,
+			"y": 5,
+			"params": {
+				"id": "pared_devoluciones",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true
+			}
+		},
+		{
+			"type": "refund_desk",
+			"x": 137,
+			"y": 6,
+			"params": {
+				"id": "devoluciones_5_1"
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 139,
+			"y": 6,
+			"params": {
+				"id": "mensaje_5_1",
+				"memory_id": "msg_5_1"
+			}
+		},
+		{
+			"type": "surprise_box",
+			"x": 155,
+			"y": 5,
+			"params": {
+				"id": "caja_energy",
+				"content": "energy"
+			}
+		},
+		{
+			"type": "surprise_box",
+			"x": 158,
+			"y": 5,
+			"params": {
+				"id": "caja_points",
+				"content": "points",
+				"amount": 2
+			}
+		},
+		{
+			"type": "surprise_box",
+			"x": 161,
+			"y": 5,
+			"params": {
+				"id": "caja_subscription",
+				"content": "subscription"
+			}
+		},
+		{
+			"type": "surprise_box",
+			"x": 164,
+			"y": 5,
+			"params": {
+				"id": "caja_empty",
+				"content": "empty"
+			}
+		},
+		{
+			"type": "shortcut_door",
+			"x": 240,
+			"y": 3,
+			"params": {
+				"id": "atajo_dos_plantas",
+				"trap": "subscription",
+				"trap_distance_tiles": 3
+			}
+		},
+		{
+			"type": "charger",
+			"x": 205,
+			"y": 11,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 246,
+			"y": 12,
+			"params": {
+				"id": "cuenta_foso",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 247,
+			"y": 7,
+			"params": {
+				"id": "power_bank_5_1"
+			}
+		},
+		{
+			"type": "extra_life_pickup",
+			"x": 257,
+			"y": 7,
+			"params": {
+				"id": "vida_extra_5_1",
+				"secret_id": "C"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 254,
+			"y": 10,
+			"params": {
+				"id": "terminal_pagar",
+				"text": "Pagar",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"skin": "checkout",
+				"offline_text": "Total: 0. Gracias por mirar."
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 66,
+			"y": 12,
+			"params": {
+				"id": "cuenta_t1",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 110,
+			"y": 12,
+			"params": {
+				"id": "cuenta_t2",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 179,
+			"y": 12,
+			"params": {
+				"id": "cuenta_t3",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "surprise_box",
+			"x": 186,
+			"y": 5,
+			"params": {
+				"id": "caja_offer",
+				"content": "offer"
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 224,
+			"y": 12,
+			"params": {
+				"id": "cuenta_t4",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 44,
+			"y": 12,
+			"params": {
+				"id": "cuenta_t1_b",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 140,
+			"y": 12,
+			"params": {
+				"id": "cuenta_t3_b",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "shop_item",
+			"x": 104,
+			"y": 5,
+			"params": {
+				"id": "tienda_sync",
+				"product": "sync"
+			}
+		},
+		{
+			"type": "shop_item",
+			"x": 106,
+			"y": 5,
+			"params": {
+				"id": "tienda_energia",
+				"product": "energy"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 30,
+			"y": 8,
+			"params": {
+				"id": "marco_b2_t1",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 165,
+			"y": 8,
+			"params": {
+				"id": "marco_b2_t3",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 222,
+			"y": 3,
+			"params": {
+				"id": "nodo_b3_t4"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 38,
+			"y": 5,
+			"params": {
+				"id": "cargador_k1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 92,
+			"y": 5,
+			"params": {
+				"id": "cargador_k2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 147,
+			"y": 5,
+			"params": {
+				"id": "cargador_k3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 210,
+			"y": 5,
+			"params": {
+				"id": "cargador_k4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		}
+	],
+	"enemies": [
+		{
+			"id": "oferta_carrito",
+			"type": "offer_sign",
+			"x": 19,
+			"y": 11,
+			"params": {
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_colgada_b2",
+			"type": "offer_sign",
+			"x": 36,
+			"y": 7,
+			"params": {
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_colgada_b3",
+			"type": "offer_sign",
+			"x": 69,
+			"y": 4,
+			"params": {
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_llevate_dos",
+			"type": "offer_sign",
+			"x": 110,
+			"y": 7,
+			"params": {
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_pie_t2",
+			"type": "offer_sign",
+			"x": 125,
+			"y": 11,
+			"params": {
+				"health": 3
+			}
+		},
+		{
+			"id": "suscripcion_t3",
+			"type": "subscription",
+			"x": 170,
+			"y": 10,
+			"params": {
+				"chase_speed_px_s": 103.5
+			}
+		},
+		{
+			"id": "oferta_buena",
+			"type": "offer_sign",
+			"x": 258,
+			"y": 5,
+			"params": {
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "suscripcion_t1",
+			"type": "subscription",
+			"x": 36,
+			"y": 10,
+			"params": {
+				"chase_speed_px_s": 103.5
+			}
+		},
+		{
+			"id": "oferta_pie_t1",
+			"type": "offer_sign",
+			"x": 56,
+			"y": 11,
+			"params": {
+				"discount_pct": 20,
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_hueco_b2_t1",
+			"type": "offer_sign",
+			"x": 50,
+			"y": 7,
+			"params": {
+				"discount_pct": 20,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_pinchos_b3_t1",
+			"type": "offer_sign",
+			"x": 50,
+			"y": 4,
+			"params": {
+				"discount_pct": 20,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_pinchos_b3_t2",
+			"type": "offer_sign",
+			"x": 117,
+			"y": 4,
+			"params": {
+				"discount_pct": 20,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "suscripcion_tienda",
+			"type": "subscription",
+			"x": 122,
+			"y": 7,
+			"params": {
+				"chase_speed_px_s": 103.5
+			}
+		},
+		{
+			"id": "oferta_pie_t3",
+			"type": "offer_sign",
+			"x": 152,
+			"y": 11,
+			"params": {
+				"discount_pct": 20,
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_b2_t3",
+			"type": "offer_sign",
+			"x": 170,
+			"y": 7,
+			"params": {
+				"discount_pct": 30,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_pinchos_b3_t3",
+			"type": "offer_sign",
+			"x": 176,
+			"y": 4,
+			"params": {
+				"discount_pct": 20,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_pinchos_b3_t4",
+			"type": "offer_sign",
+			"x": 226,
+			"y": 4,
+			"params": {
+				"discount_pct": 20,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "suscripcion_b3_t4",
+			"type": "subscription",
+			"x": 212,
+			"y": 4,
+			"params": {
+				"chase_speed_px_s": 103.5
+			}
+		},
+		{
+			"id": "oferta_b2_t4",
+			"type": "offer_sign",
+			"x": 228,
+			"y": 7,
+			"params": {
+				"discount_pct": 20,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_pie_t4",
+			"type": "offer_sign",
+			"x": 214,
+			"y": 11,
+			"params": {
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_b2_t1_b",
+			"type": "offer_sign",
+			"x": 66,
+			"y": 7,
+			"params": {
+				"discount_pct": 10,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_b2_t2",
+			"type": "offer_sign",
+			"x": 94,
+			"y": 7,
+			"params": {
+				"discount_pct": 10,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_b2_t4_b",
+			"type": "offer_sign",
+			"x": 206,
+			"y": 7,
+			"params": {
+				"discount_pct": 10,
+				"mount": "wall",
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_tienda_1",
+			"type": "offer_sign",
+			"x": 60,
+			"y": 5,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10
+			}
+		},
+		{
+			"id": "troll_k",
+			"type": "troll",
+			"x": 185,
+			"y": 11,
+			"params": {
+				"facing": -1,
+				"detect_tiles": 4,
+				"health": 3
+			}
+		},
+		{
+			"id": "influencer_k",
+			"type": "influencer_bot",
+			"x": 216,
+			"y": 11,
+			"params": {
+				"facing": -1,
+				"health": 3
+			}
+		}
+	]
+}

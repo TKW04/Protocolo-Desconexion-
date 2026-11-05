@@ -80,6 +80,18 @@ class EmptyPatchTest(unittest.TestCase):
         self.assertGreaterEqual(min(timers), 1.0, "Acotado al rango del catalogo")
 
 
+    def test_rule_defaults_when_the_catalog_has_none(self):
+        # Tanda K6: count_s de la cuenta regresiva vive en la seccion countdown_platform (no en defaults del
+        # catalogo): la regla del perfil trae su valor de partida (defaults) y la cuenta baja un 15 %.
+        level = blb.generate(_load("data/levels/5-1.json"), {"base": "5-1"})
+        counts = {o["params"]["id"]: o["params"]["count_s"] for o in level["objects"] if o["type"] == "countdown_platform"}
+        self.assertTrue(counts)
+        self.assertEqual(set(counts.values()), {4.25}, "5 -> 4,25 s")
+        params = {"count_s": 6.0}
+        blb._scale_params(params, {"scale": {"count_s": 0.5}, "defaults": {"count_s": 5.0}}, {}, {"count_s": {"min": 3}})
+        self.assertEqual(params["count_s"], 3, "La instancia manda sobre defaults y se acota al rango")
+
+
 class PatchTest(unittest.TestCase):
     def setUp(self):
         self.base = _load("data/levels/1-1.json")

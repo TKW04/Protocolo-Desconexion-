@@ -18,14 +18,16 @@
 ## Mundo 3 en Kernel (tanda K4, pasos 19-21): sin logica nueva (la cadena de La Nube ya hereda la de la galeria).
 ## Mundo 4 en Kernel (tanda K5, pasos 24-26): la cadena de La Nube hereda la del chat (Linterna, «escribiendo…»,
 ## zonas «Visto», Troll, Fantasma, Sticker, ola).
+## Mundo 5 en Kernel (tanda K6, pasos 28-30): la cadena de La Nube hereda la de la tienda (Ofertas, Suscripciones,
+## cajas, cuentas regresivas, combos).
 ## Lo lanza tools/play_kernel_bot.gd (uso y argumentos alli).
 extends "res://tools/cloud_bot.gd"
 
 const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k", "2-1k", "2-2k", "2-3k", "3-1k", "3-2k", "3-3k",
-	"4-1k", "4-2k", "4-3k"]
+	"4-1k", "4-2k", "4-3k", "5-1k", "5-2k", "5-3k"]
 ## Orden de Kernel: los anteriores al nivel del bot quedan completados (los jefes tambien, con su capa Kernel).
 const KERNEL_ORDER: PackedStringArray = ["1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk",
-	"3-1k", "3-2k", "3-3k", "3-bossk", "4-1k", "4-2k", "4-3k", "4-bossk"]
+	"3-1k", "3-2k", "3-3k", "3-bossk", "4-1k", "4-2k", "4-3k", "4-bossk", "5-1k", "5-2k", "5-3k", "5-bossk"]
 ## Borde del scroll (tiles bajo los pies) con el que el bot deja de esperar a un video que aun no ha entrado en la
 ## vista (como tools/feed_bot.gd).
 const FEED_IDLE_EDGE_TILES: float = 3.5

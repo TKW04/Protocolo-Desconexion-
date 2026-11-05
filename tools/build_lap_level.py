@@ -98,7 +98,11 @@ def _scaled(value, factor, floor):
 def _scale_params(params, rule, defaults, ranges):
     """Aplica scale / scale_list / scale_nested de `rule` a `params` (en sitio). floor {param: v}
     (o {param: {clave: v}} en scale_nested): una bajada no pasa de v (regla del validador, p. ej.
-    «encendida >= aviso + 0,25 s»); ranges (level_params) acota el resultado."""
+    «encendida >= aviso + 0,25 s»); ranges (level_params) acota el resultado. defaults {param: v} de la
+    regla (tanda K6): el valor del que se parte si la instancia no lo tiene y el catalogo no lo da en
+    defaults (p. ej. count_s de la cuenta regresiva, que vive en la seccion del tipo)."""
+    defaults = dict(defaults)
+    defaults.update(rule.get("defaults", {}))
     floor = rule.get("floor", {})
     for key, factor in sorted(rule.get("scale", {}).items()):
         base = params.get(key, defaults.get(key))

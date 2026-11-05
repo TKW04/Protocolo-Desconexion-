@@ -226,7 +226,7 @@
 			{"id": "5-2", "name": "Prueba gratis", "laps": [1], "playable": true, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_2_00.png"},
 			{"id": "5-3", "name": "Última oportunidad", "laps": [1], "playable": true, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_3_00.png"},
 			{"id": "5-boss", "name": "El Vendedor", "kind": "boss", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_5_boss_00.png"},
-			{"id": "5-1k", "name": "Oferta del día", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_5_1_00.png", "base_level": "5-1"},
+			{"id": "5-1k", "name": "Oferta del día", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_5_1_00.png", "base_level": "5-1"},
 			{"id": "5-2k", "name": "Prueba gratis", "laps": [2], "playable": false, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_2_00.png", "base_level": "5-2"},
 			{"id": "5-3k", "name": "Última oportunidad", "laps": [2], "playable": false, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_3_00.png", "base_level": "5-3"},
 			{"id": "5-bossk", "name": "El Vendedor", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_5_boss_00.png", "base_level": "5-boss"}

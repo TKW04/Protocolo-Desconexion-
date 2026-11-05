@@ -1,0 +1,30 @@
+{
+	"_notes": "5-1k (paso 28 de docs/propuesta-kernel.md §8 y §2.4). Ruta alterada: la tienda cambia de planta (tienda_sync y tienda_energia pasan de la B2 a la B3 del Tramo 2, columnas 104 y 106; la Oferta «Llévate dos» se queda en la B2). Marcos pequenos con el tiron de las Ofertas (M3): en la B2 de los Tramos 1 y 3 (columnas 30 y 165, junto a oferta_colgada_b2 y oferta_b2_t3) una pared de la banda de arriba a la de abajo (filas 6-7 y 9 macizas) con un marco pequeno de 1 tile en la fila 8: solo se pasa comprimido (Comprimir o Filo; --without compress falla). La pared llega hasta la banda de B3: con solo la fila 7 servia de escalon de la B2 a la B3 (atajo). Nodo de servidor (M6) en la B3 del Tramo 4 (columna 222, filas 3-5, con terreno encima hasta el techo): pulso o golpe al suelo (--without pulse,ground_pound falla). Enemigos: Copia de Tienda (offer_sign optimizada, tiron x1,5 sin parpadeo) en la B3 del Tramo 1, Troll (M4, vida 3) en el suelo del Tramo 3 e Influencer bot (M3, vida 3) en el suelo del Tramo 4. Cuatro cargadores en la B3 (columnas 38, 92, 147 y 210): con el kit completo el camino cruza las Ofertas y los pinchos de la B3 con Filos (15 de energia cada uno) y sin ellos se quedaba sin energia (8 desvios a un cargador, 110 % del objetivo).",
+	"base": "5-1",
+	"lap": 2,
+	"remove": ["tienda_sync", "tienda_energia"],
+	"grid": [
+		{"x": 30, "y": 6, "rows": ["#", "#", ".", "#"]},
+		{"x": 165, "y": 6, "rows": ["#", "#", ".", "#"]},
+		{"x": 222, "y": 1, "rows": ["#", "#"]},
+		{"x": 185, "y": 11, "rows": ["E"]},
+		{"x": 216, "y": 11, "rows": ["E"]},
+		{"x": 60, "y": 5, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "shop_item", "x": 104, "y": 5, "params": {"id": "tienda_sync", "product": "sync"}},
+		{"type": "shop_item", "x": 106, "y": 5, "params": {"id": "tienda_energia", "product": "energy"}},
+		{"type": "small_frame", "x": 30, "y": 8, "params": {"id": "marco_b2_t1", "orientation": "wall", "length_tiles": 1}},
+		{"type": "small_frame", "x": 165, "y": 8, "params": {"id": "marco_b2_t3", "orientation": "wall", "length_tiles": 1}},
+		{"type": "server_node", "x": 222, "y": 3, "params": {"id": "nodo_b3_t4"}},
+		{"type": "charger", "x": 38, "y": 5, "params": {"id": "cargador_k1", "amount": 50.0, "reusable": true, "cooldown_s": 10.0}},
+		{"type": "charger", "x": 92, "y": 5, "params": {"id": "cargador_k2", "amount": 50.0, "reusable": true, "cooldown_s": 10.0}},
+		{"type": "charger", "x": 147, "y": 5, "params": {"id": "cargador_k3", "amount": 50.0, "reusable": true, "cooldown_s": 10.0}},
+		{"type": "charger", "x": 210, "y": 5, "params": {"id": "cargador_k4", "amount": 50.0, "reusable": true, "cooldown_s": 10.0}}
+	],
+	"add_enemies": [
+		{"id": "copia_tienda_1", "type": "offer_sign", "x": 60, "y": 5, "params": {"optimized": true, "pull_scale": 1.5, "no_blink": true, "discount_pct": 10}},
+		{"id": "troll_k", "type": "troll", "x": 185, "y": 11, "params": {"facing": -1, "detect_tiles": 4, "health": 3}},
+		{"id": "influencer_k", "type": "influencer_bot", "x": 216, "y": 11, "params": {"facing": -1, "health": 3}}
+	]
+}
