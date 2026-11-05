@@ -1,0 +1,812 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-1.json + data/levels/kernel/2-1k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-1k (paso 15 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: (1) la Pausa (parada sync_1 del scroll) se cierra con una pared en la columna 8 (filas 63-65) y solo se sigue por un marco pequeño de 1 tile en la fila 66: Comprimir sin salir de la tarjeta de la Pausa (--without compress falla); (2) la salida del bucle «Solo uno más» la tapa un nodo de servidor (M6, columna 16, filas 32-34, sobre la tarjeta de la fila 35, a la salida del bucle: corta el paso de la columna 17 a la 14; un tile macizo encima, fila 31, para que su tapa no sea un sitio donde quedarse, y la tarjeta de la fila 35 maciza a su izquierda, columnas 13-15, para que no se rodee por debajo con un Filo): dos pulsos o golpes al suelo (--without pulse falla: sin pulso ni golpe el nodo no cae); (3) segunda salida falsa del bucle: dos pares de tarjetas ocultas (h) a la izquierda de la banda (filas 45 y 47) que con el Debug parecen otra subida y vuelven a las tarjetas de siempre (el bucle se repite igual). Enemigos: una Copia de Feed (M6, ola, se activa 3 tiles antes) en el Tramo 1 y un punto rojo (M1, vida 3, x1,15) en el Tramo 4. Objetivo 260 s (no 330, el «Caché +10 %»): con el scroll +15 % el camino dura unos 118 s y tiene que quedar en el 40-55 %.",
+	"id": "2-1k",
+	"name": "Para ti",
+	"base_level": "2-1",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 2,
+	"tile_size": 64,
+	"debug_color": "amber",
+	"target_duration_s": 260,
+	"difficulty": 3,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "autoscroll",
+		"limits": "grid"
+	},
+	"scroll": {
+		"start_resume_row": 121,
+		"default_speed_tiles_s": 0.897,
+		"stages": [
+			{
+				"y_from": 90,
+				"y_to": 129,
+				"speed_tiles_s": 0.897
+			},
+			{
+				"y_from": 67,
+				"y_to": 89,
+				"speed_tiles_s": 1.104
+			},
+			{
+				"y_from": 35,
+				"y_to": 66,
+				"speed_tiles_s": 1.104
+			},
+			{
+				"y_from": 0,
+				"y_to": 34,
+				"speed_tiles_s": 1.265
+			}
+		],
+		"stops": [
+			{
+				"id": "sync_1",
+				"at_row": 69,
+				"resume_row": 66
+			}
+		],
+		"safe_respawn": [
+			[
+				15,
+				126
+			],
+			[
+				10,
+				124
+			],
+			[
+				5,
+				122
+			],
+			[
+				9,
+				120
+			],
+			[
+				4,
+				118
+			],
+			[
+				9,
+				116
+			],
+			[
+				14,
+				114
+			],
+			[
+				9,
+				112
+			],
+			[
+				4,
+				110
+			],
+			[
+				9,
+				108
+			],
+			[
+				14,
+				106
+			],
+			[
+				11,
+				104
+			],
+			[
+				4,
+				102
+			],
+			[
+				9,
+				100
+			],
+			[
+				14,
+				98
+			],
+			[
+				9,
+				96
+			],
+			[
+				4,
+				94
+			],
+			[
+				9,
+				92
+			],
+			[
+				14,
+				90
+			],
+			[
+				7,
+				88
+			],
+			[
+				10,
+				86
+			],
+			[
+				14,
+				84
+			],
+			[
+				10,
+				82
+			],
+			[
+				6,
+				80
+			],
+			[
+				10,
+				78
+			],
+			[
+				14,
+				76
+			],
+			[
+				10,
+				74
+			],
+			[
+				6,
+				72
+			],
+			[
+				10,
+				70
+			],
+			[
+				14,
+				68
+			],
+			[
+				10,
+				66
+			],
+			[
+				4,
+				64
+			],
+			[
+				8,
+				62
+			],
+			[
+				11,
+				60
+			],
+			[
+				7,
+				58
+			],
+			[
+				4,
+				56
+			],
+			[
+				7,
+				54
+			],
+			[
+				4,
+				52
+			],
+			[
+				4,
+				50
+			],
+			[
+				8,
+				48
+			],
+			[
+				11,
+				46
+			],
+			[
+				7,
+				44
+			],
+			[
+				4,
+				42
+			],
+			[
+				7,
+				40
+			],
+			[
+				4,
+				38
+			],
+			[
+				4,
+				36
+			],
+			[
+				16,
+				34
+			],
+			[
+				13,
+				32
+			],
+			[
+				3,
+				26
+			],
+			[
+				12,
+				24
+			],
+			[
+				10,
+				22
+			],
+			[
+				6,
+				20
+			],
+			[
+				3,
+				18
+			],
+			[
+				16,
+				16
+			],
+			[
+				5,
+				14
+			],
+			[
+				3,
+				12
+			],
+			[
+				6,
+				10
+			],
+			[
+				9,
+				8
+			]
+		]
+	},
+	"validation": {
+		"debug_required": true,
+		"time_margin_s": 0.2,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio «Para ti»",
+			"y_from": 119,
+			"y_to": 129
+		},
+		{
+			"name": "Tramo 1 «Desliza hacia arriba»",
+			"y_from": 90,
+			"y_to": 118
+		},
+		{
+			"name": "Tramo 2 «Reproducción automática»",
+			"y_from": 68,
+			"y_to": 89
+		},
+		{
+			"name": "Pausa",
+			"y_from": 66,
+			"y_to": 67
+		},
+		{
+			"name": "Tramo 3 «Solo uno más»",
+			"y_from": 35,
+			"y_to": 65
+		},
+		{
+			"name": "Tramo 4 «Te podría gustar»",
+			"y_from": 10,
+			"y_to": 34
+		},
+		{
+			"name": "Cierre «Siguiente video»",
+			"y_from": 0,
+			"y_to": 9
+		}
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 9,
+			"y": 66
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_repisa_alta",
+			"x": 1,
+			"y": 88,
+			"reward": "attention_points",
+			"points": 1,
+			"note": "C (§4.1.1): repisa alta a la izquierda (columnas 1-2, h 40) que se sale de la ruta al final del Tramo 1: cuesta un rodeo con el scroll en marcha (anticiparse premia). 1 punto."
+		},
+		{
+			"id": "secreto_video_negro",
+			"x": 1,
+			"y": 48,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 1,
+			"memory_id": "msg_2_1",
+			"needs_debug": true,
+			"forbid_abilities": [
+				"dash"
+			],
+			"note": "A «Video en negro» (§4.1.1): en la banda del bucle, una tarjeta en negro (columnas 1-3, h 80) que sin el Debug es un hueco del feed; con el Debug se pisa y deja, pegado a la pared, el mensaje msg_2_1 de Mamá (memory_pickup mensaje_2_1 en esta celda) y 1 punto. Ruta sin dash."
+		},
+		{
+			"id": "secreto_vida_extra",
+			"x": 18,
+			"y": 15,
+			"object": "glitch_wall",
+			"needs_debug": true,
+			"reward": "extra_life",
+			"note": "B «Vida extra» (§4.1.1): repisa a la derecha de la ultima fragil del Tramo 4 (salto + dash aereo) con una pared con glitch que solo se ve con el Debug (columna 18, h 113-114); al disolverla aparece la vida extra del Mundo 2 (vida_extra_2_1, registro 2-1 / B) en su celda. Opcional."
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "2-2k"
+		}
+	],
+	"enemies": [
+		{
+			"id": "video_ola",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 82,
+			"params": {
+				"clip": "wave",
+				"facing": 1,
+				"wave_tiles": 8,
+				"health": 3
+			}
+		},
+		{
+			"id": "video_rayo",
+			"type": "autoplay_video",
+			"x": 17,
+			"y": 74,
+			"params": {
+				"clip": "ray",
+				"facing": -1,
+				"ray_tiles": 6,
+				"health": 3
+			}
+		},
+		{
+			"id": "video_cuenta",
+			"type": "autoplay_video",
+			"x": 17,
+			"y": 50,
+			"params": {
+				"clip": "count",
+				"facing": -1,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_feed_1",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 106,
+			"params": {
+				"clip": "wave",
+				"facing": 1,
+				"wave_tiles": 8,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		},
+		{
+			"id": "punto_rojo_k",
+			"type": "notification_badge",
+			"x": 13,
+			"y": 22,
+			"params": {
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "feed_sign",
+			"x": 2,
+			"y": 125,
+			"help_id": "hud_clock",
+			"params": {
+				"id": "cartel_para_ti",
+				"text": "Par▒ ti",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 13,
+			"y": 117,
+			"help_id": "feed_edge",
+			"params": {
+				"id": "cartel_desliza",
+				"text": "Desliza ha▒ia arriba",
+				"width_tiles": 6
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 13,
+			"y": 83,
+			"params": {
+				"id": "cartel_autoplay",
+				"text": "Reproducción aut▒mática:\nsiempre",
+				"width_tiles": 6,
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "charger",
+			"x": 13,
+			"y": 66,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 3,
+			"y": 64,
+			"params": {
+				"id": "cartel_pausa",
+				"text": "En p▒usa",
+				"width_tiles": 4,
+				"accent": "tarjeta_borde"
+			}
+		},
+		{
+			"type": "loop_section",
+			"x": 11,
+			"y": 41,
+			"params": {
+				"id": "bucle_para_ti",
+				"band": [
+					37,
+					51
+				],
+				"exit": [
+					15,
+					31,
+					4,
+					8
+				],
+				"hint": [
+					15,
+					41,
+					4,
+					5
+				],
+				"marker": [
+					15,
+					43,
+					3,
+					3
+				],
+				"sign_hint": "Sube por la derecha antes de que se repita",
+				"marker_text": "Mantén {tecla:debug} y sube por aquí",
+				"marker_dir": "up"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 50,
+			"params": {
+				"id": "cargador_bucle",
+				"amount": 100.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 1,
+			"y": 48,
+			"params": {
+				"id": "mensaje_2_1",
+				"memory_id": "msg_2_1"
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 2,
+			"y": 32,
+			"params": {
+				"id": "cartel_te_podria",
+				"text": "Te podría g▒star: esto",
+				"width_tiles": 7
+			}
+		},
+		{
+			"type": "charger",
+			"x": 11,
+			"y": 32,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 7,
+			"y": 31,
+			"params": {
+				"id": "fragil_1",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 3,
+			"y": 29,
+			"params": {
+				"id": "fragil_2",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "clone_zone",
+			"x": 6,
+			"y": 19,
+			"params": {
+				"id": "clones_te_podria",
+				"zone": [
+					6,
+					19,
+					12,
+					6
+				]
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 7,
+			"y": 17,
+			"params": {
+				"id": "fragil_3",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 18,
+			"y": 15,
+			"params": {
+				"id": "pared_vida_extra",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true
+			}
+		},
+		{
+			"type": "extra_life_pickup",
+			"x": 18,
+			"y": 16,
+			"params": {
+				"id": "vida_extra_2_1",
+				"secret_id": "B"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 14,
+			"y": 7,
+			"help_id": "",
+			"params": {
+				"id": "terminal_siguiente_video",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"countdown_s": 3.0
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 4,
+			"y": 3,
+			"params": {
+				"id": "cartel_siguiente_video",
+				"text": "Quedan 3 segundos para el sigu▒ente video.\nNo puedes cancelar",
+				"width_tiles": 12,
+				"height_tiles": 2,
+				"accent": "ambar"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 8,
+			"y": 66,
+			"params": {
+				"id": "marco_pausa",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 16,
+			"y": 32,
+			"params": {
+				"id": "nodo_salida_bucle"
+			}
+		}
+	],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#......o......G....#",
+		"#------------------#",
+		"#..................#",
+		"#...-----..........#",
+		"#..................#",
+		"#-----.............#",
+		"#..................#",
+		"#..-----...........#",
+		"#..................#",
+		"#.............######",
+		"#..................#",
+		"#-----.............#",
+		"#..................#",
+		"#...-----..........#",
+		"#............E.....#",
+		"#.......-----......#",
+		"#..................#",
+		"#.....#----------#.#",
+		"#..................#",
+		"#.---..............#",
+		"#...o..............#",
+		"#..................#",
+		"#..................#",
+		"#...............#..#",
+		"#..................#",
+		"#.........------...#",
+		"#..................#",
+		"#............###---#",
+		"#..................#",
+		"#------...........-#",
+		"#..................#",
+		"#------...........-#",
+		"#..................#",
+		"#...------........-#",
+		"#..................#",
+		"#------..........h.#",
+		"#.....o............#",
+		"#hh.------.....h...#",
+		"#..................#",
+		"#.hh....------.....#",
+		"#So................#",
+		"#hhh.------........#",
+		"#................E.#",
+		"#------...........-#",
+		"#..................#",
+		"#------...........-#",
+		"#..................#",
+		"#...------........-#",
+		"#..................#",
+		"#------............#",
+		"#..................#",
+		"#...------.........#",
+		"#..................#",
+		"#.......------.....#",
+		"#..................#",
+		"#....---#--........#",
+		"#.......#..........#",
+		"#------.#.........-#",
+		"#........C.........#",
+		"#-------#----------#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#..------..........#",
+		"#................E.#",
+		"#......------......#",
+		"#...........o......#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#..------..........#",
+		"#E.................#",
+		"#......------......#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#So................#",
+		"#--..------........#",
+		"#..................#",
+		"#..........-------.#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#-------...........#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#..........-------.#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#-------...........#",
+		"#................o.#",
+		"#.....-------...---#",
+		"#E.................#",
+		"#..........-------.#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#-------...........#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#..........-------.#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#-------...........#",
+		"#..................#",
+		"#.....-------......#",
+		"#..................#",
+		"#.-------..........#",
+		"#..................#",
+		"#......-------.....#",
+		"#..............o...#",
+		"#...........------.#",
+		"#..P...............#",
+		"####################"
+	]
+}

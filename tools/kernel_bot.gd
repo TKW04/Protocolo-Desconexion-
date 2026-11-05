@@ -9,15 +9,31 @@
 ## recuperada) y, para el 1-2k y el 1-3k, los niveles anteriores de Kernel completados; 0 puntos de atencion.
 ## Comprobaciones: las del bot de La Nube (completa el nivel y vuelve al hub con el en completed_levels; 0 muertes,
 ## 0 golpes; duracion frente al 40-55 % del objetivo) y, ademas, el nivel carga con lap 2 y el aspecto Kernel.
+## Mundo 2 en Kernel (tanda K3, pasos 15-17): la cadena del bot de La Nube no es la del feed (tools/feed_bot.gd extiende
+## el del 1-3), asi que en los niveles del Mundo 2 este bot hace lo que hace el del feed: los rayos de los videos
+## normales se cruzan en la fase del camino (sin apartarse: el esquive es solo para las Copias de Feed), el compas de
+## las Historias con su reloj propio, la defensa del enjambre de clones, el golpe al suelo con su arrimo y la
+## comprobacion de lo que rompe, la caida ya hecha por un golpe de pie sobre la fragil, la terminal con cuenta y
+## 0 repeticiones de un bucle.
 ## Lo lanza tools/play_kernel_bot.gd (uso y argumentos alli).
 extends "res://tools/cloud_bot.gd"
 
-const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k"]
+const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k", "2-1k", "2-2k", "2-3k"]
+## Orden de Kernel: los anteriores al nivel del bot quedan completados (los jefes tambien, con su capa Kernel).
+const KERNEL_ORDER: PackedStringArray = ["1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk"]
+## Borde del scroll (tiles bajo los pies) con el que el bot deja de esperar a un video que aun no ha entrado en la
+## vista (como tools/feed_bot.gd).
+const FEED_IDLE_EDGE_TILES: float = 3.5
+## Lo que el bot se acerca a la tarjeta en un golpe al suelo (px; como tools/feed_bot.gd).
+const FEED_POUND_NUDGE_PX: float = 12.0
 const CACHE_LEVELS: Array[StringName] = [&"1-1", &"1-2", &"1-3", &"1-boss", &"2-1", &"2-2", &"2-3", &"2-boss", &"3-1",
 	&"3-2", &"3-3", &"3-boss", &"4-1", &"4-2", &"4-3", &"4-boss", &"5-1", &"5-2", &"5-3", &"5-boss", &"6-1", &"6-2",
 	&"6-3", &"6-boss"]
 
 var _kernel_world: int = 1
+var _loop_wraps: int = 0
+var _clone_pulses: int = 0
+var _loop_connected: bool = false
 
 
 func _ready() -> void:
@@ -72,11 +88,13 @@ func _setup_progress() -> void:
 	GameState.install_hub_upgrade(UPGRADE_4_6)
 	for n: int in range(1, 7):
 		GameState.memories[StringName("boss_w%d_l1" % n)] = true
-	for level: String in KERNEL_LEVELS:
+	for level: String in KERNEL_ORDER:
 		GameState.unlock_level(StringName(level))
 		if level == _gallery_level:
 			break
 		GameState.mark_level_completed(StringName(level))
+		if level.ends_with("-bossk"):
+			GameState.memories[StringName("boss_w%s_l2" % level.substr(0, 1))] = true
 	GameState.attention_points = 0
 	GameState.sync_rate = GameState.SYNC_RATE_MAX
 	GameState.debug_energy = GameState.get_debug_energy_max()
@@ -85,6 +103,11 @@ func _setup_progress() -> void:
 func _check_level_loaded() -> bool:
 	if not super._check_level_loaded():
 		return false
+	if _kernel_world == 2 and not _loop_connected:
+		_loop_connected = true
+		EventBus.loop_wrapped.connect(func(_loop: StringName, count: int) -> void:
+			_loop_wraps += 1
+			_note("REPETICION del bucle (%d; %s)" % [count, _where()]))
 	if GameState.lap != GameState.LAP_NORMAL:
 		return _fail("el %s no se juega en Kernel (lap %d)" % [_gallery_level, GameState.lap])
 	if _level.find_child("KernelGlitch", true, false) == null:
@@ -134,6 +157,34 @@ var _tunnel_sync_s: float = 0.0
 
 
 func _do_step(s: Dictionary) -> bool:
+	# Tras una Embestida que aterriza mas adelante (tools/mall_bot.gd, _resume_after_landing) los pasos saltados no
+	# pasan por el bot de La Nube, que antes de un movimiento vuelve andando a su celda de salida (2-2k, tanda K3).
+	if _skip_until > _step_index:
+		return true
+	# Comprimirse y recuperar el tamano en la misma celda sin moverse (el plan lo deja a veces delante de un salto al
+	# compas de una Historia, 2-3k): no cambia nada salvo el tiempo, que el plan cuenta (0,42 s); el bot lo espera
+	# quieto (si no, salta antes de tiempo y la Historia se apaga a mitad del salto).
+	if _kernel_world == 2 and String(s.get("action", "")) == "pinch" and _step_index + 1 < _steps.size():
+		var nxt: Dictionary = _steps[_step_index + 1]
+		if String(nxt.get("action", "")) == "unpinch" and nxt.get("at") == s.get("at"):
+			_skip_until = _step_index + 2
+			var pause_s: float = float(s.get("duration_s", 0.0)) + float(nxt.get("duration_s", 0.0))
+			var started: int = _frame
+			var at: Vector2 = _px(s["at"])
+			# Tras un dash Isak sigue resbalando: vuelve, a pasitos, a la x de despegue del paso siguiente (si no, lo
+			# hace el salto con su frenada y llega tarde a la Historia).
+			var after: Dictionary = _steps[_step_index + 2] if _step_index + 2 < _steps.size() else {}
+			var goal_x: float = float(after.get("takeoff_x_px", at.x))
+			var steps_left: int = 30
+			while steps_left > 0 and absf(_isak.global_position.x - goal_x) > 4.0 and _isak.is_on_floor():
+				_set_axis(signf(goal_x - _isak.global_position.x) * 0.35)
+				await _tick()
+				steps_left -= 1
+			_set_axis(0.0)
+			var left: float = pause_s - float(_frame - started) / 60.0
+			if left > 0.0:
+				await _wait_s(left)
+			return true
 	_watch_tunnel()
 	if _tunnel_start_frame >= 0 and not is_nan(_tunnel_path_entry) and s.has("t_world") \
 			and _tunnel_node.is_started():
@@ -273,3 +324,268 @@ func _safe_to_wait(x: float, seconds: float) -> bool:
 				if t2 >= banner.get_rest_s() + banner.get_warn_s() - 0.1 or t2 < 0.1:
 					return false
 	return true
+
+
+# --- Mundo 2 en Kernel (tanda K3): lo del bot del feed (tools/feed_bot.gd) sobre la cadena de La Nube ---
+
+func _check_completed() -> bool:
+	var ok: bool = super._check_completed()
+	if _kernel_world != 2:
+		return ok
+	_note("FEED: repeticiones de bucle %d, pulsos a clones %d, golpes al suelo %d, compresiones %d" % [_loop_wraps,
+		_clone_pulses, _pounds, _pinches])
+	if ok and _loop_wraps > 0:
+		return _fail("un bucle se repite %d vez/veces (el camino lo resuelve a la primera)" % _loop_wraps)
+	return ok
+
+
+## En el Mundo 2 solo las Copias de Feed se esquivan: los rayos de los videos normales se cruzan en la fase del camino.
+func _ray_videos() -> Array[Node]:
+	var out: Array[Node] = super._ray_videos()
+	if _kernel_world == 2:
+		return out.filter(func(n: Node) -> bool: return OptimizedCopy.is_optimized(n))
+	return out
+
+
+## wait_phase con clips en el Mundo 2 (como tools/feed_bot.gd): sale cuando el clip del primero llega a su segundo del
+## ciclo, sin apartarse del rayo (el camino ya cruza en su fase); junta el wait_scroll siguiente.
+func _wait_phase(s: Dictionary) -> bool:
+	var clips: Dictionary = s.get("clip_cycle_s", {})
+	if _kernel_world != 2 or clips.is_empty():
+		return await super._wait_phase(s)
+	for id: String in clips:
+		var first: Node = _object(id)
+		if first != null and OptimizedCopy.is_optimized(first):
+			return await super._wait_phase(s)
+		break
+	var at: Vector2 = _px(s["at"])
+	if not await _walk_to(at.x, at.y):
+		return false
+	var period: float = float(s.get("period_s", 2.5))
+	var shift: float = 0.0
+	var need: float = INF
+	if _step_index + 1 < _steps.size() and String(_steps[_step_index + 1].get("action", "")) == "wait_scroll":
+		var scroll: Dictionary = _steps[_step_index + 1]
+		shift = float(scroll.get("seconds", 0.0))
+		need = _ceiling_needed_chain(_next_move(_step_index + 2))
+		_skip_index = _step_index + 1
+	var ref: Node = null
+	var ref_t: float = 0.0
+	for id: String in clips:
+		ref = _object(id)
+		if ref != null:
+			ref_t = fposmod(float(clips[id]) + shift, period)
+			break
+	if ref == null:
+		await _wait_s(float(s.get("seconds", 0.0)) + shift)
+		return true
+	var started: int = _frame
+	var idle: Array[bool] = [false]
+	var ok: bool = await _wait_until(func() -> bool:
+		if not _ceiling_ok(need):
+			return false
+		var t: float = _clip_time(ref)
+		if t < 0.0:
+			var camera: ScrollCamera = _scroll_camera()
+			if camera != null and (camera.get_bottom() - _isak.global_position.y) / TILE < FEED_IDLE_EDGE_TILES:
+				idle[0] = true
+				return true
+			return false
+		var r: float = fposmod(ref_t - t, period)
+		if r > period - LATE_TOL_S:
+			r -= period
+		return r <= 0.0, period * 4.0 + shift + 4.0)
+	if idle[0]:
+		_note("paso %d: %s aun fuera de la vista (parado): sigue sin esperar su fase" % [_step_index, ref.name])
+	elif _verbose or not ok:
+		_note("fase de los clips en el paso %d tras %.2f s%s" % [_step_index, (_frame - started) / 60.0,
+			" (junta la espera del scroll de %.2f s)" % shift if shift > 0.0 else ""])
+	if not ok:
+		_note("paso %d: no se encuentra la fase de los clips" % _step_index)
+	return ok
+
+
+## Compas de una Historia (metronomo «_historia_<id>» del plan): su reloj propio, en el ciclo actual o el siguiente.
+func _wait_beat(s: Dictionary) -> bool:
+	var rid: String = String(s.get("rhythm", ""))
+	if not rid.begins_with("_historia_"):
+		return await super._wait_beat(s)
+	var card := _object(rid.trim_prefix("_historia_")) as StoryCard
+	var zone: RhythmZone = card.get_own_clock() if card != null else null
+	if zone == null or not zone.is_started():
+		return await _wait_beat_on(s, zone)
+	var copy: Dictionary = s.duplicate(true)
+	var beat: Dictionary = copy.get("beat", {})
+	var cycle: int = zone.get_cycle_count()
+	if float(beat.get("cycle_time_s", 0.0)) < zone.get_cycle_time() - LATE_TOL_S:
+		cycle += 1
+	beat["cycle"] = cycle
+	copy["beat"] = beat
+	return await _wait_beat_on(copy, zone)
+
+
+## Defensa del enjambre: un clon peligroso que se acerca por la fila de Isak al alcance del pulso -> pulso.
+func _guard() -> void:
+	if _kernel_world == 2 and _has_control() and _can_pulse_now() and is_instance_valid(_level) and _guard_lock == 0:
+		for zone: Node in _level.get_node(^"Objects").get_children():
+			if not zone is CloneZone:
+				continue
+			for clone: Node in zone.get_children():
+				# Tambien el aturdido que esta a punto de despertarse junto a Isak (2-2k: Isak esperaba el compas de la
+				# Historia de pie junto a un clon aturdido y este le dio al despertar).
+				if not clone is VideoClone or not ((clone as VideoClone).is_dangerous() \
+						or (clone as VideoClone).is_anticipating()):
+					continue
+				var rect: Rect2 = (clone as VideoClone).get_body_rect()
+				if absf(rect.get_center().y - (_isak.global_position.y - 32.0)) > TILE:
+					continue
+				var toward: float = signf(rect.get_center().x - _isak.global_position.x)
+				# Despegando hacia una Historia (2-2k): un pulso con el clon aun lejos retrasa el salto y la tarjeta
+				# se apaga; solo si ya esta encima.
+				if _jumping and not _in_pulse_range(rect, 0.5, _isak.facing):
+					continue
+				if _in_pulse_range(rect, 0.9, _isak.facing):
+					_tap(A_PULSE)
+					_guard_lock = 4
+					_clone_pulses += 1
+					if _clone_pulses == 1 or _verbose:
+						_note("defensa: pulso al clon %s (%s)" % [clone.name, _where()])
+					return
+				if _axis == 0.0 and toward != 0.0 and toward != signf(_isak.facing) and _in_pulse_range(rect, 0.9, toward):
+					_tap(A_RIGHT if toward > 0.0 else A_LEFT)
+					_guard_lock = 3
+					return
+	super._guard()
+
+
+## Golpe al suelo del Mundo 2 (como tools/feed_bot.gd): arrimo a la tarjeta, Debug segun el paso y lo que rompe.
+func _pound_step(s: Dictionary) -> bool:
+	if _kernel_world != 2:
+		return await super._pound_step(s)
+	var at: Vector2 = _px(s["at"])
+	var x: float = float(s.get("shot", {}).get("x", at.x))
+	if s.has("x_px") and not s.has("shot"):
+		x = clampf(float(s["x_px"]) + signf(float(s.get("facing", 0))) * FEED_POUND_NUDGE_PX, at.x - TILE * 0.5 + 6.0,
+			at.x + TILE * 0.5 - 6.0)
+	if DebugMode.is_active() and not bool(s.get("debug", false)):
+		await _debug_off()
+	elif bool(s.get("debug", false)) and not DebugMode.is_active():
+		await _debug_on(s)
+	if not await _walk_to(x, at.y):
+		return false
+	var wait_cd: int = 120
+	while wait_cd > 0 and (not _has_control() or _isak.get_ground_pound_cooldown_left() > 0.0):
+		await _tick()
+		wait_cd -= 1
+	if bool(s.get("air", false)):
+		await _press_jump()
+		var rise: int = 60
+		while rise > 0 and (_isak.is_on_floor() or _isak.velocity.y < 0.0):
+			await _tick()
+			rise -= 1
+		_release_jump()
+	Input.action_press(A_DOWN)
+	var started: bool = await _wait_until(func() -> bool: return _isak.is_ground_pounding(),
+		float(s.get("hold_s", 0.35)) + 1.0)
+	Input.action_release(A_DOWN)
+	if not started:
+		_note("paso %d: el golpe al suelo no sale (%s; %s)" % [_step_index, String(_isak.ground_pound_denial()), _where()])
+		return false
+	_pounds += 1
+	await _wait_until(func() -> bool: return not _isak.is_ground_pounding() and _has_control() and _isak.is_on_floor(), 3.0)
+	var intact: PackedStringArray = []
+	for id: Variant in s.get("breaks", []):
+		var node: Node = _object(String(id))
+		if node == null:
+			continue
+		var done: bool = (node.has_method(&"is_broken") and node.call(&"is_broken")) \
+			or (node.has_method(&"is_solid") and not node.call(&"is_solid"))
+		if not done:
+			intact.append(String(id))
+	if _verbose:
+		_note("golpe al suelo %d en %s" % [_pounds, _where()])
+	if not intact.is_empty():
+		_note("paso %d: el golpe no rompe %s" % [_step_index, ", ".join(intact)])
+		return false
+	return true
+
+
+## Un golpe al suelo de pie sobre la fragil ya hizo la caida del camino (como tools/feed_bot.gd).
+func _jump(s: Dictionary, action: String) -> bool:
+	if _kernel_world == 2 and action == "fall" and _isak.is_on_floor() and absf(_isak.global_position.y - _px(s["to"]).y) < 4.0 \
+			and absf(_px(s["from"]).y - _px(s["to"]).y) > 4.0:
+		return await _walk_to(_px(s["to"]).x, _px(s["to"]).y)
+	return await super._jump(s, action)
+
+
+## Terminal con cuenta (countdown_s): quieto hasta que la cuenta termina.
+func _wait_step(s: Dictionary) -> bool:
+	var target: Dictionary = s.get("target", {})
+	if String(target.get("type", "")) != "exit_terminal":
+		return await super._wait_step(s)
+	var terminal := _object(String(target.get("id", ""))) as ExitTerminal
+	var at: Vector2 = _px(s["at"])
+	if not await _walk_to(at.x, at.y):
+		return false
+	if terminal == null:
+		await _wait_s(float(s.get("seconds", 0.0)))
+		return true
+	var counting: bool = await _wait_until(func() -> bool: return terminal.get_state() >= ExitTerminal.State.COUNTDOWN, 1.5)
+	var ok: bool = await _wait_until(func() -> bool: return terminal.get_state() >= ExitTerminal.State.BOOT,
+		float(s.get("seconds", 3.0)) + 2.0)
+	if ok:
+		_terminal_frames = _play_frames
+	_note("terminal %s: cuenta %s y %s (%s)" % [target.get("id", "?"), "empezada" if counting else "SIN EMPEZAR",
+		"terminada" if ok else "SIN TERMINAR", _where()])
+	return ok
+
+
+
+## Dash aereo con salto «en el sitio» (jump.speed stand) del Mundo 2 (2-3k, patron 13 del Tramo 3: de una Historia a
+## la fragil): el bot del 1-3 toma carrerilla (26 px hacia atras) y salta andando, y la Historia se apaga antes de
+## despegar. Aqui salta donde esta (si esta junto al despegue), en vertical, y desliza a los dash_after_s del camino.
+func _dash_step(s: Dictionary) -> bool:
+	var dir: float = float(s.get("dir", 1))
+	var stand: bool = String((s.get("jump", {}) as Dictionary).get("speed", "")) == "stand"
+	if _kernel_world != 2 or not bool(s.get("air", false)) or not stand or not _isak.is_on_floor() \
+			or absf(_isak.global_position.x - float(s.get("takeoff_x_px", _isak.global_position.x))) > 28.0:
+		return await super._dash_step(s)
+	var to: Vector2 = _px(s["to"])
+	if DebugMode.is_active():
+		await _debug_off()
+	if not await _wait_dash_ready():
+		return false
+	_set_axis(0.0)
+	await _press_jump()
+	var frames: int = roundi(float(s.get("dash_after_s", 0.2)) * 60.0)
+	var held: int = 0
+	while held < frames:
+		_set_axis(0.0)
+		await _tick()
+		if not get_tree().paused:
+			held += 1
+	_set_axis(dir)
+	_tap(A_DASH)
+	var started: bool = await _wait_until(func() -> bool: return _isak.is_dashing(), 0.1)
+	_release_jump()
+	if not started:
+		_note("paso %d: el dash no sale (%s; %s)" % [_step_index, String(_isak.dash_denial()), _where()])
+		_set_axis(0.0)
+		return false
+	_dashes += 1
+	var budget: int = 60 * 3
+	var left_floor: bool = false
+	while budget > 0:
+		await _tick()
+		budget -= 1
+		if _isak.is_dead():
+			return false
+		if not _isak.is_on_floor():
+			left_floor = true
+		elif left_floor and not _isak.is_dashing():
+			break
+		_set_axis(dir if _isak.is_dashing() else 0.0)
+	_set_axis(0.0)
+	var ok: bool = _isak.is_on_floor() and absf(_isak.global_position.y - to.y) < ROW_TOL
+	_note("dash %d (aereo, en el sitio): llega a %s" % [_dashes, _where()])
+	return ok

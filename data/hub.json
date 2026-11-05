@@ -196,7 +196,7 @@
 			{"id": "2-2", "name": "Un video más", "laps": [1], "playable": true, "available_text": "Siguiente video", "icon": "res://assets/sprites/hub/menu/menu_level_2_2_00.png"},
 			{"id": "2-3", "name": "Scroll infinito", "laps": [1], "playable": true, "available_text": "Siguiente video", "icon": "res://assets/sprites/hub/menu/menu_level_2_3_00.png"},
 			{"id": "2-boss", "name": "Autoplay", "kind": "boss", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_2_boss_00.png"},
-			{"id": "2-1k", "name": "Para ti", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_2_1_00.png", "base_level": "2-1"},
+			{"id": "2-1k", "name": "Para ti", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_2_1_00.png", "base_level": "2-1"},
 			{"id": "2-2k", "name": "Un video más", "laps": [2], "playable": false, "available_text": "Siguiente video", "icon": "res://assets/sprites/hub/menu/menu_level_2_2_00.png", "base_level": "2-2"},
 			{"id": "2-3k", "name": "Scroll infinito", "laps": [2], "playable": false, "available_text": "Siguiente video", "icon": "res://assets/sprites/hub/menu/menu_level_2_3_00.png", "base_level": "2-3"},
 			{"id": "2-bossk", "name": "Autoplay", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_2_boss_00.png", "base_level": "2-boss"}
