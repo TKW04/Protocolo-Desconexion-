@@ -1,0 +1,177 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/4-boss.json + data/levels/kernel/4-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 4-bossk (paso 27 de docs/propuesta-kernel.md §8, §5.1): la arena de El Visto de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/seen.json tal cual (Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w4_l2, enciende la pieza del Mundo 4 (nitida en Kernel) y deja M5 disponible (unlocked_by_lap 2: 4-bossk).",
+	"id": "4-bossk",
+	"name": "Chat vacío",
+	"base_level": "4-boss",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 4,
+	"kind": "boss",
+	"boss": "seen",
+	"tile_size": 64,
+	"debug_color": "coral",
+	"target_duration_s": 300,
+	"difficulty": 4,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"sections": [
+		{
+			"name": "Chat vacío",
+			"x_from": 0,
+			"x_to": 19,
+			"patterns": [
+				"ghosting",
+				"grupo",
+				"escribiendo"
+			]
+		}
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"unlocks": [],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..E............E..#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#....P.............#",
+		"####################"
+	],
+	"objects": [
+		{
+			"type": "charger",
+			"x": 3,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 7,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 12,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 16,
+			"y": 9,
+			"params": {
+				"id": "cargador_4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "chat_bubble",
+			"x": 3,
+			"y": 6,
+			"params": {
+				"id": "burbuja_izq",
+				"text": "Visto hoy a las 3:47",
+				"side": "left"
+			}
+		},
+		{
+			"type": "chat_bubble",
+			"x": 13,
+			"y": 6,
+			"params": {
+				"id": "burbuja_der",
+				"text": "Nadie contestó. Visto.",
+				"side": "right"
+			}
+		},
+		{
+			"type": "chat_bubble",
+			"x": 1,
+			"y": 8,
+			"params": {
+				"id": "burbuja_baja_izq",
+				"text": "¿Hola?…",
+				"side": "right"
+			}
+		},
+		{
+			"type": "chat_bubble",
+			"x": 17,
+			"y": 8,
+			"params": {
+				"id": "burbuja_baja_der",
+				"text": "¿Sigues ahí?",
+				"side": "right"
+			}
+		},
+		{
+			"type": "seen",
+			"x": 7,
+			"y": 1,
+			"params": {
+				"id": "seen"
+			}
+		}
+	],
+	"enemies": [
+		{
+			"type": "troll",
+			"id": "troll_izq",
+			"x": 3,
+			"y": 5,
+			"params": {
+				"facing": 1
+			},
+			"active_in_phase": [
+				2
+			]
+		},
+		{
+			"type": "troll",
+			"id": "troll_der",
+			"x": 16,
+			"y": 5,
+			"params": {
+				"facing": -1
+			},
+			"active_in_phase": [
+				2
+			]
+		}
+	]
+}

@@ -5,6 +5,8 @@
 # Tanda K3 (pasos 15-17): tambien los del Mundo 2 (2-1k, 2-2k, 2-3k), sin tocar el borde del scroll ni repetir el bucle.
 # Tanda K4 (pasos 19-21): tambien los del Mundo 3 (3-1k, 3-2k, 3-3k): Sismo, golpes al suelo, Embestida, filtro a
 # oscuras, nodo de sesion con Modo Avion y Filo.
+# Tanda K5 (pasos 24-26): tambien los del Mundo 4 (4-1k, 4-2k, 4-3k): Filo por las ranuras, nodo de servidor, Debug
+# para el «¿Deshacer escritura?», Embestida, Sismo con la ola detras y nodo de sesion.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_kernel_bot.gd"
@@ -79,3 +81,18 @@ func test_kernel_bot_completes_3_2k() -> void:
 
 func test_kernel_bot_completes_3_3k() -> void:
 	_check("3-3k", 280, ["Filos 1 (camino 1)", "sesiones cerradas 1 de 1", "hub cargado tras completar el 3-3k"])
+
+
+func test_kernel_bot_completes_4_1k() -> void:
+	_check("4-1k", 400, ["Filos 1 (camino 1)", "nodos desconectados 1 de 1", "congelaciones 0",
+		"hub cargado tras completar el 4-1k"])
+
+
+func test_kernel_bot_completes_4_2k() -> void:
+	_check("4-2k", 480, ["Embestidas 1 (camino 1)", "Filos 1 (camino 1)", "pared con glitch disuelta con el Debug",
+		"congelaciones 0", "hub cargado tras completar el 4-2k"])
+
+
+func test_kernel_bot_completes_4_3k() -> void:
+	_check("4-3k", 480, ["Sismos 1 (camino 1)", "Filos 2 (camino 2)", "sesiones cerradas 1 de 1", "congelaciones 0",
+		"hub cargado tras completar el 4-3k"])

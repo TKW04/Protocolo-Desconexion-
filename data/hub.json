@@ -219,7 +219,7 @@
 			{"id": "4-1k", "name": "Chats recientes", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_4_1_00.png", "base_level": "4-1"},
 			{"id": "4-2k", "name": "Grupo sin respuesta", "laps": [2], "playable": true, "available_text": "Nuevo mensaje", "icon": "res://assets/sprites/hub/menu/menu_level_4_2_00.png", "base_level": "4-2"},
 			{"id": "4-3k", "name": "Mensajes sin leer", "laps": [2], "playable": true, "available_text": "Nuevo mensaje", "icon": "res://assets/sprites/hub/menu/menu_level_4_3_00.png", "base_level": "4-3"},
-			{"id": "4-bossk", "name": "El Visto", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_4_boss_00.png", "base_level": "4-boss"}
+			{"id": "4-bossk", "name": "El Visto", "kind": "boss", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_4_boss_00.png", "base_level": "4-boss"}
 		]},
 		{"id": "m5", "world": 5, "name": "La Tienda", "page": 2, "col": 14, "unlocked": false, "unlocked_by": ["4-boss"], "unlocked_by_lap": {"2": ["4-bossk"]}, "requires_upgrade": "hub_update_4_6", "miniature": "res://assets/sprites/hub/icons/world_icon_m5_00.png", "folder_frames": "res://assets/sprites/hub/folder_m5_frames.tres", "levels": [
 			{"id": "5-1", "name": "Oferta del día", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_5_1_00.png"},

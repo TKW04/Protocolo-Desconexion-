@@ -1,0 +1,5 @@
+{
+	"_notes": "4-bossk (paso 27 de docs/propuesta-kernel.md §8, §5.1): la arena de El Visto de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/seen.json tal cual (Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w4_l2, enciende la pieza del Mundo 4 (nitida en Kernel) y deja M5 disponible (unlocked_by_lap 2: 4-bossk).",
+	"base": "4-boss",
+	"lap": 2
+}
