@@ -1,0 +1,1085 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/6-3.json + data/levels/kernel/6-3k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 6-3k (paso 32 de docs/propuesta-kernel.md §8 y §2.4; tanda K7). Ruta alterada: el Tramo 3 pasa de cinco a SEIS zonas remix (1 -> 5 -> 1): la del Mundo 5 se acorta a las columnas 276-287 y las 288-299 son una zona nueva del Mundo 1 con una Copia de Notificacion en la banda alta. Estanterias + nodo de sesion a la vez al final del Tramo 2 (columnas 171-177 de la banda baja, con terreno encima hasta el techo): una estanteria de saldos sola en su grupo tapa el interruptor Modo Avion (174) de un nodo de sesion (177): Sismo y, con la estanteria en el suelo, la zona (--without combo falla; sin el interruptor, tampoco). Ranura de precios entre dos nodos de servidor en la banda alta del Tramo 1 (nodos en 45 y 56, ranura en 49-52; Filo, --without combo falla; pulso o golpe a los nodos). Dos cargadores nuevos (columna 59 de la banda alta del Tramo 1 y 159 de la baja del Tramo 2): con el Filo y el Sismo de mas el camino se quedaba sin energia y daba un desvio a un cargador. La Copia de Chat de la banda media del Tramo 3 (copia_chat_b) conserva su patrulla de Caché (60 px/s): a x1,15 se despertaba del aturdimiento justo detras de Isak y le daba. Objetivo 680 s (no 792).",
+	"id": "6-3k",
+	"name": "Núcleo",
+	"base_level": "6-3",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"target_duration_s": 680,
+	"difficulty": 5,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"validation": {
+		"time_margin_s": 1.5,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio «Galería»",
+			"x_from": 0,
+			"x_to": 19
+		},
+		{
+			"name": "Tramo 1 «Ofertas finales»",
+			"x_from": 20,
+			"x_to": 99
+		},
+		{
+			"name": "Tramo 2 «Dominio»",
+			"x_from": 100,
+			"x_to": 179
+		},
+		{
+			"name": "Tramo 3 «Todos»",
+			"x_from": 180,
+			"x_to": 299
+		},
+		{
+			"name": "Cierre «Protocolo»",
+			"x_from": 300,
+			"x_to": 319
+		}
+	],
+	"grid": [
+		"################################################################################################################################################################################################################################################################################################################################",
+		"####################...........................................................................................................................................#######################.........................................................................................................................................#",
+		"####################...........................................................................................................................................#######################.........................................................................................................................................#",
+		"####################....................o.....................E.................................................o.........E.........................E..........#######################..................................E.....................................................o......................E.........................#",
+		"######################..####################################################################################################################################..########################..####################################################################################################################...................#",
+		"####################............................................................................####.............................................................#####################........................................................#............................................................#...................#",
+		"####################..--........................................................................####.............................................................#####################--......................................................#............................................................#...................#",
+		"####################................................E...........................................####............................E.......E........................#####################...........E......o.............................................................E...............E...............ooSoo#...................#",
+		"############################################################################################....#########....##..###############################################################################################################################################################################....########...................#",
+		"#..................................................................................................######....##............................................................#.....#..................................................................................................................########...................#",
+		"#...........................................................................................--.....######....##.................................................................................................................................................................................--..########...................#",
+		"#..........o........................o.........................................................--...######....##..................................................o................................................................................................................................--########...................#",
+		"#.P.......................................E........................................................######....##...C............................................................................E..................................................E.........................E.......................########..............G....#",
+		"#####...............######.......#################.......................################################....############....############..###########.......###########################################################################################################################.......#################################"
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 114,
+			"y": 12
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_copia_sin_optimizar",
+			"x": 100,
+			"y": 7,
+			"object": "power_bank_pickup",
+			"reward": "power_bank",
+			"gates": [
+				"ranura_secreto_b",
+				"sesion_secreto_b",
+				"modo_avion_secreto_b"
+			],
+			"note": "B. Copia sin optimizar (§4.3): al oeste de la banda B del Tramo 2, una ranura de precios sobre un foso (Filo) lleva a la repisa del interruptor Modo Avion; con la zona abierta se cierra el nodo de sesion y queda el power bank."
+		},
+		{
+			"id": "secreto_antes_del_celular",
+			"x": 296,
+			"y": 7,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 4,
+			"memory_id": "msg_6_3",
+			"needs_debug": true,
+			"note": "A. Antes del celular (§4.3): al final de la banda B del Tramo 3 (zona remix del Mundo 5), una pared con glitch que solo se ve con el Debug tapa la sala de la ultima foto de Isak antes de entrar al celular: 4 puntos («la mayor cantidad») y msg_6_3 de Mama."
+		}
+	],
+	"enemies": [
+		{
+			"id": "copia_tienda_1",
+			"type": "offer_sign",
+			"x": 42,
+			"y": 12,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_tienda_2",
+			"type": "offer_sign",
+			"x": 52,
+			"y": 7,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_tienda_3",
+			"type": "offer_sign",
+			"x": 62,
+			"y": 3,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_tienda_4",
+			"type": "offer_sign",
+			"x": 122,
+			"y": 3,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_tienda_5",
+			"type": "offer_sign",
+			"x": 148,
+			"y": 3,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_t2_este",
+			"type": "offer_sign",
+			"x": 136,
+			"y": 7,
+			"params": {
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "oferta_t2_oeste",
+			"type": "offer_sign",
+			"x": 128,
+			"y": 7,
+			"params": {
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_notificacion",
+			"type": "alert_bubble",
+			"x": 191,
+			"y": 12,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true,
+				"patrol_speed_px_s": 92.0,
+				"health": 3.0
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_b",
+			"type": "alert_bubble",
+			"x": 193,
+			"y": 7,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true,
+				"patrol_speed_px_s": 92.0,
+				"health": 3.0
+			}
+		},
+		{
+			"id": "copia_feed",
+			"type": "autoplay_video",
+			"x": 216,
+			"y": 3,
+			"params": {
+				"clip": "ray",
+				"facing": -1,
+				"ray_tiles": 2,
+				"ray_top_offset": 0,
+				"pre_trigger_tiles": 3,
+				"optimized": true,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_vitrina",
+			"type": "influencer_bot",
+			"x": 242,
+			"y": 12,
+			"params": {
+				"facing": -1,
+				"optimized": true,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_chat",
+			"type": "ghost",
+			"x": 268,
+			"y": 12,
+			"params": {
+				"start_direction": -1,
+				"patrol_range_px": 192,
+				"appear": "front",
+				"optimized": true,
+				"patrol_speed_px_s": 69.0,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_chat_b",
+			"type": "ghost",
+			"x": 262,
+			"y": 7,
+			"params": {
+				"start_direction": 1,
+				"patrol_range_px": 192,
+				"appear": "front",
+				"optimized": true,
+				"patrol_speed_px_s": 60.0,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_tienda_6",
+			"type": "offer_sign",
+			"x": 278,
+			"y": 7,
+			"params": {
+				"optimized": true,
+				"pull_scale": 1.5,
+				"no_blink": true,
+				"discount_pct": 10,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_notificacion_k",
+			"type": "alert_bubble",
+			"x": 293,
+			"y": 3,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true,
+				"patrol_speed_px_s": 92.0,
+				"health": 3
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "remix_zone",
+			"x": 20,
+			"y": 1,
+			"params": {
+				"id": "remix_m5_tienda",
+				"zone": [
+					20,
+					1,
+					160,
+					12
+				],
+				"world": 5
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 5,
+			"y": 13,
+			"params": {
+				"id": "foto_entrada_1",
+				"memory": "boss_w1_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 8,
+			"y": 13,
+			"params": {
+				"id": "foto_entrada_2",
+				"memory": "boss_w2_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 11,
+			"y": 13,
+			"params": {
+				"id": "foto_entrada_3",
+				"memory": "boss_w3_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 14,
+			"y": 13,
+			"params": {
+				"id": "foto_entrada_4",
+				"memory": "boss_w4_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 17,
+			"y": 13,
+			"params": {
+				"id": "foto_entrada_5",
+				"memory": "boss_w5_l1"
+			}
+		},
+		{
+			"type": "eco_line",
+			"x": 3,
+			"y": 9,
+			"params": {
+				"id": "eco_bienvenida_6_3",
+				"text": "El núcleo, {apodo}. Aquí guardo todo lo que fuiste. Ordenado.",
+				"duration_s": 4.0,
+				"height_tiles": 4
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 28,
+			"y": 13,
+			"params": {
+				"id": "cuenta_t1_a",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 50,
+			"y": 13,
+			"params": {
+				"id": "foto_t1_1",
+				"memory": "boss_w1_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 55,
+			"y": 13,
+			"params": {
+				"id": "foto_t1_2",
+				"memory": "boss_w2_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 60,
+			"y": 13,
+			"params": {
+				"id": "foto_t1_3",
+				"memory": "boss_w3_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 65,
+			"y": 13,
+			"params": {
+				"id": "foto_t1_4",
+				"memory": "boss_w4_l1"
+			}
+		},
+		{
+			"type": "gallery_photo",
+			"x": 70,
+			"y": 13,
+			"params": {
+				"id": "foto_t1_5",
+				"memory": "boss_w5_l1"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 80,
+			"y": 10,
+			"params": {
+				"id": "nodo_t1_a"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 84,
+			"y": 12,
+			"params": {
+				"id": "modo_avion_t1_a",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 87,
+			"y": 10,
+			"params": {
+				"id": "sesion_t1_a"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 86,
+			"y": 7,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 73,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_t1_b",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 70,
+			"y": 5,
+			"params": {
+				"id": "sesion_t1_b"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 40,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_t1_b2",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 37,
+			"y": 5,
+			"params": {
+				"id": "sesion_t1_b2"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 30,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_t1_c2",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 33,
+			"y": 1,
+			"params": {
+				"id": "sesion_t1_c2"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 81,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_t1_c",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 84,
+			"y": 1,
+			"params": {
+				"id": "sesion_t1_c"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 137,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_t2_c",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 140,
+			"y": 1,
+			"params": {
+				"id": "sesion_t2_c"
+			}
+		},
+		{
+			"type": "clearance_shelf",
+			"x": 150,
+			"y": 5,
+			"params": {
+				"id": "saldos_t2_1",
+				"group": "saldos_t2",
+				"height_tiles": 3
+			}
+		},
+		{
+			"type": "clearance_shelf",
+			"x": 155,
+			"y": 5,
+			"params": {
+				"id": "saldos_t2_2",
+				"group": "saldos_t2",
+				"height_tiles": 3
+			}
+		},
+		{
+			"type": "clearance_shelf",
+			"x": 160,
+			"y": 5,
+			"params": {
+				"id": "saldos_t2_3",
+				"group": "saldos_t2",
+				"height_tiles": 3
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 133,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_tiron",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 130,
+			"y": 5,
+			"params": {
+				"id": "sesion_tiron"
+			}
+		},
+		{
+			"type": "price_rail",
+			"x": 105,
+			"y": 5,
+			"params": {
+				"id": "ranura_secreto_b",
+				"width_tiles": 4,
+				"height_tiles": 4,
+				"slot_row": 1
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 104,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_secreto_b",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 101,
+			"y": 5,
+			"params": {
+				"id": "sesion_secreto_b"
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 100,
+			"y": 7,
+			"params": {
+				"id": "power_bank_6_3"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 117,
+			"y": 10,
+			"params": {
+				"id": "nodo_ranura_1"
+			}
+		},
+		{
+			"type": "price_rail",
+			"x": 121,
+			"y": 10,
+			"params": {
+				"id": "ranura_t2",
+				"width_tiles": 4,
+				"height_tiles": 4,
+				"slot_row": 1
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 128,
+			"y": 10,
+			"params": {
+				"id": "nodo_ranura_2"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 137,
+			"y": 9,
+			"params": {
+				"id": "nodo_grande",
+				"size": "large"
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 152,
+			"y": 13,
+			"params": {
+				"id": "cuenta_t2_a",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 167,
+			"y": 10,
+			"params": {
+				"id": "nodo_t2_a"
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 180,
+			"y": 1,
+			"params": {
+				"id": "remix_m1_todos",
+				"zone": [
+					180,
+					1,
+					24,
+					12
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 204,
+			"y": 1,
+			"params": {
+				"id": "remix_m2_todos",
+				"zone": [
+					204,
+					1,
+					24,
+					12
+				],
+				"world": 2
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 228,
+			"y": 1,
+			"params": {
+				"id": "remix_m3_todos",
+				"zone": [
+					228,
+					1,
+					24,
+					12
+				],
+				"world": 3
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 252,
+			"y": 1,
+			"params": {
+				"id": "remix_m4_todos",
+				"zone": [
+					252,
+					1,
+					24,
+					12
+				],
+				"world": 4
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 276,
+			"y": 1,
+			"params": {
+				"id": "remix_m5_todos",
+				"zone": [
+					276,
+					1,
+					12,
+					12
+				],
+				"world": 5
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 182,
+			"y": 12,
+			"params": {
+				"id": "modo_avion_t3_a1",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 185,
+			"y": 10,
+			"params": {
+				"id": "sesion_t3_a1"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 198,
+			"y": 10,
+			"params": {
+				"id": "nodo_t3_m1"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 193,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_t3_c1",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 196,
+			"y": 1,
+			"params": {
+				"id": "sesion_t3_c1"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 222,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_t3_b",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 219,
+			"y": 5,
+			"params": {
+				"id": "sesion_t3_b"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 212,
+			"y": 10,
+			"params": {
+				"id": "nodo_t3_m2"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 233,
+			"y": 10,
+			"params": {
+				"id": "nodo_t3_m3"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 238,
+			"y": 7,
+			"params": {
+				"id": "marco_t3",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 240,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_t3_c3",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 243,
+			"y": 1,
+			"params": {
+				"id": "sesion_t3_c3"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 259,
+			"y": 12,
+			"params": {
+				"id": "modo_avion_chat",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 262,
+			"y": 10,
+			"params": {
+				"id": "sesion_chat"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 277,
+			"y": 12,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "countdown_platform",
+			"x": 282,
+			"y": 13,
+			"params": {
+				"id": "cuenta_t3",
+				"width_tiles": 3,
+				"count_s": 4.25
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 286,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_t3_b5",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 283,
+			"y": 5,
+			"params": {
+				"id": "sesion_t3_b5"
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 293,
+			"y": 6,
+			"params": {
+				"id": "pared_antes_del_celular",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true,
+				"cover": [
+					294,
+					5,
+					5,
+					3
+				]
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 296,
+			"y": 7,
+			"params": {
+				"id": "mensaje_6_3",
+				"memory_id": "msg_6_3"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 281,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_t3_c5",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 284,
+			"y": 1,
+			"params": {
+				"id": "sesion_t3_c5"
+			}
+		},
+		{
+			"type": "eco_line",
+			"x": 307,
+			"y": 9,
+			"params": {
+				"id": "eco_optimizable",
+				"text": "No puedes irte. Eres demasiado optimizable.",
+				"duration_s": 4.0,
+				"width_tiles": 3,
+				"height_tiles": 4,
+				"important": true
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 314,
+			"y": 11,
+			"params": {
+				"id": "terminal_protocolo",
+				"skin": "protocol",
+				"text": "Protocolo de Desconexión",
+				"width_tiles": 1,
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 288,
+			"y": 1,
+			"params": {
+				"id": "remix_m1_final",
+				"zone": [
+					288,
+					1,
+					12,
+					12
+				],
+				"world": 1
+			}
+		},
+		{
+			"type": "clearance_shelf",
+			"x": 171,
+			"y": 10,
+			"params": {
+				"id": "saldos_k",
+				"group": "saldos_k",
+				"height_tiles": 3
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 174,
+			"y": 11,
+			"params": {
+				"id": "modo_avion_saldos",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 177,
+			"y": 10,
+			"params": {
+				"id": "sesion_saldos"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 45,
+			"y": 1,
+			"params": {
+				"id": "nodo_ranura_k1"
+			}
+		},
+		{
+			"type": "price_rail",
+			"x": 49,
+			"y": 1,
+			"params": {
+				"id": "ranura_k",
+				"width_tiles": 4,
+				"height_tiles": 4,
+				"slot_row": 1
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 56,
+			"y": 1,
+			"params": {
+				"id": "nodo_ranura_k2"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 59,
+			"y": 3,
+			"params": {
+				"id": "cargador_k1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 159,
+			"y": 12,
+			"params": {
+				"id": "cargador_k2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "6-bossk"
+		}
+	]
+}

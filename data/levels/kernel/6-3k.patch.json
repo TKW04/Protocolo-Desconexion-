@@ -1,0 +1,31 @@
+{
+	"_notes": "6-3k (paso 32 de docs/propuesta-kernel.md §8 y §2.4; tanda K7). Ruta alterada: el Tramo 3 pasa de cinco a SEIS zonas remix (1 -> 5 -> 1): la del Mundo 5 se acorta a las columnas 276-287 y las 288-299 son una zona nueva del Mundo 1 con una Copia de Notificacion en la banda alta. Estanterias + nodo de sesion a la vez al final del Tramo 2 (columnas 171-177 de la banda baja, con terreno encima hasta el techo): una estanteria de saldos sola en su grupo tapa el interruptor Modo Avion (174) de un nodo de sesion (177): Sismo y, con la estanteria en el suelo, la zona (--without combo falla; sin el interruptor, tampoco). Ranura de precios entre dos nodos de servidor en la banda alta del Tramo 1 (nodos en 45 y 56, ranura en 49-52; Filo, --without combo falla; pulso o golpe a los nodos). Dos cargadores nuevos (columna 59 de la banda alta del Tramo 1 y 159 de la baja del Tramo 2): con el Filo y el Sismo de mas el camino se quedaba sin energia y daba un desvio a un cargador. La Copia de Chat de la banda media del Tramo 3 (copia_chat_b) conserva su patrulla de Caché (60 px/s): a x1,15 se despertaba del aturdimiento justo detras de Isak y le daba. Objetivo 680 s (no 792).",
+	"base": "6-3",
+	"lap": 2,
+	"set": {
+		"target_duration_s": 680
+	},
+	"set_params": {
+		"remix_m5_todos": {"zone": [276, 1, 12, 12]},
+		"copia_chat_b": {"patrol_speed_px_s": 60.0}
+	},
+	"grid": [
+		{"x": 171, "y": 9, "rows": ["#"]},
+		{"x": 177, "y": 9, "rows": ["#"]},
+		{"x": 293, "y": 3, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "remix_zone", "x": 288, "y": 1, "params": {"id": "remix_m1_final", "zone": [288, 1, 12, 12], "world": 1}},
+		{"type": "clearance_shelf", "x": 171, "y": 10, "params": {"id": "saldos_k", "group": "saldos_k", "height_tiles": 3}},
+		{"type": "airplane_switch", "x": 174, "y": 11, "params": {"id": "modo_avion_saldos", "active_s": 5.1}},
+		{"type": "session_node", "x": 177, "y": 10, "params": {"id": "sesion_saldos"}},
+		{"type": "server_node", "x": 45, "y": 1, "params": {"id": "nodo_ranura_k1"}},
+		{"type": "price_rail", "x": 49, "y": 1, "params": {"id": "ranura_k", "width_tiles": 4, "height_tiles": 4, "slot_row": 1}},
+		{"type": "server_node", "x": 56, "y": 1, "params": {"id": "nodo_ranura_k2"}},
+		{"type": "charger", "x": 59, "y": 3, "params": {"id": "cargador_k1", "amount": 50.0, "reusable": true, "cooldown_s": 10.0}},
+		{"type": "charger", "x": 159, "y": 12, "params": {"id": "cargador_k2", "amount": 50.0, "reusable": true, "cooldown_s": 10.0}}
+	],
+	"add_enemies": [
+		{"id": "copia_notificacion_k", "type": "alert_bubble", "x": 293, "y": 3, "params": {"patrol_range_px": 192.0, "optimized": true, "patrol_speed_px_s": 92.0, "health": 3}}
+	]
+}
