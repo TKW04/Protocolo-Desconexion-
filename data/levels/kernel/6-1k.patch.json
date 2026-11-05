@@ -1,0 +1,22 @@
+{
+	"_notes": "6-1k (paso 32 de docs/propuesta-kernel.md §8 y §2.4; tanda K7). Ruta alterada: la banda 28-32 del Tramo 4 queda cortada por DOS nodos de sesion apilados en la columna 12 que llenan la banda (filas 30-32 y, colgado del techo, 28-29) y un solo interruptor Modo Avion a 3-4 tiles (columna 9): con la zona abierta los dos se cierran a la vez (la zona dura 5,1 s en Kernel, el perfil la baja un 15 %); sin el interruptor no se pasa (--without pulse falla: el pulso enciende el interruptor). Marco pequeno dentro de una zona remix del Mundo 3 (nueva, columnas 14-21 de la banda 58-62 del Tramo 3): una pared de la columna 17 (filas 58-61) con un marco de 1 tile a ras de suelo entre la entrada de la banda (20-21) y el resto: solo se pasa comprimido (--without compress falla). El scroll de la banda del Tramo 2 va +15 % (perfil). Enemigo de otro mundo: Ladron de likes (M3, vida 3, x1,15) en el suelo de la banda 34-38. Objetivo 520 s (no 660): el camino de Kernel dura unos 250 s.",
+	"base": "6-1",
+	"lap": 2,
+	"set": {
+		"target_duration_s": 520
+	},
+	"grid": [
+		{"x": 17, "y": 58, "rows": ["#", "#", "#", "#"]},
+		{"x": 6, "y": 38, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "session_node", "x": 12, "y": 30, "params": {"id": "sesion_doble_a"}},
+		{"type": "session_node", "x": 12, "y": 28, "params": {"id": "sesion_doble_b", "height_tiles": 2}},
+		{"type": "airplane_switch", "x": 9, "y": 31, "params": {"id": "modo_avion_doble", "active_s": 5.1}},
+		{"type": "remix_zone", "x": 14, "y": 58, "params": {"id": "remix_m3_marco", "zone": [14, 58, 8, 5], "world": 3}},
+		{"type": "small_frame", "x": 17, "y": 62, "params": {"id": "marco_t3", "orientation": "wall", "length_tiles": 1}}
+	],
+	"add_enemies": [
+		{"id": "ladron_k", "type": "like_thief", "x": 6, "y": 38, "params": {"patrol_range_px": 128, "chase_speed_px_s": 161.0, "health": 3}}
+	]
+}

@@ -203,6 +203,9 @@ class World6:
                 g = gate("air:" + oid, "airplane", oid, label, [], [rect + (label,)], x, y)
                 g.center = ((x + 0.5) * T, y * T)
                 g.cell = (x, y)
+                # Tanda K7 (Kernel): la zona de cada interruptor dura su active_s de instancia (el perfil de Kernel
+                # la baja un 15 %); sin el param, la de la seccion (Caché, sin cambios).
+                g.active_s = float(p.get("active_s", self.active_s))
                 self.switches.append(g)
             elif kind == "session_node":
                 h = int(p.get("height_tiles", 3))
@@ -535,10 +538,13 @@ class World6:
         planner.timeline(steps)
         margin = float(planner.rules.time_margin) if getattr(planner.rules, "time_margin", None) is not None else 1.5
         last = {}
+        first_close = {}
+        active_of = {g.obj_id: getattr(g, "active_s", self.active_s) for g in self.switches}
         out = []
         for s in steps:
             if s["action"] == "airplane":
                 last[s["switch"]] = s
+                first_close.pop(s["switch"], None)
             elif s["action"] == "close_session":
                 a = last.get(s.get("switch"))
                 node = s.get("at")
@@ -547,7 +553,10 @@ class World6:
                                   node)
                     continue
                 opened = a["tw"] + planner.duration(a)
-                left = self.active_s - (s["tw"] - opened) - self.close_s
+                # Tanda K7: dos nodos en la misma zona cuentan a la vez (session_node.gd cuenta en cuanto la zona
+                # lo cubre): el segundo cierre seguido de la misma apertura se cierra cuando el primero.
+                tw = first_close.setdefault(s["switch"], s["tw"])
+                left = active_of.get(s["switch"], self.active_s) - (tw - opened) - self.close_s
                 out.append({"id": s["target"]["id"], "switch": s["switch"], "travel_s": round(s["tw"] - opened, 2),
                             "left_s": round(left, 2)})
                 if left < margin - EPS:
@@ -588,7 +597,8 @@ class World6:
         where = "(fila %d, columna %d)" % (n[1], n[0])
         if g.kind == "airplane":
             return {"action": "airplane", "from": [n[1], n[0]], "object": g.label(),
-                    "text": "pulso desde %s -> enciende %s (zona sin senal %.0f s)" % (where, g.label(), self.active_s)}
+                    "text": "pulso desde %s -> enciende %s (zona sin senal %.0f s)" % (where, g.label(),
+                                                                                    getattr(g, "active_s", self.active_s))}
         if g.kind == "session":
             sw = self.session_switch(g, n, stage["state"])
             return {"action": "close_session", "from": [n[1], n[0]], "object": g.label(),

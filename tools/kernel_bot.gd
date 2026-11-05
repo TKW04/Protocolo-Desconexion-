@@ -20,6 +20,7 @@
 ## zonas «Visto», Troll, Fantasma, Sticker, ola).
 ## Mundo 5 en Kernel (tanda K6, pasos 28-30): la cadena de La Nube hereda la de la tienda (Ofertas, Suscripciones,
 ## cajas, cuentas regresivas, combos).
+## Mundo 6 en Kernel (tanda K7, paso 32): la cadena de La Nube ya es la suya (Modo Avion, sesiones, nodos, copias).
 ## Tope de tiempo (tanda K7): si el bot pierde el camino (p. ej. tras una caida en el 5-3k de K6) seguia corriendo sin
 ## terminar nunca. Ahora, si los cuadros del bot (juego y hub) pasan del objetivo del nivel (target_duration_s, el 100 %:
 ## la prueba ya falla por encima del 55 %) mas TIMEOUT_SLACK_S, falla limpio con un mensaje y el registro, y emite
@@ -28,10 +29,11 @@
 extends "res://tools/cloud_bot.gd"
 
 const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k", "2-1k", "2-2k", "2-3k", "3-1k", "3-2k", "3-3k",
-	"4-1k", "4-2k", "4-3k", "5-1k", "5-2k", "5-3k"]
+	"4-1k", "4-2k", "4-3k", "5-1k", "5-2k", "5-3k", "6-1k", "6-2k", "6-3k"]
 ## Orden de Kernel: los anteriores al nivel del bot quedan completados (los jefes tambien, con su capa Kernel).
 const KERNEL_ORDER: PackedStringArray = ["1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk",
-	"3-1k", "3-2k", "3-3k", "3-bossk", "4-1k", "4-2k", "4-3k", "4-bossk", "5-1k", "5-2k", "5-3k", "5-bossk"]
+	"3-1k", "3-2k", "3-3k", "3-bossk", "4-1k", "4-2k", "4-3k", "4-bossk", "5-1k", "5-2k", "5-3k", "5-bossk",
+	"6-1k", "6-2k", "6-3k", "6-bossk"]
 ## Borde del scroll (tiles bajo los pies) con el que el bot deja de esperar a un video que aun no ha entrado en la
 ## vista (como tools/feed_bot.gd).
 const FEED_IDLE_EDGE_TILES: float = 3.5

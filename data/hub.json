@@ -236,7 +236,7 @@
 			{"id": "6-2", "name": "Red", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_6_2_00.png"},
 			{"id": "6-3", "name": "Núcleo", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_6_3_00.png"},
 			{"id": "6-boss", "name": "Nodo Maestro", "kind": "boss", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_6_boss_00.png"},
-			{"id": "6-1k", "name": "Almacenamiento", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_6_1_00.png", "base_level": "6-1"},
+			{"id": "6-1k", "name": "Almacenamiento", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_6_1_00.png", "base_level": "6-1"},
 			{"id": "6-2k", "name": "Red", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_6_2_00.png", "base_level": "6-2"},
 			{"id": "6-3k", "name": "Núcleo", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_6_3_00.png", "base_level": "6-3"},
 			{"id": "6-bossk", "name": "Nodo Maestro", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_6_boss_00.png", "base_level": "6-boss"}
