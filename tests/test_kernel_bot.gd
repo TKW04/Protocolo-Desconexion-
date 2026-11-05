@@ -1,7 +1,8 @@
 # Bot de Kernel (tanda K1 de docs/propuesta-kernel.md §8, pasos 7-9, 2026-11-04): lanza tools/play_kernel_bot.gd en un
 # proceso aparte (--headless --fixed-fps 60, como los demas bots) y comprueba que completa cada nivel de Kernel del
 # Mundo 1 siguiendo el camino exportado, con el progreso de quien llega a Kernel (lap 2, todo el kit): sin golpes
-# ni muertes, en el 40-55 % del objetivo, y vuelve al hub con la carpeta M1 «extraña». Usa su propio guardado.
+# ni muertes, en el 40-55 % del objetivo, y vuelve al hub con la carpeta de su mundo «extraña». Usa su propio guardado.
+# Tanda K3 (pasos 15-17): tambien los del Mundo 2 (2-1k, 2-2k, 2-3k), sin tocar el borde del scroll ni repetir el bucle.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_kernel_bot.gd"
@@ -29,7 +30,8 @@ func _check(level: String, target_s: int, pieces: PackedStringArray) -> void:
 	assert_string_contains(text, "play_kernel_bot (%s): OK" % level)
 	assert_false(text.contains("FALLO"), "Sin fallos:\n%s" % run["summary"])
 	assert_false(text.contains("SCRIPT ERROR"), "Sin errores de script")
-	for piece: String in ["muertes 0, golpes 0", "hub: carpeta M1", "(aspecto strange); %s completado true" % level]:
+	for piece: String in ["muertes 0, golpes 0", "hub: carpeta M%s" % level.substr(0, 1),
+			"(aspecto strange); %s completado true" % level]:
 		assert_string_contains(text, piece)
 	for piece: String in pieces:
 		assert_string_contains(text, piece)
@@ -49,3 +51,17 @@ func test_kernel_bot_completes_1_2k() -> void:
 
 func test_kernel_bot_completes_1_3k() -> void:
 	_check("1-3k", 200, ["Sismos 1 (camino 1)", "hub cargado tras completar el 1-3k"])
+
+
+func test_kernel_bot_completes_2_1k() -> void:
+	_check("2-1k", 260, ["compresiones 1", "nodos desconectados 1 de 1", "contactos con el borde 0",
+		"repeticiones de bucle 0", "hub cargado tras completar el 2-1k"])
+
+
+func test_kernel_bot_completes_2_2k() -> void:
+	_check("2-2k", 396, ["Embestidas 1", "contactos con el borde 0", "repeticiones de bucle 0",
+		"hub cargado tras completar el 2-2k"])
+
+
+func test_kernel_bot_completes_2_3k() -> void:
+	_check("2-3k", 462, ["sesiones cerradas 1 de 1", "contactos con el borde 0", "hub cargado tras completar el 2-3k"])

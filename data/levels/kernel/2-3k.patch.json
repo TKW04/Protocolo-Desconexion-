@@ -1,0 +1,134 @@
+{
+	"_notes": "2-3k (paso 17 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la inversion del scroll llega antes (la arma la caida por la fragil del primer piso de la bajada, fila 103, no el suelo del segundo piso, filas 104-105; armarla en el primer piso deja el borde de arriba a 1,1 tiles al romper la segunda fragil, por debajo del minimo de 2) y la Pausa (parada sync_1) se cierra con un nodo de sesion (M6, columna 14, filas 120-122; el suelo de la derecha, columnas 14-18 de la fila 123, macizo): solo se cierra dentro de la zona sin señal del interruptor Modo Avion (M6, columna 11, a 3 tiles) y sin pulsarlo (--without pulse falla: sin pulso el interruptor no se enciende). Componente 2: tramo a oscuras (Modo oscuro, M4) en el Tramo 4 (columnas 1-13, filas 28-36) con la tarjeta de la fila 33 cambiada por pasos en tinta (solo se pisan bajo la Linterna; sin la Linterna, --allies calc, no hay camino) y la de la fila 31 por una fragil (columnas 9-11, fuera de la vertical de los pasos: una fragil que se pisa es maciza y no deja estar de pie debajo). Enemigos: una Copia de Feed (M6, ola corta de 3 tiles, 3 tiles antes) junto a la pared derecha del Tramo 1 (con la ola de 8 tiles su fase, distinta de la de video_rafagas, cortaba la subida).",
+	"base": "2-3",
+	"lap": 2,
+	"set_path": {
+		"scroll/reverses/0/trigger": [
+			6,
+			103,
+			6,
+			1
+		],
+		"scroll/safe_respawn/23": [
+			16,
+			120
+		],
+		"scroll/safe_respawn/83": [
+			10,
+			34
+		],
+		"scroll/safe_respawn/84": [
+			4,
+			28
+		]
+	},
+	"grid": [
+		{
+			"x": 13,
+			"y": 121,
+			"rows": [
+				".."
+			]
+		},
+		{
+			"x": 14,
+			"y": 123,
+			"rows": [
+				"#####"
+			]
+		},
+		{
+			"x": 3,
+			"y": 33,
+			"rows": [
+				"......"
+			]
+		},
+		{
+			"x": 6,
+			"y": 31,
+			"rows": [
+				"......"
+			]
+		},
+		{
+			"x": 17,
+			"y": 140,
+			"rows": [
+				"E"
+			]
+		}
+	],
+	"add_objects": [
+		{
+			"type": "session_node",
+			"x": 14,
+			"y": 120,
+			"params": {
+				"id": "sesion_pausa"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 11,
+			"y": 122,
+			"params": {
+				"id": "modo_avion_pausa"
+			}
+		},
+		{
+			"type": "dark_zone",
+			"x": 1,
+			"y": 28,
+			"params": {
+				"id": "tramo_oscuro",
+				"width_tiles": 13,
+				"height_tiles": 9
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 3,
+			"y": 33,
+			"params": {
+				"id": "tinta_1",
+				"kind": "step",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 7,
+			"y": 33,
+			"params": {
+				"id": "tinta_2",
+				"kind": "step",
+				"width_tiles": 2
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 9,
+			"y": 31,
+			"params": {
+				"id": "fragil_oscura",
+				"width_tiles": 3
+			}
+		}
+	],
+	"add_enemies": [
+		{
+			"id": "copia_feed_1",
+			"type": "autoplay_video",
+			"x": 17,
+			"y": 140,
+			"params": {
+				"clip": "wave",
+				"facing": -1,
+				"wave_tiles": 3,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		}
+	]
+}

@@ -81,10 +81,13 @@ func test_kernel_rows_mirror_cache() -> void:
 
 
 func test_kernel_rows_wait_for_their_level() -> void:
-	# Tanda K1 (pasos 7-10): las filas del Mundo 1 ya tienen nivel; las de M2-M6 salen «Próximamente» hasta el suyo.
-	for level: Dictionary in HubWorlds.levels_for_lap(_w(&"m1"), GameState.LAP_NORMAL):
-		assert_true(bool(level.get("playable", false)), "%s jugable (tanda K1)" % level["id"])
-	for id: StringName in [&"m2", &"m3", &"m4", &"m5", &"m6"]:
+	# Tandas K1 (pasos 7-10) y K3 (pasos 15-18): las filas de los Mundos 1 y 2 ya tienen nivel; las de M3-M6 salen
+	# «Próximamente» hasta el suyo.
+	for world: StringName in [&"m1", &"m2"]:
+		for level: Dictionary in HubWorlds.levels_for_lap(_w(world), GameState.LAP_NORMAL):
+			assert_true(bool(level.get("playable", false)), "%s jugable (tandas K1 y K3)" % level["id"])
+			assert_true(FileAccess.file_exists("res://data/levels/%s.json" % level["id"]), "%s tiene nivel" % level["id"])
+	for id: StringName in [&"m3", &"m4", &"m5", &"m6"]:
 		for level: Dictionary in HubWorlds.levels_for_lap(_w(id), GameState.LAP_NORMAL):
 			assert_false(bool(level.get("playable", true)), "%s aun sin nivel" % level["id"])
 

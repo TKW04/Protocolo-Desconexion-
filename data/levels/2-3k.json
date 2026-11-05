@@ -1,0 +1,1122 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-3.json + data/levels/kernel/2-3k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-3k (paso 17 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la inversion del scroll llega antes (la arma la caida por la fragil del primer piso de la bajada, fila 103, no el suelo del segundo piso, filas 104-105; armarla en el primer piso deja el borde de arriba a 1,1 tiles al romper la segunda fragil, por debajo del minimo de 2) y la Pausa (parada sync_1) se cierra con un nodo de sesion (M6, columna 14, filas 120-122; el suelo de la derecha, columnas 14-18 de la fila 123, macizo): solo se cierra dentro de la zona sin señal del interruptor Modo Avion (M6, columna 11, a 3 tiles) y sin pulsarlo (--without pulse falla: sin pulso el interruptor no se enciende). Componente 2: tramo a oscuras (Modo oscuro, M4) en el Tramo 4 (columnas 1-13, filas 28-36) con la tarjeta de la fila 33 cambiada por pasos en tinta (solo se pisan bajo la Linterna; sin la Linterna, --allies calc, no hay camino) y la de la fila 31 por una fragil (columnas 9-11, fuera de la vertical de los pasos: una fragil que se pisa es maciza y no deja estar de pie debajo). Enemigos: una Copia de Feed (M6, ola corta de 3 tiles, 3 tiles antes) junto a la pared derecha del Tramo 1 (con la ola de 8 tiles su fase, distinta de la de video_rafagas, cortaba la subida).",
+	"id": "2-3k",
+	"name": "Scroll infinito",
+	"base_level": "2-3",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 2,
+	"tile_size": 64,
+	"debug_color": "amber",
+	"target_duration_s": 462,
+	"difficulty": 5,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "autoscroll",
+		"limits": "grid"
+	},
+	"scroll": {
+		"start_resume_row": 164,
+		"default_speed_tiles_s": 0.46,
+		"stages": [
+			{
+				"y_from": 166,
+				"y_to": 169,
+				"speed_tiles_s": 0.46
+			},
+			{
+				"y_from": 161,
+				"y_to": 165,
+				"speed_tiles_s": 1.38
+			},
+			{
+				"y_from": 157,
+				"y_to": 160,
+				"speed_tiles_s": 0.46
+			},
+			{
+				"y_from": 152,
+				"y_to": 156,
+				"speed_tiles_s": 1.38
+			},
+			{
+				"y_from": 148,
+				"y_to": 151,
+				"speed_tiles_s": 0.46
+			},
+			{
+				"y_from": 143,
+				"y_to": 147,
+				"speed_tiles_s": 1.38
+			},
+			{
+				"y_from": 139,
+				"y_to": 142,
+				"speed_tiles_s": 0.46
+			},
+			{
+				"y_from": 134,
+				"y_to": 138,
+				"speed_tiles_s": 1.38
+			},
+			{
+				"y_from": 126,
+				"y_to": 133,
+				"speed_tiles_s": 0.46
+			},
+			{
+				"y_from": 100,
+				"y_to": 125,
+				"speed_tiles_s": 0.805
+			},
+			{
+				"y_from": 53,
+				"y_to": 99,
+				"speed_tiles_s": 0.92
+			},
+			{
+				"y_from": 28,
+				"y_to": 52,
+				"speed_tiles_s": 0.805
+			},
+			{
+				"y_from": 0,
+				"y_to": 27,
+				"speed_tiles_s": 0.69
+			}
+		],
+		"stops": [
+			{
+				"id": "sync_1",
+				"at_row": 125,
+				"resume_row": 122
+			},
+			{
+				"id": "muro_carga",
+				"at_row": 27,
+				"resume_row": 20
+			}
+		],
+		"reverses": [
+			{
+				"at_row": 110,
+				"duration_s": 6.0,
+				"speed_tiles_s": 0.8,
+				"trigger": [
+					6,
+					103,
+					6,
+					1
+				]
+			}
+		],
+		"safe_respawn": [
+			[
+				13,
+				166
+			],
+			[
+				8,
+				164
+			],
+			[
+				13,
+				162
+			],
+			[
+				9,
+				160
+			],
+			[
+				5,
+				158
+			],
+			[
+				9,
+				156
+			],
+			[
+				13,
+				154
+			],
+			[
+				13,
+				152
+			],
+			[
+				13,
+				150
+			],
+			[
+				9,
+				148
+			],
+			[
+				5,
+				146
+			],
+			[
+				9,
+				144
+			],
+			[
+				9,
+				142
+			],
+			[
+				13,
+				140
+			],
+			[
+				9,
+				138
+			],
+			[
+				5,
+				136
+			],
+			[
+				5,
+				134
+			],
+			[
+				5,
+				132
+			],
+			[
+				9,
+				130
+			],
+			[
+				13,
+				128
+			],
+			[
+				13,
+				126
+			],
+			[
+				13,
+				124
+			],
+			[
+				9,
+				122
+			],
+			[
+				16,
+				120
+			],
+			[
+				16,
+				118
+			],
+			[
+				14,
+				116
+			],
+			[
+				16,
+				114
+			],
+			[
+				14,
+				112
+			],
+			[
+				3,
+				112
+			],
+			[
+				3,
+				110
+			],
+			[
+				16,
+				110
+			],
+			[
+				14,
+				108
+			],
+			[
+				2,
+				108
+			],
+			[
+				3,
+				106
+			],
+			[
+				16,
+				106
+			],
+			[
+				14,
+				104
+			],
+			[
+				2,
+				104
+			],
+			[
+				15,
+				102
+			],
+			[
+				9,
+				102
+			],
+			[
+				3,
+				102
+			],
+			[
+				2,
+				100
+			],
+			[
+				3,
+				98
+			],
+			[
+				2,
+				96
+			],
+			[
+				3,
+				94
+			],
+			[
+				2,
+				92
+			],
+			[
+				3,
+				90
+			],
+			[
+				4,
+				88
+			],
+			[
+				8,
+				86
+			],
+			[
+				16,
+				85
+			],
+			[
+				12,
+				84
+			],
+			[
+				9,
+				82
+			],
+			[
+				5,
+				80
+			],
+			[
+				16,
+				79
+			],
+			[
+				6,
+				78
+			],
+			[
+				17,
+				77
+			],
+			[
+				10,
+				76
+			],
+			[
+				16,
+				75
+			],
+			[
+				12,
+				74
+			],
+			[
+				17,
+				73
+			],
+			[
+				9,
+				72
+			],
+			[
+				16,
+				71
+			],
+			[
+				17,
+				69
+			],
+			[
+				2,
+				68
+			],
+			[
+				16,
+				67
+			],
+			[
+				6,
+				66
+			],
+			[
+				17,
+				65
+			],
+			[
+				11,
+				64
+			],
+			[
+				16,
+				63
+			],
+			[
+				12,
+				62
+			],
+			[
+				17,
+				61
+			],
+			[
+				16,
+				59
+			],
+			[
+				3,
+				58
+			],
+			[
+				8,
+				56
+			],
+			[
+				14,
+				52
+			],
+			[
+				11,
+				50
+			],
+			[
+				8,
+				48
+			],
+			[
+				11,
+				46
+			],
+			[
+				13,
+				44
+			],
+			[
+				10,
+				42
+			],
+			[
+				9,
+				40
+			],
+			[
+				9,
+				38
+			],
+			[
+				13,
+				36
+			],
+			[
+				9,
+				34
+			],
+			[
+				10,
+				34
+			],
+			[
+				4,
+				28
+			],
+			[
+				5,
+				28
+			],
+			[
+				2,
+				26
+			],
+			[
+				9,
+				24
+			],
+			[
+				16,
+				22
+			],
+			[
+				15,
+				20
+			],
+			[
+				16,
+				18
+			],
+			[
+				15,
+				16
+			],
+			[
+				16,
+				14
+			],
+			[
+				15,
+				12
+			],
+			[
+				16,
+				10
+			],
+			[
+				9,
+				8
+			]
+		]
+	},
+	"validation": {
+		"time_margin_s": 0.2,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio",
+			"y_from": 162,
+			"y_to": 169
+		},
+		{
+			"name": "Tramo 1 «Ráfagas»",
+			"y_from": 124,
+			"y_to": 161
+		},
+		{
+			"name": "Pausa",
+			"y_from": 120,
+			"y_to": 123
+		},
+		{
+			"name": "Tramo 2 «Al revés»",
+			"y_from": 90,
+			"y_to": 119
+		},
+		{
+			"name": "Tramo 3 «Historias»",
+			"y_from": 42,
+			"y_to": 89
+		},
+		{
+			"name": "Tramo 4 «Cargando más…»",
+			"y_from": 10,
+			"y_to": 41
+		},
+		{
+			"name": "Cierre «Sin final»",
+			"y_from": 0,
+			"y_to": 9
+		}
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 8,
+			"y": 122
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_al_reves",
+			"x": 1,
+			"y": 112,
+			"object": "power_bank_pickup",
+			"reward": [
+				"power_bank",
+				"attention_points"
+			],
+			"points": 1,
+			"gates": [
+				"puerta_power_bank"
+			],
+			"note": "B (§4.3.1): al fondo del pasillo de la bajada del Tramo 2 (la que se hace durante la inversion), una fragil de pie (puerta_power_bank, columna 2, h 57-58) cierra un nicho con el power bank vacio del 2-3 y 1 punto; solo la rompe la onda del golpe al suelo."
+		},
+		{
+			"id": "secreto_fuera_del_feed",
+			"x": 16,
+			"y": 57,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 2,
+			"memory_id": "msg_2_3",
+			"needs_debug": true,
+			"forbid_abilities": [
+				"dash"
+			],
+			"note": "A «Fuera del feed» (§4.3.1): en el Tramo 3 el marco derecho es grueso (columnas 15-18) y esconde un canal (columnas 16-18, h 84-114) al que se entra por un hueco de la columna 15 (h 85-86); dentro, dos tarjetas que no deberian existir (h, solo con el Debug) llevan a una escalera de tarjetas de una via y, arriba, a la sala con el mensaje msg_2_3 de Mamá (memory_pickup mensaje_2_3 en esta celda) y 2 puntos. Ruta sin dash. Salida (2026-11-03): bajar por el canal es imposible con el scroll forzado, asi que la sala se cierra por la izquierda con una fragil de pie (puerta_fuera_del_feed, columna 15, h 112-113) que solo rompe la onda de un golpe al suelo dado DENTRO, en la columna 16; fuera no hay suelo a su altura en las columnas 13-14, asi que no se abre desde el feed (ni el pulso ni el laser la rompen). Rota, Isak cae por la columna 14 a la tarjeta de la h 106 (columnas 11-14) del camino principal; queda abierta hasta que Isak reaparece."
+		},
+		{
+			"id": "secreto_historia_alta",
+			"x": 1,
+			"y": 48,
+			"reward": "attention_points",
+			"points": 1,
+			"note": "C (§4.3.1): 1 punto sobre una Historia alta (historia_alta, columnas 1-2, h 120) a la que solo se llega con salto + dash aereo desde la tarjeta de la h 120 (columnas 7-10; foso de 4 tiles)."
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "2-bossk"
+		}
+	],
+	"enemies": [
+		{
+			"id": "video_rafagas",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 148,
+			"params": {
+				"clip": "wave",
+				"facing": 1,
+				"wave_tiles": 8,
+				"health": 3
+			}
+		},
+		{
+			"id": "comentarista",
+			"type": "commenter",
+			"x": 11,
+			"y": 112,
+			"params": {
+				"facing": -1,
+				"health": 3
+			}
+		},
+		{
+			"id": "video_historias",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 82,
+			"params": {
+				"clip": "wave",
+				"facing": 1,
+				"wave_tiles": 8,
+				"health": 3
+			}
+		},
+		{
+			"id": "video_carga",
+			"type": "autoplay_video",
+			"x": 1,
+			"y": 34,
+			"params": {
+				"clip": "wave",
+				"facing": 1,
+				"wave_tiles": 8,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_feed_1",
+			"type": "autoplay_video",
+			"x": 17,
+			"y": 140,
+			"params": {
+				"clip": "wave",
+				"facing": -1,
+				"wave_tiles": 3,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "feed_sign",
+			"x": 1,
+			"y": 163,
+			"params": {
+				"id": "cartel_visto_todo",
+				"text": "Ya lo has visto ▒odo.\n(Mentira.)",
+				"width_tiles": 5,
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "charger",
+			"x": 4,
+			"y": 122,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 1,
+			"y": 120,
+			"params": {
+				"id": "cartel_pausa",
+				"text": "En p▒usa",
+				"width_tiles": 4,
+				"accent": "tarjeta_borde"
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 6,
+			"y": 103,
+			"params": {
+				"id": "bajada_1",
+				"width_tiles": 3,
+				"trigger": "pound_only"
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 9,
+			"y": 106,
+			"params": {
+				"id": "bajada_2",
+				"width_tiles": 3,
+				"trigger": "pound_only"
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 6,
+			"y": 109,
+			"params": {
+				"id": "bajada_3",
+				"width_tiles": 3,
+				"trigger": "pound_only"
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 5,
+			"y": 111,
+			"params": {
+				"id": "puerta_subida",
+				"width_tiles": 1,
+				"variant": "upright"
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 2,
+			"y": 111,
+			"params": {
+				"id": "puerta_power_bank",
+				"width_tiles": 1,
+				"variant": "upright"
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 1,
+			"y": 112,
+			"help_id": "power_bank_pickup",
+			"params": {
+				"id": "power_bank_2_3"
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 16,
+			"y": 57,
+			"params": {
+				"id": "mensaje_2_3",
+				"memory_id": "msg_2_3"
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 15,
+			"y": 56,
+			"params": {
+				"id": "puerta_fuera_del_feed",
+				"width_tiles": 1,
+				"variant": "upright"
+			}
+		},
+		{
+			"type": "story_card",
+			"x": 4,
+			"y": 71,
+			"params": {
+				"id": "historia_1",
+				"width_tiles": 2
+			}
+		},
+		{
+			"type": "charger",
+			"x": 5,
+			"y": 66,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "story_card",
+			"x": 7,
+			"y": 63,
+			"params": {
+				"id": "historia_2",
+				"width_tiles": 3,
+				"offset": 0.5
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 3,
+			"y": 61,
+			"params": {
+				"id": "fragil_1",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "story_card",
+			"x": 11,
+			"y": 55,
+			"params": {
+				"id": "historia_3",
+				"width_tiles": 2
+			}
+		},
+		{
+			"type": "story_card",
+			"x": 1,
+			"y": 49,
+			"params": {
+				"id": "historia_alta",
+				"width_tiles": 2,
+				"offset": 0.25
+			}
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 28,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "loading_wall",
+			"x": 13,
+			"y": 22,
+			"params": {
+				"id": "muro_carga"
+			}
+		},
+		{
+			"type": "clone_zone",
+			"x": 5,
+			"y": 22,
+			"params": {
+				"id": "enjambre_muro",
+				"zone": [
+					5,
+					22,
+					8,
+					3
+				]
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 5,
+			"y": 7,
+			"help_id": "",
+			"params": {
+				"id": "terminal_scroll_infinito",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"countdown_s": 3.0
+			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 4,
+			"y": 3,
+			"params": {
+				"id": "cartel_final",
+				"text": "Ya no queda nada nue▒o.\nQuedan 3 segundos",
+				"width_tiles": 12,
+				"height_tiles": 2,
+				"accent": "ambar"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 14,
+			"y": 120,
+			"params": {
+				"id": "sesion_pausa"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 11,
+			"y": 122,
+			"params": {
+				"id": "modo_avion_pausa"
+			}
+		},
+		{
+			"type": "dark_zone",
+			"x": 1,
+			"y": 28,
+			"params": {
+				"id": "tramo_oscuro",
+				"width_tiles": 13,
+				"height_tiles": 9
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 3,
+			"y": 33,
+			"params": {
+				"id": "tinta_1",
+				"kind": "step",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 7,
+			"y": 33,
+			"params": {
+				"id": "tinta_2",
+				"kind": "step",
+				"width_tiles": 2
+			}
+		},
+		{
+			"type": "fragile_card",
+			"x": 9,
+			"y": 31,
+			"params": {
+				"id": "fragil_oscura",
+				"width_tiles": 3
+			}
+		}
+	],
+	"grid": [
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#....G....o........#",
+		"#------------------#",
+		"##############.....#",
+		"##############.----#",
+		"##############.....#",
+		"##############----.#",
+		"##############.....#",
+		"##############.----#",
+		"##############.....#",
+		"##############----.#",
+		"##############.....#",
+		"##############.----#",
+		"##############.....#",
+		"##############----.#",
+		"#..................#",
+		"#..............----#",
+		"#..................#",
+		"#---################",
+		"#..................#",
+		"#---...............#",
+		"#..................#",
+		"#..------..........#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#E.................#",
+		"#......------......#",
+		"#..............o...#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#......-----.......#",
+		"#..............#####",
+		"#####...-----..#####",
+		"#####..........#####",
+		"#####.......---#####",
+		"#..............#####",
+		"#........-----.#####",
+		"#So............#####",
+		"#......----....#####",
+		"#..............#####",
+		"#........-----.#####",
+		"#............o.#####",
+		"#............--#####",
+		"#..............#####",
+		"#..............#...#",
+		"#..................#",
+		"#.....-----.....Soo#",
+		"#..............#--.#",
+		"#-----.........#...#",
+		"#..............#--.#",
+		"#..............#...#",
+		"#..............#.--#",
+		"#..........----#...#",
+		"#..............#--.#",
+		"#.........----.#...#",
+		"#..............#.--#",
+		"#...------.....#...#",
+		"#..............#--.#",
+		"#---...........#...#",
+		"#..............#.--#",
+		"#..............#...#",
+		"#..............#--.#",
+		"#......-----...#...#",
+		"#..............#.--#",
+		"#..........----#...#",
+		"#..............#--.#",
+		"#.......-----..#...#",
+		"#..............#.--#",
+		"#...-----......#...#",
+		"#..............#--.#",
+		"#..-----.......#...#",
+		"#E.............#h..#",
+		"#......-----.......#",
+		"#.................h#",
+		"#.........-----#...#",
+		"#..............#####",
+		"#.....------...#####",
+		"#..............#####",
+		"#.------.......#####",
+		"#..............#####",
+		"#.---..........#####",
+		"#....###############",
+		"#---.###############",
+		"#....###############",
+		"#.---###############",
+		"#....###############",
+		"#---.###############",
+		"#....###############",
+		"#.---#.............#",
+		"#....#.............#",
+		"#---.#.............#",
+		"#....#.............#",
+		"#.---#...####------#",
+		"#....#......#......#",
+		"#---.#......#----..#",
+		"#....####...#......#",
+		"#.---#......#..----#",
+		"#....#......#......#",
+		"#---.#...####----..#",
+		"###.........#....o.#",
+		"#o.--.......#..----#",
+		"#..........E#......#",
+		"#############----..#",
+		"#############......#",
+		"#############..----#",
+		"#############......#",
+		"#############----..#",
+		"#############......#",
+		"#############..----#",
+		"#..................#",
+		"#..............--..#",
+		"#.......C..........#",
+		"#-------------######",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#..------..........#",
+		"#..................#",
+		"#..------..........#",
+		"#..................#",
+		"#..------..........#",
+		"#..................#",
+		"#......------......#",
+		"#..............o.E.#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#..------..........#",
+		"#E.................#",
+		"#......------......#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#..------..........#",
+		"#..................#",
+		"#......------......#",
+		"#..................#",
+		"#..........------..#",
+		"#..................#",
+		"#.....------.......#",
+		"#..................#",
+		"#..........------..#",
+		"#..P.....o.........#",
+		"####################"
+	]
+}

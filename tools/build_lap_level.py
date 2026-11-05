@@ -21,7 +21,11 @@ Formato del parche (todas las claves son opcionales salvo base):
                                                      # checkpoints[].id (error si no existe); un objeto
                                                      # sin id, por posicion: "tipo@x,y" (receiver@56,9)
    "set_params": {"id": {"param": valor | null}},    # null borra el param
-   "add_enemies": [...], "add_objects": [...], "add_secrets": [...], "add_checkpoints": [...]}
+   "add_enemies": [...], "add_objects": [...], "add_secrets": [...], "add_checkpoints": [...],
+   "set_path": {"clave/subclave/indice": valor}}      # sustituye un valor anidado ya existente
+                                                     # (p. ej. "scroll/reverses/0/trigger"; tanda K3),
+                                                     # despues del perfil: el resto de la seccion
+                                                     # conserva lo que el perfil escalo
 
 Uso:
   python3 tools/build_lap_level.py                  # genera todos los parches de data/levels/kernel/
@@ -278,7 +282,31 @@ def apply_patch(level, patch):
         level.setdefault(key, []).extend(copy.deepcopy(patch.get("add_" + key, [])))
     for key, value in patch.get("set", {}).items():
         level[key] = copy.deepcopy(value)
+    for path, value in sorted(patch.get("set_path", {}).items()):
+        _set_path(level, path, value)
     return level
+
+
+def _set_path(level, path, value):
+    """set_path del parche: "a/b/0/c" -> level["a"]["b"][0]["c"] = valor (la ruta tiene que existir)."""
+    parts = path.split("/")
+    node = level
+    for depth, part in enumerate(parts):
+        last = depth == len(parts) - 1
+        if isinstance(node, list):
+            if not part.isdigit() or int(part) >= len(node):
+                raise PatchError("set_path: '%s' no existe en el nivel" % path)
+            key = int(part)
+        elif isinstance(node, dict):
+            if part not in node:
+                raise PatchError("set_path: '%s' no existe en el nivel" % path)
+            key = part
+        else:
+            raise PatchError("set_path: '%s' no existe en el nivel" % path)
+        if last:
+            node[key] = copy.deepcopy(value)
+        else:
+            node = node[key]
 
 
 def generate(base, patch, root=ROOT, patch_name="parche vacio"):

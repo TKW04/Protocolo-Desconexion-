@@ -111,6 +111,19 @@ class PatchTest(unittest.TestCase):
         with self.assertRaises(blb.PatchError):
             blb.generate(self.base, {"base": "1-1", "remove": ["receiver@1,1"]})
 
+    def test_set_path_keeps_the_profile_elsewhere(self):
+        # Tanda K3: set_path cambia un valor anidado (la zona que arma la inversion del 2-3k) y el resto de la
+        # seccion conserva lo que escalo el perfil (velocidades del scroll +15 %).
+        base = _load("data/levels/2-3.json")
+        plain = blb.generate(base, {"base": "2-3"})
+        level = blb.generate(base, {"base": "2-3", "set_path": {"scroll/reverses/0/trigger": [6, 101, 6, 2]}})
+        self.assertEqual(level["scroll"]["reverses"][0]["trigger"], [6, 101, 6, 2])
+        self.assertEqual(level["scroll"]["stages"], plain["scroll"]["stages"])
+        self.assertEqual(level["scroll"]["reverses"][0]["duration_s"], plain["scroll"]["reverses"][0]["duration_s"])
+        for bad in ("scroll/no_existe", "scroll/reverses/9/trigger", "grid/x"):
+            with self.assertRaises(blb.PatchError):
+                blb.generate(base, {"base": "2-3", "set_path": {bad: 1}})
+
     def test_errors(self):
         with self.assertRaises(blb.PatchError):
             blb.generate(self.base, {"base": "1-1", "remove": ["no_existe"]})
