@@ -1,0 +1,29 @@
+{
+	"_notes": "4-3k (paso 26 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la ola de «Visto» sale 2 s antes (arranca al cruzar Isak la columna 13, no la 20: unos 7 tiles a 3,4 tiles/s) y va un 15 % mas rapida (perfil; el ultimo tramo, de 1,95 x 1,15 = 2,24, se acota a 2,0 tiles/s, speed_max del catalogo). Estanteria de saldos (M5) sola en su grupo en el suelo del Tramo 1 (saldos_ola, 53, filas 10-11, bajo un tile macizo en la fila 9 donde estaba la burbuja «¿y?»), delante del escalon a la banda media: solo el Sismo la tumba, con la ola detras (--without combo falla). Nodo de sesion (M6) con prisa en el Tramo 3: sobre el bloque 217-224 del suelo alto (sesion_ola, 222, filas 6-8) con su interruptor Modo Avion a 3 tiles (modo_avion_ola, 219, 8): solo se cierra en la zona sin señal, con la ola acercandose (patron 32 del M6; --without pulse falla). La Linterna del Inicio sale (en Kernel ya se conoce). Enemigos: una Copia de Chat (ghost optimizado, aparece delante) en el suelo del Tramo 2 y una Burbuja (M1, vida 3, x1,15) en el suelo del Tramo 1, iluminada. Objetivo 480 s (el de Caché, no el «Caché +10 %»): con la ola mas rapida y los combos el camino dura unos 238 s y el bot unos 208 s.",
+	"base": "4-3",
+	"lap": 2,
+	"remove": ["linterna_4_3", "t1b2_9"],
+	"grid": [
+		{"x": 53, "y": 9, "rows": ["#"]},
+		{"x": 120, "y": 11, "rows": ["E"]},
+		{"x": 30, "y": 11, "rows": ["E"]}
+	],
+	"set_params": {
+		"ola_leido": {"start_col": 13}
+	},
+	"set_path": {
+		"objects/3/params/sections/2/speed_to_tiles_s": 2.0
+	},
+	"add_objects": [
+		{"type": "clearance_shelf", "x": 53, "y": 10, "params": {"id": "saldos_ola", "group": "saldos_ola", "height_tiles": 2}},
+		{"type": "session_node", "x": 222, "y": 6, "params": {"id": "sesion_ola"}},
+		{"type": "airplane_switch", "x": 219, "y": 8, "params": {"id": "modo_avion_ola"}}
+	],
+	"add_enemies": [
+		{"id": "copia_chat_1", "type": "ghost", "x": 120, "y": 11, "params": {"start_direction": -1, "patrol_range_px": 192, "appear": "front", "optimized": true}},
+		{"id": "burbuja_k", "type": "alert_bubble", "x": 30, "y": 11, "params": {"patrol_range_px": 192, "patrol_speed_px_s": 92, "health": 3}, "open": true}
+	],
+	"set": {
+		"target_duration_s": 480
+	}
+}

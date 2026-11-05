@@ -22,7 +22,7 @@
 extends "res://tools/cloud_bot.gd"
 
 const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k", "2-1k", "2-2k", "2-3k", "3-1k", "3-2k", "3-3k",
-	"4-1k", "4-2k"]
+	"4-1k", "4-2k", "4-3k"]
 ## Orden de Kernel: los anteriores al nivel del bot quedan completados (los jefes tambien, con su capa Kernel).
 const KERNEL_ORDER: PackedStringArray = ["1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk",
 	"3-1k", "3-2k", "3-3k", "3-bossk", "4-1k", "4-2k", "4-3k", "4-bossk"]
@@ -621,3 +621,15 @@ func _sticker_pulse_now(sticker: Sticker) -> bool:
 			return _in_pulse_range(sticker.get_body_rect(), 0.8, dir) or not sticker.is_inflating(), 0.4)
 		_set_axis(0.0)
 	return await super._sticker_pulse_now(sticker)
+
+
+## Pulso con Isak comprimido (Mundo 4 en Kernel, tanda K5): comprimido no hay pulso (Isak.can_pulse) y el camino del
+## 4-3k pulsa al Troll que acecha en la madrugada nada mas aterrizar de un Filo, que termina comprimido: primero pide
+## el tamaño (si un techo no lo deja, sigue igual tras 0,6 s) y despues pulsa como siempre.
+func _pulse_step(s: Dictionary) -> bool:
+	if _isak.is_compressed():
+		_set_axis(0.0)
+		if not _isak.is_uncompress_pending():
+			_tap(A_PINCH)
+		await _wait_until(func() -> bool: return not _isak.is_compressed(), 0.6)
+	return await super._pulse_step(s)
