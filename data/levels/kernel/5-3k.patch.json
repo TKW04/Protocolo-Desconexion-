@@ -1,0 +1,26 @@
+{
+	"_notes": "5-3k (paso 30 de docs/propuesta-kernel.md §8 y §2.4). La Linterna del Inicio sale (en Kernel ya se conoce). La cuenta regresiva final (cuenta_t3_suelo) mas corta: 3,5 s (el perfil deja las demas en 4,25, salvo las dos del foso doble del Tramo 1, cuenta_foso_2a y cuenta_foso_2b, que vuelven a 5 s: con 4,25 el bot llegaba 1,2 s tarde a la segunda, se plegaba y caia al foso). Nodo grande (M6) en el Cierre (columnas 306-307, filas 2-6, macizo encima): su tapa solo la rompe la Embestida y despues 3 golpes al suelo o pulsos (--without combo falla). No va antes: el secreto del tachon (msg_5_3) se pide sin dash y, con el nodo en la Pausa, no se llegaba. Tramo a oscuras (M4) en el suelo del final del Tramo 2: zona «Modo oscuro» (columnas 158-177, filas 10-13) con un foso de pinchos de 7 tiles (164-170, el suelo baja a la fila 13) bajo un techo macizo (fila 9) que solo cruzan dos pasos en tinta (Linterna; --allies calc falla). Copia de Tienda en el suelo del Tramo 3, Troll (M4, vida 3) en su B2 e Influencer bot (M3, vida 3) en su suelo. Objetivo 600 s (no 660): con el kit el camino dura 271 s.",
+	"base": "5-3",
+	"lap": 2,
+	"remove": ["linterna_5_3"],
+	"set_params": {"cuenta_t3_suelo": {"count_s": 3.5}, "cuenta_foso_2a": {"count_s": 5.0}, "cuenta_foso_2b": {"count_s": 5.0}},
+	"grid": [
+		{"x": 164, "y": 9, "rows": ["#######", ".......", ".......", ".......", "^^^^^^^"]},
+		{"x": 306, "y": 1, "rows": ["##"]},
+		{"x": 225, "y": 11, "rows": ["E"]},
+		{"x": 250, "y": 8, "rows": ["E"]},
+		{"x": 195, "y": 11, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "dark_zone", "x": 158, "y": 10, "params": {"id": "tramo_oscuro", "width_tiles": 20, "height_tiles": 4}},
+		{"type": "ink_only", "x": 164, "y": 12, "params": {"id": "tinta_1", "kind": "step", "width_tiles": 4}},
+		{"type": "ink_only", "x": 168, "y": 12, "params": {"id": "tinta_2", "kind": "step", "width_tiles": 3}},
+		{"type": "server_node", "x": 306, "y": 2, "params": {"id": "nodo_grande_cierre", "size": "large"}}
+	],
+	"set": {"target_duration_s": 600},
+	"add_enemies": [
+		{"id": "copia_tienda_1", "type": "offer_sign", "x": 225, "y": 11, "params": {"optimized": true, "pull_scale": 1.5, "no_blink": true, "discount_pct": 10}},
+		{"id": "troll_k", "type": "troll", "x": 250, "y": 8, "params": {"facing": 1, "detect_tiles": 4, "health": 3}},
+		{"id": "influencer_k", "type": "influencer_bot", "x": 195, "y": 11, "params": {"facing": -1, "health": 3}}
+	]
+}

@@ -228,7 +228,7 @@
 			{"id": "5-boss", "name": "El Vendedor", "kind": "boss", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_5_boss_00.png"},
 			{"id": "5-1k", "name": "Oferta del día", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_5_1_00.png", "base_level": "5-1"},
 			{"id": "5-2k", "name": "Prueba gratis", "laps": [2], "playable": true, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_2_00.png", "base_level": "5-2"},
-			{"id": "5-3k", "name": "Última oportunidad", "laps": [2], "playable": false, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_3_00.png", "base_level": "5-3"},
+			{"id": "5-3k", "name": "Última oportunidad", "laps": [2], "playable": true, "available_text": "Nueva oferta", "icon": "res://assets/sprites/hub/menu/menu_level_5_3_00.png", "base_level": "5-3"},
 			{"id": "5-bossk", "name": "El Vendedor", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_5_boss_00.png", "base_level": "5-boss"}
 		]},
 		{"id": "m6", "world": 6, "name": "La Nube", "page": 3, "col": 9, "unlocked": false, "unlocked_by": ["5-boss"], "unlocked_by_lap": {"2": ["5-bossk"]}, "requires_upgrade": "hub_update_4_6", "lock_slots": ["boss_w1_l1", "boss_w2_l1", "boss_w3_l1", "boss_w4_l1", "boss_w5_l1"], "lock_slots_by_lap": {"2": ["boss_w1_l2", "boss_w2_l2", "boss_w3_l2", "boss_w4_l2", "boss_w5_l2"]}, "miniature": "res://assets/sprites/hub/icons/world_icon_m6_00.png", "folder_frames": "res://assets/sprites/hub/folder_m6_frames.tres", "levels": [
