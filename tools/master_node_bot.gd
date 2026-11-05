@@ -31,6 +31,13 @@
 ## llegada al hub por la pagina 3 con 6-boss completado. Usa user://bot_save.json.
 ## Lo lanza tools/play_boss_bot.gd -- --boss master_node; lo ejecuta
 ## tests/test_master_node_bot.gd.
+## --kernel (tanda K7 de docs/propuesta-kernel.md, paso 32): la arena 6-bossk de Kernel (lap 2 y las variantes de
+## kernel_variants) con el progreso de quien llega a Kernel y completa los Mundos 1-5 de Kernel y 6-1k, 6-2k y 6-3k:
+## fase 1 con la replica del techo (golpe al suelo en la repisa de una replica para bajarla y pulso desde el suelo),
+## fase 2 con dos copias (el real es el del nucleo: get_core_point), fase 3 con el nodo de sesion del sector del
+## centro (pulso al interruptor Modo Avion de la repisa de la derecha y quieto en la zona hasta que se cierra, antes del
+## Sismo). Comprueba el fragmento 6 (msg_6_boss_f6) sin guardar, la carpeta M6 completada en Kernel y estable (jefe y
+## fragmento) y los 6/6 fragmentos con los cinco anteriores. Lo ejecuta tests/test_kernel_boss.gd.
 extends Node
 
 signal finished(code: int)
@@ -72,6 +79,11 @@ const S_AIR: StringName = &"air"
 
 var _profile: String = "ideal"
 var _lap: int = 1
+var _kernel: bool = false
+var _pounds: int = 0
+var _sessions_closed: int = 0
+var _session_noted: bool = false
+var _lowered: int = 0
 var _verbose: bool = false
 var _trace: bool = false
 var _model: Dictionary = {}
@@ -157,6 +169,9 @@ func _ready() -> void:
 		_lap = clampi(int(args[at + 1]), 1, 3)
 	_verbose = args.has("--verbose") or args.has("--trace")
 	_trace = args.has("--trace")
+	_kernel = args.has("--kernel")
+	if _kernel:
+		_lap = 2
 	if not _profile in ["ideal", "clumsy", "idle"]:
 		_note("perfil desconocido «%s» (ideal, clumsy, idle)" % _profile)
 		_finish(false)
@@ -178,7 +193,7 @@ func _ready() -> void:
 		if kind == Isak.COMBO_QUAKE:
 			_quakes += 1)
 	_runner = (load(MAIN_SCENE) as PackedScene).instantiate() as LevelRunner
-	_runner.start_level_id = LEVEL_ID
+	_runner.start_level_id = _level_id()
 	add_child(_runner)
 	_note("perfil %s, acceso %s (vuelta %d)" % [_profile, ACCESS_NAMES[_lap], _lap])
 
@@ -186,8 +201,15 @@ func _ready() -> void:
 ## Progreso de quien acaba de completar el 6-3: Eco, Notas, Calc y la Linterna, las
 ## siete habilidades, los avisos vistos, la actualizacion del hub, los recuerdos de
 ## los jefes 1-5 y la fila del Nodo Maestro desbloqueada, en la vuelta pedida.
+func _level_id() -> String:
+	return "6-bossk" if _kernel else LEVEL_ID
+
+
 func _setup_progress() -> void:
 	GameState.lap = _lap
+	if _kernel:
+		_setup_kernel_progress()
+		return
 	for ally: StringName in [GameState.ALLY_ECO, GameState.ALLY_NOTAS, GameState.ALLY_CALC, GameState.ALLY_LINTERNA]:
 		GameState.meet_ally(ally)
 	for ability: StringName in [GameState.ABILITY_PULSE, GameState.ABILITY_LASER, GameState.ABILITY_DEBUG,
@@ -322,6 +344,16 @@ func _hook_boss() -> void:
 		if _verbose:
 			_note("pista de Eco %d en la fase %d" % [c, p]))
 	_boss.copy_hit.connect(func() -> void: _copy_hits += 1)
+	_boss.replica_lowered.connect(func(_i: int) -> void:
+		_lowered += 1
+		if _verbose:
+			_note("replica del techo bajada"))
+	var sess: SessionNode = _boss.get_sector_session()
+	if sess != null:
+		sess.closed.connect(func() -> void:
+			_sessions_closed += 1
+			if _verbose:
+				_note("sesion del sector cerrada"))
 	_boss.final_blow.connect(_on_final_blow)
 	_boss.sealed_collected.connect(func() -> void:
 		_sealed_seen = true
@@ -452,7 +484,9 @@ func _fight() -> void:
 ## delante hasta que pase.
 func _column_guard() -> void:
 	var col: Dictionary = _boss.get_column()
-	if col.is_empty() or _axis == 0.0 or _surface() != S_FLOOR:
+	# Kernel: tambien en las repisas (se baja de la del interruptor Modo Avion por el borde de dentro).
+	var surf: StringName = _surface()
+	if col.is_empty() or _axis == 0.0 or surf == S_AIR or (surf != S_FLOOR and not _boss.kernel_variants):
 		return
 	var r: Rect2 = _boss.get_column_rect(int(col["col"]))
 	var body: Rect2 = LevelLookup.isak_body_rect(_isak)
@@ -541,17 +575,39 @@ func _reflex() -> bool:
 # --- Fase 1 ---
 
 func _phase1() -> void:
+	# Kernel: delante del rack (tras pulsar la replica del techo bajada) con la onda de datos en marcha, no sale por
+	# su borde hasta que pase (la onda nace ahi).
+	if _boss.kernel_variants and _boss.get_wave_stage() > 0 and _surface() == S_FLOOR:
+		var rack: Rect2 = _boss.get_base_rack_rect()
+		var body: Rect2 = LevelLookup.isak_body_rect(_isak)
+		if body.position.x >= rack.position.x - 8.0 and body.end.x <= rack.end.x + 8.0:
+			return
 	if _recharge_if_needed():
 		return
 	var bubble: AlertBubble = _live_bubble()
 	if bubble != null:
 		_kill_bubble(bubble)
 		return
+	var ci: int = _boss.get_ceiling_index()
+	if ci >= 0 and _boss.is_replica_connected(ci) and not _boss.is_ceiling_lowered():
+		_lower_ceiling()
+		return
 	var target: int = _pick_replica()
 	if target < 0:
 		_goto(S_FLOOR, _service_x())
 		return
 	var node_rect: Rect2 = _boss.get_replica_rect(target)
+	if target == ci:
+		# Bajada (Kernel): desde el suelo, a un lado de la torre, mirandola.
+		var fside: float = -1.0 if _isak.global_position.x < node_rect.get_center().x else 1.0
+		# Delante del rack (dentro de su ancho): la onda de datos sale de sus bordes hacia fuera.
+		var fx: float = node_rect.get_center().x + fside * 64.0
+		if not _goto(S_FLOOR, fx):
+			return
+		_face_x(node_rect.get_center().x)
+		if _isak.facing == signf(node_rect.get_center().x - _isak.global_position.x) and _rect_in_pulse(node_rect):
+			_try_pulse()
+		return
 	var side: int = -1 if node_rect.get_center().x < 640.0 else 1
 	# De pie en la repisa, del lado de dentro del nodo, mirando al nodo.
 	var stand: float = node_rect.end.x + 36.0 if side < 0 else node_rect.position.x - 36.0
@@ -562,6 +618,19 @@ func _phase1() -> void:
 		_try_pulse()
 
 
+## Kernel: golpe al suelo en la repisa de la replica mas cercana para bajar la del techo.
+func _lower_ceiling() -> void:
+	var side: int = _side_of(_isak.global_position.x)
+	var shelf: Vector2 = _high.get(side, Vector2.ZERO)
+	# Por el borde de dentro de la repisa (donde se pulsa su replica): bajo la replica no se puede subir.
+	var x: float = shelf.y + float(side) * 28.0
+	if not _goto(S_HIGH, x, side):
+		return
+	_down = true
+	if _frame % 30 == 0:
+		_pounds += 1
+
+
 func _pick_replica() -> int:
 	if _replica_target >= 0 and _boss.is_replica_connected(_replica_target):
 		return _replica_target
@@ -569,6 +638,8 @@ func _pick_replica() -> int:
 	var best_d: float = INF
 	for i: int in _boss.get_replicas().size():
 		if not _boss.is_replica_connected(i):
+			continue
+		if i == _boss.get_ceiling_index() and not _boss.is_ceiling_lowered():
 			continue
 		var d: float = absf(_boss.get_replica_rect(i).get_center().x - _isak.global_position.x)
 		if d < best_d:
@@ -632,6 +703,9 @@ func _phase3() -> void:
 	if _boss.is_descending():
 		_goto(S_FLOOR, _service_x())
 		return
+	if not _boss.is_sector_session_closed():
+		_close_sector_session()
+		return
 	if _boss.are_sectors_lit() and _boss.get_sectors_lit_left() > 0.9 and GameState.debug_energy >= 20.0:
 		var home: float = _safe_home_x()
 		if _goto(S_FLOOR, home):
@@ -640,6 +714,36 @@ func _phase3() -> void:
 	if _recharge_if_needed():
 		return
 	_goto(S_FLOOR, _safe_home_x())
+
+
+## Kernel: el sector del centro solo se enciende con su nodo de sesion cerrado: a la repisa del interruptor Modo
+## Avion, pulso con el interruptor listo y quieto (sin pulsar ni saltar: renovaria el nodo) hasta que se cierra.
+func _close_sector_session() -> void:
+	var sw: AirplaneSwitch = _boss.get_sector_switch()
+	var node: SessionNode = _boss.get_sector_session()
+	if sw == null or node == null:
+		_goto(S_FLOOR, _safe_home_x())
+		return
+	var col: Dictionary = _boss.get_column()
+	if not col.is_empty():
+		var cr: Rect2 = _boss.get_column_rect(int(col["col"]))
+		var body: Rect2 = LevelLookup.isak_body_rect(_isak)
+		if cr.grow(40.0).intersects(body) and _surface() != S_AIR:
+			_axis = 1.0 if body.get_center().x >= cr.get_center().x else -1.0
+			return
+	var sx: float = sw.global_position.x + 0.5 * _tile
+	var side: int = _side_of(sx)
+	var stand: float = sx + float(side) * 72.0
+	if not _goto(S_HIGH, stand, side):
+		return
+	if sw.is_active():
+		if not _session_noted:
+			_session_noted = true
+		return
+	if sw.is_ready():
+		_face_x(sx)
+		if _isak.facing == signf(sx - _isak.global_position.x):
+			_try_pulse()
 
 
 ## Sitio del suelo fuera de las columnas de datos (cerca del rack, del lado del nucleo).
@@ -1066,6 +1170,8 @@ func _after_defeat() -> void:
 
 
 func _check_victory(hub: HubRoom) -> bool:
+	if _kernel:
+		return _check_kernel_victory(hub)
 	var ok: bool = true
 	var catalog: MemoryCatalog = MemoryCatalog.shared()
 	var checks: Array = [
@@ -1101,6 +1207,66 @@ func _check_victory(hub: HubRoom) -> bool:
 	elif _profile == "ideal" and _lap == 1 and _fight_s() < IDEAL_CACHE_S.x:
 		_note("AVISO: el ideal en Caché tarda %.1f s, por debajo de la franja %.0f-%.0f s" % [_fight_s(),
 			IDEAL_CACHE_S.x, IDEAL_CACHE_S.y])
+	return ok
+
+
+## Kernel: Caché completo (capas Caché de los jefes, upgrade del hub), todo el kit, la Papelera ya recuperada, los
+## Mundos 1-5 de Kernel completados (boss_w1_l2 a boss_w5_l2), 6-1k, 6-2k y 6-3k, y los fragmentos 1-5 ya recogidos
+## (para comprobar la reunion: 6/6 con el del jefe).
+func _setup_kernel_progress() -> void:
+	for ally: StringName in [GameState.ALLY_ECO, GameState.ALLY_NOTAS, GameState.ALLY_CALC, GameState.ALLY_LINTERNA]:
+		GameState.meet_ally(ally)
+	for ability: StringName in [GameState.ABILITY_PULSE, GameState.ABILITY_LASER, GameState.ABILITY_DEBUG,
+			GameState.ABILITY_DASH, GameState.ABILITY_GROUND_POUND, GameState.ABILITY_COMPRESS, GameState.ABILITY_COMBO]:
+		GameState.obtain_ability(ability)
+		GameState.seen_notices[ability] = true
+	GameState.seen_notices[&"combo_5_2"] = true
+	for id: String in ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss", "3-1", "3-2", "3-3", "3-boss",
+			"4-1", "4-2", "4-3", "4-boss", "5-1", "5-2", "5-3", "5-boss", "6-1", "6-2", "6-3", "6-boss",
+			"1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk", "3-1k", "3-2k", "3-3k", "3-bossk",
+			"4-1k", "4-2k", "4-3k", "4-bossk", "5-1k", "5-2k", "5-3k", "5-bossk", "6-1k", "6-2k", "6-3k"]:
+		GameState.unlock_level(StringName(id))
+		GameState.mark_level_completed(StringName(id))
+	GameState.install_hub_upgrade(UPGRADE_4_6)
+	for n: int in range(1, 7):
+		GameState.memories[StringName("boss_w%d_l1" % n)] = true
+	for n: int in range(1, 6):
+		GameState.memories[StringName("boss_w%d_l2" % n)] = true
+		GameState.memories[StringName("msg_6_boss_f%d" % n)] = true
+	GameState.unlock_level(&"6-bossk")
+
+
+## Kernel (--kernel): 6-bossk completado, el fragmento 6 sin guardar (y no el sobre sellado), sin capa de recuerdo del
+## Mundo 6, la carpeta M6 completada y estable en Kernel y los 6/6 fragmentos (mensaje completo).
+func _check_kernel_victory(hub: HubRoom) -> bool:
+	var ok: bool = true
+	var frag: StringName = &"msg_6_boss_f6"
+	var m6: Dictionary = HubWorlds.world(&"m6")
+	var progress: Vector2i = GameState.get_fragment_progress(SEALED_ID)
+	var checks: Array = [
+		["6-bossk completado", GameState.is_level_completed(&"6-bossk")],
+		["fragmento %s sin guardar" % frag, GameState.has_memory(frag) and GameState.has_unsaved_changes()],
+		["sin sobre sellado", not GameState.has_memory(SEALED_ID)],
+		["sin capa de recuerdo del Mundo 6", not GameState.has_memory(&"boss_w6_l2")],
+		["carpeta M6 completada en Kernel", HubWorlds.folder_state(m6) == HubWorlds.STATE_COMPLETED],
+		["carpeta M6 estable", HubWorlds.kernel_look(m6) == HubWorlds.LOOK_STABLE],
+		["fragmentos 6/6", progress.x == 6 and progress.y == 6],
+		["llega a la pagina 3", hub.get_current_page() == 3],
+	]
+	var parts: PackedStringArray = []
+	for c: Array in checks:
+		parts.append("%s %s" % [c[0], "si" if c[1] else "NO"])
+		ok = ok and bool(c[1])
+	_note("hub tras la pelea: " + ", ".join(parts))
+	_note("Kernel: golpes al suelo en la repisa %d, replica del techo bajada %d vez(es), sesiones del sector cerradas %d"
+		% [_pounds, _lowered, _sessions_closed])
+	if _deaths > 0 and _profile != "idle":
+		_note("FALLO: el perfil %s muere %d veces" % [_profile, _deaths])
+		ok = false
+	for p: int in [1, 2, 3]:
+		if int(_hints.get(p, 0)) < 1:
+			_note("FALLO: sin pista de Eco en la fase %d" % p)
+			ok = false
 	return ok
 
 

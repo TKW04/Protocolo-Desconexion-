@@ -159,6 +159,22 @@ func reset() -> void:
 		_counting = false
 
 
+## Vuelve a abrir un nodo cerrado (lo usa el Nodo Maestro de Kernel al cerrarse cada ventana de la fase 3; tanda K7):
+## solido, sin cuenta. En los niveles no se llama (cerrado, para siempre en el intento).
+func reopen() -> void:
+	if not _closed:
+		reset()
+		return
+	_closed = false
+	_idle = 0.0
+	_counting = false
+	_close_left = 0.0
+	collision_layer = LAYER_WORLD
+	if _shape != null:
+		_shape.set_deferred(&"disabled", false)
+	queue_redraw()
+
+
 # --- Interno ---
 
 func _close() -> void:

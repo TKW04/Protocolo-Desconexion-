@@ -1,0 +1,163 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/6-boss.json + data/levels/kernel/6-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 6-bossk (paso 32 de docs/propuesta-kernel.md §8, §5.1 y §4.1; tanda K7): la arena del Nodo Maestro de siempre con lap 2 y sus VARIANTES de Kernel (Decision del usuario 2026-11-04: el Nodo Maestro es el unico jefe de mundo con piezas nuevas en Kernel; §5.8 de docs/propuesta-mundo-6.md): kernel_variants en el objeto master_node (data/bosses/master_node.json, kernel_variants): fase 1 con una tercera replica colgada del techo que baja con un golpe al suelo en una repisa de las replicas; fase 2 con dos copias (0,7 y 1,4 s de retraso) en tres huecos; fase 3 con los sectores de dos en dos y el del centro encendido por un nodo de sesion (columna 17, colgado del techo) que cierra el interruptor Modo Avion de la repisa de la derecha (columna 15); los dos solo en la fase 3 (active_in_phase). Numeros: la tabla laps.2 de siempre; el generador no aplica el perfil a las arenas. Vencerlo entrega el fragmento 6 (msg_6_boss_f6, la esquina del sobre) en vez del sobre sellado de Caché y completa la carpeta M6 en Kernel.",
+	"id": "6-bossk",
+	"name": "Centro de datos",
+	"base_level": "6-boss",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 6,
+	"kind": "boss",
+	"boss": "master_node",
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"target_duration_s": 300,
+	"difficulty": 5,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"sections": [
+		{
+			"name": "Centro de datos",
+			"x_from": 0,
+			"x_to": 19,
+			"patterns": [
+				"replicas",
+				"espejo",
+				"desfragmentar"
+			]
+		}
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"unlocks": [],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#.---..........---.#",
+		"#..................#",
+		"#----..........----#",
+		"#..P...E....E......#",
+		"####################"
+	],
+	"objects": [
+		{
+			"type": "charger",
+			"x": 1,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 13,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 18,
+			"y": 9,
+			"params": {
+				"id": "cargador_4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "master_node",
+			"x": 8,
+			"y": 4,
+			"params": {
+				"id": "master_node",
+				"kernel_variants": true
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 17,
+			"y": 1,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "sesion_sectores"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 15,
+			"y": 5,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "modo_avion_sectores"
+			}
+		}
+	],
+	"enemies": [
+		{
+			"type": "alert_bubble",
+			"id": "copia_notificacion_izq",
+			"x": 7,
+			"y": 9,
+			"active_in_phase": [
+				1
+			],
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			}
+		},
+		{
+			"type": "alert_bubble",
+			"id": "copia_notificacion_der",
+			"x": 12,
+			"y": 9,
+			"active_in_phase": [
+				1
+			],
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			}
+		}
+	]
+}

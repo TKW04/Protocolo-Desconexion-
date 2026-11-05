@@ -14,6 +14,9 @@
 # - Tanda K6 (paso 31): la fila 5-bossk (El Vendedor con laps.2; tools/play_boss_bot.gd -- --boss vendor --kernel)
 #   entrega boss_w5_l2, completa la carpeta M5 en Kernel, enciende la quinta ranura del candado de M6 de Kernel, abre M6
 #   y la pieza del Mundo 5 se enciende nitida.
+# - Tanda K7 (paso 32): la fila 6-bossk (Nodo Maestro con laps.2 y sus variantes de Kernel; tools/play_boss_bot.gd --
+#   --boss master_node --kernel) suelta el fragmento 6 sin guardar (no el sobre sellado), completa la carpeta M6 en
+#   Kernel y la deja estable (jefe + fragmento), con los 6/6 fragmentos.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_boss_bot.gd"
@@ -250,4 +253,40 @@ func test_vendor_bot_wins_5_bossk() -> void:
 	for piece: String in ["acceso Kernel (vuelta 2)", "5-bossk completado si", "recuerdo boss_w5_l2 sin guardar si",
 			"Mundo 6 disponible si", "carpeta M5 completada en Kernel si", "quinta pieza encendida si",
 			"pieza nitida (barrido de Kernel) si", "cinco ranuras del candado si", "golpes 0, muertes 0"]:
+		assert_string_contains(text, piece)
+
+
+# --- Tanda K7 (paso 32): fila 6-bossk (Nodo Maestro de Kernel), fragmento 6 y carpeta M6 estable ---
+
+func test_row_6_bossk() -> void:
+	var row: Dictionary = {}
+	for level: Dictionary in HubWorlds.world(&"m6").get("levels", []):
+		if String(level.get("id", "")) == "6-bossk":
+			row = level
+	assert_true(bool(row.get("playable", false)), "6-bossk jugable")
+	assert_eq(String(row.get("base_level", "")), "6-boss")
+	var level_6_3k: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/6-3k.json"))
+	assert_eq((level_6_3k as Dictionary).get("unlocks", []), [{"type": "level", "id": "6-bossk"}], "El 6-3k abre la fila del jefe")
+	var arena: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/6-bossk.json"))
+	assert_eq(int((arena as Dictionary).get("lap", 0)), 2)
+	assert_eq(String((arena as Dictionary).get("kind", "")), "boss")
+	assert_true(ResourceLoader.exists("res://scenes/levels/6-bossk.tscn"), "Escena generada")
+
+
+func test_master_node_bot_wins_6_bossk() -> void:
+	var args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", PLAYER, "--", "--boss", "master_node", "--kernel"]
+	var output: Array = []
+	var previous: String = OS.get_environment(GameState.SAVE_PATH_ENV)
+	OS.set_environment(GameState.SAVE_PATH_ENV, "user://kernel_boss_bot_test_6.json")
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	if previous.is_empty():
+		OS.unset_environment(GameState.SAVE_PATH_ENV)
+	else:
+		OS.set_environment(GameState.SAVE_PATH_ENV, previous)
+	var text: String = "".join(output)
+	assert_eq(code, 0, "El bot del Nodo Maestro en Kernel termina con 0:\n%s" % text.right(2000))
+	for piece: String in ["acceso Kernel (vuelta 2)", "6-bossk completado si", "fragmento msg_6_boss_f6 sin guardar si",
+			"sin sobre sellado si", "carpeta M6 completada en Kernel si", "carpeta M6 estable si", "fragmentos 6/6 si",
+			"golpes 0, muertes 0"]:
 		assert_string_contains(text, piece)

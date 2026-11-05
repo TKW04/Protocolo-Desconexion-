@@ -46,18 +46,19 @@ func _draw_back() -> void:
 		_draw_cables()
 	if boss.is_mirror_active():
 		_draw_rack(boss.get_slot_rect(boss.get_real_slot()), boss.is_led_red(), boss.is_fan_warning(boss.get_real_slot()), false)
-		_draw_rack(boss.get_copy_rect(), boss.is_copy_led_red(), boss.is_fan_warning(boss.get_copy_slot()), true)
+		for i: int in boss.get_copy_count():
+			_draw_rack(boss.get_copy_rect(i), boss.is_copy_led_red(i), boss.is_fan_warning(boss.get_copy_slot(i)), true, i)
 	else:
 		_draw_rack(boss.get_rack_rect(), boss.is_led_red(), false, false)
 
 
-func _draw_rack(r: Rect2, red: bool, warn: bool, copy: bool) -> void:
+func _draw_rack(r: Rect2, red: bool, warn: bool, copy: bool, copy_index: int = 0) -> void:
 	if r.size.x <= 0.0:
 		return
 	var panel: Color = boss.color("panel_color", Color("#2a3140"))
 	var strip := Rect2(r.position.x + 10.0, r.position.y + 14.0, r.size.x - 20.0, 12.0)
 	# Arte final (AutoSprite): el dibujo del rack; el LED por codigo va encima de su franja.
-	var art: Texture2D = boss.get_art_texture(copy)
+	var art: Texture2D = boss.get_art_texture(copy, copy_index)
 	if art != null:
 		draw_texture(art, boss.get_art_position(r))
 		strip = Rect2(r.position + MasterNode.ART_LED_RECT.position, MasterNode.ART_LED_RECT.size)

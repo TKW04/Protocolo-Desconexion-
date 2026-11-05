@@ -3198,10 +3198,179 @@ def validate_master_node_arena(level, boss, root=ROOT, upgrades=(), physics_path
     report["master_defrag"] = {"safe_cells": len(safe), "quake_s": round(quake_s, 3), "lit_s": lit,
                                "column_s": round(col_s, 3)}
 
+    # J. Variantes de Kernel (tanda K7): solo la arena 6-bossk (lap 2 y kernel_variants en el objeto master_node).
+    _master_kernel_checks(level, boss, arena, rules, k, laps, floor_cells, rep_cells, cores, core_cells, quake_s, fps,
+                          errors, report)
+
     # I. Marca y energia torpe.
     check_mark(arena, boss, errors, report)
     check_energy(arena, boss, rules, list(upgrades), errors, report, root, lap_fn=energy_lap_vendor)
     return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
+
+
+def _master_kernel_checks(level, boss, arena, rules, k, laps, floor_cells, rep_cells, cores, core_cells, quake_s, fps,
+                          errors, report):
+    """Variantes de Kernel del Nodo Maestro (tanda K7 de docs/propuesta-kernel.md; §5.8 de docs/propuesta-mundo-6.md),
+    solo con lap >= 2 y kernel_variants en el objeto master_node del nivel (6-bossk): la arena de Caché no cambia.
+      K1. Replica del techo: arriba no la alcanza el pulso; bajada, si (desde una celda de pie); se baja con un golpe
+          al suelo de pie en una repisa de las replicas; y desde que cae la primera replica (tras su golpe) hasta que
+          cae la ultima (la del techo en medio) caben k x (recorridos + cuatro pulsos) en reconnect_s.
+      K2. Espejo con tres huecos y dos copias: el nucleo de cada hueco a tiro desde el suelo; real_slots usa los tres;
+          una copia por hueco libre; cada retraso de 0,5 s a la ventana y la ventana + aviso + el retraso mayor caben
+          antes del siguiente intercambio; desde el centro del suelo se llega al real de cualquier hueco en k x ventana.
+      K3. Sector del nodo de sesion: el nodo y su interruptor estan en el nivel solo en la fase 3; el interruptor a 3-4
+          tiles del nodo (radio de su zona); una celda de pie lo alcanza con el pulso; active_s - session_close_s >=
+          margen; y en un periodo de los sectores caben k x (pulso + cierre + bajar al suelo fuera de las columnas +
+          Sismo)."""
+    obj = next((o for o in level.get("objects", []) if o.get("type") == "master_node"), {})
+    if int(level.get("lap", 1)) < 2 or not (obj.get("params") or {}).get("kernel_variants"):
+        return
+    kv = boss.get("kernel_variants", {})
+    T = float(level["tile_size"])
+    ab = boss.get("arena", {})
+    out = {}
+    pulse2 = 2.0 * rules.pulse_pose_s
+
+    # K1.
+    rv = kv.get("replicas", {})
+    if rv:
+        up, low = rv.get("ceiling", [9, 1]), rv.get("lowered", [9, 5])
+        rect_up = (up[0] * T, up[1] * T, T, 3.0 * T)
+        rect_low = (low[0] * T, low[1] * T, T, 3.0 * T)
+        stand = [n for n in sorted(arena.reachable) if not is_pinched_node(n)]
+        if any(any(_pulse_to_rect(arena, n, f, rect_up) for f in (1.0, -1.0)) for n in stand):
+            _err(errors, "Kernel, fase 1: la replica del techo se alcanza con el pulso sin bajarla", up[1], up[0])
+        low_cells = [n for n in stand if any(_pulse_to_rect(arena, n, f, rect_low) for f in (1.0, -1.0))
+                     and n[0] != low[0]]
+        if not low_cells:
+            _err(errors, "Kernel, fase 1: bajada, ninguna celda de pie alcanza la replica del techo con el pulso",
+                 low[1], low[0])
+        shelves = ab.get("replica_shelves", [])
+        pound_cells = [n for n in stand if any(n[1] == int(sh[1]) - 1 and int(sh[0]) <= n[0] < int(sh[0]) + int(sh[2])
+                                               for sh in shelves)]
+        if not pound_cells:
+            _err(errors, "Kernel, fase 1: ninguna celda de pie en una repisa de las replicas para el golpe al suelo")
+        chain = []
+        if low_cells and len(rep_cells) == 2 and all(rep_cells):
+            for lap, entry in sorted(laps.items(), key=lambda kv_: int(kv_[0])):
+                if int(lap) < 2:
+                    continue
+                reconnect = float(entry.get("reconnect_s", 10.0))
+                for a_i, b_i in ((0, 1), (1, 0)):
+                    t1 = 0.0
+                    for a in rep_cells[a_i]:
+                        times = _vendor_times(arena, {a: 0.0})
+                        t1 = max(t1, min((times[n] for n in low_cells if n in times), default=math.inf))
+                    t2 = 0.0
+                    for c in low_cells:
+                        times = _vendor_times(arena, {c: 0.0})
+                        t2 = max(t2, min((times[n] for n in rep_cells[b_i] if n in times), default=math.inf))
+                    need = k * (t1 + t2 + 2.0 * pulse2)
+                    if need > reconnect + EPS:
+                        _err(errors, "Kernel, vuelta %s fase 1: de la replica %d al techo y a la %d hacen falta k x "
+                                     "(%.2f + %.2f s + cuatro pulsos) = %.2f s y se reconecta a los %.2f s"
+                             % (lap, a_i, b_i, t1, t2, need, reconnect))
+                    chain.append({"lap": lap, "from": a_i, "to": b_i, "travel_s": round(t1 + t2, 3),
+                                  "need_s": round(need, 3), "reconnect_s": reconnect})
+        out["ceiling"] = {"low_cells": len(low_cells), "pound_cells": len(pound_cells), "chain": chain}
+
+    # K2.
+    mv = kv.get("mirror", {})
+    if mv:
+        slots = mv.get("slots", {})
+        delays = [float(d) for d in mv.get("copy_delays_s", [])]
+        floor_y = (int(ab.get("floor_row", 9)) + 1) * T
+        w = int(ab.get("rack", [8, 4, 3, 6])[2])
+        slot_cells = {}
+        for name, col in slots.items():
+            core = ((int(col) + w / 2.0) * T, floor_y - float(ab.get("core_dy_px", 58.0)))
+            slot_cells[name] = _master_core_cells(arena, core, int(ab.get("floor_row", 9)))
+            if not slot_cells[name]:
+                _err(errors, "Kernel, fase 2: el nucleo del hueco %s no se alcanza desde el suelo" % name)
+        if sorted(set(mv.get("real_slots", []))) != sorted(slots):
+            _err(errors, "Kernel, fase 2: real_slots debe usar los %d huecos (%s)" % (len(slots), ", ".join(sorted(slots))))
+        if len(delays) != max(len(slots) - 1, 0):
+            _err(errors, "Kernel, fase 2: %d copias para %d huecos libres" % (len(delays), max(len(slots) - 1, 0)))
+        mirror = boss.get("mirror", {})
+        fan_warn = float(mirror.get("fan", {}).get("warn_frames", 9)) / fps
+        base_col = int(ab.get("rack", [8, 4, 3, 6])[0])
+        center = [n for n in floor_cells if base_col <= n[0] < base_col + w]
+        travels = []
+        for lap, entry in sorted(laps.items(), key=lambda kv_: int(kv_[0])):
+            if int(lap) < 2:
+                continue
+            win2 = float(entry.get("window_s", [6.0, 5.0, 6.0])[1])
+            swap = float(entry.get("swap_s", 8.0))
+            for d in delays:
+                if not 0.5 - EPS <= d <= win2:
+                    _err(errors, "Kernel, vuelta %s fase 2: el retraso de una copia (%.2f s) debe ir de 0,5 s a la "
+                                 "ventana (%.2f s)" % (lap, d, win2))
+            if delays and win2 + fan_warn + max(delays) > swap - float(mirror.get("flash_s", 0.3)) + EPS:
+                _err(errors, "Kernel, vuelta %s fase 2: ventana + aviso + la copia mas lenta (%.2f s) no caben antes "
+                             "del siguiente intercambio (%.2f s)" % (lap, win2 + fan_warn + max(delays), swap))
+            worst = 0.0
+            for name, tgt in slot_cells.items():
+                for a in center:
+                    times = _vendor_times(arena, {a: 0.0})
+                    worst = max(worst, min((times[n] for n in tgt if n in times), default=math.inf))
+            need = k * _window_need(arena, worst)
+            if need > win2 + EPS:
+                _err(errors, "Kernel, vuelta %s fase 2: la ventana de %.2f s no cubre k x (recorrido %.2f s + Debug + "
+                             "pulso + laser) = %.2f s hasta el hueco mas lejano" % (lap, win2, worst, need))
+            travels.append({"lap": lap, "travel_s": round(worst, 3), "need_s": round(need, 3), "window_s": win2})
+        out["mirror"] = {"slots": sorted(slots), "copy_delays_s": delays, "windows": travels}
+
+    # K3.
+    dv = kv.get("defrag", {})
+    if dv:
+        objs = {(o.get("params") or {}).get("id"): o for o in level.get("objects", [])}
+        node, sw = objs.get(dv.get("session_id")), objs.get(dv.get("switch_id"))
+        w6 = load_json(os.path.join(ROOT, "data", "world6_objects.json"))
+        air = w6.get("airplane_switch", {})
+        radius = float(air.get("radius_tiles", 4))
+        close_s = float(air.get("session_close_s", 3.0))
+        d3 = {}
+        if not node or node.get("type") != "session_node" or not sw or sw.get("type") != "airplane_switch":
+            _err(errors, "Kernel, fase 3: falta el nodo de sesion %s o su interruptor %s en el nivel"
+                 % (dv.get("session_id"), dv.get("switch_id")))
+        else:
+            for o in (node, sw):
+                if o.get("active_in_phase") != [3]:
+                    _err(errors, "Kernel, fase 3: %s debe estar solo en la fase 3 (active_in_phase [3])"
+                         % (o.get("params") or {}).get("id"))
+            h = int((node.get("params") or {}).get("height_tiles", 3))
+            nc = (node["x"] + 0.5, node["y"] + h / 2.0)
+            sc = (sw["x"] + 0.5, float(sw["y"]))
+            dist = math.hypot(nc[0] - sc[0], nc[1] - sc[1])
+            if not 3.0 - EPS <= dist < radius - EPS:
+                _err(errors, "Kernel, fase 3: el interruptor esta a %.1f tiles del nodo (de 3 a %g)" % (dist, radius))
+            hit = air.get("hit_rect", [8, 8, 48, 120])
+            rect = (sw["x"] * T + hit[0], sw["y"] * T + hit[1] - T, hit[2], hit[3])
+            sw_cells = [n for n in sorted(arena.reachable) if not is_pinched_node(n)
+                        and any(_pulse_to_rect(arena, n, f, rect) for f in (1.0, -1.0))]
+            if not sw_cells:
+                _err(errors, "Kernel, fase 3: ninguna celda de pie alcanza el interruptor %s con el pulso" % sw_cells)
+            active = float((sw.get("params") or {}).get("active_s", air.get("active_s", 6.0)))
+            margin = 1.5
+            if active - close_s < margin - EPS:
+                _err(errors, "Kernel, fase 3: la zona (%.1f s) no deja %.1f s tras cerrar el nodo (%.1f s)"
+                     % (active, margin, close_s))
+            cols = [int(c) for c in ab.get("data_columns", [])]
+            safe = [n for n in floor_cells if n[0] not in cols]
+            back = math.inf
+            for a in sw_cells:
+                times = _vendor_times(arena, {a: 0.0})
+                back = min(back, min((times[n] for n in safe if n in times), default=math.inf))
+            defrag = boss.get("defrag", {})
+            period = float(defrag.get("period_s", 10.0))
+            need = k * (rules.pulse_pose_s + close_s + back + quake_s)
+            if need > period + EPS:
+                _err(errors, "Kernel, fase 3: interruptor + cierre + bajar + Sismo = k x %.2f s = %.2f s no cabe en "
+                             "un periodo de los sectores (%.2f s)" % (need / k, need, period))
+            d3 = {"distance_tiles": round(dist, 2), "switch_cells": len(sw_cells), "back_s": round(back, 3),
+                  "need_s": round(need, 3), "period_s": period, "sector": int(dv.get("sector_index", 1))}
+        out["defrag"] = d3
+    report["master_kernel"] = out
 
 
 # --- Jefe final Isak Optimizado (Mundo 6, Caché; paso 23 de docs/propuesta-mundo-6.md §11, §10.2) ---
@@ -3664,6 +3833,24 @@ def format_text(path, result):
         for p, leg in sorted((rep.get("master_legibility") or {}).items()):
             out.append("  fase %s, legibilidad: llave %s, señal «%s», pista cada %s s: %s" % (
                 p, leg["key"], leg["label"], leg["hint_repeat_s"], "las cuatro reglas" if leg["ok"] else "INCOMPLETA"))
+        mk = rep.get("master_kernel")
+        if mk:
+            c = mk.get("ceiling", {})
+            if c:
+                out.append("  Kernel, replica del techo: %d celda(s) que la alcanzan bajada, %d para el golpe; cadena %s"
+                           % (c.get("low_cells", 0), c.get("pound_cells", 0), ", ".join(
+                               "%.2f/%.2f s" % (x["need_s"], x["reconnect_s"]) for x in c.get("chain", []))))
+            m2 = mk.get("mirror", {})
+            if m2:
+                out.append("  Kernel, espejo: huecos %s, copias a %s s; %s" % (", ".join(m2.get("slots", [])), "/".join(
+                    "%g" % d for d in m2.get("copy_delays_s", [])), ", ".join(
+                    "ventana %g s cubre %.2f s" % (x["window_s"], x["need_s"]) for x in m2.get("windows", []))))
+            d3 = mk.get("defrag", {})
+            if d3:
+                out.append("  Kernel, sector %d con nodo de sesion: interruptor a %.1f tiles, %d celda(s) de pulso, "
+                           "ciclo %.2f s de %.2f s" % (d3.get("sector", 1), d3.get("distance_tiles", 0),
+                                                       d3.get("switch_cells", 0), d3.get("need_s", 0),
+                                                       d3.get("period_s", 0)))
         for r in rep.get("master_replicas", []):
             out.append("  replicas, vuelta %s: de la %d a la %d %.2f s (con k y dos pulsos %.2f s; reconexion %g s)" % (
                 r["lap"], r["from"], r["to"], r["travel_s"], r["need_s"], r["reconnect_s"]))

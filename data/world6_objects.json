@@ -222,9 +222,14 @@
 				"id"
 			],
 			"fields": {
-				"id": "object_id"
+				"id": "object_id",
+				"kernel_variants": "kernel_variants"
 			},
 			"defaults": {},
+			"level_params": {
+				"_notes": "kernel_variants (tanda K7 de docs/propuesta-kernel.md): las variantes de Kernel de data/bosses/master_node.json (kernel_variants); solo la arena 6-bossk.",
+				"kernel_variants": {"bool": true}
+			},
 			"example": {
 				"type": "master_node",
 				"x": 8,

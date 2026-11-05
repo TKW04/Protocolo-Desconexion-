@@ -1,0 +1,10 @@
+{
+	"_notes": "6-bossk (paso 32 de docs/propuesta-kernel.md §8, §5.1 y §4.1; tanda K7): la arena del Nodo Maestro de siempre con lap 2 y sus VARIANTES de Kernel (Decision del usuario 2026-11-04: el Nodo Maestro es el unico jefe de mundo con piezas nuevas en Kernel; §5.8 de docs/propuesta-mundo-6.md): kernel_variants en el objeto master_node (data/bosses/master_node.json, kernel_variants): fase 1 con una tercera replica colgada del techo que baja con un golpe al suelo en una repisa de las replicas; fase 2 con dos copias (0,7 y 1,4 s de retraso) en tres huecos; fase 3 con los sectores de dos en dos y el del centro encendido por un nodo de sesion (columna 17, colgado del techo) que cierra el interruptor Modo Avion de la repisa de la derecha (columna 15); los dos solo en la fase 3 (active_in_phase). Numeros: la tabla laps.2 de siempre; el generador no aplica el perfil a las arenas. Vencerlo entrega el fragmento 6 (msg_6_boss_f6, la esquina del sobre) en vez del sobre sellado de Caché y completa la carpeta M6 en Kernel.",
+	"base": "6-boss",
+	"lap": 2,
+	"set_params": {"master_node": {"kernel_variants": true}},
+	"add_objects": [
+		{"type": "session_node", "x": 17, "y": 1, "active_in_phase": [3], "params": {"id": "sesion_sectores"}},
+		{"type": "airplane_switch", "x": 15, "y": 5, "active_in_phase": [3], "params": {"id": "modo_avion_sectores"}}
+	]
+}

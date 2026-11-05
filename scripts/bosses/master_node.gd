@@ -58,6 +58,8 @@ signal hint_said(phase: int, count: int)
 signal replica_disconnected(index: int)
 signal replica_reconnect_warned(index: int)
 signal replica_reconnected(index: int)
+## Kernel (tanda K7): la replica del techo baja con un golpe al suelo en una repisa de las replicas.
+signal replica_lowered(index: int)
 ## Aviso de la onda de datos (linea blanca) y onda fuera.
 signal wave_warned(side: int)
 signal wave_fired(side: int)
@@ -125,6 +127,10 @@ const HELP_DEFAULTS: Dictionary = {"boss": &"master_node_boss", "replica": &"mas
 @export var object_id: StringName = &""
 ## Empieza la pelea al terminar la llegada de Isak (la arena); falso en pruebas.
 @export var intro_on_arrival: bool = true
+## Variantes de Kernel (tanda K7 de docs/propuesta-kernel.md; §5.8 de docs/propuesta-mundo-6.md): la seccion
+## kernel_variants de data/bosses/master_node.json (tercera replica en el techo, dos copias en el Espejo, sector que
+## enciende un nodo de sesion). La pone el nivel (params del objeto master_node de 6-bossk); Caché, sin ella.
+@export var kernel_variants: bool = false
 
 var _arena: Dictionary = {}
 var _texts: Dictionary = {}
@@ -175,10 +181,14 @@ var _since_swap: float = 999.0
 var _flash_left: float = 0.0
 var _fans: Array[Dictionary] = []
 var _shots: Array[Dictionary] = []
-var _copy_red_from: float = INF
-var _copy_red_to: float = -INF
+## Copias del Espejo: la i se enciende de _swap_at + delay_i a _close_at + delay_i (Caché: una, delay_s).
+var _swap_at: float = INF
+var _close_at: float = INF
 var _spark_left: float = 0.0
-var _copy_echo_at: float = INF
+var _copy_echoes: Array[float] = []
+## Kernel: indice de la replica del techo (-1 sin ella) y si ya esta bajada.
+var _ceiling_index: int = -1
+var _ceiling_lowered: bool = false
 
 # Fase 3
 var _lift: float = 0.0
@@ -264,6 +274,13 @@ func section(key: String) -> Dictionary:
 	return get_config().get(key, {})
 
 
+## Seccion de kernel_variants (vacia en Caché o sin el flag del nivel).
+func variant(key: String) -> Dictionary:
+	if not kernel_variants:
+		return {}
+	return (get_config().get("kernel_variants", {}) as Dictionary).get(key, {})
+
+
 ## Ventana de la fase `phase_index` en el acceso actual (s del mundo).
 func get_window_s(phase_index: int = 0) -> float:
 	var p: int = phase_index if phase_index > 0 else get_phase()
@@ -310,7 +327,7 @@ func get_base_rack_rect() -> Rect2:
 
 ## Hueco `slot` de la fase 2 (global).
 func get_slot_rect(slot: StringName) -> Rect2:
-	var slots: Dictionary = _arena.get("mirror_slots", {"left": 4, "right": 13})
+	var slots: Dictionary = get_mirror_slots()
 	var base: Rect2 = get_base_rack_rect()
 	var col: int = int(slots.get(String(slot), 4))
 	return Rect2(Vector2(_cell(col, 0).x, base.position.y), base.size)
@@ -331,15 +348,52 @@ func get_real_slot() -> StringName:
 	return _real_slot
 
 
-func get_copy_slot() -> StringName:
-	return SLOT_RIGHT if _real_slot == SLOT_LEFT else SLOT_LEFT
+## Huecos del Espejo: los del arena; con las variantes de Kernel, tres (izquierda, centro y derecha).
+func get_mirror_slots() -> Dictionary:
+	var slots: Dictionary = variant("mirror").get("slots", {})
+	return slots if not slots.is_empty() else _arena.get("mirror_slots", {"left": 4, "right": 13})
 
 
-## Copia de la fase 2 (Rect2() fuera de ella).
-func get_copy_rect() -> Rect2:
+## Huecos de las copias (todos menos el del real, en el orden de get_mirror_slots).
+func get_copy_slots() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for key: Variant in get_mirror_slots().keys():
+		if StringName(String(key)) != _real_slot:
+			out.append(StringName(String(key)))
+	return out
+
+
+## Retraso de cada copia (s): Caché, una con mirror.delay_s; Kernel, copy_delays_s.
+func get_copy_delays() -> Array[float]:
+	var out: Array[float] = []
+	var list: Array = variant("mirror").get("copy_delays_s", [])
+	if list.is_empty():
+		out.append(float(section("mirror").get("delay_s", 1.0)))
+	else:
+		for d: Variant in list:
+			out.append(float(d))
+	return out
+
+
+func get_copy_count() -> int:
+	return mini(get_copy_slots().size(), get_copy_delays().size())
+
+
+func get_copy_slot(index: int = 0) -> StringName:
+	var slots: Array[StringName] = get_copy_slots()
+	return slots[clampi(index, 0, slots.size() - 1)] if not slots.is_empty() else SLOT_LEFT
+
+
+func get_copy_delay(index: int = 0) -> float:
+	var list: Array[float] = get_copy_delays()
+	return list[clampi(index, 0, list.size() - 1)]
+
+
+## Copia `index` de la fase 2 (Rect2() fuera de ella).
+func get_copy_rect(index: int = 0) -> Rect2:
 	if get_phase() != 2 or not is_fighting():
 		return Rect2()
-	return get_slot_rect(get_copy_slot())
+	return get_slot_rect(get_copy_slot(index))
 
 
 func is_mirror_active() -> bool:
@@ -357,8 +411,9 @@ func is_led_red() -> bool:
 	return is_window_open()
 
 
-func is_copy_led_red() -> bool:
-	return is_mirror_active() and _time >= _copy_red_from and _time < _copy_red_to
+func is_copy_led_red(index: int = 0) -> bool:
+	var d: float = get_copy_delay(index)
+	return is_mirror_active() and _time >= _swap_at + d and _time < _close_at + d
 
 
 ## Cuenta de la ventana: segundos enteros que quedan (0 cerrada).
@@ -407,10 +462,34 @@ func is_reconnect_warning(index: int) -> bool:
 
 func get_replica_rect(index: int) -> Rect2:
 	var list: Array = _arena.get("replicas", [])
+	if index == _ceiling_index and index >= 0:
+		var cfg: Dictionary = variant("replicas")
+		var c: Array = cfg.get("lowered" if _ceiling_lowered else "ceiling", [9, 1])
+		return Rect2(_cell(int(c[0]), int(c[1])), Vector2(_tile, 3.0 * _tile))
 	if index < 0 or index >= list.size():
 		return Rect2()
 	var cell: Array = list[index]
 	return Rect2(_cell(int(cell[0]), int(cell[1])), Vector2(_tile, 3.0 * _tile))
+
+
+## Kernel: indice de la replica del techo (-1 sin ella) y si esta bajada.
+func get_ceiling_index() -> int:
+	return _ceiling_index
+
+
+func is_ceiling_lowered() -> bool:
+	return _ceiling_lowered
+
+
+## Repisas que bajan la replica del techo con un golpe al suelo (global; vacio sin ella).
+func get_pound_shelf_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if _ceiling_index < 0:
+		return out
+	for sh: Variant in _arena.get("replica_shelves", []):
+		var a: Array = sh
+		out.append(Rect2(_cell(int(a[0]), int(a[1])), Vector2(float(a[2]) * _tile, _tile)))
+	return out
 
 
 ## Onda de datos (fase 1): 0 nada, 1 aviso, 2 fuera.
@@ -526,7 +605,48 @@ func are_sectors_lit() -> bool:
 
 
 func is_sector_lit(index: int) -> bool:
-	return are_sectors_lit() and index >= 0 and index < _restock.size() and _restock[index] <= 0.0
+	return are_sectors_lit() and index >= 0 and index < _restock.size() and _restock[index] <= 0.0 \
+		and (index != get_session_sector() or is_sector_session_closed())
+
+
+## Kernel: el sector que enciende el nodo de sesion (-1 sin variante).
+func get_session_sector() -> int:
+	var cfg: Dictionary = variant("defrag")
+	return int(cfg.get("sector_index", -1)) if not cfg.is_empty() else -1
+
+
+func get_sector_session() -> SessionNode:
+	var id: String = String(variant("defrag").get("session_id", ""))
+	if id.is_empty() or not is_inside_tree():
+		return null
+	for n: Node in get_tree().get_nodes_in_group(SessionNode.GROUP):
+		if n is SessionNode and String((n as SessionNode).object_id) == id:
+			return n as SessionNode
+	return null
+
+
+func get_sector_switch() -> AirplaneSwitch:
+	var id: String = String(variant("defrag").get("switch_id", ""))
+	if id.is_empty() or not is_inside_tree():
+		return null
+	for n: Node in get_tree().get_nodes_in_group(AirplaneSwitch.GROUP):
+		if n is AirplaneSwitch and String((n as AirplaneSwitch).object_id) == id:
+			return n as AirplaneSwitch
+	return null
+
+
+## El nodo de sesion del sector esta cerrado (sin variante: siempre).
+func is_sector_session_closed() -> bool:
+	if get_session_sector() < 0:
+		return true
+	var node: SessionNode = get_sector_session()
+	return node != null and node.is_closed()
+
+
+func _reset_sector_session() -> void:
+	var node: SessionNode = get_sector_session()
+	if node != null and node.is_closed():
+		node.reopen()
 
 
 ## Segundos que les quedan encendidos (0 apagados).
@@ -554,7 +674,10 @@ func get_sectors_next_s() -> float:
 func is_key_glowing() -> bool:
 	match String(get_legibility().get("key", "")):
 		KEY_REPLICAS:
-			return is_replica_connected(0) or is_replica_connected(1)
+			for i: int in _replicas.size():
+				if is_replica_connected(i):
+					return true
+			return false
 		KEY_REAL_RACK:
 			return is_window_open()
 		KEY_SECTORS:
@@ -591,8 +714,8 @@ func has_final_art() -> bool:
 
 ## [animacion, cuadro] del arte final del rack real (`copy` falso) o de la copia de
 ## la fase 2 (`copy` verdadero: lo mismo que el real delay_s tarde).
-func get_art_frame(copy: bool = false) -> Array:
-	var delay: float = float(section("mirror").get("delay_s", 1.0)) if copy else 0.0
+func get_art_frame(copy: bool = false, copy_index: int = 0) -> Array:
+	var delay: float = get_copy_delay(copy_index) if copy else 0.0
 	var t: float = _time - delay
 	if _off:
 		return ["defeat", _art_cell("defeat", _time - _art_off_at)]
@@ -603,7 +726,7 @@ func get_art_frame(copy: bool = false) -> Array:
 			return ["window_open", _art_cell("window_open", _time - _art_window_at)]
 		if _lift > 0.001:
 			return ["rise", _art_cell("rise", _time)]
-	var red: bool = is_copy_led_red() if copy else is_window_open()
+	var red: bool = is_copy_led_red(copy_index) if copy else is_window_open()
 	if get_phase() == 2 and is_fighting():
 		# Tras cada intercambio, el destello (swap) y despues la escotilla se abre.
 		var since: float = _since_swap - delay
@@ -618,8 +741,8 @@ func get_art_frame(copy: bool = false) -> Array:
 
 
 ## Textura del cuadro que toca (null sin el arte final).
-func get_art_texture(copy: bool = false) -> Texture2D:
-	return _art_texture(get_art_frame(copy))
+func get_art_texture(copy: bool = false, copy_index: int = 0) -> Texture2D:
+	return _art_texture(get_art_frame(copy, copy_index))
 
 
 ## Esquina de arriba a la izquierda del lienzo para el rack `r` (global).
@@ -752,8 +875,9 @@ func _on_window_closed() -> void:
 			_wave_left = float(section("data_wave").get("first_delay_s", 2.5))
 		2:
 			_queue_fans()
-			_copy_red_to = _time + float(section("mirror").get("delay_s", 1.0))
+			_close_at = _time
 		3:
+			_reset_sector_session()
 			_descending = false
 			_lift = 1.0
 			_sector_clock = 0.0
@@ -833,7 +957,7 @@ func get_pixel_burst() -> PixelBurst:
 func play_reward(done: Callable) -> void:
 	_reward_done = done
 	var cfg: Dictionary = section("defeat")
-	var id: StringName = StringName(String(cfg.get("sealed_memory", "msg_6_boss")))
+	var id: StringName = get_reward_memory_id()
 	if not MemoryCatalog.shared().has(id) or GameState.has_memory(id):
 		_finish_reward()
 		return
@@ -848,8 +972,25 @@ func play_reward(done: Callable) -> void:
 	_sealed.collected.connect(_on_sealed_collected)
 
 
+## Lo que suelta el rack al vencerlo: Caché, el sobre sellado (defeat.sealed_memory); Kernel, el fragmento 6
+## (kernel_variants.reward.memory, la esquina del sobre).
+func get_reward_memory_id() -> StringName:
+	var kernel: String = String(variant("reward").get("memory", ""))
+	if not kernel.is_empty():
+		return StringName(kernel)
+	return StringName(String(section("defeat").get("sealed_memory", "msg_6_boss")))
+
+
+## Kernel: el fragmento no lo ve Eco (no lo absorbe ni habla): tras recogerlo, el aviso del fragmento y la salida.
+func is_reward_fragment() -> bool:
+	return not String(variant("reward").get("memory", "")).is_empty()
+
+
 func _on_sealed_collected(_memory_id: StringName) -> void:
 	sealed_collected.emit()
+	if is_reward_fragment():
+		get_tree().create_timer(float(variant("reward").get("exit_after_s", 2.0)), false).timeout.connect(_finish_reward)
+		return
 	var eco: EcoCompanion = find_eco()
 	if eco != null and _sealed != null and is_instance_valid(_sealed):
 		eco.set_guide_point(_sealed.global_position + _sealed.get_pickup_rect().get_center())
@@ -973,6 +1114,40 @@ func _setup_replicas() -> void:
 		_replicas.append(node)
 		_down_t.append(-1.0)
 		_warned_reconnect.append(false)
+	_ceiling_index = -1
+	_ceiling_lowered = false
+	if not variant("replicas").is_empty():
+		_ceiling_index = _replicas.size()
+		var node := SERVER_NODE_SCENE.instantiate() as ServerNode
+		node.name = "Replica%d" % _ceiling_index
+		node.object_id = StringName("replica_%d" % _ceiling_index)
+		node.wave_enabled = false
+		node.top_level = true
+		add_child(node)
+		node.global_position = get_replica_rect(_ceiling_index).position
+		node.disconnected.connect(_on_replica_disconnected.bind(_ceiling_index))
+		HelpCatalog.tag(node, help_id("replica"))
+		_replicas.append(node)
+		_down_t.append(-1.0)
+		_warned_reconnect.append(false)
+
+
+## Kernel: baja la replica del techo (golpe al suelo en una repisa de las replicas).
+func lower_ceiling_replica() -> void:
+	if _ceiling_index < 0 or _ceiling_lowered or _ceiling_index >= _replicas.size():
+		return
+	_ceiling_lowered = true
+	if is_instance_valid(_replicas[_ceiling_index]):
+		_replicas[_ceiling_index].global_position = get_replica_rect(_ceiling_index).position
+	replica_lowered.emit(_ceiling_index)
+
+
+func _raise_ceiling_replica() -> void:
+	if _ceiling_index < 0 or not _ceiling_lowered:
+		return
+	_ceiling_lowered = false
+	if _ceiling_index < _replicas.size() and is_instance_valid(_replicas[_ceiling_index]):
+		_replicas[_ceiling_index].global_position = get_replica_rect(_ceiling_index).position
 
 
 func _free_replicas() -> void:
@@ -982,6 +1157,8 @@ func _free_replicas() -> void:
 	_replicas.clear()
 	_down_t.clear()
 	_warned_reconnect.clear()
+	_ceiling_index = -1
+	_ceiling_lowered = false
 
 
 func _on_replica_disconnected(index: int) -> void:
@@ -1024,6 +1201,8 @@ func _reconnect(index: int) -> void:
 		return
 	if _replicas[index].is_disconnected():
 		_replicas[index].reconnect()
+	if index == _ceiling_index:
+		_raise_ceiling_replica()
 	_down_t[index] = -1.0
 	_warned_reconnect[index] = false
 	replica_reconnected.emit(index)
@@ -1075,7 +1254,8 @@ func _advance_wave(dt: float) -> void:
 # --- Fase 2: espejo ---
 
 func _real_slots() -> Array:
-	return section("mirror").get("real_slots", ["left", "right"])
+	var list: Array = variant("mirror").get("real_slots", [])
+	return list if not list.is_empty() else section("mirror").get("real_slots", ["left", "right"])
 
 
 func _advance_mirror(dt: float) -> void:
@@ -1087,9 +1267,13 @@ func _advance_mirror(dt: float) -> void:
 		_flash_label(String(_texts.get("sync", "Sincronizando en %d")) % maxi(ceili(_swap_left), 1), 0.2)
 	if _swap_left <= 0.0:
 		_swap()
-	if _time >= _copy_echo_at:
-		_copy_echo_at = INF
-		copy_acted.emit()
+	var keep: Array[float] = []
+	for at: float in _copy_echoes:
+		if _time >= at:
+			copy_acted.emit()
+		else:
+			keep.append(at)
+	_copy_echoes = keep
 	_advance_fans(dt)
 
 
@@ -1102,22 +1286,24 @@ func _swap() -> void:
 	_swap_left = float(lap_value("swap_s", 8.0))
 	_since_swap = 0.0
 	_flash_left = float(cfg.get("flash_s", 0.3))
-	var delay: float = float(cfg.get("delay_s", 1.0))
-	_copy_red_from = _time + delay
-	_copy_red_to = INF
+	_swap_at = _time
+	_close_at = INF
 	_place_core()
 	swapped.emit(_real_slot)
 	real_acted.emit()
-	_copy_echo_at = _time + delay
+	_copy_echoes.clear()
+	for i: int in get_copy_count():
+		_copy_echoes.append(_time + get_copy_delay(i))
 	open_window(get_window_s(2))
 
 
 func _queue_fans() -> void:
 	var cfg: Dictionary = section("mirror")
 	var warn: float = frames_s((cfg.get("fan", {}) as Dictionary).get("warn_frames", 9))
-	var delay: float = float(cfg.get("delay_s", 1.0))
 	_fans.append({"left_s": warn, "copy": false, "slot": _real_slot, "warned": false, "warn_s": warn})
-	_fans.append({"left_s": warn + delay, "copy": true, "slot": get_copy_slot(), "warned": false, "warn_s": warn})
+	for i: int in get_copy_count():
+		_fans.append({"left_s": warn + get_copy_delay(i), "copy": true, "slot": get_copy_slot(i), "warned": false,
+			"warn_s": warn})
 	_attack = ATTACK_FAN
 	attack_started.emit(ATTACK_FAN)
 
@@ -1264,6 +1450,11 @@ func break_sectors() -> void:
 
 
 func _on_ground_pound_landed(rect: Rect2, _source: Node2D) -> void:
+	if is_fighting() and get_phase() == 1 and _ceiling_index >= 0 and not _ceiling_lowered and not is_window_open():
+		for shelf: Rect2 in get_pound_shelf_rects():
+			if rect.intersects(shelf):
+				lower_ceiling_replica()
+				break
 	if not is_fighting() or get_phase() != 3 or not are_sectors_lit():
 		return
 	for i: int in get_sector_cols().size():
@@ -1277,9 +1468,11 @@ func _on_ground_pound_landed(rect: Rect2, _source: Node2D) -> void:
 func _on_pulse_fired(area: Area2D) -> void:
 	if not is_mirror_active() or area == null:
 		return
-	if PulseReceiver.pulse_reaches(area, get_copy_rect()):
-		_spark_left = 0.25
-		copy_hit.emit()
+	for i: int in get_copy_count():
+		if PulseReceiver.pulse_reaches(area, get_copy_rect(i)):
+			_spark_left = 0.25
+			copy_hit.emit()
+			return
 
 
 # --- Nucleo ---
@@ -1336,9 +1529,9 @@ func _clear_attacks() -> void:
 	_shots.clear()
 	_column = {}
 	_restock = [0.0, 0.0, 0.0]
-	_copy_red_from = INF
-	_copy_red_to = -INF
-	_copy_echo_at = INF
+	_swap_at = INF
+	_close_at = INF
+	_copy_echoes.clear()
 	_descending = false
 	_label_left = 0.0
 
