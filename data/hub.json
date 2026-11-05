@@ -207,7 +207,7 @@
 			{"id": "3-3", "name": "Espejo, espejito", "laps": [1], "playable": true, "available_text": "Nueva foto", "icon": "res://assets/sprites/hub/menu/menu_level_3_3_00.png"},
 			{"id": "3-boss", "name": "La Curadora", "kind": "boss", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_3_boss_00.png"},
 			{"id": "3-1k", "name": "Galería de perfil", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_3_1_00.png", "base_level": "3-1"},
-			{"id": "3-2k", "name": "Sin filtro", "laps": [2], "playable": false, "available_text": "Nueva foto", "icon": "res://assets/sprites/hub/menu/menu_level_3_2_00.png", "base_level": "3-2"},
+			{"id": "3-2k", "name": "Sin filtro", "laps": [2], "playable": true, "available_text": "Nueva foto", "icon": "res://assets/sprites/hub/menu/menu_level_3_2_00.png", "base_level": "3-2"},
 			{"id": "3-3k", "name": "Espejo, espejito", "laps": [2], "playable": false, "available_text": "Nueva foto", "icon": "res://assets/sprites/hub/menu/menu_level_3_3_00.png", "base_level": "3-3"},
 			{"id": "3-bossk", "name": "La Curadora", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_3_boss_00.png", "base_level": "3-boss"}
 		]},

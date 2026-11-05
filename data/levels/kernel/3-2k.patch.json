@@ -1,0 +1,29 @@
+{
+	"_notes": "3-2k (paso 20 de docs/propuesta-kernel.md §8, §2.4). «Recortar» arranca hecho: la herramienta sale (inerte con Comprimir obtenido) y su sala se queda; la galeria comprimida del Tramo 1 se acorta a 4 tiles (columna 51 abierta hasta el techo: con el kit completo el camino la cruzaba con un Filo y salia a 5 tiles, por encima del maximo de 4). Persiana de pared (M5) bajo una columna de terreno en el Tramo 1 (66, filas 9-11): Embestida (--without combo falla). Filtro a oscuras: el filtro «Orejitas» del Tramo 2 queda dentro de una zona «Modo oscuro» (M4) y su suelo elevado tiene un foso de pinchos de 7 tiles (101-107) bajo un techo (filas 1-6) que solo cruzan dos pasos en tinta (Linterna; --allies calc falla); los suelos falsos del filtro siguen alli (Debug). Enemigos: una Copia de Vitrina (influencer_bot optimizada) en el Tramo 4, un Fantasma (M4) en el Tramo 1 y una Oferta (M5) a la entrada del Tramo 2, fuera de los acertijos de likes. Objetivo propio (no el «Caché +10 %»): el camino de Kernel es corto.",
+	"base": "3-2",
+	"lap": 2,
+	"grid": [
+		{"x": 51, "y": 1, "rows": [".", ".", ".", ".", ".", ".", ".", ".", ".", "."]},
+		{"x": 66, "y": 1, "rows": ["#", "#", "#", "#", "#", "#", "#", "#", ".", ".", "."]},
+		{"x": 99, "y": 1, "rows": ["###########", "###########", "###########", "###########", "###########", "###########"]},
+		{"x": 101, "y": 10, "rows": [".......", "^^^^^^^"]},
+		{"x": 60, "y": 11, "rows": ["E"]},
+		{"x": 78, "y": 11, "rows": ["E"]},
+		{"x": 196, "y": 11, "rows": ["E"]}
+	],
+	"remove": ["recortar"],
+	"add_objects": [
+		{"type": "shutter", "x": 66, "y": 9, "params": {"id": "persiana_recorte", "length_tiles": 3, "orientation": "wall"}},
+		{"type": "dark_zone", "x": 86, "y": 4, "params": {"id": "filtro_oscuro", "width_tiles": 27, "height_tiles": 8}},
+		{"type": "ink_only", "x": 101, "y": 10, "params": {"id": "tinta_1", "kind": "step", "width_tiles": 4}},
+		{"type": "ink_only", "x": 105, "y": 10, "params": {"id": "tinta_2", "kind": "step", "width_tiles": 3}}
+	],
+	"add_enemies": [
+		{"id": "copia_vitrina_1", "type": "influencer_bot", "x": 196, "y": 11, "params": {"facing": -1, "optimized": true}},
+		{"id": "fantasma_k", "type": "ghost", "x": 60, "y": 11, "params": {"patrol_range_px": 128, "detect_tiles": 2}},
+		{"id": "oferta_k", "type": "offer_sign", "x": 78, "y": 11, "params": {"discount_pct": 20}}
+	],
+	"set": {
+		"target_duration_s": 180
+	}
+}
