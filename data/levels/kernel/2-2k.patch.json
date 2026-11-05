@@ -1,0 +1,152 @@
+{
+	"_notes": "2-2k (paso 16 de docs/propuesta-kernel.md §8, §2.4 y §4.1). Ruta alterada: el reproductor arranca hecho (con el golpe al suelo ya obtenido es inerte: fuera) y su sala guarda el «Sector dañado» bajo el suelo; el pasillo largo del Tramo 1 (filas 125-128) se corta con un foso de 4 tiles (columnas 9-12) bajo una ranura de precios (M5, filas 125-128, ranura en la fila 127): solo un Filo la cruza (--without combo falla); quien cae vuelve por la sala de abajo. Componente 2: persiana de pared (M5) a la salida de la segunda sala del enjambre (columna 11, filas 87-89, sobre la tarjeta de la fila 90, maciza en las columnas 10-12 (la caida de la Embestida necesita suelo), y encima de la zona de clones): solo una Embestida la rompe (--without combo). Secreto nuevo «Sector dañado» bajo el nivel (filas 150-154, columnas 1-11, bajo la sala del reproductor): una tarjeta fragil oculta del suelo de la sala (columnas 6-7) que solo se ve con el Debug y solo rompe el golpe al suelo (--without debug: no se alcanza); 1 punto y el fragmento 2 del mensaje sellado (msg_6_boss_f2, sin Q: Eco no lo ve); se vuelve por una escalera de una via (columnas 1-2). El scroll no ha arrancado bajo la sala (arranca al subir a la fila 146), asi que la sala no es una trampa. Enemigos: una Copia de Feed (M6, ola, 3 tiles antes) en el Tramo 4 y un Ladron de likes (M3, vida 3, x1,15) en el pasillo del Tramo 1. Desvio: la sala del reproductor no se cierra (una sala cerrada no añade nada y bajo el scroll seria la trampa prohibida); el cambio de ruta es la ranura del pasillo. Los dos videos de rayo del bucle arrancan 3 tiles antes de entrar en la vista (pre_trigger_tiles): con el scroll +15 % el bot llegaba a su espera con el video aun parado y el rayo le daba despues.",
+	"base": "2-2",
+	"lap": 2,
+	"remove": [
+		"reproductor_2_2"
+	],
+	"grid": [
+		{
+			"x": 1,
+			"y": 149,
+			"rows": [
+				"--###..#####"
+			]
+		},
+		{
+			"x": 1,
+			"y": 150,
+			"rows": [
+				"...........",
+				"--.........",
+				"...........",
+				"--.........",
+				"........So."
+			]
+		},
+		{
+			"x": 9,
+			"y": 129,
+			"rows": [
+				"...."
+			]
+		},
+		{
+			"x": 10,
+			"y": 90,
+			"rows": [
+				"###"
+			]
+		},
+		{
+			"x": 17,
+			"y": 29,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 15,
+			"y": 128,
+			"rows": [
+				"E"
+			]
+		}
+	],
+	"add_objects": [
+		{
+			"type": "fragile_card",
+			"x": 6,
+			"y": 149,
+			"params": {
+				"id": "grieta_sector",
+				"width_tiles": 2,
+				"trigger": "pound_only",
+				"hidden": true
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 9,
+			"y": 154,
+			"help_id": "",
+			"params": {
+				"id": "fragmento_2",
+				"memory_id": "msg_6_boss_f2"
+			}
+		},
+		{
+			"type": "price_rail",
+			"x": 9,
+			"y": 125,
+			"params": {
+				"id": "ranura_pasillo",
+				"width_tiles": 4,
+				"height_tiles": 4,
+				"slot_row": 2
+			}
+		},
+		{
+			"type": "shutter",
+			"x": 11,
+			"y": 87,
+			"params": {
+				"id": "persiana_enjambre",
+				"length_tiles": 3,
+				"orientation": "wall"
+			}
+		}
+	],
+	"add_enemies": [
+		{
+			"id": "copia_feed_1",
+			"type": "autoplay_video",
+			"x": 17,
+			"y": 29,
+			"params": {
+				"clip": "wave",
+				"facing": -1,
+				"wave_tiles": 8,
+				"pre_trigger_tiles": 3,
+				"optimized": true
+			}
+		},
+		{
+			"id": "ladron_k",
+			"type": "like_thief",
+			"x": 15,
+			"y": 128,
+			"params": {
+				"patrol_range_px": 128,
+				"chase_speed_px_s": 161,
+				"health": 3
+			}
+		}
+	],
+	"add_secrets": [
+		{
+			"id": "sector_danado",
+			"x": 9,
+			"y": 154,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 1,
+			"memory_id": "msg_6_boss_f2",
+			"needs_debug": true,
+			"gates": [
+				"grieta_sector"
+			],
+			"note": "«Sector dañado» del 2-2k (§2.5 y §4.1): bajo el nivel, bajo la sala del reproductor; se entra por la tarjeta fragil oculta grieta_sector (columnas 6-7 del suelo de la sala: el Debug la enseña y solo la rompe el golpe al suelo) y se vuelve por la escalera de una via de las columnas 1-2. Guarda el fragmento 2 del mensaje sellado (msg_6_boss_f2): memory_pickup fragmento_2 sin Q (Eco no ve los fragmentos)."
+		}
+	],
+	"set_params": {
+		"video_rayo_bucle_1": {
+			"pre_trigger_tiles": 3
+		},
+		"video_rayo_bucle_2": {
+			"pre_trigger_tiles": 3
+		}
+	}
+}
