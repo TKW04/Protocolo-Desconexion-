@@ -1,0 +1,246 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/1-boss.json + data/levels/kernel/1-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 1-bossk (paso 10 de docs/propuesta-kernel.md §8, §5.1): la arena de Alerta Mayor de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/alert_major.json tal cual (golpes 4 por fase, marca 3 s, cargador 5 s, pop-ups 3; Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w1_l2 (BossReward.grant con la vuelta), enciende la pieza del Mundo 1 (nitida en Kernel) y deja M2 disponible (unlocked_by_lap 2: 1-bossk).",
+	"id": "1-bossk",
+	"name": "Pantalla de bloqueo",
+	"base_level": "1-boss",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 1,
+	"kind": "boss",
+	"boss": "alert_major",
+	"tile_size": 64,
+	"debug_color": "cyan",
+	"target_duration_s": 240,
+	"difficulty": 3.5,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"sections": [
+		{
+			"name": "Pantalla de bloqueo",
+			"x_from": 0,
+			"x_to": 23,
+			"patterns": [
+				"debug_pulso_laser",
+				"cortina",
+				"esquivar",
+				"compas"
+			]
+		}
+	],
+	"grid": [
+		"########################",
+		"#.E........E.........E.#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#......................#",
+		"#........------........#",
+		"#......................#",
+		"#..----..........----..#",
+		"#.P....................#",
+		"########################",
+		"########################"
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [
+		{
+			"id": "campana_1",
+			"type": "alarm_bell",
+			"x": 2,
+			"y": 1,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"rhythm": "ritmo_jefe",
+				"offset": 0.0,
+				"wave_tiles": 9
+			}
+		},
+		{
+			"id": "campana_2",
+			"type": "alarm_bell",
+			"x": 11,
+			"y": 1,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"rhythm": "ritmo_jefe",
+				"offset": 0.333,
+				"wave_tiles": 9
+			}
+		},
+		{
+			"id": "campana_3",
+			"type": "alarm_bell",
+			"x": 21,
+			"y": 1,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"rhythm": "ritmo_jefe",
+				"offset": 0.667,
+				"wave_tiles": 9
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "charger",
+			"x": 1,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 8,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 15,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 22,
+			"y": 9,
+			"params": {
+				"id": "cargador_4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "rhythm_zone",
+			"x": 2,
+			"y": 2,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "ritmo_jefe",
+				"zone": [
+					1,
+					1,
+					22,
+					9
+				],
+				"tempo_steps_s": [
+					2.0
+				],
+				"cycles_per_step": 4,
+				"loop": false,
+				"start": "always"
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 3,
+			"y": 8,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "parpadeo_a1",
+				"rhythm": "ritmo_jefe",
+				"group": "A",
+				"width_tiles": 2,
+				"on_fraction": 0.55,
+				"offset": 0.0,
+				"one_way": true
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 5,
+			"y": 8,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "parpadeo_a2",
+				"rhythm": "ritmo_jefe",
+				"group": "A",
+				"width_tiles": 2,
+				"on_fraction": 0.55,
+				"offset": 0.0,
+				"one_way": true
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 17,
+			"y": 8,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "parpadeo_b1",
+				"rhythm": "ritmo_jefe",
+				"group": "B",
+				"width_tiles": 2,
+				"on_fraction": 0.55,
+				"offset": 0.5,
+				"one_way": true
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 19,
+			"y": 8,
+			"active_in_phase": [
+				3
+			],
+			"params": {
+				"id": "parpadeo_b2",
+				"rhythm": "ritmo_jefe",
+				"group": "B",
+				"width_tiles": 2,
+				"on_fraction": 0.55,
+				"offset": 0.5,
+				"one_way": true
+			}
+		},
+		{
+			"type": "alert_major",
+			"x": 10,
+			"y": 1,
+			"params": {
+				"id": "alerta_mayor"
+			}
+		}
+	],
+	"unlocks": []
+}

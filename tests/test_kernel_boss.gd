@@ -1,0 +1,64 @@
+# Fila 1-bossk de Kernel (paso 10 de docs/propuesta-kernel.md §8, 2026-11-04): la arena de Alerta Mayor con lap 2.
+# - Datos: la fila es jugable, se desbloquea con el 1-3k y su vencimiento abre M2 en Kernel (unlocked_by_lap).
+# - Bot del jefe con --kernel (tools/play_boss_bot.gd, proceso aparte): vence con la tabla laps.2, entrega
+#   boss_w1_l2 sin guardar, la carpeta M1 queda completada en Kernel, M2 disponible y la pieza del Mundo 1 se
+#   enciende con el barrido nitido (HubRoom.get_piece_sharpened).
+# - El barrido nitido solo sale desde Kernel (room.piece_sharpen.from_lap de data/hub.json).
+extends GutTest
+
+const PLAYER: String = "res://tools/play_boss_bot.gd"
+
+
+func before_each() -> void:
+	GameState.use_save_path("user://test_save.json", true)
+	GameState.reset_progress()
+
+
+func after_each() -> void:
+	GameState.reset_progress()
+
+
+func test_row_and_unlock_by_lap() -> void:
+	GameState.lap = GameState.LAP_NORMAL
+	var row: Dictionary = {}
+	for level: Dictionary in HubWorlds.world(&"m1").get("levels", []):
+		if String(level.get("id", "")) == "1-bossk":
+			row = level
+	assert_true(bool(row.get("playable", false)), "1-bossk jugable")
+	assert_eq(String(row.get("base_level", "")), "1-boss")
+	var level_1_3k: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/1-3k.json"))
+	assert_eq((level_1_3k as Dictionary).get("unlocks", []), [{"type": "level", "id": "1-bossk"}], "El 1-3k abre la fila del jefe")
+	var arena: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/1-bossk.json"))
+	assert_eq(int((arena as Dictionary).get("lap", 0)), 2)
+	assert_eq(String((arena as Dictionary).get("kind", "")), "boss")
+	assert_true(ResourceLoader.exists("res://scenes/levels/1-bossk.tscn"), "Escena generada")
+	assert_false(HubWorlds.is_world_unlocked(HubWorlds.world(&"m2")), "M2 cerrada en Kernel sin 1-bossk")
+	GameState.mark_level_completed(&"1-bossk")
+	assert_true(HubWorlds.is_world_unlocked(HubWorlds.world(&"m2")), "M2 disponible tras 1-bossk")
+
+
+func test_sharp_sweep_data_only_from_kernel() -> void:
+	var hub: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/hub.json"))
+	var sharpen: Dictionary = ((hub as Dictionary).get("room", {}) as Dictionary).get("piece_sharpen", {})
+	assert_eq(int(sharpen.get("from_lap", 0)), 2, "El barrido nitido es de Kernel (en Caché la pieza de siempre)")
+	assert_gt(float(sharpen.get("sweep_s", 0.0)), 0.0)
+	assert_true(ResourceLoader.exists("res://assets/shaders/piece_sharpen.gdshader"))
+
+
+func test_boss_bot_wins_1_bossk() -> void:
+	var args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", PLAYER, "--", "--kernel"]
+	var output: Array = []
+	var previous: String = OS.get_environment(GameState.SAVE_PATH_ENV)
+	OS.set_environment(GameState.SAVE_PATH_ENV, "user://kernel_boss_bot_test.json")
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	if previous.is_empty():
+		OS.unset_environment(GameState.SAVE_PATH_ENV)
+	else:
+		OS.set_environment(GameState.SAVE_PATH_ENV, previous)
+	var text: String = "".join(output)
+	assert_eq(code, 0, "El bot del jefe en Kernel termina con 0:\n%s" % text.right(2000))
+	for piece: String in ["acceso Kernel (vuelta 2)", "1-bossk completado si", "recuerdo boss_w1_l2 sin guardar si",
+			"Mundo 2 desbloqueado si", "carpeta M1 completada en Kernel si", "pieza nitida (barrido de Kernel) si",
+			"golpes 0, muertes 0"]:
+		assert_string_contains(text, piece)

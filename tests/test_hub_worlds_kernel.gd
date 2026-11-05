@@ -81,9 +81,12 @@ func test_kernel_rows_mirror_cache() -> void:
 
 
 func test_kernel_rows_wait_for_their_level() -> void:
-	# Hasta que exista el nivel (pasos 7-32) la fila sale «Próximamente».
+	# Tanda K1 (pasos 7-10): las filas del Mundo 1 ya tienen nivel; las de M2-M6 salen «Próximamente» hasta el suyo.
 	for level: Dictionary in HubWorlds.levels_for_lap(_w(&"m1"), GameState.LAP_NORMAL):
-		assert_false(bool(level.get("playable", true)), "%s aun sin nivel" % level["id"])
+		assert_true(bool(level.get("playable", false)), "%s jugable (tanda K1)" % level["id"])
+	for id: StringName in [&"m2", &"m3", &"m4", &"m5", &"m6"]:
+		for level: Dictionary in HubWorlds.levels_for_lap(_w(id), GameState.LAP_NORMAL):
+			assert_false(bool(level.get("playable", true)), "%s aun sin nivel" % level["id"])
 
 
 # --- Cache sin cambios ---
@@ -111,7 +114,7 @@ func test_kernel_after_final_rollback() -> void:
 	assert_eq(HubWorlds.folder_state(_w(&"m1")), HubWorlds.STATE_AVAILABLE, "M1 disponible tras la Papelera")
 	for id: StringName in [&"m2", &"m3", &"m4", &"m5", &"m6"]:
 		assert_eq(HubWorlds.folder_state(_w(id)), HubWorlds.STATE_LOCKED, "%s bloqueada en Kernel" % id)
-	assert_eq(HubWorlds.most_advanced_level(), &"", "Sin niveles de Kernel jugables aun")
+	assert_eq(HubWorlds.most_advanced_level(), &"1-1k", "El primer nivel de Kernel (tanda K1)")
 
 
 func test_each_kernel_boss_opens_the_next_world() -> void:

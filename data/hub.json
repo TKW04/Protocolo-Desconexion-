@@ -39,6 +39,7 @@
 		],
 		"piece_light_s": 0.9,
 		"piece_flashes": 3,
+		"piece_sharpen": {"_notes": "Pieza nitida de Kernel (paso 10 de docs/propuesta-kernel.md §1.5): desde from_lap, tras los destellos de siempre, un barrido de sweep_s (s reales) le quita el desenfoque (assets/shaders/piece_sharpen.gdshader, blur_px).", "from_lap": 2, "sweep_s": 0.8, "blur_px": 2.0},
 		"dock": {
 			"top_left": "res://assets/sprites/hub/tiles/dock_top_left_00.png",
 			"top_center": "res://assets/sprites/hub/tiles/dock_top_center_00.png",
@@ -186,7 +187,7 @@
 			{"id": "1-1k", "name": "Bandeja de entrada", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_1_00.png", "base_level": "1-1"},
 			{"id": "1-2k", "name": "Centro de notificaciones", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_2_00.png", "base_level": "1-2"},
 			{"id": "1-3k", "name": "No molestar", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_3_00.png", "base_level": "1-3"},
-			{"id": "1-bossk", "name": "Alerta Mayor", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_1_boss_00.png", "base_level": "1-boss"}
+			{"id": "1-bossk", "name": "Alerta Mayor", "kind": "boss", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_1_boss_00.png", "base_level": "1-boss"}
 		]},
 		{"id": "m2", "world": 2, "name": "El Feed", "col": 10, "unlocked": false, "unlocked_by": ["1-boss"], "unlocked_by_lap": {"2": ["1-bossk"]}, "miniature": "res://assets/sprites/hub/icons/world_icon_m2_00.png", "folder_frames": "res://assets/sprites/hub/folder_m2_frames.tres", "levels": [
 			{"id": "2-1", "name": "Para ti", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_2_1_00.png"},

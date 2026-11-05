@@ -162,6 +162,9 @@ var rollback_report: Dictionary = {}
 ## pieza espera apagada a que termine la llegada y entonces se enciende con un
 ## destello (piece_light_s, piece_flashes de la seccion room).
 var light_piece_on_arrival: bool = false
+## Piezas que ya hicieron el barrido nitido de Kernel (mundo -> true; paso 10 de docs/propuesta-kernel.md).
+var _sharpened: Dictionary = {}
+const PIECE_SHARPEN_SHADER: Shader = preload("res://assets/shaders/piece_sharpen.gdshader")
 ## Mundo de la pieza que se enciende al llegar (0 = la del fondo,
 ## background_on_world). Lo da LevelRunner con light_piece_on_arrival
 ## (2026-10-23, paso 18 de docs/propuesta-mundo-2.md: pieza ambar del Mundo 2).
@@ -1041,11 +1044,33 @@ func _light_piece() -> void:
 			if sprite != null and sprite.sprite_frames.has_animation(&"off"):
 				sprite.play(&"off"))
 		tween.tween_interval(step)
+	var sharpen: Dictionary = _room.get("piece_sharpen", {})
+	if sprite != null and not sharpen.is_empty() and GameState.lap >= int(sharpen.get("from_lap", 2)):
+		# Kernel (paso 10 de docs/propuesta-kernel.md §1.5): la pieza se enciende y un barrido le quita el desenfoque.
+		tween.tween_callback(func() -> void:
+			sprite.play(&"on")
+			var mat := ShaderMaterial.new()
+			mat.shader = PIECE_SHARPEN_SHADER
+			mat.set_shader_parameter(&"blur_px", float(sharpen.get("blur_px", 2.0)))
+			mat.set_shader_parameter(&"sweep", 0.0)
+			sprite.material = mat)
+		tween.tween_method(func(v: float) -> void:
+			if sprite.material is ShaderMaterial:
+				(sprite.material as ShaderMaterial).set_shader_parameter(&"sweep", v),
+			0.0, 1.0, maxf(float(sharpen.get("sweep_s", 0.8)), 0.05))
+		tween.tween_callback(func() -> void:
+			sprite.material = null
+			_sharpened[world] = true)
 	tween.tween_callback(func() -> void:
 		_piece_lighting = false
 		refresh_background()
 		wallpaper_piece_lit.emit(world)
 		_play_wallpaper_complete(world))
+
+
+## La pieza del mundo `world` ya hizo el barrido nitido de Kernel en esta visita (pruebas y bots).
+func get_piece_sharpened(world: int) -> bool:
+	return bool(_sharpened.get(world, false))
 
 
 ## Mundo de la pieza que se enciende al llegar.

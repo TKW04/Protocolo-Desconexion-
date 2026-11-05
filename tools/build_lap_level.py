@@ -165,6 +165,14 @@ def apply_profile(base, profile, lap, root=ROOT):
     level["lap"] = lap
     if profile.get("lap_look"):
         level["lap_look"] = profile["lap_look"]
+    if level.get("kind") == "boss":
+        # Arena de jefe (docs/propuesta-kernel.md §5.1): la misma arena con lap 2; los numeros de Kernel son la
+        # tabla laps.2 del jefe (data/bosses/*.json, ya validada), asi que el perfil no toca su contenido.
+        ids = _lap_ids(root, lap)
+        for unlock in level.get("unlocks", []):
+            if unlock.get("type") == "level" and str(unlock.get("id")) in ids:
+                unlock["id"] = ids[str(unlock["id"])]
+        return level
     if isinstance(level.get("difficulty"), int):
         level["difficulty"] = min(int(profile.get("difficulty_max", 5)),
                                   level["difficulty"] + int(profile.get("difficulty_add", 0)))

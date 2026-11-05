@@ -97,7 +97,7 @@ func test_kernel_states_disabled_and_strange() -> void:
 	panel.world_entry = m1.world_entry
 	add_child_autofree(panel)
 	var first: Dictionary = HubWorlds.levels_for_lap(m1.world_entry)[0]
-	assert_eq(panel.level_text(first), "1-1 Bandeja de entrada - Próximamente",
+	assert_eq(panel.level_text(first), "1-1 Bandeja de entrada - Nuevo",
 			"El jugador ve el numero de siempre (sin la k)")
 
 

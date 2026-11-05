@@ -118,6 +118,17 @@ class PatchTest(unittest.TestCase):
             blb.generate(self.base, {"base": "1-1", "grid": [{"x": 299, "y": 0, "rows": ["###"]}]})
 
 
+class BossArenaTest(unittest.TestCase):
+    def test_boss_arena_keeps_its_numbers(self):
+        # Paso 10 (1-bossk): la arena de siempre con lap 2; los numeros de Kernel son la tabla laps.2 del jefe.
+        base = _load("data/levels/1-boss.json")
+        level = blb.generate(base, {"base": "1-boss"})
+        self.assertEqual((level["id"], level["base_level"], level["lap"], level["lap_look"]), ("1-bossk", "1-boss", 2, "kernel"))
+        for key, value in base.items():
+            if key not in ("_notes", "id"):
+                self.assertEqual(level[key], value, key)
+
+
 class CheckTest(unittest.TestCase):
     """--check en una copia minima del repo (no toca data/levels/)."""
 
@@ -163,7 +174,7 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(self.run_tool(wrong), 1)
 
     def test_no_patches_is_fine_in_the_repo(self):
-        # En el repo puede no haber parches todavia (pasos 7-32): --check no falla.
+        # Los parches del repo (tanda K1 en adelante) tienen su JSON generado al dia.
         self.assertEqual(blb.main(["build_lap_level.py", "--check"]), 0)
 
 

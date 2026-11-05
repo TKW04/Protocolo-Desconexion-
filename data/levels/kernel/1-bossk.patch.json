@@ -1,0 +1,5 @@
+{
+	"_notes": "1-bossk (paso 10 de docs/propuesta-kernel.md §8, §5.1): la arena de Alerta Mayor de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/alert_major.json tal cual (golpes 4 por fase, marca 3 s, cargador 5 s, pop-ups 3; Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w1_l2 (BossReward.grant con la vuelta), enciende la pieza del Mundo 1 (nitida en Kernel) y deja M2 disponible (unlocked_by_lap 2: 1-bossk).",
+	"base": "1-boss",
+	"lap": 2
+}
