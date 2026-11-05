@@ -1,0 +1,41 @@
+{
+	"_notes": "4-2k (paso 25 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el «¿Deshacer escritura?» del Inicio (deshacer_4_2, de la columna 14 a la 16, en el centro: el pulso de espaldas no lo alcanza a traves de las paredes) queda dentro de una salita (columnas 15-17, filas 10-11; techo macizo en la fila 9, de 14 a 18, y pared en la 18) cuya entrada es una pared con glitch que solo se ve con el Debug (pared_deshacer, 14, filas 10-11): sin el Debug el muro de texto no se deshace (--without debug falla); se pasa por encima de la salita desde la burbuja de la fila 10 y una burbuja nueva (inicio_vuelta, 20-21, fila 10) deja volver desde el pie del muro (sin ella, soft-lock). Persiana de pared (M5) en el suelo del Tramo 3, tras el foso (persiana_grupo, 186, filas 10-11, bajo un tile macizo en la fila 9: la burbuja «Te añadieron al grupo» de la banda media se parte en «¿y?» y «al grupo»): solo una Embestida desde el suelo la rompe (--without combo falla; las bandas de encima se recorren despues); va despues de los secretos A y B, que se piden sin dash (sin dash no hay Embestida). En el Tramo 4 no: alli el camino la rompia con una Embestida desde la banda alta que, en el juego, aterriza en la burbuja de una via. Foso de pinchos en el suelo del Tramo 3, tambien tras el secreto B: 5 tiles (176-180, filas 12-13, pinchos en la 13) bajo la banda media: solo salto + dash aereo (--without dash falla). Desvio de §2.4 («tarjetas frágiles sobre pinchos»): una tarjeta fragil en el foso es un escalon del grafo y el plan la pisa; con su cuenta (0,3-0,6 s) nunca queda el margen de tiempo del nivel (1,5 s), asi que el foso va sin tarjetas. La Linterna del Inicio sale (en Kernel ya se conoce). Enemigos: una Copia de Chat (ghost optimizado, aparece delante) en la banda media del Tramo 1 y un video en autoplay (M2, ola, vida 3) en el suelo del Tramo 1, iluminado. Objetivo 480 s (el de Caché, no el «Caché +10 %»): sin el acertijo de la Linterna el camino dura unos 240 s y el bot unos 219 s.",
+	"base": "4-2",
+	"lap": 2,
+	"remove": ["linterna_4_2", "t3b2_4", "deshacer_4_2", "secreto_silenciado"],
+	"grid": [
+		{"x": 14, "y": 9, "rows": ["#####", "....#", "....#"]},
+		{"x": 186, "y": 9, "rows": ["#"]},
+		{"x": 176, "y": 12, "rows": [".....", "^^^^^"]},
+		{"x": 35, "y": 8, "rows": ["E"]},
+		{"x": 60, "y": 11, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "glitch_wall", "x": 14, "y": 10, "params": {"id": "pared_deshacer", "width_tiles": 1, "height_tiles": 2, "visible_only_with_debug": true}},
+		{"type": "undo_prompt", "x": 16, "y": 11, "params": {"id": "deshacer_4_2", "story_line": "deshacer_4_2"}},
+		{"type": "chat_bubble", "x": 20, "y": 10, "params": {"id": "inicio_vuelta", "text": "¿sigues?", "side": "right"}},
+		{"type": "chat_bubble", "x": 185, "y": 9, "params": {"id": "t3b2_4", "text": "¿y?", "side": "left"}},
+		{"type": "chat_bubble", "x": 187, "y": 9, "params": {"id": "t3b2_4b", "text": "al grupo", "side": "left"}},
+		{"type": "shutter", "x": 186, "y": 10, "params": {"id": "persiana_grupo", "length_tiles": 2, "orientation": "wall"}}
+	],
+	"add_enemies": [
+		{"id": "copia_chat_1", "type": "ghost", "x": 35, "y": 8, "params": {"start_direction": -1, "patrol_range_px": 192, "appear": "front", "optimized": true}},
+		{"id": "video_k", "type": "autoplay_video", "x": 60, "y": 11, "params": {"clip": "wave", "facing": -1, "wave_tiles": 6, "health": 3}}
+	],
+	"add_secrets": [
+		{
+			"id": "secreto_silenciado",
+			"x": 82,
+			"y": 11,
+			"reward": ["attention_points", "memory"],
+			"points": 2,
+			"memory_id": "msg_4_2",
+			"needs_debug": true,
+			"forbid_abilities": ["dash"],
+			"note": "A «Silenciado» en Kernel: el de Caché con needs_debug (en el 4-2k el Debug es obligatorio para salir del Inicio: la pared con glitch de la salita del «¿Deshacer escritura?»), asi que ni el secreto ni su mensaje se alcanzan sin el; lo demas, igual (marco pequeño, sala a oscuras y puente en tinta; sin dash)."
+		}
+	],
+	"set": {
+		"target_duration_s": 480
+	}
+}
