@@ -1,0 +1,24 @@
+{
+	"_notes": "6-2k (paso 32 de docs/propuesta-kernel.md §8 y §2.4; tanda K7). Ruta alterada: la sombra del Reflejo falso del Tramo 4 va con 0,75 s de retraso (en Caché 1 s; delay_s por instancia). Tramo a oscuras dentro de la zona remix del M4 (Tramo 3, con la ola de «Visto» detras): zona «Modo oscuro» (columnas 164-183) con un foso de pinchos de 7 tiles (170-176) bajo un techo macizo (fila 9) que solo cruzan dos pasos en tinta (Linterna; --allies calc falla). Persiana de pared en la banda baja del Tramo 4, tras el cargador (columna 270, filas 11-12, con terreno encima hasta el techo; Embestida, --without combo falla), dentro de una zona remix nueva del Mundo 5 (columnas 258-283, filas 9-12). Enemigos de otros mundos: Ladron de likes (M3, vida 3, x1,15) en el suelo del Tramo 2 y Troll disfrazado (M4) al final del Tramo 3, tras la ola. Objetivo 600 s (no 726).",
+	"base": "6-2",
+	"lap": 2,
+	"set": {"target_duration_s": 600},
+	"set_params": {"sombra_reflejo": {"delay_s": 0.75}},
+	"grid": [
+		{"x": 170, "y": 9, "rows": ["#######", ".......", ".......", ".......", "^^^^^^^"]},
+		{"x": 270, "y": 9, "rows": ["#", "#"]},
+		{"x": 120, "y": 12, "rows": ["E"]},
+		{"x": 216, "y": 12, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "dark_zone", "x": 164, "y": 9, "params": {"id": "tramo_oscuro", "width_tiles": 20, "height_tiles": 4}},
+		{"type": "ink_only", "x": 170, "y": 12, "params": {"id": "tinta_1", "kind": "step", "width_tiles": 4}},
+		{"type": "ink_only", "x": 174, "y": 12, "params": {"id": "tinta_2", "kind": "step", "width_tiles": 3}},
+		{"type": "remix_zone", "x": 258, "y": 9, "params": {"id": "remix_m5_persiana", "zone": [258, 9, 26, 4], "world": 5}},
+		{"type": "shutter", "x": 270, "y": 11, "params": {"id": "persiana_t4", "length_tiles": 2, "orientation": "wall"}}
+	],
+	"add_enemies": [
+		{"id": "ladron_k", "type": "like_thief", "x": 120, "y": 12, "params": {"patrol_range_px": 128, "chase_speed_px_s": 161.0, "health": 3}},
+		{"id": "tomi_falso", "type": "troll_mimic", "x": 216, "y": 12, "params": {"text": "¿sigues ahí?", "friend": "tomi"}}
+	]
+}

@@ -64,7 +64,9 @@ var auto_process: bool = true
 ## Isak al que copia (si es null se busca en el nivel).
 var target: Isak
 
-var delay_s: float = 1.0
+## Retraso de la reproduccion (s). <= 0: el de data/enemies/false_reflection.json; un param de instancia (delay_s del
+## nivel, tanda K7: la sombra del 6-2k) lo sustituye.
+@export var delay_s: float = -1.0
 var buffer_s: float = 3.0
 var max_lag_s: float = 2.5
 var catchup_rate: float = 0.5
@@ -468,7 +470,8 @@ func _load_data() -> bool:
 		push_error("FalseReflection: no se pudo leer '%s'." % data_path)
 		return false
 	var d: Dictionary = parsed
-	delay_s = float(d["delay_s"])
+	if delay_s <= 0.0:
+		delay_s = float(d["delay_s"])
 	buffer_s = float(d["buffer_s"])
 	max_lag_s = float(d.get("max_lag_s", 2.5))
 	catchup_rate = float(d.get("catchup_rate", 0.5))

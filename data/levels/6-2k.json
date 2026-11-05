@@ -1,0 +1,971 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/6-2.json + data/levels/kernel/6-2k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 6-2k (paso 32 de docs/propuesta-kernel.md §8 y §2.4; tanda K7). Ruta alterada: la sombra del Reflejo falso del Tramo 4 va con 0,75 s de retraso (en Caché 1 s; delay_s por instancia). Tramo a oscuras dentro de la zona remix del M4 (Tramo 3, con la ola de «Visto» detras): zona «Modo oscuro» (columnas 164-183) con un foso de pinchos de 7 tiles (170-176) bajo un techo macizo (fila 9) que solo cruzan dos pasos en tinta (Linterna; --allies calc falla). Persiana de pared en la banda baja del Tramo 4, tras el cargador (columna 270, filas 11-12, con terreno encima hasta el techo; Embestida, --without combo falla), dentro de una zona remix nueva del Mundo 5 (columnas 258-283, filas 9-12). Enemigos de otros mundos: Ladron de likes (M3, vida 3, x1,15) en el suelo del Tramo 2 y Troll disfrazado (M4) al final del Tramo 3, tras la ola. Objetivo 600 s (no 726).",
+	"id": "6-2k",
+	"name": "Red",
+	"base_level": "6-2",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 6,
+	"tile_size": 64,
+	"debug_color": "lavanda",
+	"target_duration_s": 600,
+	"difficulty": 5,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"validation": {
+		"time_margin_s": 1.5,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"laser_required": true,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio «Enrutador»",
+			"x_from": 0,
+			"x_to": 14
+		},
+		{
+			"name": "Tramo 1 «Cables»",
+			"x_from": 15,
+			"x_to": 84
+		},
+		{
+			"name": "Tramo 2 «Filtros»",
+			"x_from": 85,
+			"x_to": 144
+		},
+		{
+			"name": "Tramo 3 «Visto»",
+			"x_from": 145,
+			"x_to": 219
+		},
+		{
+			"name": "Tramo 4 «Sombra»",
+			"x_from": 220,
+			"x_to": 289
+		},
+		{
+			"name": "Cierre",
+			"x_from": 290,
+			"x_to": 299
+		}
+	],
+	"grid": [
+		"############################################################################################################################################################################################################################################################################################################",
+		"###############.................................................................................................................................##############################################################################.............................................................................#",
+		"###############.................................................................................................................................##############################################################################.............................................................................#",
+		"###############.................................................................................................o...............................##############################################################################.............................................................................#",
+		"###############..#############################################################################################################################..##############################################################################..##############.......#############################################.........#",
+		"###############...................................#.................................#...........................................................##############################################################################...............................................................#...#.........#",
+		"###############--.................................#.................................#...........................................................##############################################################################--...............................................................o.#.........#",
+		"############........................................................................#............................................................So###########################################################################.................................................................oS#.........#",
+		"###############################################################################....###..################################################################################################################################################################################.......#######....########.........#",
+		"#...................................................................................#.....................................................................................#######...........................................................#........#........#...............#................###.........#",
+		"#..............................................................................--...#...........................................................................................................--............................................................................#.......--.......###.........#",
+		"#................................................................................--.#...................................................................................................................................................................................................--.....###.........#",
+		"#..P....o.............................###......###...o............###......###......#....C........###......###..........E.......E.o...............................E.....................................o......E........E..........E..............................o............................###.....G...#",
+		"#########################################^^^^^^######################^^^^^^##########################^^^^^^###############################################################^^^^^^^###########################################################################################################################"
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 89,
+			"y": 12
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_conversacion_guardada",
+			"x": 288,
+			"y": 7,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 0,
+			"memory_id": "msg_6_2",
+			"needs_debug": true,
+			"gates": [
+				"nodo_conversacion"
+			],
+			"note": "A. Conversación guardada (§4.2): al final de la banda B del Tramo 4, una pared con glitch que solo se ve con el Debug (fuera de las zonas remix: Debug Lavanda) tapa una salita con un nodo de servidor; desconectado, deja 2 puntos y msg_6_2 de Tomi."
+		},
+		{
+			"id": "secreto_ruta_alternativa",
+			"x": 12,
+			"y": 7,
+			"object": "power_bank_pickup",
+			"reward": "power_bank",
+			"note": "B. Ruta alternativa (§4.2): salita tras un marco pequeño en el extremo izquierdo de la banda B del Tramo 1 (Comprimir). Power bank."
+		},
+		{
+			"id": "secreto_paquete_perdido",
+			"x": 145,
+			"y": 7,
+			"reward": "attention_points",
+			"points": 1,
+			"note": "C. Paquete perdido (§4.2): marco pequeño al final de la banda B del Tramo 2, detrás de un filtro (el Debug enseña el hueco); 1 punto."
+		}
+	],
+	"enemies": [
+		{
+			"id": "copia_vitrina",
+			"type": "influencer_bot",
+			"x": 128,
+			"y": 12,
+			"params": {
+				"facing": -1,
+				"optimized": true,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_chat",
+			"type": "ghost",
+			"x": 162,
+			"y": 12,
+			"params": {
+				"start_direction": -1,
+				"patrol_range_px": 192,
+				"appear": "front",
+				"optimized": true,
+				"patrol_speed_px_s": 69.0,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_chat_2",
+			"type": "ghost",
+			"x": 207,
+			"y": 12,
+			"params": {
+				"start_direction": -1,
+				"patrol_range_px": 192,
+				"appear": "front",
+				"optimized": true,
+				"patrol_speed_px_s": 69.0,
+				"health": 3
+			}
+		},
+		{
+			"id": "sombra_reflejo",
+			"type": "false_reflection",
+			"x": 227,
+			"y": 12,
+			"params": {
+				"mirror_wall": "pared_sombra",
+				"zone": [
+					223,
+					9,
+					34,
+					4
+				],
+				"delay_s": 0.75
+			}
+		},
+		{
+			"id": "ladron_k",
+			"type": "like_thief",
+			"x": 120,
+			"y": 12,
+			"params": {
+				"patrol_range_px": 128,
+				"chase_speed_px_s": 161.0,
+				"health": 3
+			}
+		},
+		{
+			"id": "tomi_falso",
+			"type": "troll_mimic",
+			"x": 216,
+			"y": 12,
+			"params": {
+				"text": "¿sigues ahí?",
+				"friend": "tomi"
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "remix_zone",
+			"x": 12,
+			"y": 1,
+			"params": {
+				"id": "remix_m3_red",
+				"zone": [
+					12,
+					1,
+					133,
+					12
+				],
+				"world": 3
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 145,
+			"y": 0,
+			"params": {
+				"id": "remix_m4_visto",
+				"zone": [
+					145,
+					0,
+					75,
+					14
+				],
+				"world": 4
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 222,
+			"y": 1,
+			"params": {
+				"id": "remix_m3_sombra_c",
+				"zone": [
+					222,
+					1,
+					67,
+					3
+				],
+				"world": 3
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 222,
+			"y": 5,
+			"params": {
+				"id": "remix_m3_sombra_b",
+				"zone": [
+					222,
+					5,
+					58,
+					3
+				],
+				"world": 3
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 222,
+			"y": 9,
+			"params": {
+				"id": "remix_m3_sombra",
+				"zone": [
+					222,
+					9,
+					36,
+					4
+				],
+				"world": 3
+			}
+		},
+		{
+			"type": "mirror",
+			"x": 34,
+			"y": 12,
+			"params": {
+				"id": "espejo_cable",
+				"orientation": "/"
+			}
+		},
+		{
+			"type": "laser_receiver",
+			"x": 34,
+			"y": 9,
+			"params": {
+				"id": "lector_cable",
+				"target": "receptor_cable",
+				"window_s": 5.1,
+				"cable": [
+					[
+						35,
+						9
+					],
+					[
+						37,
+						9
+					],
+					[
+						37,
+						11
+					]
+				]
+			}
+		},
+		{
+			"type": "relay_receiver",
+			"x": 37,
+			"y": 12,
+			"params": {
+				"id": "receptor_cable",
+				"target": "puente_cable"
+			}
+		},
+		{
+			"type": "bridge_inactive",
+			"x": 41,
+			"y": 12,
+			"params": {
+				"id": "puente_cable",
+				"length_tiles": 6,
+				"direction": "right"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 72,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_cable_b",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 69,
+			"y": 5,
+			"params": {
+				"id": "sesion_cable_b"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 57,
+			"y": 10,
+			"params": {
+				"id": "nodo_cable_a2"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 117,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_filtros_c",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 120,
+			"y": 1,
+			"params": {
+				"id": "sesion_filtros_c"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 268,
+			"y": 10,
+			"params": {
+				"id": "nodo_sombra_a"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 24,
+			"y": 10,
+			"params": {
+				"id": "nodo_cable_a"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 27,
+			"y": 12,
+			"params": {
+				"id": "modo_avion_cable_a",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 30,
+			"y": 10,
+			"params": {
+				"id": "sesion_cable_a"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 37,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_cable",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 40,
+			"y": 1,
+			"params": {
+				"id": "sesion_cable"
+			}
+		},
+		{
+			"type": "mirror",
+			"x": 62,
+			"y": 12,
+			"params": {
+				"id": "espejo_cable_2",
+				"orientation": "/"
+			}
+		},
+		{
+			"type": "laser_receiver",
+			"x": 62,
+			"y": 9,
+			"params": {
+				"id": "lector_cable_2",
+				"target": "receptor_cable_2",
+				"window_s": 5.1,
+				"cable": [
+					[
+						63,
+						9
+					],
+					[
+						65,
+						9
+					],
+					[
+						65,
+						11
+					]
+				]
+			}
+		},
+		{
+			"type": "relay_receiver",
+			"x": 65,
+			"y": 12,
+			"params": {
+				"id": "receptor_cable_2",
+				"target": "puente_cable_2"
+			}
+		},
+		{
+			"type": "bridge_inactive",
+			"x": 69,
+			"y": 12,
+			"params": {
+				"id": "puente_cable_2",
+				"length_tiles": 6,
+				"direction": "right"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 132,
+			"y": 10,
+			"params": {
+				"id": "nodo_filtros_a"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 50,
+			"y": 7,
+			"params": {
+				"id": "marco_cable",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 14,
+			"y": 7,
+			"params": {
+				"id": "marco_ruta_alternativa",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 12,
+			"y": 7,
+			"params": {
+				"id": "power_bank_6_2"
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 101,
+			"y": 12,
+			"params": {
+				"id": "likes_15",
+				"threshold": 15,
+				"width_tiles": 3,
+				"one_way": true
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 104,
+			"y": 12,
+			"params": {
+				"id": "likes_25",
+				"threshold": 25,
+				"width_tiles": 3,
+				"one_way": true
+			}
+		},
+		{
+			"type": "like_source",
+			"x": 96,
+			"y": 12,
+			"params": {
+				"id": "publicacion_red"
+			}
+		},
+		{
+			"type": "filter_zone",
+			"x": 112,
+			"y": 9,
+			"params": {
+				"id": "filtro_red",
+				"label": "Filtro: Conexión estable · Sin retrasos",
+				"width_tiles": 8,
+				"height_tiles": 4,
+				"entry": "left"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 116,
+			"y": 10,
+			"params": {
+				"id": "nodo_filtro"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 113,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_filtros",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 110,
+			"y": 5,
+			"params": {
+				"id": "sesion_filtros"
+			}
+		},
+		{
+			"type": "filter_zone",
+			"x": 138,
+			"y": 5,
+			"params": {
+				"id": "filtro_paquete",
+				"label": "Filtro: Bandeja limpia · 0 pendientes",
+				"width_tiles": 6,
+				"height_tiles": 3,
+				"entry": "right"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 144,
+			"y": 7,
+			"params": {
+				"id": "marco_paquete",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "charger",
+			"x": 91,
+			"y": 12,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "seen_wave",
+			"x": 145,
+			"y": 0,
+			"params": {
+				"id": "ola_visto_red",
+				"start_col": 150,
+				"end_col": 212,
+				"sections": [
+					{
+						"x_from": 145,
+						"x_to": 220,
+						"speed_tiles_s": 1.438
+					}
+				],
+				"stops": [
+					{
+						"id": "parada_sesion",
+						"at_col": 178,
+						"resume_col": 184
+					}
+				]
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 186,
+			"y": 12,
+			"params": {
+				"id": "modo_avion_visto",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 189,
+			"y": 10,
+			"params": {
+				"id": "sesion_visto"
+			}
+		},
+		{
+			"type": "mirror_wall",
+			"x": 224,
+			"y": 9,
+			"params": {
+				"id": "pared_sombra",
+				"width_tiles": 6,
+				"height_tiles": 4,
+				"side": "center"
+			}
+		},
+		{
+			"type": "pose_plate",
+			"x": 233,
+			"y": 12,
+			"params": {
+				"id": "placa_1",
+				"target": "puerta_1"
+			}
+		},
+		{
+			"type": "frame_door",
+			"x": 236,
+			"y": 10,
+			"params": {
+				"id": "puerta_1"
+			}
+		},
+		{
+			"type": "pose_plate",
+			"x": 242,
+			"y": 12,
+			"params": {
+				"id": "placa_2",
+				"target": "puerta_2"
+			}
+		},
+		{
+			"type": "frame_door",
+			"x": 245,
+			"y": 10,
+			"params": {
+				"id": "puerta_2"
+			}
+		},
+		{
+			"type": "pose_plate",
+			"x": 251,
+			"y": 12,
+			"params": {
+				"id": "placa_3",
+				"target": "puerta_3"
+			}
+		},
+		{
+			"type": "frame_door",
+			"x": 254,
+			"y": 10,
+			"params": {
+				"id": "puerta_3"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 262,
+			"y": 12,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 253,
+			"y": 7,
+			"params": {
+				"id": "modo_avion_sombra",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "laser_receiver",
+			"x": 263,
+			"y": 7,
+			"params": {
+				"id": "lector_sombra_b",
+				"target": "receptor_sombra_b",
+				"window_s": 5.1,
+				"cable": [
+					[
+						263,
+						6
+					],
+					[
+						263,
+						5
+					],
+					[
+						271,
+						5
+					],
+					[
+						271,
+						6
+					]
+				]
+			}
+		},
+		{
+			"type": "relay_receiver",
+			"x": 271,
+			"y": 7,
+			"params": {
+				"id": "receptor_sombra_b",
+				"target": "puente_sombra_b"
+			}
+		},
+		{
+			"type": "bridge_inactive",
+			"x": 270,
+			"y": 8,
+			"params": {
+				"id": "puente_sombra_b",
+				"length_tiles": 7,
+				"direction": "left"
+			}
+		},
+		{
+			"type": "airplane_switch",
+			"x": 265,
+			"y": 3,
+			"params": {
+				"id": "modo_avion_sombra_c",
+				"active_s": 5.1
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 268,
+			"y": 1,
+			"params": {
+				"id": "sesion_sombra_c"
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 196,
+			"y": 10,
+			"params": {
+				"id": "nodo_visto"
+			}
+		},
+		{
+			"type": "mirror",
+			"x": 232,
+			"y": 3,
+			"params": {
+				"id": "espejo_sombra",
+				"orientation": "/"
+			}
+		},
+		{
+			"type": "laser_receiver",
+			"x": 232,
+			"y": 1,
+			"params": {
+				"id": "lector_sombra",
+				"target": "receptor_sombra",
+				"window_s": 5.1,
+				"cable": [
+					[
+						233,
+						1
+					],
+					[
+						235,
+						1
+					],
+					[
+						235,
+						2
+					]
+				]
+			}
+		},
+		{
+			"type": "relay_receiver",
+			"x": 235,
+			"y": 3,
+			"params": {
+				"id": "receptor_sombra",
+				"target": "puente_sombra"
+			}
+		},
+		{
+			"type": "bridge_inactive",
+			"x": 238,
+			"y": 4,
+			"params": {
+				"id": "puente_sombra",
+				"length_tiles": 7,
+				"direction": "right"
+			}
+		},
+		{
+			"type": "session_node",
+			"x": 250,
+			"y": 5,
+			"params": {
+				"id": "sesion_sombra"
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 285,
+			"y": 6,
+			"params": {
+				"id": "pared_conversacion",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true,
+				"cover": [
+					286,
+					5,
+					3,
+					3
+				]
+			}
+		},
+		{
+			"type": "server_node",
+			"x": 286,
+			"y": 5,
+			"params": {
+				"id": "nodo_conversacion"
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 288,
+			"y": 7,
+			"params": {
+				"id": "mensaje_6_2",
+				"memory_id": "msg_6_2"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 295,
+			"y": 11,
+			"params": {
+				"id": "terminal_red",
+				"text": "Desconectar de la red",
+				"width_tiles": 1,
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "dark_zone",
+			"x": 164,
+			"y": 9,
+			"params": {
+				"id": "tramo_oscuro",
+				"width_tiles": 20,
+				"height_tiles": 4
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 170,
+			"y": 12,
+			"params": {
+				"id": "tinta_1",
+				"kind": "step",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 174,
+			"y": 12,
+			"params": {
+				"id": "tinta_2",
+				"kind": "step",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "remix_zone",
+			"x": 258,
+			"y": 9,
+			"params": {
+				"id": "remix_m5_persiana",
+				"zone": [
+					258,
+					9,
+					26,
+					4
+				],
+				"world": 5
+			}
+		},
+		{
+			"type": "shutter",
+			"x": 270,
+			"y": 11,
+			"params": {
+				"id": "persiana_t4",
+				"length_tiles": 2,
+				"orientation": "wall"
+			}
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "6-3k"
+		}
+	]
+}

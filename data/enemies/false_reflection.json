@@ -17,8 +17,9 @@
 	"drops": {"_notes": "Indestructible: no suelta nada."},
 	"help_id": "false_reflection",
 	"level_params": {
-		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params): mirror_wall (id de un mirror_wall del nivel) y zone (rectangulo de celdas dentro del grid que contiene la E y la pared).",
+		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params): mirror_wall (id de un mirror_wall del nivel) y zone (rectangulo de celdas dentro del grid que contiene la E y la pared). delay_s (tanda K7 de docs/propuesta-kernel.md, la sombra del 6-2k): el retraso de esta instancia; sin el param, el de arriba.",
 		"mirror_wall": {"string": true},
-		"zone": {"zone": true}
+		"zone": {"zone": true},
+		"delay_s": {"min": 0.5, "max": 1.0}
 	}
 }
