@@ -100,6 +100,10 @@ const BAR_EDGE_PX: float = 30.0
 
 var _profile: String = "ideal"
 var _lap: int = 1
+## --kernel (tanda K3 de docs/propuesta-kernel.md, paso 18): la fila 2-bossk de Kernel (misma arena con lap 2) con el
+## progreso de quien llega a Kernel y completa el Mundo 1 de Kernel y 2-1k, 2-2k y 2-3k; comprueba boss_w2_l2, M3
+## disponible en Kernel y la pieza del Mundo 2 encendida (nitida).
+var _kernel: bool = false
 var _verbose: bool = false
 var _trace: bool = false
 var _model: Dictionary = {}
@@ -203,12 +207,16 @@ func _ready() -> void:
 		_lap = clampi(int(args[at + 1]), 1, 3)
 	_verbose = args.has("--verbose") or args.has("--trace")
 	_trace = args.has("--trace")
+	_kernel = args.has("--kernel")
+	if _kernel:
+		_lap = 2
 	if not _profile in ["ideal", "clumsy", "idle"]:
 		_note("perfil desconocido «%s» (ideal, clumsy, idle)" % _profile)
 		_finish(false)
 		return
 	_boss_cfg = JSON.parse_string(FileAccess.get_file_as_string(BOSS_DATA))
-	var lv: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEVEL_DATA))
+	var lv: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/levels/%s.json" % _level_id() if _kernel else LEVEL_DATA))
 	_target_s = float(lv.get("target_duration_s", 240.0))
 	_model = _boss_cfg.get("validation_model", {})
 	var env_path: String = OS.get_environment(GameState.SAVE_PATH_ENV)
@@ -223,7 +231,7 @@ func _ready() -> void:
 	EventBus.laser_fired.connect(func(_p: Node2D) -> void: _lasers += 1)
 	EventBus.ground_pound_landed.connect(func(_r: Rect2, _s: Node2D) -> void: _pounds += 1)
 	_runner = (load(MAIN_SCENE) as PackedScene).instantiate() as LevelRunner
-	_runner.start_level_id = LEVEL_ID
+	_runner.start_level_id = _level_id()
 	add_child(_runner)
 	_note("perfil %s, acceso %s (vuelta %d)" % [_profile, ACCESS_NAMES[_lap], _lap])
 
@@ -231,8 +239,15 @@ func _ready() -> void:
 ## Progreso de quien acaba de completar el 2-3: Eco, Notas y Calc conocidos, las
 ## cinco habilidades (con el golpe al suelo), los avisos vistos y el jefe del
 ## Mundo 2 desbloqueado, en la vuelta pedida.
+func _level_id() -> String:
+	return "2-bossk" if _kernel else LEVEL_ID
+
+
 func _setup_progress() -> void:
 	GameState.lap = _lap
+	if _kernel:
+		_setup_kernel_progress()
+		return
 	for ally: StringName in [GameState.ALLY_ECO, GameState.ALLY_NOTAS, GameState.ALLY_CALC]:
 		GameState.meet_ally(ally)
 	for ability: StringName in [GameState.ABILITY_PULSE, GameState.ABILITY_LASER, GameState.ABILITY_DEBUG,
@@ -1159,23 +1174,52 @@ func _after_defeat() -> void:
 		_finish(false)
 
 
+## Kernel: Caché completo (con las capas Caché de los jefes), todo el kit, la Papelera ya recuperada, el Mundo 1 de
+## Kernel completado (con boss_w1_l2) y 2-1k, 2-2k y 2-3k completados.
+func _setup_kernel_progress() -> void:
+	for ally: StringName in [GameState.ALLY_ECO, GameState.ALLY_NOTAS, GameState.ALLY_CALC, GameState.ALLY_LINTERNA]:
+		GameState.meet_ally(ally)
+	for ability: StringName in [GameState.ABILITY_PULSE, GameState.ABILITY_LASER, GameState.ABILITY_DEBUG,
+			GameState.ABILITY_DASH, GameState.ABILITY_GROUND_POUND, GameState.ABILITY_COMPRESS, GameState.ABILITY_COMBO]:
+		GameState.obtain_ability(ability)
+		GameState.seen_notices[ability] = true
+	for id: String in ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss", "3-1", "3-2", "3-3", "3-boss",
+			"4-1", "4-2", "4-3", "4-boss", "5-1", "5-2", "5-3", "5-boss", "6-1", "6-2", "6-3", "6-boss",
+			"1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k"]:
+		GameState.unlock_level(StringName(id))
+		GameState.mark_level_completed(StringName(id))
+	for n: int in range(1, 7):
+		GameState.memories[StringName("boss_w%d_l1" % n)] = true
+	GameState.memories[&"boss_w1_l2"] = true
+	GameState.unlock_level(&"2-bossk")
+
+
 func _check_victory(hub: HubRoom) -> bool:
 	var layer: StringName = StringName("boss_w2_l%d" % _lap)
 	var ok: bool = true
+	var level: String = _level_id()
 	var checks: Array = [
-		["2-boss completado", GameState.is_level_completed(&"2-boss")],
+		["%s completado" % level, GameState.is_level_completed(StringName(level))],
 		["recuerdo %s sin guardar" % layer, GameState.has_memory(layer) and GameState.has_unsaved_changes()],
-		["Mundo 3 desbloqueado", HubWorlds.is_world_unlocked(HubWorlds.world(&"m3"))],
 	]
+	# Con --lap 2 sin --kernel (la arena de Caché con los numeros laps.2) M3 no se abre: desde la tanda K0 de Kernel lo
+	# abre la fila 2-bossk (unlocked_by_lap); el flujo de Kernel lo comprueba --kernel.
+	var kernel_numbers_only: bool = _lap == 2 and not _kernel
+	if not kernel_numbers_only:
+		checks.append(["Mundo 3 desbloqueado", HubWorlds.is_world_unlocked(HubWorlds.world(&"m3"))])
 	# Desde el paso 10 del Mundo 3 (2026-10-26) la carpeta de Caché tiene el 3-1 jugable
 	# (disponible al vencer a Autoplay); Kernel y Raíz aun no tienen subniveles («Próximamente»).
 	var m3: Dictionary = HubWorlds.world(&"m3")
 	var m3_levels: Array[Dictionary] = HubWorlds.levels_for_lap(m3)
-	if _lap == 1:
+	if _kernel:
+		checks.append(["carpeta M2 completada en Kernel", HubWorlds.folder_state(HubWorlds.world(&"m2")) == HubWorlds.STATE_COMPLETED])
+		checks.append(["pieza ambar encendida", hub.get_piece_animation(2) == &"on"])
+		checks.append(["pieza nitida (barrido de Kernel)", hub.get_piece_sharpened(2)])
+	elif _lap == 1:
 		var first: Dictionary = m3_levels[0] if not m3_levels.is_empty() else {}
 		checks.append(["Mundo 3 con el 3-1 disponible", String(first.get("id", "")) == "3-1"
 			and HubWorlds.level_state(m3, first) == HubWorlds.STATE_AVAILABLE])
-	else:
+	elif not kernel_numbers_only:
 		checks.append(["Mundo 3 Próximamente", m3_levels.is_empty()])
 	# La pieza ambar depende de la carpeta del acceso actual: solo Caché tiene hoy
 	# la fila del jefe (los subniveles de Kernel y Raíz aun no existen).

@@ -1,0 +1,111 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-boss.json + data/levels/kernel/2-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-bossk (paso 18 de docs/propuesta-kernel.md §8, §5.1): la arena de Autoplay de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/autoplay.json tal cual (golpes 5 por fase, cuenta 4 s, cabezal que se mueve en la ventana; Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w2_l2, enciende la pieza del Mundo 2 (nitida en Kernel) y deja M3 disponible (unlocked_by_lap 2: 2-bossk).",
+	"id": "2-bossk",
+	"name": "Reproducción automática",
+	"base_level": "2-boss",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 2,
+	"kind": "boss",
+	"boss": "autoplay",
+	"tile_size": 64,
+	"debug_color": "amber",
+	"target_duration_s": 240,
+	"difficulty": 4,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"sections": [
+		{
+			"name": "Reproducción automática",
+			"x_from": 0,
+			"x_to": 19,
+			"patterns": [
+				"debug_golpe_laser",
+				"esquivar",
+				"cuenta"
+			]
+		}
+	],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#....----------....#",
+		"#..................#",
+		"#..................#",
+		"#.P................#",
+		"####################"
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [],
+	"objects": [
+		{
+			"type": "charger",
+			"x": 1,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 13,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 18,
+			"y": 9,
+			"params": {
+				"id": "cargador_4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "autoplay",
+			"x": 6,
+			"y": 1,
+			"params": {
+				"id": "autoplay"
+			}
+		}
+	],
+	"unlocks": []
+}

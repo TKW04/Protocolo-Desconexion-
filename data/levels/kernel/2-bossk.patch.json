@@ -1,0 +1,5 @@
+{
+	"_notes": "2-bossk (paso 18 de docs/propuesta-kernel.md §8, §5.1): la arena de Autoplay de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/autoplay.json tal cual (golpes 5 por fase, cuenta 4 s, cabezal que se mueve en la ventana; Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w2_l2, enciende la pieza del Mundo 2 (nitida en Kernel) y deja M3 disponible (unlocked_by_lap 2: 2-bossk).",
+	"base": "2-boss",
+	"lap": 2
+}

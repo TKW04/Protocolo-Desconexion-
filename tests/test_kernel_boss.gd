@@ -4,6 +4,8 @@
 #   boss_w1_l2 sin guardar, la carpeta M1 queda completada en Kernel, M2 disponible y la pieza del Mundo 1 se
 #   enciende con el barrido nitido (HubRoom.get_piece_sharpened).
 # - El barrido nitido solo sale desde Kernel (room.piece_sharpen.from_lap de data/hub.json).
+# - Tanda K3 (paso 18): la fila 2-bossk (Autoplay con laps.2; tools/play_boss_bot.gd -- --boss autoplay --kernel)
+#   entrega boss_w2_l2, completa la carpeta M2 en Kernel, abre M3 y la pieza del Mundo 2 se enciende nitida.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_boss_bot.gd"
@@ -78,3 +80,43 @@ func test_debug_kernel_test_arg() -> void:
 	SaveFile.delete(GameState.DEBUG_KERNEL_SAVE_PATH)
 	GameState.use_save_path("user://test_save.json", true)
 
+
+
+# --- Tanda K3 (paso 18): fila 2-bossk (Autoplay con laps.2), boss_w2_l2, pieza nitida del Mundo 2 y M3 en Kernel ---
+
+func test_row_2_bossk_and_m3_by_lap() -> void:
+	GameState.lap = GameState.LAP_NORMAL
+	var row: Dictionary = {}
+	for level: Dictionary in HubWorlds.world(&"m2").get("levels", []):
+		if String(level.get("id", "")) == "2-bossk":
+			row = level
+	assert_true(bool(row.get("playable", false)), "2-bossk jugable")
+	assert_eq(String(row.get("base_level", "")), "2-boss")
+	var level_2_3k: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/2-3k.json"))
+	assert_eq((level_2_3k as Dictionary).get("unlocks", []), [{"type": "level", "id": "2-bossk"}], "El 2-3k abre la fila del jefe")
+	var arena: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/2-bossk.json"))
+	assert_eq(int((arena as Dictionary).get("lap", 0)), 2)
+	assert_eq(String((arena as Dictionary).get("kind", "")), "boss")
+	assert_true(ResourceLoader.exists("res://scenes/levels/2-bossk.tscn"), "Escena generada")
+	assert_false(HubWorlds.is_world_unlocked(HubWorlds.world(&"m3")), "M3 cerrada en Kernel sin 2-bossk")
+	GameState.mark_level_completed(&"2-bossk")
+	assert_true(HubWorlds.is_world_unlocked(HubWorlds.world(&"m3")), "M3 disponible tras 2-bossk")
+
+
+func test_autoplay_bot_wins_2_bossk() -> void:
+	var args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", PLAYER, "--", "--boss", "autoplay", "--kernel"]
+	var output: Array = []
+	var previous: String = OS.get_environment(GameState.SAVE_PATH_ENV)
+	OS.set_environment(GameState.SAVE_PATH_ENV, "user://kernel_boss_bot_test_2.json")
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	if previous.is_empty():
+		OS.unset_environment(GameState.SAVE_PATH_ENV)
+	else:
+		OS.set_environment(GameState.SAVE_PATH_ENV, previous)
+	var text: String = "".join(output)
+	assert_eq(code, 0, "El bot de Autoplay en Kernel termina con 0:\n%s" % text.right(2000))
+	for piece: String in ["acceso Kernel (vuelta 2)", "2-bossk completado si", "recuerdo boss_w2_l2 sin guardar si",
+			"Mundo 3 desbloqueado si", "carpeta M2 completada en Kernel si", "pieza ambar encendida si",
+			"pieza nitida (barrido de Kernel) si"]:
+		assert_string_contains(text, piece)
