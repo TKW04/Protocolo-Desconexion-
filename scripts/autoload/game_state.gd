@@ -113,6 +113,13 @@ const DEBUG_MEET_ALLY_ARG: String = "--meet-ally="
 ## --ally-teleported=calc`): sin conocerlo, la siguiente llegada al hub
 ## reproduce su encuentro (CalcIntro). Igual que EventBus.ally_teleported.
 const DEBUG_ALLY_TELEPORTED_ARG: String = "--ally-teleported="
+## Argumento de usuario de las builds de depuracion para probar Kernel sin jugar Caché (tanda K1 de
+## docs/propuesta-kernel.md, paso 11): `-- --start-level=hub --kernel-test`. Usa un guardado aparte
+## (DEBUG_KERNEL_SAVE_PATH, nunca el real), da Caché por completado con todo el kit, Eco, Notas, Calc, la
+## Linterna, la actualizacion del hub, las capas Caché de los jefes y 150 puntos, guarda esa copia y aplica el
+## rollback de fin de vuelta: se llega a Kernel con la Papelera llena, como tras el escape del jefe final.
+const DEBUG_KERNEL_TEST_ARG: String = "--kernel-test"
+const DEBUG_KERNEL_SAVE_PATH: String = "user://kernel_test_save.json"
 const SAVE_PATH_DEFAULT: String = "user://save.json"
 ## Ruta de guardado de las pruebas GUT (nunca el save real del usuario).
 const SAVE_PATH_TESTS: String = "user://test_save.json"
@@ -406,6 +413,33 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		apply_debug_meet_args(OS.get_cmdline_user_args())
 		apply_debug_teleport_args(OS.get_cmdline_user_args())
+		apply_debug_kernel_test(OS.get_cmdline_user_args())
+
+
+## Builds de depuracion: con `--kernel-test` en `args`, partida de prueba de Kernel (ver DEBUG_KERNEL_TEST_ARG).
+## Verdadero si la preparo.
+func apply_debug_kernel_test(args: PackedStringArray) -> bool:
+	if not args.has(DEBUG_KERNEL_TEST_ARG):
+		return false
+	use_save_path(DEBUG_KERNEL_SAVE_PATH, true)
+	reset_progress()
+	for ally: StringName in [ALLY_ECO, ALLY_NOTAS, ALLY_CALC, ALLY_LINTERNA]:
+		meet_ally(ally)
+	for ability: StringName in [ABILITY_PULSE, ABILITY_LASER, ABILITY_DEBUG, ABILITY_DASH, ABILITY_GROUND_POUND,
+			ABILITY_COMPRESS, ABILITY_COMBO]:
+		obtain_ability(ability)
+		seen_notices[ability] = true
+	seen_notices[&"combo_5_2"] = true
+	install_hub_upgrade(HUB_UPGRADE_UPDATE_4_6)
+	for n: int in range(1, 7):
+		for suffix: String in ["1", "2", "3", "boss"]:
+			unlock_level(StringName("%d-%s" % [n, suffix]))
+			mark_level_completed(StringName("%d-%s" % [n, suffix]))
+		obtain_memory(StringName("boss_w%d_l1" % n))
+	attention_points = 150
+	save_game()
+	apply_rollback(ROLLBACK_FINAL_BOSS)
+	return true
 
 
 ## Builds de depuracion: cada `--meet-ally=<id>` de `args` da por conocido ese

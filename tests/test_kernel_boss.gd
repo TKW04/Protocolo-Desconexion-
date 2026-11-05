@@ -62,3 +62,19 @@ func test_boss_bot_wins_1_bossk() -> void:
 			"Mundo 2 desbloqueado si", "carpeta M1 completada en Kernel si", "pieza nitida (barrido de Kernel) si",
 			"golpes 0, muertes 0"]:
 		assert_string_contains(text, piece)
+
+
+func test_debug_kernel_test_arg() -> void:
+	# Atajo de depuracion para probar Kernel (paso 11): -- --start-level=hub --kernel-test.
+	assert_false(GameState.apply_debug_kernel_test(PackedStringArray([])), "Sin el argumento, nada")
+	assert_true(GameState.apply_debug_kernel_test(PackedStringArray([GameState.DEBUG_KERNEL_TEST_ARG])))
+	assert_eq(GameState.save_path, GameState.DEBUG_KERNEL_SAVE_PATH, "Guardado aparte, nunca el real")
+	assert_eq(GameState.lap, GameState.LAP_NORMAL, "En Kernel")
+	assert_true(GameState.has_trash_pending(), "Llega con la Papelera llena")
+	assert_true(GameState.recover_trash())
+	assert_true(GameState.is_ability_obtained(GameState.ABILITY_COMBO), "Kit completo de vuelta")
+	assert_eq(HubWorlds.folder_state(HubWorlds.world(&"m1")), HubWorlds.STATE_AVAILABLE)
+	assert_true(HubWorlds.can_enter(&"1-1k"), "Se entra al 1-1k")
+	SaveFile.delete(GameState.DEBUG_KERNEL_SAVE_PATH)
+	GameState.use_save_path("user://test_save.json", true)
+
