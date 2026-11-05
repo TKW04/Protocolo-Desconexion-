@@ -45,3 +45,7 @@ func test_kernel_bot_completes_1_1k() -> void:
 
 func test_kernel_bot_completes_1_2k() -> void:
 	_check("1-2k", 210, ["Embestidas 1 (camino 1)", "hub cargado tras completar el 1-2k"])
+
+
+func test_kernel_bot_completes_1_3k() -> void:
+	_check("1-3k", 200, ["Sismos 1 (camino 1)", "hub cargado tras completar el 1-3k"])

@@ -31,6 +31,12 @@ LEVELS = {
         "types": {"small_frame", "glitch_wall", "shutter"},
         "copies": 2,
     },
+    "1-3k": {
+        # "allies=calc": sin la Linterna (en Kernel se conoce de serie), los pasos en tinta del tunel no existen.
+        "without": {"combo": "saldos_k", "allies=calc": "no hay camino"},
+        "types": {"clearance_shelf", "dark_zone", "ink_only", "sticker"},
+        "copies": 2,
+    },
 }
 
 
@@ -58,7 +64,10 @@ class KernelWorld1Test(unittest.TestCase):
             path = "data/levels/%s.json" % lid
             jobs[(lid, None)] = [path]
             for ability in spec["without"]:
-                jobs[(lid, ability)] = ["--without", ability, path]
+                if ability.startswith("allies="):
+                    jobs[(lid, ability)] = ["--allies", ability.split("=", 1)[1], path]
+                else:
+                    jobs[(lid, ability)] = ["--without", ability, path]
         with ThreadPoolExecutor(max_workers=6) as pool:
             futures = {key: pool.submit(_validate, args) for key, args in jobs.items()}
             cls.results = {key: f.result() for key, f in futures.items()}

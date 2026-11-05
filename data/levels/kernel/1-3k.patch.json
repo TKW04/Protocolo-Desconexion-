@@ -1,0 +1,175 @@
+{
+	"_notes": "1-3k (paso 9 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el tunel bajo del Tramo 3 (columnas 172-183, 2 tiles de alto) queda cerrado por una estanteria de saldos y el 4a del tunel de alarmas se apaga (abajo). Componentes: una ESTANTERIA DE SALDOS (M5) sola en su grupo en el tunel bajo del Tramo 3 (columna 175): solo cae con el Sismo (Comprimir + abajo en el aire). Desvio: no va «al compas» del Tramo 2 porque el plan con tiempo de los banners y el metronomo no exporta los combos (el bot no podria hacerlo); y el 4a del tunel de alarmas A OSCURAS (dark_zone, M4) con un foso de pinchos de 7 tiles que solo se cruza por pasos en tinta (ink_only: solo existen bajo la luz de la Linterna); las dos campanas que colgaban sobre el foso (bell_4a_1, bell_4a_2) salen. El interruptor «No molestar» queda inerte (el dash ya se tiene) y sigue tiñendo el nivel. Enemigos: dos Copias de Notificación (M6) y un Sticker (M4). Objetivo 200 s (Caché 360 s): el camino del validador dura ~87 s (el del 1-3, ~82 s, ya quedaba muy por debajo del 40 %). Las dos plataformas altas de la escalera del Tramo 2 (blink_2b_b y blink_2b_c) pasan de 0,5 a 0,65 de su ciclo encendidas: con el compas un 10 % mas rapido y la subida con salto + dash, la ventana de 0,5 no la cumplia el bot. Cargador nuevo a la salida del tunel (cargador_k): el tunel se cruza con Filos y llega sin energia. El tunel pierde sus tres banners con compas (banner_4a/4b/4c): en Kernel lo dificil del tunel es el tramo a oscuras y las campanas a un compas un 10 % mas rapido; con el kit completo los banners solo se cruzaban con la invulnerabilidad del Filo a 0,1 s de margen.",
+	"base": "1-3",
+	"lap": 2,
+	"remove": [
+		"bell_4a_1",
+		"bell_4a_2",
+		"banner_4a",
+		"banner_4b",
+		"banner_4c"
+	],
+	"grid": [
+		{
+			"x": 194,
+			"y": 10,
+			"rows": [
+				".......",
+				"^^^^^^^"
+			]
+		},
+		{
+			"x": 160,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 118,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 130,
+			"y": 9,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 196,
+			"y": 7,
+			"rows": [
+				"."
+			]
+		},
+		{
+			"x": 200,
+			"y": 7,
+			"rows": [
+				"."
+			]
+		},
+		{
+			"x": 206,
+			"y": 9,
+			"rows": [
+				"."
+			]
+		},
+		{
+			"x": 221,
+			"y": 9,
+			"rows": [
+				"."
+			]
+		},
+		{
+			"x": 236,
+			"y": 9,
+			"rows": [
+				"."
+			]
+		}
+	],
+	"add_objects": [
+		{
+			"type": "clearance_shelf",
+			"x": 175,
+			"y": 8,
+			"params": {
+				"id": "saldos_k",
+				"group": "saldos_k",
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "dark_zone",
+			"x": 192,
+			"y": 6,
+			"params": {
+				"id": "tunel_oscuro",
+				"width_tiles": 15,
+				"height_tiles": 5
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 194,
+			"y": 10,
+			"params": {
+				"id": "tinta_1",
+				"kind": "step",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 198,
+			"y": 10,
+			"params": {
+				"id": "tinta_2",
+				"kind": "step",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "charger",
+			"x": 242,
+			"y": 9,
+			"params": {
+				"id": "cargador_k",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		}
+	],
+	"add_enemies": [
+		{
+			"id": "copia_notificacion_1",
+			"type": "alert_bubble",
+			"x": 118,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_2",
+			"type": "alert_bubble",
+			"x": 160,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "sticker_k",
+			"type": "sticker",
+			"x": 130,
+			"y": 9,
+			"params": {
+				"chase_speed_px_s": 138.0
+			}
+		}
+	],
+	"set": {
+		"target_duration_s": 200
+	},
+	"set_params": {
+		"blink_2b_b": {
+			"on_fraction": 0.65
+		},
+		"blink_2b_c": {
+			"on_fraction": 0.65
+		}
+	}
+}

@@ -3342,11 +3342,24 @@ class Validator:
                                   cell[1], cell[0], oid)
         self.result["memories"] = items
 
+    def _kernel_kit_gate(self, g):
+        """Kernel (lap >= 2, docs/propuesta-kernel.md §3.1): con el kit completo de serie, el interruptor que da una
+        habilidad que ya se tiene arranca inerte y una Burbuja se cruza con Deslizar (invulnerable): no se exige
+        que hagan falta. En Caché (lap 1) nunca aplica."""
+        lap = self.level.get("lap", 1)
+        if not isinstance(lap, int) or lap < 2:
+            return False
+        kit = self.level.get("abilities_available") or {}
+        if g.kind == "dnd":
+            return bool(kit.get(getattr(g, "ability", "") or "dash"))
+        return g.kind == "bubble" and bool(kit.get("dash"))
+
     def _check_mandatory(self, start, goal_cells):
         secret = self.secret_gates()
         for g in self.model.gates:
             if g.bypassable or g.kind in ("pickup", "pound") or g.gid in self.model.initial or (
                     g.kind == "bridge" and g.gid.split(":", 1)[-1] in self.model.failed_bridges) or (
+                    self._kernel_kit_gate(g)) or (
                     self.model.w5 is not None and g.kind in world5_model.GATE_KINDS) or (
                     self.model.w6 is not None and g.kind in world6_model.GATE_KINDS):
                 # Las tarjetas fragiles (Mundo 2) son atajos a proposito: no se exige que hagan falta.
@@ -3697,7 +3710,9 @@ def validate(level, root=ROOT, limit=DEFAULT_LIMIT, jump_efficiency=DEFAULT_JUMP
     # Mundo 4 (paso 9 de docs/propuesta-mundo-4.md): burbujas y pasos en tinta como tablas de una via, el
     # «¿Deshacer escritura?» como interruptor y el muro de texto como pared que se deshace al usarlo
     # (tools/world4_model.py); sin nada del Mundo 4 el nivel no cambia.
-    level = world4_model.lower(level, level_catalog.load_level_catalog(root, level), allies or ())
+    # En Kernel los asistentes de serie (lap_allies: la Linterna) ya cuentan al bajar los pasos en tinta.
+    lowered_allies = allies if allies is not None else lap_allies(level, root)
+    level = world4_model.lower(level, level_catalog.load_level_catalog(root, level), lowered_allies or ())
     # Mundo 5 (paso 8 de docs/propuesta-mundo-5.md): tachon, cuentas, lista de deseos y «Prueba gratis» como piezas
     # conocidas (tools/world5_model.py); sin nada del Mundo 5 el nivel no cambia.
     level = world5_model.lower(level, level_catalog.load_level_catalog(root, level))

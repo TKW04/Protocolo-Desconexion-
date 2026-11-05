@@ -115,3 +115,161 @@ func _clip_time(node: Node) -> float:
 		var t: Variant = node.get(&"_cycle_t")
 		return float(t) if t != null and float(t) >= 0.0 else -1.0
 	return super._clip_time(node)
+
+
+# --- Tunel de alarmas con el kit completo (1-3k) ---
+
+## Con el kit completo el camino cruza el tunel de alarmas con Filos encadenados y sin esperas de compas: el plan con
+## tiempo cuenta con el reloj del tunel, que arranca cuando Isak entra en su zona (RhythmZone, start on_enter). El bot
+## llega a cada paso antes que el camino (no espera margenes), asi que, dentro del tunel, antes de cada paso se pone
+## en hora: si va adelantado respecto al reloj del camino desde la entrada, espera la diferencia, solo si esta en un
+## sitio seguro (fuera de los pasillos de los banners del tunel y de las columnas de sus campanas).
+const BELL_HALF_PX: float = 52.0
+const TUNNEL_EARLY_TOL_S: float = 0.03
+var _tunnel_node: AlarmTunnel = null
+var _tunnel_start_frame: int = -1
+var _tunnel_path_entry: float = NAN
+var _tunnel_syncs: int = 0
+var _tunnel_sync_s: float = 0.0
+
+
+func _do_step(s: Dictionary) -> bool:
+	_watch_tunnel()
+	if _tunnel_start_frame >= 0 and not is_nan(_tunnel_path_entry) and s.has("t_world") \
+			and _tunnel_node.is_started():
+		var path_elapsed: float = float(s["t_world"]) - _tunnel_path_entry
+		if path_elapsed > 0.0 and path_elapsed < 40.0 and _in_tunnel_span(s):
+			var plan_t: float = _plan_tunnel_t(path_elapsed)
+			var cycle: float = _tunnel_node.get_cycle_s()
+			var bot_t: float = float(_tunnel_node.get(&"_t"))
+			var wait: float = fposmod(plan_t - bot_t, cycle)
+			if wait > TUNNEL_EARLY_TOL_S and wait < cycle - TUNNEL_EARLY_TOL_S \
+					and _safe_to_wait(_isak.global_position.x, wait):
+				_tunnel_syncs += 1
+				_tunnel_sync_s += wait
+				if _verbose:
+					_note("paso %d: en compas con el tunel (camino %.2f s del ciclo, bot %.2f s), espera %.2f s (%s)" % [
+						_step_index, plan_t, bot_t, wait, _where()])
+				_set_axis(0.0)
+				await _wait_s(wait)
+	return await super._do_step(s)
+
+
+## El paso empieza o acaba dentro de la zona del tunel.
+func _in_tunnel_span(s: Dictionary) -> bool:
+	var rect: Rect2 = _tunnel_node.get_zone_rect()
+	var xs: Array[float] = [_isak.global_position.x]
+	if s.has("to"):
+		xs.append(_px(s["to"]).x)
+	for x: float in xs:
+		if x >= rect.position.x - TILE and x <= rect.end.x + TILE:
+			return true
+	return false
+
+
+## Tiempo dentro del ciclo del tunel (su _t) que tenia el camino `elapsed` s despues de entrar: simula una vez el
+## reloj del tunel con la columna mas avanzada del camino (cada tramo, su cycle_s), como AlarmTunnel, cuadro a cuadro.
+var _plan_t_cache: PackedFloat32Array = []
+
+
+func _plan_tunnel_t(elapsed: float) -> float:
+	if _plan_t_cache.is_empty():
+		_build_plan_t_cache()
+	var i: int = clampi(int(round(elapsed * 60.0)), 0, _plan_t_cache.size() - 1)
+	return _plan_t_cache[i]
+
+
+func _build_plan_t_cache() -> void:
+	var t: float = 0.0
+	var max_col: int = -1
+	var dt: float = 1.0 / 60.0
+	var k: int = 0
+	var x: float = 0.0
+	for frame: int in 60 * 40:
+		var now: float = _tunnel_path_entry + frame * dt
+		while k < _steps.size() and (not _steps[k].has("t_world") or float(_steps[k]["t_world"]) + maxf(float(_steps[k].get("duration_s", 0.0)), 0.0) < now):
+			if _steps[k].has("to"):
+				x = _px(_steps[k]["to"]).x
+			k += 1
+		if k < _steps.size() and _steps[k].has("t_world"):
+			var st: Dictionary = _steps[k]
+			var a: float = _px(st["from"]).x if st.has("from") else x
+			var b: float = _px(st["to"]).x if st.has("to") else a
+			var d: float = maxf(float(st.get("duration_s", 0.0)), 0.001)
+			x = lerpf(a, b, clampf((now - float(st["t_world"])) / d, 0.0, 1.0))
+		max_col = maxi(max_col, floori(x / TILE))
+		var index: int = 0
+		for i: int in _tunnel_node.stages.size():
+			if max_col >= int((_tunnel_node.stages[i] as Dictionary).get("x_from", 0)):
+				index = i
+		var cycle: float = 1.0
+		if not _tunnel_node.stages.is_empty():
+			cycle = maxf(float((_tunnel_node.stages[index] as Dictionary).get("cycle_s", 1.0)), 0.05)
+		_plan_t_cache.append(t)
+		t += dt
+		while t >= cycle:
+			t -= cycle
+
+
+func _watch_tunnel() -> void:
+	if _tunnel_node != null and is_instance_valid(_tunnel_node) or _level == null:
+		return
+	for node: Node in _level.get_node(^"Objects").get_children():
+		if node is AlarmTunnel:
+			_tunnel_node = node as AlarmTunnel
+			_tunnel_node.started.connect(func() -> void:
+				if _tunnel_start_frame < 0:
+					_tunnel_start_frame = _frame)
+			_tunnel_path_entry = _path_entry_time(_tunnel_node)
+			return
+
+
+## Segundo (tiempo del mundo) del camino en que Isak entra en la zona del tunel.
+func _path_entry_time(tunnel: AlarmTunnel) -> float:
+	var x0: float = tunnel.get_zone_rect().position.x
+	for st: Dictionary in _steps:
+		if not st.has("from") or not st.has("to") or not st.has("t_world"):
+			continue
+		var a: float = _px(st["from"]).x
+		var b: float = _px(st["to"]).x
+		if a < x0 and b >= x0:
+			var f: float = (x0 - a) / maxf(b - a, 1.0)
+			return float(st["t_world"]) + f * float(st.get("duration_s", 0.0))
+	return NAN
+
+
+## Fuera de las columnas de las campanas y de los pasillos de los banners con compas.
+func _hazard_free(x: float) -> bool:
+	for node: Node in _level.get_node(^"Enemies").get_children():
+		if node is AlarmBell and absf((node as AlarmBell).global_position.x - x) <= BELL_HALF_PX:
+			return false
+		if node is SpamBanner and (node as SpamBanner).get_rhythm() != null:
+			var rect: Rect2 = (node as SpamBanner).get_corridor_rect()
+			if x >= rect.position.x - TILE * 0.5 and x <= rect.end.x + TILE * 0.5:
+				return false
+	return true
+
+## Quieto en `x` durante `seconds` no le alcanza ninguna onda de campana ni barrido de banner con compas.
+func _safe_to_wait(x: float, seconds: float) -> bool:
+	if _hazard_free(x):
+		return true
+	var n: int = maxi(int(seconds * 30.0), 1)
+	for k: int in n + 1:
+		var dt: float = seconds * float(k) / float(n)
+		for node: Node in _level.get_node(^"Enemies").get_children():
+			if node is AlarmBell:
+				var bell := node as AlarmBell
+				if absf(bell.global_position.x - x) > BELL_HALF_PX:
+					continue
+				var t: float = fposmod(bell.get_cycle_time() + dt, bell.get_cycle_s())
+				if t >= bell.get_warn_s() - 0.1 and t < bell.get_warn_s() + bell.wave_s + 0.1:
+					return false
+			elif node is SpamBanner and (node as SpamBanner).get_rhythm() != null:
+				var banner := node as SpamBanner
+				var rect: Rect2 = banner.get_corridor_rect()
+				if x < rect.position.x - TILE * 0.5 or x > rect.end.x + TILE * 0.5:
+					continue
+				var t2: float = fposmod(banner.get_cycle_time() + dt, banner.get_interval_s())
+				if t2 >= banner.get_rest_s() + banner.get_warn_s() - 0.1 or t2 < 0.1:
+					return false
+	return true

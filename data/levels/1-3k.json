@@ -1,0 +1,706 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/1-3.json + data/levels/kernel/1-3k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 1-3k (paso 9 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el tunel bajo del Tramo 3 (columnas 172-183, 2 tiles de alto) queda cerrado por una estanteria de saldos y el 4a del tunel de alarmas se apaga (abajo). Componentes: una ESTANTERIA DE SALDOS (M5) sola en su grupo en el tunel bajo del Tramo 3 (columna 175): solo cae con el Sismo (Comprimir + abajo en el aire). Desvio: no va «al compas» del Tramo 2 porque el plan con tiempo de los banners y el metronomo no exporta los combos (el bot no podria hacerlo); y el 4a del tunel de alarmas A OSCURAS (dark_zone, M4) con un foso de pinchos de 7 tiles que solo se cruza por pasos en tinta (ink_only: solo existen bajo la luz de la Linterna); las dos campanas que colgaban sobre el foso (bell_4a_1, bell_4a_2) salen. El interruptor «No molestar» queda inerte (el dash ya se tiene) y sigue tiñendo el nivel. Enemigos: dos Copias de Notificación (M6) y un Sticker (M4). Objetivo 200 s (Caché 360 s): el camino del validador dura ~87 s (el del 1-3, ~82 s, ya quedaba muy por debajo del 40 %). Las dos plataformas altas de la escalera del Tramo 2 (blink_2b_b y blink_2b_c) pasan de 0,5 a 0,65 de su ciclo encendidas: con el compas un 10 % mas rapido y la subida con salto + dash, la ventana de 0,5 no la cumplia el bot. Cargador nuevo a la salida del tunel (cargador_k): el tunel se cruza con Filos y llega sin energia. El tunel pierde sus tres banners con compas (banner_4a/4b/4c): en Kernel lo dificil del tunel es el tramo a oscuras y las campanas a un compas un 10 % mas rapido; con el kit completo los banners solo se cruzaban con la invulnerabilidad del Filo a 0,1 s de margen.",
+	"id": "1-3k",
+	"name": "No molestar",
+	"base_level": "1-3",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 1,
+	"tile_size": 64,
+	"debug_color": "cyan",
+	"target_duration_s": 200,
+	"difficulty": 4,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"validation": {
+		"dash_required": [
+			"banner_dash"
+		],
+		"time_margin_s": 1.5,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio: Ajustes",
+			"x_from": 0,
+			"x_to": 22,
+			"patterns": [
+				"no_molestar"
+			]
+		},
+		{
+			"name": "Tramo 1: Silenciados",
+			"x_from": 23,
+			"x_to": 72,
+			"patterns": [
+				"banner_obligatorio_dash",
+				"carrera_contra_amenaza"
+			]
+		},
+		{
+			"name": "Tramo 2: Vibración",
+			"x_from": 73,
+			"x_to": 130,
+			"patterns": [
+				"compas",
+				"secreto_debug"
+			]
+		},
+		{
+			"name": "Tramo 3: Interrupciones",
+			"x_from": 131,
+			"x_to": 185,
+			"patterns": [
+				"cortina",
+				"esquivar_y_contraatacar",
+				"escolta"
+			]
+		},
+		{
+			"name": "Tramo 4: Alarmas",
+			"x_from": 186,
+			"x_to": 240,
+			"patterns": [
+				"compas"
+			]
+		},
+		{
+			"name": "Cierre: Pantalla de bloqueo",
+			"x_from": 241,
+			"x_to": 259
+		}
+	],
+	"grid": [
+		"######################.....############..##########.....................................................................###########...##############........................############........#############################################......................#",
+		"######################.....############..##########.....................................................................#.........#...##############........................############........#############################################......................#",
+		"######################.....############..##########.....................................................................#.........#...##############........................############........#############################################......................#",
+		"######################.....############..##########...............................................................................#...##############........................############........#############################################......................#",
+		"######################.....############..##########..........................................................................S.o..#...##############........................############........#############################################......................#",
+		"#..........................############..##########..............So.................................o.....####........#############...##############................E.......############........#############################################.o....................#",
+		"#..........................############..........................##.......................................####......--................##############.......E................############........#############################################.###..................#",
+		"#..........................############.......o...........................................................####........................#######...................o...........############....................E....E...E.######################......................#",
+		"#............................................--............--..........--.................................####...--............................................--.........................................................E.....E...E...E............#.............#",
+		"#...P....o............................E..E.................E......E........C..............................####........E...........E......E.........E............E.................E......o.C.........................................................#....o....G...#",
+		"#################################################################################........#########################################################################################################.......###########################################################",
+		"#################################################################################........#########################################################################################################^^^^^^^###########################################################",
+		"##################################################################################.......###########################################################################################################################################################################",
+		"####################################################################################################################################################################################################################################################################"
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 75,
+			"y": 9
+		},
+		{
+			"id": "sync_2",
+			"x": 187,
+			"y": 9
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_silenciados",
+			"x": 65,
+			"y": 5,
+			"reward": "attention_points",
+			"points": 1,
+			"note": "B. Silenciados (§3.2): repisa alta (columnas 65-66, fila 6) sobre el 1c, a 4 tiles en horizontal de cada nicho y 4 filas sobre el suelo: solo con salto + dash aereo desde un nicho. 1 punto."
+		},
+		{
+			"id": "secreto_excepciones",
+			"x": 125,
+			"y": 4,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 1,
+			"memory_id": "msg_1_3",
+			"needs_debug": true,
+			"forbid_abilities": [
+				"dash"
+			],
+			"note": "A. Excepciones (§3.3 y §5.4): pared con glitch visible solo con el Debug (columna 120, filas 3-4) al final de la escalera de repisas del 2c; dentro, la lista de contactos, el mensaje msg_1_3 de Mamá (memory_pickup mensaje_1_3 en esta celda) y 1 punto. Ruta sin dash."
+		},
+		{
+			"id": "secreto_alarma_pospuesta",
+			"x": 239,
+			"y": 5,
+			"object": "power_bank_pickup",
+			"reward": [
+				"power_bank",
+				"attention_points"
+			],
+			"points": 1,
+			"note": "C. Alarma pospuesta (§3.5): repisa alta a la salida del tunel; solo con salto + dash aereo desde el pilar de la columna 245 (foso de 4 tiles). Power bank vacio + 1 punto."
+		}
+	],
+	"enemies": [
+		{
+			"id": "banner_dash",
+			"type": "spam_banner",
+			"x": 38,
+			"y": 9,
+			"help_id": "spam_banner_dash",
+			"params": {
+				"corridor_tiles": 12,
+				"direction": -1,
+				"sweep_speed_px_s": 320.0,
+				"interval_s": 3.0,
+				"knockback_to_entry": true
+			}
+		},
+		{
+			"id": "banner_1b",
+			"type": "spam_banner",
+			"x": 41,
+			"y": 9,
+			"params": {
+				"corridor_tiles": 10,
+				"direction": 1,
+				"sweep_speed_px_s": 640.0,
+				"interval_s": 3.0
+			}
+		},
+		{
+			"id": "banner_1c_a",
+			"type": "spam_banner",
+			"x": 59,
+			"y": 9,
+			"params": {
+				"corridor_tiles": 7,
+				"direction": 1,
+				"sweep_speed_px_s": 640.0,
+				"interval_s": 2.5,
+				"phase_s": 0.0
+			}
+		},
+		{
+			"id": "banner_1c_b",
+			"type": "spam_banner",
+			"x": 66,
+			"y": 9,
+			"params": {
+				"corridor_tiles": 7,
+				"direction": 1,
+				"sweep_speed_px_s": 640.0,
+				"interval_s": 2.5,
+				"phase_s": 1.25
+			}
+		},
+		{
+			"id": "burbuja_3a",
+			"type": "alert_bubble",
+			"x": 137,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128.0,
+				"patrol_speed_px_s": 69.0,
+				"health": 3.0
+			}
+		},
+		{
+			"id": "banner_3a",
+			"type": "spam_banner",
+			"x": 147,
+			"y": 9,
+			"params": {
+				"corridor_tiles": 7,
+				"direction": -1,
+				"sweep_speed_px_s": 640.0,
+				"interval_s": 3.0
+			}
+		},
+		{
+			"id": "badge_3b_a",
+			"type": "notification_badge",
+			"x": 155,
+			"y": 6,
+			"params": {
+				"leash_width_px": 1024.0,
+				"leash_height_px": 448.0,
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			}
+		},
+		{
+			"id": "badge_3b_b",
+			"type": "notification_badge",
+			"x": 164,
+			"y": 5,
+			"params": {
+				"leash_width_px": 1024.0,
+				"leash_height_px": 448.0,
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			}
+		},
+		{
+			"id": "burbuja_3c",
+			"type": "alert_bubble",
+			"x": 178,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128.0,
+				"patrol_speed_px_s": 69.0,
+				"health": 3.0
+			}
+		},
+		{
+			"id": "bell_4a_3",
+			"type": "alarm_bell",
+			"x": 204,
+			"y": 7,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.0,
+				"wave_tiles": 3,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "bell_4b_1",
+			"type": "alarm_bell",
+			"x": 209,
+			"y": 7,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.0,
+				"wave_tiles": 3,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "bell_4b_2",
+			"type": "alarm_bell",
+			"x": 213,
+			"y": 7,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.5,
+				"wave_tiles": 3,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "bell_4b_3",
+			"type": "alarm_bell",
+			"x": 218,
+			"y": 8,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.0,
+				"wave_tiles": 2,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "bell_4c_1",
+			"type": "alarm_bell",
+			"x": 224,
+			"y": 8,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.5,
+				"wave_tiles": 2,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "bell_4c_2",
+			"type": "alarm_bell",
+			"x": 228,
+			"y": 8,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.0,
+				"wave_tiles": 2,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "bell_4c_3",
+			"type": "alarm_bell",
+			"x": 232,
+			"y": 8,
+			"params": {
+				"rhythm": "tunel_alarmas",
+				"offset": 0.5,
+				"wave_tiles": 2,
+				"interval_s": 1.8
+			}
+		},
+		{
+			"id": "copia_notificacion_1",
+			"type": "alert_bubble",
+			"x": 118,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_2",
+			"type": "alert_bubble",
+			"x": 160,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "sticker_k",
+			"type": "sticker",
+			"x": 130,
+			"y": 9,
+			"params": {
+				"chase_speed_px_s": 138.0
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "dnd_switch",
+			"x": 14,
+			"y": 9,
+			"params": {
+				"id": "dnd_1_3",
+				"ability": "dash",
+				"story_line": "dnd_1_3"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 19,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 77,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "rhythm_zone",
+			"x": 92,
+			"y": 2,
+			"params": {
+				"id": "ritmo_2",
+				"zone": [
+					80,
+					1,
+					30,
+					10
+				],
+				"tempo_steps_s": [
+					2.88,
+					2.34,
+					2.0
+				],
+				"cycles_per_step": 4,
+				"loop": true,
+				"start": "on_enter"
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 83,
+			"y": 10,
+			"params": {
+				"id": "blink_2a_a",
+				"rhythm": "ritmo_2",
+				"group": "A",
+				"width_tiles": 2,
+				"on_fraction": 0.6,
+				"offset": 0.0
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 86,
+			"y": 10,
+			"params": {
+				"id": "blink_2a_b",
+				"rhythm": "ritmo_2",
+				"group": "B",
+				"width_tiles": 2,
+				"on_fraction": 0.6,
+				"offset": 0.5
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 97,
+			"y": 8,
+			"params": {
+				"id": "blink_2b_a",
+				"rhythm": "ritmo_2",
+				"group": "A",
+				"width_tiles": 2,
+				"on_fraction": 0.5,
+				"offset": 0.0
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 100,
+			"y": 6,
+			"params": {
+				"id": "blink_2b_b",
+				"rhythm": "ritmo_2",
+				"group": "B",
+				"width_tiles": 2,
+				"on_fraction": 0.65,
+				"offset": 0.3333
+			}
+		},
+		{
+			"type": "blink_platform",
+			"x": 103,
+			"y": 4,
+			"params": {
+				"id": "blink_2b_c",
+				"rhythm": "ritmo_2",
+				"group": "C",
+				"width_tiles": 2,
+				"on_fraction": 0.65,
+				"offset": 0.6667
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 120,
+			"y": 3,
+			"params": {
+				"id": "pared_excepciones",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true,
+				"cover": [
+					121,
+					1,
+					9,
+					4
+				]
+			}
+		},
+		{
+			"type": "exceptions_panel",
+			"x": 122,
+			"y": 1,
+			"params": {
+				"id": "panel_excepciones",
+				"width_tiles": 7,
+				"height_tiles": 3,
+				"title": "Permitir llamadas de: Favoritos",
+				"contacts": [
+					"Mamá",
+					"Abuelito"
+				]
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 125,
+			"y": 4,
+			"params": {
+				"id": "mensaje_1_3",
+				"memory_id": "msg_1_3"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 189,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "alarm_tunnel",
+			"x": 190,
+			"y": 2,
+			"params": {
+				"id": "tunel_alarmas",
+				"zone": [
+					192,
+					6,
+					45,
+					4
+				],
+				"stages": [
+					{
+						"x_from": 192,
+						"x_to": 206,
+						"cycle_s": 1.8
+					},
+					{
+						"x_from": 207,
+						"x_to": 221,
+						"cycle_s": 1.44
+					},
+					{
+						"x_from": 222,
+						"x_to": 236,
+						"cycle_s": 1.4
+					}
+				]
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 239,
+			"y": 5,
+			"params": {
+				"id": "power_bank_1_3"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 255,
+			"y": 8,
+			"params": {
+				"id": "terminal_bloqueo",
+				"text": "Deslizar para desbloquear",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"skin": "lock_screen"
+			}
+		},
+		{
+			"type": "decor",
+			"x": 3,
+			"y": 5,
+			"params": {
+				"id": "panel_wifi",
+				"art": "settings_wifi"
+			}
+		},
+		{
+			"type": "decor",
+			"x": 7,
+			"y": 5,
+			"params": {
+				"id": "panel_brillo",
+				"art": "settings_brightness"
+			}
+		},
+		{
+			"type": "decor",
+			"x": 18,
+			"y": 5,
+			"params": {
+				"id": "panel_rotacion",
+				"art": "settings_rotation"
+			}
+		},
+		{
+			"type": "decor",
+			"x": 27,
+			"y": 7,
+			"params": {
+				"id": "rotulo_banner_dash",
+				"art": "banner_slot"
+			}
+		},
+		{
+			"type": "decor",
+			"x": 254,
+			"y": 4,
+			"params": {
+				"id": "reloj_bloqueo",
+				"art": "lock_clock"
+			}
+		},
+		{
+			"type": "clearance_shelf",
+			"x": 175,
+			"y": 8,
+			"params": {
+				"id": "saldos_k",
+				"group": "saldos_k",
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "dark_zone",
+			"x": 192,
+			"y": 6,
+			"params": {
+				"id": "tunel_oscuro",
+				"width_tiles": 15,
+				"height_tiles": 5
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 194,
+			"y": 10,
+			"params": {
+				"id": "tinta_1",
+				"kind": "step",
+				"width_tiles": 4
+			}
+		},
+		{
+			"type": "ink_only",
+			"x": 198,
+			"y": 10,
+			"params": {
+				"id": "tinta_2",
+				"kind": "step",
+				"width_tiles": 3
+			}
+		},
+		{
+			"type": "charger",
+			"x": 242,
+			"y": 9,
+			"params": {
+				"id": "cargador_k",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "1-bossk"
+		}
+	]
+}
