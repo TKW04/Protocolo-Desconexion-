@@ -1561,8 +1561,8 @@ func _check_copy_hit(c: Dictionary, p3: Dictionary) -> void:
 	if not LevelLookup.isak_body_rect(isak).intersects(rect):
 		return
 	if isak.take_hit(signf(isak.global_position.x - _copy_pos(c).x)):
-		GameState.apply_sync_damage(float(p3.get("contact_damage", 10.0)))
-		player_hit.emit(float(p3.get("contact_damage", 10.0)))
+		GameState.apply_enemy_damage(float(p3.get("contact_damage", 10.0)))
+		player_hit.emit(GameState.scaled_enemy_damage(float(p3.get("contact_damage", 10.0))))
 
 
 func _open_round_window() -> void:

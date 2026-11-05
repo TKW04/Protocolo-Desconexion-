@@ -5,6 +5,7 @@
 	"base_level": "1-2",
 	"lap": 2,
 	"lap_look": "kernel",
+	"enemy_damage_scale": 1.5,
 	"world": 1,
 	"tile_size": 64,
 	"debug_color": "cyan",
@@ -201,7 +202,9 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 80.5,
+				"chase_speed_px_s": 105.0,
+				"stun_duration_s": 1.8,
+				"wake_radius_px": 480.0,
 				"health": 3.0
 			},
 			"help_id": "notification_badge"
@@ -214,7 +217,9 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 80.5,
+				"chase_speed_px_s": 105.0,
+				"stun_duration_s": 1.8,
+				"wake_radius_px": 480.0,
 				"health": 3.0
 			},
 			"help_id": "notification_badge"
@@ -227,7 +232,9 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 80.5,
+				"chase_speed_px_s": 105.0,
+				"stun_duration_s": 1.8,
+				"wake_radius_px": 480.0,
 				"health": 3.0
 			},
 			"help_id": "notification_badge"
@@ -240,7 +247,9 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 80.5,
+				"chase_speed_px_s": 105.0,
+				"stun_duration_s": 1.8,
+				"wake_radius_px": 480.0,
 				"health": 3.0
 			},
 			"help_id": "notification_badge"

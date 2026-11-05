@@ -468,8 +468,8 @@ func _check_contact() -> void:
 	if is_zero_approx(push):
 		push = _direction
 	if isak.take_hit(push):
-		GameState.apply_sync_damage(contact_damage)
-		hit_player.emit(contact_damage)
+		GameState.apply_enemy_damage(contact_damage)
+		hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 
 
 func _defeat() -> void:

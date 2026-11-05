@@ -445,8 +445,8 @@ func check_projectiles() -> void:
 		if hit:
 			if target_isak.take_hit(signf(now.x - last.x)):
 				var dmg: float = float(_cfg.get("laser_damage", 10.0))
-				GameState.apply_sync_damage(dmg)
-				isak_hit.emit(dmg)
+				GameState.apply_enemy_damage(dmg)
+				isak_hit.emit(GameState.scaled_enemy_damage(dmg))
 			shot.strike(null)
 			continue
 		if shot.is_finished():

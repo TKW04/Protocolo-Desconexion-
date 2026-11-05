@@ -237,8 +237,8 @@ func _check_hit(isak: Isak) -> void:
 		return
 	if not isak.take_hit(float(push_direction)):
 		return
-	GameState.apply_sync_damage(contact_damage)
-	hit_player.emit(contact_damage)
+	GameState.apply_enemy_damage(contact_damage)
+	hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 
 
 ## Cuadro de la campana del estado actual (tools/gen_world1_dnd.py):

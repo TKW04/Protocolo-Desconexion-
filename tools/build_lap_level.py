@@ -173,6 +173,10 @@ def apply_profile(base, profile, lap, root=ROOT):
     level["lap"] = lap
     if profile.get("lap_look"):
         level["lap_look"] = profile["lap_look"]
+    if profile.get("enemy_damage_scale") is not None:
+        # Dano de enemigos, jefes y lo que lanzan (2026-11-05): lo aplica el juego
+        # (GameState.apply_enemy_damage) con el enemy_damage_scale del nivel, tambien en las arenas.
+        level["enemy_damage_scale"] = float(profile["enemy_damage_scale"])
     if level.get("kind") == "boss":
         # Arena de jefe (docs/propuesta-kernel.md §5.1): la misma arena con lap 2; los numeros de Kernel son la
         # tabla laps.2 del jefe (data/bosses/*.json, ya validada), asi que el perfil no toca su contenido.
@@ -324,7 +328,7 @@ def generate(base, patch, root=ROOT, patch_name="parche vacio"):
 def _ordered(level):
     """_notes, id, base_level y lap primero; el resto en el orden del base."""
     out = {}
-    for key in ("_notes", "id", "name", "base_level", "lap", "lap_look"):
+    for key in ("_notes", "id", "name", "base_level", "lap", "lap_look", "enemy_damage_scale"):
         if key in level:
             out[key] = level[key]
     for key, value in level.items():

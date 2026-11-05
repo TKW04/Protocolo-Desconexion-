@@ -118,8 +118,8 @@ func advance(dt: float) -> void:
 				_hit_this_wave = true
 				if isak.take_hit(signf(isak.global_position.x - get_node_rect().get_center().x)):
 					var damage: float = float(_cfg.get("damage", 10.0))
-					GameState.apply_sync_damage(damage)
-					hit_player.emit(damage)
+					GameState.apply_enemy_damage(damage)
+					hit_player.emit(GameState.scaled_enemy_damage(damage))
 	queue_redraw()
 
 

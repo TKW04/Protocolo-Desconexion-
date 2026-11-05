@@ -5,6 +5,7 @@
 	"base_level": "6-boss",
 	"lap": 2,
 	"lap_look": "kernel",
+	"enemy_damage_scale": 1.5,
 	"world": 6,
 	"kind": "boss",
 	"boss": "master_node",

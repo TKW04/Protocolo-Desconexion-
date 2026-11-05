@@ -521,8 +521,8 @@ func _check_hit(isak: Isak) -> bool:
 		direction = signf(isak.global_position.x - global_position.x)
 	if not isak.take_hit(direction):
 		return false
-	GameState.apply_sync_damage(contact_damage)
-	hit_player.emit(contact_damage)
+	GameState.apply_enemy_damage(contact_damage)
+	hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 	return true
 
 

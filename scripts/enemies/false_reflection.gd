@@ -388,8 +388,8 @@ func _check_contact(isak: Isak) -> void:
 		return
 	var dir: float = signf(isak.global_position.x - global_position.x)
 	if isak.take_hit(dir):
-		GameState.apply_sync_damage(contact_damage)
-		hit_player.emit(contact_damage)
+		GameState.apply_enemy_damage(contact_damage)
+		hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 
 
 func _update_visual() -> void:

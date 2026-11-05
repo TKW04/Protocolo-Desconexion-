@@ -42,6 +42,7 @@ tile_size = 64
 size_tiles = Vector2i(28, 66)
 debug_color = "cyan"
 abilities_available = {"combo": true, "compress": true, "dash": true, "debug": true, "ground_pound": true, "laser": true, "pulse": true}
+enemy_damage_scale = 1.5
 source_path = "res://data/levels/1-2k.json"
 
 [node name="Background" parent="." instance=ExtResource("2_world1_background")]
@@ -504,22 +505,22 @@ metadata/help_id = "charger"
 
 [node name="badge_1" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(1632, 3584)
-metadata/params = {"chase_speed_px_s": 80.5, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0}
+metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
 metadata/help_id = "notification_badge"
 
 [node name="badge_2" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(352, 3584)
-metadata/params = {"chase_speed_px_s": 80.5, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0}
+metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
 metadata/help_id = "notification_badge"
 
 [node name="badge_3" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(1184, 3264)
-metadata/params = {"chase_speed_px_s": 80.5, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0}
+metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
 metadata/help_id = "notification_badge"
 
 [node name="badge_4" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(1440, 3264)
-metadata/params = {"chase_speed_px_s": 80.5, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0}
+metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
 metadata/help_id = "notification_badge"
 
 [node name="banner_1" parent="Enemies" instance=ExtResource("27_spam_banner") groups=["help_target"]]

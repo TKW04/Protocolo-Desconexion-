@@ -511,8 +511,8 @@ func _hit(isak: Isak) -> void:
 		direction = -isak.facing
 	if not isak.take_hit(direction):
 		return
-	GameState.apply_sync_damage(contact_damage)
-	hit_player.emit(contact_damage)
+	GameState.apply_enemy_damage(contact_damage)
+	hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 
 
 ## C7 (DESACTIVADO desde 2026-10-15, stomp_pop_enabled false: pisarla nunca la

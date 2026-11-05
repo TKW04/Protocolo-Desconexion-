@@ -894,7 +894,7 @@ func _check_hits() -> void:
 		_move["hit"] = true
 		var dir: float = signf(isak.global_position.x - _copy_pos.x)
 		if isak.take_hit(dir if dir != 0.0 else _copy_facing):
-			GameState.apply_sync_damage(float(get_move_cfg(String(_move["id"])).get("damage", 10.0)))
+			GameState.apply_enemy_damage(float(get_move_cfg(String(_move["id"])).get("damage", 10.0)))
 		return
 
 

@@ -36,6 +36,10 @@ const ENEMY_PARAMS_META: StringName = &"params"
 ## todos los demas niveles). Se aplica al entrar y se quita al salir
 ## (docs/propuesta-jefe-alerta-mayor.md §6.4).
 @export var debug_world_scale: float = -1.0
+## Escala del dano de enemigos y jefes en este nivel (enemy_damage_scale del JSON; 1 = Caché; en
+## Kernel la del perfil de la vuelta, data/lap_profiles.json). Se fija en GameState al entrar y
+## vuelve a 1 al salir (GameState.apply_enemy_damage).
+@export var enemy_damage_scale: float = 1.0
 ## JSON de origen.
 @export var source_path: String = ""
 
@@ -57,6 +61,7 @@ func _enter_tree() -> void:
 		DebugMode.reset()
 	DebugMode.set_level_drain_scale(debug_drain_scale)
 	DebugMode.set_level_world_scale(debug_world_scale)
+	GameState.enemy_damage_scale = maxf(enemy_damage_scale, 0.0)
 
 
 func _ready() -> void:
@@ -75,6 +80,7 @@ func _exit_tree() -> void:
 		DebugMode.reset()
 	DebugMode.set_level_drain_scale(1.0)
 	DebugMode.set_level_world_scale(DebugMode.LEVEL_WORLD_SCALE_NONE)
+	GameState.enemy_damage_scale = 1.0
 	for ability: StringName in _previous_abilities:
 		if GameState.is_ability_obtained(ability):
 			continue

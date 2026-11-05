@@ -513,7 +513,7 @@ func _fire_laser(isak: Isak) -> void:
 	if not blocked and rect_hits_circle(LevelLookup.isak_body_rect(isak), _aim_point, copy_aim_radius_px):
 		var push: float = signf(isak.global_position.x - global_position.x)
 		if isak.take_hit(push if push != 0.0 else float(_look)):
-			GameState.apply_sync_damage(copy_laser_damage)
+			GameState.apply_enemy_damage(copy_laser_damage)
 			hit_player = true
 	_change_state(STATE_COOLDOWN)
 	laser_fired.emit(hit_player)

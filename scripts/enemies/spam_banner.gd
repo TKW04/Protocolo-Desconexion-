@@ -384,11 +384,11 @@ func _check_hit(isak: Isak) -> void:
 		return
 	if not isak.take_hit(float(direction)):
 		return
-	GameState.apply_sync_damage(contact_damage)
+	GameState.apply_enemy_damage(contact_damage)
 	if knockback_to_entry:
 		# Vuelve a la entrada con el retroceso normal (HurtState) desde alli.
 		isak.global_position = get_return_position()
-	hit_player.emit(contact_damage)
+	hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 
 
 func _load_data() -> bool:

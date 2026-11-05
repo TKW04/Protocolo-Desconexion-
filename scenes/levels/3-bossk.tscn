@@ -27,6 +27,7 @@ debug_color = "green"
 abilities_available = {"compress": true, "dash": true, "debug": true, "ground_pound": true, "laser": true, "pulse": true}
 debug_drain_scale = 0.25
 debug_world_scale = 0.7
+enemy_damage_scale = 1.5
 source_path = "res://data/levels/3-bossk.json"
 
 [node name="Background" parent="." instance=ExtResource("2_world3_background")]

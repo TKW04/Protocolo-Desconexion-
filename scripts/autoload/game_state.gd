@@ -231,6 +231,10 @@ var obtained_abilities: Dictionary[StringName, bool] = {}
 ## clave, y siempre, las habilidades obtenidas cuentan como avisadas.
 var seen_notices: Dictionary[StringName, bool] = {}
 
+## Escala del dano de enemigos y jefes del nivel actual (apply_enemy_damage). La fija GeneratedLevel
+## al entrar (enemy_damage_scale del JSON; 1,5 en Kernel por data/lap_profiles.json) y vuelve a 1 al
+## salir. No se guarda.
+var enemy_damage_scale: float = 1.0
 ## Vuelta actual (LAP_EASY a LAP_HARD). Solo la cambiara el rollback.
 var lap: int = LAP_EASY:
 	set(value):
@@ -503,6 +507,21 @@ func is_sync_low() -> bool:
 ## Resta Sync Rate (dano de prueba de la arena; el dano real llega en el paso 9).
 func apply_sync_damage(amount: float) -> void:
 	sync_rate -= maxf(amount, 0.0)
+
+
+## Dano de un enemigo, de un jefe o de lo que lanzan (2026-11-05, vuelta Kernel): `amount` x
+## enemy_damage_scale (lo fija GeneratedLevel con el enemy_damage_scale del nivel: 1 en Caché, el del
+## perfil de la vuelta en Kernel, data/lap_profiles.json). Los peligros del nivel (pinchos, caidas,
+## borde del scroll, congelarse) siguen con apply_sync_damage. Devuelve el dano aplicado.
+func apply_enemy_damage(amount: float) -> float:
+	var scaled: float = maxf(amount, 0.0) * enemy_damage_scale
+	apply_sync_damage(scaled)
+	return scaled
+
+
+## Dano de un enemigo tras la escala del nivel (sin aplicarlo).
+func scaled_enemy_damage(amount: float) -> float:
+	return maxf(amount, 0.0) * enemy_damage_scale
 
 
 ## Suma puntos de atencion; cada uno repone energia de Debug (A10; la mejora

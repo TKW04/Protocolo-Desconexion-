@@ -70,8 +70,8 @@ func step(dt: float) -> void:
 	if isak != null and LevelLookup.isak_body_rect(isak).intersects(get_damage_rect()):
 		var push: float = float(direction) if heading == Vector2.ZERO else signf(heading.x)
 		if isak.take_hit(push):
-			GameState.apply_sync_damage(contact_damage)
-			hit_player.emit(contact_damage)
+			GameState.apply_enemy_damage(contact_damage)
+			hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 	if _travelled >= travel_px - 0.001:
 		_done = true
 		finished.emit()

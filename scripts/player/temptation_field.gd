@@ -111,7 +111,8 @@ static func damage_for_discount(discount_pct: float) -> float:
 ## dano hecho en este paso (0 casi siempre). Ver la cabecera.
 static func tick_damage(tree: SceneTree, isak: Isak, dt: float) -> float:
 	_dmg_flash_left = maxf(_dmg_flash_left - dt, 0.0)
-	var dmg: float = damage_now(tree, isak)
+	# Kernel (2026-11-05): x enemy_damage_scale del nivel (1 en Caché; el suelo damage_floor sigue).
+	var dmg: float = GameState.scaled_enemy_damage(damage_now(tree, isak))
 	if dmg <= 0.0:
 		reset_damage()
 		return 0.0

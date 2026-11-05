@@ -5,6 +5,7 @@
 	"base_level": "5-boss",
 	"lap": 2,
 	"lap_look": "kernel",
+	"enemy_damage_scale": 1.5,
 	"world": 5,
 	"kind": "boss",
 	"boss": "vendor",

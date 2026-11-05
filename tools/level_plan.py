@@ -1424,7 +1424,8 @@ class Planner:
                     half = float(p["damage_size"][0]) / 2, float(p["damage_size"][1]) / 2
                     drect = (st["pos"][0] - half[0], st["pos"][1] - half[1], st["pos"][0] + half[0], st["pos"][1] + half[1])
                     if invuln <= 0.0 and not dash_inv and rects_overlap(self.hurt_rect(x, feet), drect):
-                        damage += float(p["contact_damage"])
+                        # x enemy_damage_scale del nivel (Kernel x1,5; Caché sin el campo, 1).
+                        damage += float(p["contact_damage"]) * float(self.level.get("enemy_damage_scale", 1.0))
                         hits[st["b"]["id"]] = hits.get(st["b"]["id"], 0) + 1
                         invuln = 1.0
                         st["timer"] = 0.0

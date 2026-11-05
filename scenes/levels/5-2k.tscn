@@ -42,6 +42,7 @@ tile_size = 64
 size_tiles = Vector2i(323, 14)
 debug_color = "blanco"
 abilities_available = {"combo": true, "compress": true, "dash": true, "debug": true, "ground_pound": true, "laser": true, "pulse": true}
+enemy_damage_scale = 1.5
 source_path = "res://data/levels/5-2k.json"
 
 [node name="Background" parent="." instance=ExtResource("2_world5_background")]

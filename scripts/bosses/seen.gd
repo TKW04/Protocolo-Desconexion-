@@ -1145,7 +1145,7 @@ func _check_hazards() -> void:
 func _hurt(isak: Isak, damage: float, direction: float) -> bool:
 	if not isak.take_hit(direction):
 		return false
-	GameState.apply_sync_damage(damage)
+	GameState.apply_enemy_damage(damage)
 	return true
 
 

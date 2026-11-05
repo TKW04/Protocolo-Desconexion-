@@ -345,8 +345,8 @@ func _explode() -> void:
 		if is_zero_approx(push):
 			push = -float(isak.facing)
 		if isak.take_hit(push):
-			GameState.apply_sync_damage(blast_damage)
-			hit_player.emit(blast_damage)
+			GameState.apply_enemy_damage(blast_damage)
+			hit_player.emit(GameState.scaled_enemy_damage(blast_damage))
 			hit = true
 	exploded.emit(hit)
 

@@ -300,8 +300,8 @@ func _check_player() -> void:
 		direction = -isak.facing
 	if not isak.take_hit(direction):
 		return
-	GameState.apply_sync_damage(contact_damage)
-	hit_player.emit(contact_damage)
+	GameState.apply_enemy_damage(contact_damage)
+	hit_player.emit(GameState.scaled_enemy_damage(contact_damage))
 
 
 func _on_pulse_fired(area: Area2D) -> void:

@@ -5,6 +5,7 @@
 	"base_level": "6-1",
 	"lap": 2,
 	"lap_look": "kernel",
+	"enemy_damage_scale": 1.5,
 	"world": 6,
 	"tile_size": 64,
 	"debug_color": "lavanda",
