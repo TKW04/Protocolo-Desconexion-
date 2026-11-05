@@ -1,0 +1,37 @@
+{
+	"_notes": "3-1k (paso 19 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la subida al bloque del Tramo 3 (plataforma de likes ♥15) queda tapada: una columna de terreno (152, filas 1-9) sobre una estanteria de saldos sola en su grupo (saldos_vitrina, 152, filas 10-11) delante de la plataforma: solo el Sismo la tumba (--without combo falla). Muro «Cargando más…» (M2) bajo una columna de terreno a la entrada del Tramo 4 (172, filas 9-11): 3 golpes al suelo (--without ground_pound falla). Enemigos: una Copia de Vitrina (influencer_bot optimizada) al pie del bloque del Tramo 3, un Fantasma (M4) tras el bloque B y una Oferta (M5) en la orilla del Tramo 4, fuera de los acertijos de likes. El secreto A pierde requires_abilities (en Kernel el kit ya trae Comprimir). Objetivo propio (no el «Caché +10 %»): el camino de Kernel es corto.",
+	"base": "3-1",
+	"lap": 2,
+	"grid": [
+		{"x": 124, "y": 1, "rows": ["#", "#", "#", "#", "#", "#", "#", "#", "#", ".", "."]},
+		{"x": 112, "y": 1, "rows": ["#", "#", "#", "#", "#", "#", "#", "#", ".", ".", "."]},
+		{"x": 167, "y": 11, "rows": ["E"]},
+		{"x": 66, "y": 11, "rows": ["E"]},
+		{"x": 202, "y": 11, "rows": ["E"]}
+	],
+	"remove": ["secreto_marco_decorativo"],
+	"add_secrets": [
+		{
+			"id": "secreto_marco_decorativo",
+			"x": 55,
+			"y": 11,
+			"object": "power_bank_pickup",
+			"reward": ["attention_points", "memory", "power_bank"],
+			"points": 1,
+			"memory_id": "msg_3_2",
+			"note": "A «Marco decorativo» (§4.1.1) en Kernel: el de Caché sin requires_abilities (el kit de Kernel ya trae Comprimir). Marco pequeno en la pared derecha del bloque B (58, 11); se entra comprimido a la salita (53-57, filas 9-11) con msg_3_2 (si no se obtuvo en Caché), 1 punto y el power bank."
+		}
+	],
+	"add_objects": [
+		{"type": "clearance_shelf", "x": 124, "y": 10, "params": {"id": "saldos_vitrina", "group": "saldos_vitrina", "height_tiles": 2}},
+		{"type": "loading_wall", "x": 112, "y": 9, "params": {"id": "muro_carga_k"}}
+	],
+	"add_enemies": [
+		{"id": "copia_vitrina_1", "type": "influencer_bot", "x": 167, "y": 11, "params": {"facing": -1, "optimized": true}},
+		{"id": "fantasma_k", "type": "ghost", "x": 66, "y": 11, "params": {"patrol_range_px": 128, "detect_tiles": 2}},
+		{"id": "oferta_k", "type": "offer_sign", "x": 202, "y": 11, "params": {"discount_pct": 20}}
+	],
+	"set": {
+		"target_duration_s": 160
+	}
+}

@@ -1,0 +1,599 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/3-1.json + data/levels/kernel/3-1k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 3-1k (paso 19 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la subida al bloque del Tramo 3 (plataforma de likes ♥15) queda tapada: una columna de terreno (152, filas 1-9) sobre una estanteria de saldos sola en su grupo (saldos_vitrina, 152, filas 10-11) delante de la plataforma: solo el Sismo la tumba (--without combo falla). Muro «Cargando más…» (M2) bajo una columna de terreno a la entrada del Tramo 4 (172, filas 9-11): 3 golpes al suelo (--without ground_pound falla). Enemigos: una Copia de Vitrina (influencer_bot optimizada) al pie del bloque del Tramo 3, un Fantasma (M4) tras el bloque B y una Oferta (M5) en la orilla del Tramo 4, fuera de los acertijos de likes. El secreto A pierde requires_abilities (en Kernel el kit ya trae Comprimir). Objetivo propio (no el «Caché +10 %»): el camino de Kernel es corto.",
+	"id": "3-1k",
+	"name": "Galería de perfil",
+	"base_level": "3-1",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 3,
+	"tile_size": 64,
+	"debug_color": "green",
+	"target_duration_s": 160,
+	"difficulty": 4,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"validation": {
+		"time_margin_s": 1.5,
+		"ceiling_margin_px": 16,
+		"hazard_margin_s": 0.1,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Inicio «Perfil»",
+			"x_from": 0,
+			"x_to": 20
+		},
+		{
+			"name": "Tramo 1 «Corazones»",
+			"x_from": 21,
+			"x_to": 70,
+			"patterns": [
+				"pagar_con_likes"
+			]
+		},
+		{
+			"name": "Tramo 2 «Pose»",
+			"x_from": 71,
+			"x_to": 118
+		},
+		{
+			"name": "Pausa",
+			"x_from": 119,
+			"x_to": 123
+		},
+		{
+			"name": "Tramo 3 «Ladrón»",
+			"x_from": 124,
+			"x_to": 170,
+			"patterns": [
+				"pagar_con_likes"
+			]
+		},
+		{
+			"name": "Tramo 4 «Del otro lado»",
+			"x_from": 171,
+			"x_to": 210
+		},
+		{
+			"name": "Cierre «Publicar»",
+			"x_from": 211,
+			"x_to": 219
+		}
+	],
+	"grid": [
+		"############################################################################################################################################################################################################################",
+		"#...............................................................................................................#...........#..............................................................................................#",
+		"#...............................................................................................................#...........#..............................................................................................#",
+		"#...............................................................................................................#...........#..............................................................................................#",
+		"#......................................................o........................................................#...........#...............S..............................................................................#",
+		"#...................................................#######.....................................................#...........#.............#####............................................................................#",
+		"#...................................................#######.....................................................#...........#....................................................................o.........................#",
+		"#...................................................#######.............................................E.......#...........#..................................o.............................##########....######..........#",
+		"#...................................................#######...........................................#####.....#...........#...............................########.........................##########....................#",
+		"#.............................................####..#.....#................................o................................#...............................########.........................##########....................#",
+		"#.............................................#######.....#....................#..#.......###...............................................................########...............####......##########....................#",
+		"#..P..........o...............................#######.o...........E............#..#.E.....###............................C.........................E........########...E...........####......##########...E.........o..G...#",
+		"##########################################....##############################################################################################################################################################################",
+		"############################################################################################################################################################################################################################"
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 121,
+			"y": 11
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_sin_likes",
+			"x": 140,
+			"y": 4,
+			"reward": "memory",
+			"memory_id": "msg_3_1",
+			"forbid_abilities": [
+				"dash"
+			],
+			"note": "B «Sin likes» (§4.1.1): «Borrar publicaciones» (127, 11) pone el contador a 0 y aparecen las plataformas inversas (129-136, ♥5 tachado: solidas con menos de 5 likes) que suben a la vitrina baja (138-142, fila 5) con el mensaje msg_3_1 (memory_pickup mensaje_3_1 en esta celda). Al bajar, publicaciones en 144 y 151 para volver a los 15. Ruta sin dash."
+		},
+		{
+			"id": "secreto_vida_extra",
+			"x": 206,
+			"y": 5,
+			"object": "glitch_wall",
+			"needs_debug": true,
+			"reward": "extra_life",
+			"note": "C «Vida extra» (§4.1.1): repisa (204-208, fila 7) a 5 tiles del borde de la orilla del espejo (columna 198): solo con salto + dash aereo. Pared con glitch visible solo con el Debug (206, filas 5-6); al disolverla aparece la vida extra del Mundo 3 (vida_extra_3_1, registro 3-1 / C)."
+		},
+		{
+			"id": "secreto_marco_decorativo",
+			"x": 55,
+			"y": 11,
+			"object": "power_bank_pickup",
+			"reward": [
+				"attention_points",
+				"memory",
+				"power_bank"
+			],
+			"points": 1,
+			"memory_id": "msg_3_2",
+			"note": "A «Marco decorativo» (§4.1.1) en Kernel: el de Caché sin requires_abilities (el kit de Kernel ya trae Comprimir). Marco pequeno en la pared derecha del bloque B (58, 11); se entra comprimido a la salita (53-57, filas 9-11) con msg_3_2 (si no se obtuvo en Caché), 1 punto y el power bank."
+		}
+	],
+	"enemies": [
+		{
+			"id": "influencer_1",
+			"type": "influencer_bot",
+			"x": 84,
+			"y": 11,
+			"params": {
+				"facing": -1,
+				"health": 3
+			}
+		},
+		{
+			"id": "influencer_2",
+			"type": "influencer_bot",
+			"x": 104,
+			"y": 7,
+			"params": {
+				"facing": -1,
+				"health": 3
+			}
+		},
+		{
+			"id": "ladron_1",
+			"type": "like_thief",
+			"x": 147,
+			"y": 11,
+			"params": {
+				"patrol_range_px": 128,
+				"chase_speed_px_s": 161.0,
+				"health": 3
+			}
+		},
+		{
+			"id": "copia_vitrina_1",
+			"type": "influencer_bot",
+			"x": 167,
+			"y": 11,
+			"params": {
+				"facing": -1,
+				"optimized": true
+			}
+		},
+		{
+			"id": "fantasma_k",
+			"type": "ghost",
+			"x": 66,
+			"y": 11,
+			"params": {
+				"patrol_range_px": 128,
+				"detect_tiles": 2
+			}
+		},
+		{
+			"id": "oferta_k",
+			"type": "offer_sign",
+			"x": 202,
+			"y": 11,
+			"params": {
+				"discount_pct": 20
+			}
+		}
+	],
+	"objects": [
+		{
+			"type": "feed_sign",
+			"x": 6,
+			"y": 9,
+			"help_id": "hud_likes",
+			"params": {
+				"id": "cartel_bendecido",
+				"text": "Mi vida es incr▒íble\n#bendecido",
+				"width_tiles": 6,
+				"height_tiles": 2,
+				"accent": "gris"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 22,
+			"y": 11,
+			"params": {
+				"id": "corazon_01"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 23,
+			"y": 11,
+			"params": {
+				"id": "corazon_02"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 24,
+			"y": 11,
+			"params": {
+				"id": "corazon_03"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 25,
+			"y": 11,
+			"params": {
+				"id": "corazon_04"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 26,
+			"y": 11,
+			"params": {
+				"id": "corazon_05"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 27,
+			"y": 11,
+			"params": {
+				"id": "corazon_06"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 28,
+			"y": 11,
+			"params": {
+				"id": "corazon_07"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 29,
+			"y": 11,
+			"params": {
+				"id": "corazon_08"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 30,
+			"y": 11,
+			"params": {
+				"id": "corazon_09"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 31,
+			"y": 11,
+			"params": {
+				"id": "corazon_10"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 32,
+			"y": 11,
+			"params": {
+				"id": "corazon_11"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 33,
+			"y": 11,
+			"params": {
+				"id": "corazon_12"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 34,
+			"y": 11,
+			"params": {
+				"id": "corazon_13"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 35,
+			"y": 11,
+			"params": {
+				"id": "corazon_14"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 36,
+			"y": 11,
+			"params": {
+				"id": "corazon_15"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 37,
+			"y": 11,
+			"params": {
+				"id": "corazon_16"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 38,
+			"y": 11,
+			"params": {
+				"id": "corazon_17"
+			}
+		},
+		{
+			"type": "heart_pickup",
+			"x": 39,
+			"y": 11,
+			"params": {
+				"id": "corazon_18"
+			}
+		},
+		{
+			"type": "like_source",
+			"x": 40,
+			"y": 11,
+			"params": {
+				"id": "publicacion_foso"
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 43,
+			"y": 11,
+			"params": {
+				"id": "likes_5",
+				"threshold": 5,
+				"width_tiles": 2,
+				"one_way": true
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 50,
+			"y": 7,
+			"params": {
+				"id": "likes_10",
+				"threshold": 10,
+				"width_tiles": 2,
+				"one_way": true
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 58,
+			"y": 11,
+			"params": {
+				"id": "marco_decorativo",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 55,
+			"y": 11,
+			"params": {
+				"id": "power_bank_3_1"
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 56,
+			"y": 11,
+			"params": {
+				"id": "mensaje_3_2",
+				"memory_id": "msg_3_2"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 96,
+			"y": 11,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "like_reset",
+			"x": 127,
+			"y": 11,
+			"params": {
+				"id": "borrar_publicaciones"
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 129,
+			"y": 10,
+			"params": {
+				"id": "inversa_1",
+				"threshold": 5,
+				"invert": true,
+				"width_tiles": 2,
+				"one_way": true
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 132,
+			"y": 8,
+			"params": {
+				"id": "inversa_2",
+				"threshold": 5,
+				"invert": true,
+				"width_tiles": 2,
+				"one_way": true
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 135,
+			"y": 6,
+			"params": {
+				"id": "inversa_3",
+				"threshold": 5,
+				"invert": true,
+				"width_tiles": 2,
+				"one_way": true
+			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 140,
+			"y": 4,
+			"params": {
+				"id": "mensaje_3_1",
+				"memory_id": "msg_3_1"
+			}
+		},
+		{
+			"type": "like_source",
+			"x": 144,
+			"y": 11,
+			"params": {
+				"id": "publicacion_vitrina"
+			}
+		},
+		{
+			"type": "like_source",
+			"x": 151,
+			"y": 11,
+			"params": {
+				"id": "publicacion_umbral"
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 153,
+			"y": 10,
+			"params": {
+				"id": "likes_15",
+				"threshold": 15,
+				"width_tiles": 2,
+				"one_way": true
+			}
+		},
+		{
+			"type": "charger",
+			"x": 176,
+			"y": 11,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "mirror_wall",
+			"x": 182,
+			"y": 4,
+			"params": {
+				"id": "pared_espejo",
+				"width_tiles": 7,
+				"height_tiles": 7,
+				"side": "center"
+			}
+		},
+		{
+			"type": "mirror_only",
+			"x": 184,
+			"y": 9,
+			"params": {
+				"id": "reflejo_1",
+				"width_tiles": 1
+			}
+		},
+		{
+			"type": "mirror_only",
+			"x": 186,
+			"y": 8,
+			"params": {
+				"id": "reflejo_2",
+				"width_tiles": 2
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 206,
+			"y": 5,
+			"params": {
+				"id": "pared_vida_extra",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true
+			}
+		},
+		{
+			"type": "extra_life_pickup",
+			"x": 206,
+			"y": 6,
+			"params": {
+				"id": "vida_extra_3_1",
+				"secret_id": "C"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 215,
+			"y": 10,
+			"params": {
+				"id": "terminal_publicar",
+				"text": "Publicar",
+				"width_tiles": 1,
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "clearance_shelf",
+			"x": 124,
+			"y": 10,
+			"params": {
+				"id": "saldos_vitrina",
+				"group": "saldos_vitrina",
+				"height_tiles": 2
+			}
+		},
+		{
+			"type": "loading_wall",
+			"x": 112,
+			"y": 9,
+			"params": {
+				"id": "muro_carga_k"
+			}
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "3-2k"
+		}
+	]
+}
