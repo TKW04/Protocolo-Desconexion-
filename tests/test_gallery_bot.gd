@@ -60,8 +60,8 @@ func test_gallery_bot_completes_level_3_2_and_obtains_compress() -> void:
 ## Paso 13 (2026-10-27): el 3-3 «Espejo, espejito» real con Comprimir ya obtenido: laseres por uno y dos espejos,
 ## el espejo cazador de la sala congelado mirando al n (wait_hunter), el marco de la pared de marcos, las plataformas
 ## del reflejo, las puertas de marco que sostiene el Reflejo falso (wait_reflection), el examen (Ladrones, filtro con
-## el Debug y el pulso al Reflejo falso de espaldas antes del segundo cazador) y el marco dorado; vuelve al hub con el
-## 3-3 completado y la fila del jefe desbloqueada.
+## el Debug y el pulso al segundo cazador, que desde el arreglo del 2026-11-03 —d1ead298— reposa al n: el camino ya
+## no aturde al Reflejo falso) y el marco dorado; vuelve al hub con el 3-3 completado y la fila del jefe desbloqueada.
 func test_gallery_bot_completes_level_3_3_and_unlocks_the_boss_row() -> void:
 	var run: Dictionary = _play("3-3")
 	var text: String = run["text"]
@@ -70,7 +70,6 @@ func test_gallery_bot_completes_level_3_3_and_unlocks_the_boss_row() -> void:
 	assert_false(text.contains("FALLO"), "Sin fallos:\n%s" % run["summary"])
 	for piece: String in ["laser a lector_techo", "laser a lector_doble",
 			"pulso reflejado por cazador_sala (mira al n) a puente_cazador",
-			"pulso a false_reflection reflejo_examen: stunned",
 			"pulso reflejado por cazador_examen (mira al n) a puente_examen", "hub cargado tras completar el 3-3",
 			"golpes 0, muertes 0", "GALERIA: muertes 0, golpes 0, robos 0 (0 likes)", "compresiones 1 / vueltas 1",
 			"likes_10 ", "likes_15 ", "fila del jefe: 3-boss desbloqueado true",
