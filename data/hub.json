@@ -406,6 +406,27 @@
 			"message_saved": "acento_cian"
 		}
 	},
+	"fragment_reunion": {
+		"_notes": "Reunion de los fragmentos del mensaje sellado (paso 14 de docs/propuesta-kernel.md §4.3, 2026-11-04; FragmentReunion; textos y tiempos PROPUESTOS): la primera llegada al hub con los seis fragmentos de message (GameState.get_message_state complete, desde su fragmented_on_lap; seen_notices notice), tras la presentacion de Notas si toca y antes del encuentro con Calc: pausa, los trozos (piece_frames, a draw_scale) salen de Notas y vuelan fly_s al centro de la pagina 1 (gather_radius_px alrededor), se juntan en el sobre entero (whole_frames) y, tras merge_s, Eco (atenuado) dice sus lineas importantes: intenta absorberlo y no puede. El sobre se desvanece en fade_s. En Notas el mensaje pasa a «Mensaje recompuesto» con su texto (contenido pendiente del usuario). Que provoca en la historia: PREGUNTA 5.",
+		"message": "msg_6_boss",
+		"notice": "msg_6_boss_rebuilt",
+		"piece_frames": "res://assets/sprites/memory_fragment_frames.tres",
+		"piece_anim": "memory_fragment_idle",
+		"whole_frames": "res://assets/sprites/memory_pickup_frames.tres",
+		"whole_anim": "memory_pickup_idle",
+		"draw_scale": 2,
+		"fly_s": 1.2,
+		"gather_radius_px": 28,
+		"merge_s": 0.4,
+		"fade_s": 0.5,
+		"center_height_px": 192,
+		"z_index": 30,
+		"duration_s": 4.0,
+		"eco": [
+			"Déjame guardarlo por ti, {apodo}. Como siempre.",
+			"Sin cobertura."
+		]
+	},
 	"kernel_intro": {
 		"_notes": "Llegada a Kernel (paso 2 de docs/propuesta-kernel.md §1.2, 2026-11-04; KernelIntro): la primera vez que se recupera la Papelera en Kernel (seen_notices kernel_intro), la carpeta M1 hace una rafaga de glitch de burst_s (la camara no se mueve) y despues Eco (atenuado; lineas importantes) y Calc (no importante, se va sola). Textos PROPUESTOS en la propuesta, revisar al jugar.",
 		"burst_world": "m1",

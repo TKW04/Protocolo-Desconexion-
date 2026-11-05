@@ -193,6 +193,7 @@ var _papelera: Papelera
 var _charger: Charger
 var _game_over_intro: GameOverIntro
 var _calc_intro: CalcIntro
+var _fragment_reunion: FragmentReunion
 var _piece_pending: bool = false
 var _piece_lighting: bool = false
 var _wallpaper_completing: bool = false
@@ -284,6 +285,13 @@ func _ready() -> void:
 		_kernel_intro.text_box = _text_box
 		add_child(_kernel_intro)
 		_kernel_intro.folder = get_folder(_kernel_intro.get_burst_world())
+	if rollback_report.is_empty() and FragmentReunion.is_pending():
+		# Reunion del mensaje sellado (paso 14 de docs/propuesta-kernel.md §4.3).
+		_fragment_reunion = FragmentReunion.new()
+		_fragment_reunion.name = "FragmentReunion"
+		_fragment_reunion.text_box = _text_box
+		add_child(_fragment_reunion)
+		_place_fragment_reunion()
 	if rollback_report.is_empty() and CalcIntro.is_pending():
 		_calc_intro = CalcIntro.new()
 		_calc_intro.name = "CalcIntro"
@@ -324,6 +332,9 @@ func blocks_pause_menu() -> bool:
 		return true
 	var calc_intro: CalcIntro = get_calc_intro()
 	if calc_intro != null and calc_intro.is_running():
+		return true
+	var reunion: FragmentReunion = get_fragment_reunion()
+	if reunion != null and reunion.is_running():
 		return true
 	if is_update_installing():
 		return true
@@ -368,6 +379,19 @@ func get_notas_intro() -> NotasIntro:
 
 
 ## Encuentro con Calc (null si no tocaba al entrar).
+## Reunion de los fragmentos del mensaje sellado (null si no tocaba al entrar).
+func get_fragment_reunion() -> FragmentReunion:
+	return _fragment_reunion if _fragment_reunion != null and is_instance_valid(_fragment_reunion) else null
+
+
+func _place_fragment_reunion() -> void:
+	var notas: NotasStation = get_notas()
+	var page: Rect2i = get_camera_rect(1)
+	var height: float = float(HubData.section("fragment_reunion").get("center_height_px", 192))
+	_fragment_reunion.to_point = Vector2(page.position.x + page.size.x * 0.5, get_floor_y() - height)
+	_fragment_reunion.from_point = notas.global_position if notas != null else _fragment_reunion.to_point
+
+
 func get_calc_intro() -> CalcIntro:
 	return _calc_intro if _calc_intro != null and is_instance_valid(_calc_intro) else null
 
@@ -724,7 +748,16 @@ func _on_arrival_finished() -> void:
 	var intro: NotasIntro = get_notas_intro()
 	if intro != null and intro.start():
 		# El encuentro con Calc, si toca, despues de la presentacion de Notas.
-		intro.finished.connect(_start_calc_intro, CONNECT_ONE_SHOT)
+		intro.finished.connect(_start_fragment_reunion, CONNECT_ONE_SHOT)
+		return
+	_start_fragment_reunion()
+
+
+## Reunion de los fragmentos (si toca) y despues el encuentro con Calc.
+func _start_fragment_reunion() -> void:
+	var reunion: FragmentReunion = get_fragment_reunion()
+	if reunion != null and reunion.start():
+		reunion.finished.connect(_start_calc_intro, CONNECT_ONE_SHOT)
 		return
 	_start_calc_intro()
 

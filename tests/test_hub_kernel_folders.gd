@@ -80,8 +80,9 @@ func test_kernel_states_disabled_and_strange() -> void:
 	GameState.recover_trash()
 	_spawn()
 	var m1: FolderStation = _hub.get_folder(&"m1")
-	assert_eq(m1.get_kernel_look(), HubWorlds.LOOK_STRANGE, "M1 extraña")
-	assert_almost_eq(m1.get_glitch_strength(), 1.0, 0.001)
+	assert_eq(HubWorlds.kernel_look(m1.world_entry), HubWorlds.LOOK_STRANGE, "M1 extraña")
+	# Guarda su fragmento (tanda K2): late mas fuerte.
+	assert_almost_eq(m1.get_glitch_strength(), 1.6, 0.001)
 	assert_false(m1.is_glitch_reduced())
 	for id: StringName in [&"m2", &"m3"]:
 		var folder: FolderStation = _hub.get_folder(id)
@@ -106,9 +107,11 @@ func test_stable_after_the_kernel_boss() -> void:
 	GameState.recover_trash()
 	for suffix: String in ["1k", "2k", "3k", "bossk"]:
 		GameState.mark_level_completed(StringName("1-" + suffix))
+	# Tanda K2: el fragmento del mundo tambien hace falta (sin el, sigue extraña:
+	# tests/test_fragment_reunion.gd).
+	GameState.obtain_memory(HubWorlds.fragment_id(1))
 	_spawn()
 	var m1: FolderStation = _hub.get_folder(&"m1")
-	# Sin datos de fragmentos (tanda K2) no hay fragmento pendiente: el jefe basta.
 	assert_false(HubWorlds.is_fragment_pending(m1.world_entry))
 	assert_eq(m1.get_kernel_look(), HubWorlds.LOOK_STABLE, "Estable con el jefe de Kernel vencido")
 	assert_almost_eq(m1.get_glitch_strength(), 0.25, 0.001, "Glitch residual")

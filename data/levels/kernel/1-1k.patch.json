@@ -1,5 +1,5 @@
 {
-	"_notes": "1-1k (paso 7 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el receptor del 2a FALLA (fails: chispa y el puente no sale) y su foso, ahora de 3 tiles, solo se cruza con Deslizar; el 2b pierde sus dos puentes y sus receptores (con el kit completo el Filo los hacia opcionales): sus fosos de 5 tiles se cruzan con salto + dash aereo desde el escalon del foso (o con el Filo); la sala del laser pierde su primer puente (receptor del suelo y puente_laser_1: dos plataformas de una via en su lugar y el hueco hasta la repisa con salto + dash) y el chip del laser y su linea (con el laser ya obtenido son inertes). Componentes: Deslizar en el 2a y el 2b (--without dash falla) y muro «Cargando más…» (M2) en el 3c bajo una columna de terreno: 3 golpes al suelo (--without ground_pound falla). Enemigos: dos Copias de Notificación (M6), un Comentarista (M2) y un Sticker (M4). Secreto nuevo «Sector dañado» en el 3c: sala de 1 tile de alto tras un marco pequeño (Comprimir; --without compress lo deja inalcanzable) con 1 punto (el fragmento 1 llega en la tanda K2). Objetivo 200 s (no 165): el camino del validador dura 99,6 s y el bot unos 106 s y tiene que quedar en el 40-55 %.",
+	"_notes": "1-1k (paso 7 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el receptor del 2a FALLA (fails: chispa y el puente no sale) y su foso, ahora de 3 tiles, solo se cruza con Deslizar; el 2b pierde sus dos puentes y sus receptores (con el kit completo el Filo los hacia opcionales): sus fosos de 5 tiles se cruzan con salto + dash aereo desde el escalon del foso (o con el Filo); la sala del laser pierde su primer puente (receptor del suelo y puente_laser_1: dos plataformas de una via en su lugar y el hueco hasta la repisa con salto + dash) y el chip del laser y su linea (con el laser ya obtenido son inertes). Componentes: Deslizar en el 2a y el 2b (--without dash falla) y muro «Cargando más…» (M2) en el 3c bajo una columna de terreno: 3 golpes al suelo (--without ground_pound falla). Enemigos: dos Copias de Notificación (M6), un Comentarista (M2) y un Sticker (M4). Secreto nuevo «Sector dañado» en el 3c: sala de 1 tile de alto tras un marco pequeño (Comprimir; --without compress lo deja inalcanzable) con 1 punto y el fragmento 1 del mensaje sellado (msg_6_boss_f1, tanda K2, paso 14; sin Q: Eco no lo ve). Objetivo 200 s (no 165): el camino del validador dura 99,6 s y el bot unos 106 s y tiene que quedar en el 40-55 %.",
 	"base": "1-1",
 	"lap": 2,
 	"set_params": {
@@ -146,6 +146,16 @@
 				"orientation": "wall",
 				"length_tiles": 3
 			}
+		},
+		{
+			"type": "memory_pickup",
+			"x": 202,
+			"y": 9,
+			"help_id": "",
+			"params": {
+				"id": "fragmento_1",
+				"memory_id": "msg_6_boss_f1"
+			}
 		}
 	],
 	"add_secrets": [
@@ -153,9 +163,10 @@
 			"id": "sector_danado",
 			"x": 202,
 			"y": 9,
-			"reward": "attention_points",
+			"reward": ["attention_points", "memory"],
 			"points": 1,
-			"note": "«Sector dañado» del 1-1k (§2.5 y §4.1): sala de 1 tile de alto tras el marco pequeño de las columnas 199-201; solo se entra comprimido (en Kernel el kit completo ya trae Comprimir: el negativo es --without compress). El fragmento msg_6_boss_f1 se añade en la tanda K2 (paso 14)."
+			"memory_id": "msg_6_boss_f1",
+			"note": "«Sector dañado» del 1-1k (§2.5 y §4.1): sala de 1 tile de alto tras el marco pequeño de las columnas 199-201; solo se entra comprimido (en Kernel el kit completo ya trae Comprimir: el negativo es --without compress). Guarda el fragmento 1 del mensaje sellado (msg_6_boss_f1, paso 14 de la tanda K2): memory_pickup fragmento_1 sin Q (Eco no ve los fragmentos)."
 		}
 	],
 	"set": {

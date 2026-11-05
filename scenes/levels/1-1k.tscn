@@ -287,6 +287,11 @@ length_tiles = 3
 orientation = "wall"
 metadata/help_id = "small_frame"
 
+[node name="fragmento_1" parent="Objects" instance=ExtResource("9_memory_pickup")]
+position = Vector2(12928, 576)
+object_id = &"fragmento_1"
+memory_id = &"msg_6_boss_f1"
+
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="burbuja_t1a" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]

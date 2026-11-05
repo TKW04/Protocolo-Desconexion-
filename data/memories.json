@@ -414,6 +414,18 @@
       "notice_lines": ["Mensaje obtenido: ???.", "Guarda en Notas para conservarlo."]
     },
     {
+      "id": "msg_6_boss_f1",
+      "world": 1,
+      "kind": "fragment",
+      "fragment_of": "msg_6_boss",
+      "order": 1,
+      "level": "1-1k",
+      "secret": "sector_danado",
+      "first_lap": 2,
+      "title": "Fragmento 1",
+      "text": ""
+    },
+    {
       "id": "msg_6_boss_f2",
       "world": 2,
       "kind": "fragment",
