@@ -1,0 +1,45 @@
+{
+	"_notes": "3-3k (paso 21 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: una puerta de marco mas en la sala del Reflejo falso del Tramo 3 (placa_3, 176 -> puerta_3, 179, bajo una columna de terreno, filas 1-8): como las dos de Caché, Isak no la sostiene solo y el reflejo la pisa 1 s despues (wait_reflection). Nodo de sesion (M6) tras el puente del espejo cazador cazador_sala del Tramo 1 (sesion_cazador, 71, filas 9-11, bajo una columna de terreno) con su interruptor Modo Avion a 3 tiles (modo_avion_cazador, 68, 11): solo se cierra en la zona sin señal. Ranura de precios (M5) en el Cierre, tras el puente del espejo cazador del examen, sobre un foso de pinchos de 4 tiles (ranura_cierre, 268-271, filas 8-11, bajo un techo de las columnas 267-272): Filo (--without combo falla); va despues de los secretos, que se piden sin dash (sin dash no hay Filo). «Sector dañado» (§2.5 y §4.1) detras del secreto B: tras el doble rebote del laser (espejos y lector de Caché) y el puente puente_rebote, un marco pequeño junto a la vitrina alta (marco_sector, 200, 7) da a una caja de 1 tile de alto (201-203, fila 7; techo en la fila 6 y suelo en la 8, de 200 a 204: por encima se sigue saltando sobre la caja, como en Caché se bajaba de la vitrina) con 1 punto y msg_6_boss_f3 (laser reflejado + Comprimir; sin dash, como el secreto B). Enemigos: una Copia de Vitrina (influencer_bot optimizada) tras el nodo de sesion, un Fantasma (M4) bajo la sala del sector y una Oferta (M5) en el Cierre, fuera de los acertijos de likes. Objetivo propio (no el «Caché +10 %»): el camino de Kernel es corto.",
+	"base": "3-3",
+	"lap": 2,
+	"grid": [
+		{"x": 179, "y": 1, "rows": ["#", "#", "#", "#", "#", "#", "#", "#", ".", ".", "."]},
+		{"x": 71, "y": 1, "rows": ["#", "#", "#", "#", "#", "#", "#", "#", ".", ".", "."]},
+		{"x": 267, "y": 1, "rows": ["######", "######", "######", "######", "######", "######", "######"]},
+		{"x": 268, "y": 12, "rows": ["....", "^^^^"]},
+		{"x": 200, "y": 6, "rows": ["#####", "..S.#", "#####"]},
+		{"x": 77, "y": 11, "rows": ["E"]},
+		{"x": 204, "y": 11, "rows": ["E"]},
+		{"x": 274, "y": 11, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "pose_plate", "x": 176, "y": 11, "params": {"id": "placa_3", "target": "puerta_3"}},
+		{"type": "frame_door", "x": 179, "y": 9, "params": {"id": "puerta_3"}},
+		{"type": "session_node", "x": 71, "y": 9, "params": {"id": "sesion_cazador"}},
+		{"type": "airplane_switch", "x": 68, "y": 11, "params": {"id": "modo_avion_cazador"}},
+		{"type": "price_rail", "x": 268, "y": 8, "params": {"id": "ranura_cierre", "width_tiles": 4, "height_tiles": 4, "slot_row": 2}},
+		{"type": "small_frame", "x": 200, "y": 7, "params": {"id": "marco_sector", "orientation": "wall", "length_tiles": 1}},
+		{"type": "memory_pickup", "x": 202, "y": 7, "help_id": "", "params": {"id": "fragmento_3", "memory_id": "msg_6_boss_f3"}}
+	],
+	"add_secrets": [
+		{
+			"id": "sector_danado",
+			"x": 202,
+			"y": 7,
+			"reward": ["attention_points", "memory"],
+			"points": 1,
+			"memory_id": "msg_6_boss_f3",
+			"gates": ["puente_rebote"],
+			"forbid_abilities": ["dash"],
+			"note": "«Sector dañado» del 3-3k (§2.5 y §4.1): detras del espejo del secreto B. El laser con dos rebotes de los espejos de Caché (185, 11 y 185, 8) y el cazador cazador_rebote llega al lector lector_rebote, el pulso al receptor tiende puente_rebote y desde la vitrina alta un marco pequeño (marco_sector, 200, 7) da a la sala de 1 tile de alto (201-203, fila 7): solo comprimido. Sin dash (con salto + dash aereo se llegaria a la vitrina sin el puente). Guarda el fragmento 3 del mensaje sellado (msg_6_boss_f3): memory_pickup fragmento_3 sin Q (Eco no ve los fragmentos)."
+		}
+	],
+	"add_enemies": [
+		{"id": "copia_vitrina_1", "type": "influencer_bot", "x": 77, "y": 11, "params": {"facing": -1, "optimized": true}},
+		{"id": "fantasma_k", "type": "ghost", "x": 204, "y": 11, "params": {"patrol_range_px": 128, "detect_tiles": 2}},
+		{"id": "oferta_k", "type": "offer_sign", "x": 274, "y": 11, "params": {"discount_pct": 20}}
+	],
+	"set": {
+		"target_duration_s": 280
+	}
+}
