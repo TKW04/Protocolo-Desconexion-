@@ -16,13 +16,16 @@
 ## comprobacion de lo que rompe, la caida ya hecha por un golpe de pie sobre la fragil, la terminal con cuenta y
 ## 0 repeticiones de un bucle.
 ## Mundo 3 en Kernel (tanda K4, pasos 19-21): sin logica nueva (la cadena de La Nube ya hereda la de la galeria).
+## Mundo 4 en Kernel (tanda K5, pasos 24-26): la cadena de La Nube hereda la del chat (Linterna, «escribiendo…»,
+## zonas «Visto», Troll, Fantasma, Sticker, ola).
 ## Lo lanza tools/play_kernel_bot.gd (uso y argumentos alli).
 extends "res://tools/cloud_bot.gd"
 
-const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k", "2-1k", "2-2k", "2-3k", "3-1k", "3-2k", "3-3k"]
+const KERNEL_LEVELS: PackedStringArray = ["1-1k", "1-2k", "1-3k", "2-1k", "2-2k", "2-3k", "3-1k", "3-2k", "3-3k",
+	"4-1k"]
 ## Orden de Kernel: los anteriores al nivel del bot quedan completados (los jefes tambien, con su capa Kernel).
 const KERNEL_ORDER: PackedStringArray = ["1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk",
-	"3-1k", "3-2k", "3-3k", "3-bossk"]
+	"3-1k", "3-2k", "3-3k", "3-bossk", "4-1k", "4-2k", "4-3k", "4-bossk"]
 ## Borde del scroll (tiles bajo los pies) con el que el bot deja de esperar a un video que aun no ha entrado en la
 ## vista (como tools/feed_bot.gd).
 const FEED_IDLE_EDGE_TILES: float = 3.5
@@ -591,3 +594,30 @@ func _dash_step(s: Dictionary) -> bool:
 	var ok: bool = _isak.is_on_floor() and absf(_isak.global_position.y - to.y) < ROW_TOL
 	_note("dash %d (aereo, en el sitio): llega a %s" % [_dashes, _where()])
 	return ok
+
+
+## Sticker del Mundo 4 en Kernel (tanda K5: persigue x1,15). El bot del chat espera en la x del camino a que llegue
+## y, si al pulsar no lo tiene al alcance, vuelve a la x del camino mirando hacia donde dice el camino: con el
+## Sticker mas rapido eso le daba tiempo a inflarse y explotar por detras (4-1k, Piso 2). Aqui: si duerme, se acerca
+## hasta despertarlo; despues se gira hacia el y espera a que se infle o entre al alcance; si se infla (quieto) fuera
+## del alcance, se acerca hasta tenerlo; y pulsa como el bot del chat.
+func _sticker_pulse_now(sticker: Sticker) -> bool:
+	if sticker.is_stunned() or sticker.is_defeated() or sticker.is_exploded():
+		return await super._sticker_pulse_now(sticker)
+	var dir: float = signf(sticker.get_body_rect().get_center().x - _isak.global_position.x)
+	if dir == 0.0:
+		dir = _isak.facing
+	if sticker.get_state() == Sticker.STATE_SLEEP:
+		_set_axis(dir)
+		await _wait_until(func() -> bool: return sticker.get_state() != Sticker.STATE_SLEEP, 1.5)
+		_set_axis(0.0)
+	await _face(dir)
+	await _wait_until(func() -> bool:
+		return sticker.is_inflating() or sticker.is_stunned() or sticker.is_defeated() \
+			or _in_pulse_range(sticker.get_body_rect(), 0.9, dir), 3.0)
+	if sticker.is_inflating() and not _in_pulse_range(sticker.get_body_rect(), 0.9, dir):
+		_set_axis(dir)
+		await _wait_until(func() -> bool:
+			return _in_pulse_range(sticker.get_body_rect(), 0.8, dir) or not sticker.is_inflating(), 0.4)
+		_set_axis(0.0)
+	return await super._sticker_pulse_now(sticker)

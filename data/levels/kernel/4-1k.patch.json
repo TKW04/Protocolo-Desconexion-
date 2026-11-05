@@ -1,0 +1,42 @@
+{
+	"_notes": "4-1k (paso 24 de docs/propuesta-kernel.md §8, §2.4 y §4.1). Ruta alterada: el Piso 1 «Burbujas» cambia el lado de subida en dos bandas: los escalones b1_otra (fila 73) y b1_vemos (fila 70) cambian de lado (73 a la izquierda, 70 a la derecha): se sube por la izquierda de la 75 a la 72 y por la derecha de la 72 a la 68, y la banda 72 (la del hueco de la burbuja eliminada) se recorre al reves. Ranura de precios (M5) bajo el forjado del Piso 4, en la ultima banda del Piso 3 (fila 35): un hueco de 4 tiles en la pasarela (columnas 10-13) bajo la ranura (filas 32-34, ranura en la 33): solo un Filo la cruza (--without combo falla); quien cae vuelve por la banda 39. Nodo de servidor (M6) en la pasarela de la Azotea (columna 12, filas 2-4): pulso o golpe al suelo (--without pulse,ground_pound falla). «Sector dañado» (§2.5 y §4.1) a oscuras en la izquierda de la banda 68 (sin uso desde el cambio de lado: se sube por la derecha): una zona «Modo oscuro» (filas 65-68, columnas 1-13), pasos en tinta (columnas 8-13; Linterna: --allies calc no lo alcanza) y una ranura de precios (columnas 5-7, filas 65-67, bajo el forjado; Filo: --without combo no lo alcanza) hasta una burbuja (2-4) con 1 punto y msg_6_boss_f4; se vuelve cayendo por la columna 1 a la banda 72 (sin gastar energia: sin soft-lock). La Linterna del vestibulo y su linea salen (en Kernel ya se conoce). Enemigos: una Copia de Chat (ghost optimizado, aparece delante) en la banda 39 del Piso 3 y una Burbuja (M1, vida 3, x1,15) en la banda 78 del Piso 1, iluminada.",
+	"base": "4-1",
+	"lap": 2,
+	"remove": ["linterna_4_1", "eco_linterna", "b1_otra", "b1_vemos", "b1_68_0", "b1_68_1", "b1_68_2", "b3_35_1", "b3_35_2"],
+	"grid": [
+		{"x": 3, "y": 67, "rows": ["S"]},
+		{"x": 15, "y": 38, "rows": ["E"]},
+		{"x": 12, "y": 77, "rows": ["E"]}
+	],
+	"add_objects": [
+		{"type": "chat_bubble", "x": 1, "y": 73, "params": {"id": "b1_otra", "text": "mándamelo otra vez", "side": "right"}},
+		{"type": "chat_bubble", "x": 19, "y": 70, "params": {"id": "b1_vemos", "text": "nos vemos allí", "side": "right"}},
+		{"type": "chat_bubble", "x": 9, "y": 35, "params": {"id": "b3_35_1", "text": "¿y?", "side": "right"}},
+		{"type": "chat_bubble", "x": 14, "y": 35, "params": {"id": "b3_35_2", "text": "no sé qué decirte", "side": "left"}},
+		{"type": "price_rail", "x": 10, "y": 32, "params": {"id": "ranura_piso3", "width_tiles": 4, "height_tiles": 3, "slot_row": 1}},
+		{"type": "server_node", "x": 12, "y": 2, "params": {"id": "nodo_azotea"}},
+		{"type": "dark_zone", "x": 1, "y": 65, "params": {"id": "sector_oscuro", "width_tiles": 13, "height_tiles": 4}},
+		{"type": "ink_only", "x": 8, "y": 68, "params": {"id": "tinta_sector", "kind": "step", "width_tiles": 3}},
+		{"type": "ink_only", "x": 11, "y": 68, "params": {"id": "tinta_sector_2", "kind": "step", "width_tiles": 3}},
+		{"type": "price_rail", "x": 5, "y": 65, "params": {"id": "ranura_sector", "width_tiles": 3, "height_tiles": 3, "slot_row": 1}},
+		{"type": "chat_bubble", "x": 2, "y": 68, "params": {"id": "b1_sector", "text": "¿lo guardaste tú?", "side": "left"}},
+		{"type": "memory_pickup", "x": 3, "y": 67, "help_id": "", "params": {"id": "fragmento_4", "memory_id": "msg_6_boss_f4"}}
+	],
+	"add_secrets": [
+		{
+			"id": "sector_danado",
+			"x": 3,
+			"y": 67,
+			"reward": ["attention_points", "memory"],
+			"points": 1,
+			"memory_id": "msg_6_boss_f4",
+			"gates": ["ranura_sector"],
+			"note": "«Sector dañado» del 4-1k (§2.5 y §4.1): a oscuras en la izquierda de la banda 68 del Piso 1 (sin uso en Kernel: se sube por la derecha). Desde las burbujas iluminadas de la derecha, los pasos en tinta tinta_sector y tinta_sector_2 (columnas 8-13; solo con la Linterna) llevan a la ranura de precios ranura_sector (columnas 5-7, bajo el forjado): solo el Filo la cruza. Detras, la burbuja b1_sector (2-4) con 1 punto y el fragmento 4 del mensaje sellado (msg_6_boss_f4): memory_pickup fragmento_4 sin Q (Eco no ve los fragmentos). Se vuelve cayendo por la columna 1 a la banda 72."
+		}
+	],
+	"set": {"target_duration_s": 400},
+	"add_enemies": [
+		{"id": "copia_chat_1", "type": "ghost", "x": 15, "y": 38, "params": {"start_direction": -1, "patrol_range_px": 192, "appear": "front", "optimized": true}},
+		{"id": "burbuja_k", "type": "alert_bubble", "x": 12, "y": 77, "params": {"patrol_range_px": 192, "patrol_speed_px_s": 92, "health": 3}, "open": true}
+	]
+}
