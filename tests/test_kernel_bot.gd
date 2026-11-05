@@ -7,6 +7,8 @@
 # oscuras, nodo de sesion con Modo Avion y Filo.
 # Tanda K5 (pasos 24-26): tambien los del Mundo 4 (4-1k, 4-2k, 4-3k): Filo por las ranuras, nodo de servidor, Debug
 # para el «¿Deshacer escritura?», Embestida, Sismo con la ola detras y nodo de sesion.
+# Tanda K6 (pasos 28-30): tambien los del Mundo 5 (5-1k, 5-2k, 5-3k): marcos pequenos con el tiron de las Ofertas, nodo
+# de servidor, nodo de sesion con Modo Avion entre Copias de Tienda, muro «Cargando más…», tramo a oscuras y nodo grande.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_kernel_bot.gd"
@@ -96,3 +98,15 @@ func test_kernel_bot_completes_4_2k() -> void:
 func test_kernel_bot_completes_4_3k() -> void:
 	_check("4-3k", 480, ["Sismos 1 (camino 1)", "Filos 2 (camino 2)", "sesiones cerradas 1 de 1", "congelaciones 0",
 		"hub cargado tras completar el 4-3k"])
+
+
+func test_kernel_bot_completes_5_1k() -> void:
+	_check("5-1k", 528, ["nodos desconectados 1 de 1", "hub cargado tras completar el 5-1k"])
+
+
+func test_kernel_bot_completes_5_2k() -> void:
+	_check("5-2k", 540, ["sesiones cerradas 1 de 1", "hub cargado tras completar el 5-2k"])
+
+
+func test_kernel_bot_completes_5_3k() -> void:
+	_check("5-3k", 600, ["nodos desconectados 1 de 1", "hub cargado tras completar el 5-3k"])
