@@ -15,6 +15,13 @@ Comprueba:
     secret; sender, subject y title no vacios; text puede ir vacio (contenido desconocido); level
     «W-boss» del mismo mundo y registrado en worlds de data/hub.json; first_lap una de sus vueltas;
     notice_lines (si va) lista de textos; ningun memory_pickup de los niveles lo ofrece (lo suelta el jefe);
+  - fragmento (fragment, 2026-11-04, tanda K2 de docs/propuesta-kernel.md §4): fragment_of = id de un
+    mensaje sellado del archivo; sin layer, sender ni subject; title no vacio y text puede ir vacio (la
+    ficha va tapada); level un subnivel o arena de otra vuelta («W-Nk» / «W-bossk», registrado en worlds
+    de data/hub.json) del mismo mundo; secret obligatorio en un subnivel (y uno de los ids de su array
+    secrets si el nivel ya tiene JSON) y prohibido en una arena (lo suelta el jefe); first_lap una de sus
+    vueltas; si el nivel ya tiene JSON, su secreto lo ofrece y tiene su memory_pickup; complete_title y
+    complete_text del sellado (si van) con glifos de la fuente;
   - textos solo con glifos de la fuente de textos (data/text_font.json) y sin las palabras de las
     vueltas (la UI nunca dice vuelta, Easy, Normal ni Hard);
   - coherencia mensaje <-> secreto del nivel (2026-10-19, paso 4 de docs/propuesta-recuerdos.md): si
@@ -37,12 +44,13 @@ DEFAULT_PATH = os.path.join(REPO, "data", "memories.json")
 WORLDS = range(1, 7)
 LAYERS = (1, 2, 3)
 LAPS = (1, 2, 3)
-KINDS = ("boss", "secret", "sealed")
+KINDS = ("boss", "secret", "sealed", "fragment")
 ID_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 LEVEL_RE = re.compile(r"^(\d+)-(\d+)$")
 BOSS_LEVEL_RE = re.compile(r"^(\d+)-boss$")
+LAP_LEVEL_RE = re.compile(r"^(\d+)-(\d+|boss)k$")
 MESSAGE_FIELDS = ("sender", "subject", "level", "secret", "first_lap")
-TEXT_FIELDS = ("title", "text", "sender", "subject")
+TEXT_FIELDS = ("title", "text", "sender", "subject", "complete_title", "complete_text")
 LAP_WORDS = re.compile(r"\b(vuelta|vueltas|easy|normal|hard)\b", re.IGNORECASE)
 # Largo maximo del texto de un recuerdo (2026-10-22, paso 6): con la ilustracion de la
 # ficha de Notas y el panel de BossReward, unas 7 lineas de la fuente de textos.
@@ -151,9 +159,9 @@ def validate(data, repo=REPO, glyphs="auto", levels=None, secrets_of=None, links
             world = None
         kind = m.get("kind")
         if kind not in KINDS:
-            errors.append("%s: kind debe ser boss, secret o sealed" % where)
+            errors.append("%s: kind debe ser boss, secret, sealed o fragment" % where)
         for field in ("title", "text"):
-            if kind == "sealed" and field == "text" and isinstance(m.get(field), str):
+            if kind in ("sealed", "fragment") and field == "text" and isinstance(m.get(field), str):
                 continue
             if not isinstance(m.get(field), str) or not m[field].strip():
                 errors.append("%s: falta %s" % (where, field))
@@ -183,6 +191,9 @@ def validate(data, repo=REPO, glyphs="auto", levels=None, secrets_of=None, links
             _check_message_links(m, where, links, errors)
         elif kind == "sealed":
             _check_sealed(m, where, world, levels, errors)
+        elif kind == "fragment":
+            _check_fragment(m, where, world, levels, secrets_of, items, errors)
+            _check_message_links(m, where, links, errors)
         texts = [(f, m.get(f)) for f in TEXT_FIELDS]
         texts += [("notice_lines", line) for line in m.get("notice_lines", []) if isinstance(line, str)]
         for field, value in texts:
@@ -256,6 +267,44 @@ def _check_sealed(m, where, world, levels, errors):
         errors.append("%s: notice_lines debe ser una lista de textos" % where)
 
 
+def _check_fragment(m, where, world, levels, secrets_of, items, errors):
+    for field in ("layer", "sender", "subject"):
+        if field in m:
+            errors.append("%s: un fragmento no lleva %s" % (where, field))
+    parent = m.get("fragment_of")
+    sealed = {x.get("id") for x in items if isinstance(x, dict) and x.get("kind") == "sealed"}
+    if parent not in sealed:
+        errors.append("%s: fragment_of debe ser el id de un mensaje sellado (kind sealed)" % where)
+    level = m.get("level")
+    match = LAP_LEVEL_RE.match(level) if isinstance(level, str) else None
+    if match is None:
+        errors.append("%s: level de un fragmento debe ser un subnivel o arena de otra vuelta («W-Nk» o «W-bossk»)"
+                      % where)
+        level = None
+    elif world is not None and int(match.group(1)) != world:
+        errors.append("%s: el nivel %s no es del mundo %d" % (where, level, world))
+        level = None
+    elif level not in levels:
+        errors.append("%s: el nivel %s no esta en worlds de data/hub.json" % (where, level))
+        level = None
+    boss = match is not None and match.group(2) == "boss"
+    secret = m.get("secret")
+    if boss:
+        if "secret" in m:
+            errors.append("%s: el fragmento de una arena no lleva secret (lo suelta el jefe)" % where)
+    elif not isinstance(secret, str) or not secret.strip():
+        errors.append("%s: falta el secreto que lo ofrece (secret)" % where)
+    elif level is not None:
+        ids = secrets_of(level)
+        if ids is not None and secret not in ids:
+            errors.append("%s: el nivel %s no tiene el secreto %s" % (where, level, secret))
+    first = m.get("first_lap")
+    if not _is_int(first) or first not in LAPS:
+        errors.append("%s: first_lap debe ser 1, 2 o 3 (Caché, Kernel, Raíz)" % where)
+    elif level is not None and first not in levels[level][1]:
+        errors.append("%s: el nivel %s no existe en el acceso %d (laps de data/hub.json)" % (where, level, first))
+
+
 def _check_message_links(m, where, links, errors):
     """El secreto del mensaje lo ofrece (recompensa memory) y el nivel tiene su memory_pickup."""
     if not links or not isinstance(m.get("level"), str) or m["level"] not in links:
@@ -284,20 +333,28 @@ def _check_level_links(items, links, errors):
             if mid is None:
                 continue
             m = by_id.get(mid)
-            if m is None or m.get("kind") != "secret":
+            if m is None or m.get("kind") not in ("secret", "fragment"):
                 errors.append("nivel %s, secreto %s: la recompensa memory apunta a %s, que no es un mensaje "
                               "de data/memories.json" % (level_id, secret, mid))
-            elif m.get("level") != (info.get("stands_for") or level_id) or m.get("secret") != secret:
+            elif m.get("level") != _owner_level(m, info, level_id) or m.get("secret") != secret:
                 errors.append("nivel %s, secreto %s: el mensaje %s es del nivel %s y del secreto %s"
                               % (level_id, secret, mid, m.get("level"), m.get("secret")))
         for mid in sorted(info["pickups"]):
             m = by_id.get(mid)
-            if m is None or m.get("kind") != "secret":
+            if m is None or m.get("kind") not in ("secret", "fragment"):
                 errors.append("nivel %s: memory_pickup con memory_id %s, que no es un mensaje de "
                               "data/memories.json" % (level_id, mid))
-            elif m.get("level") != (info.get("stands_for") or level_id):
+            elif m.get("level") != _owner_level(m, info, level_id):
                 errors.append("nivel %s: memory_pickup del mensaje %s, que es del nivel %s"
                               % (level_id, mid, m.get("level")))
+
+
+def _owner_level(m, info, level_id):
+    """Nivel al que debe pertenecer el mensaje que ofrece `level_id`: un fragmento es de su propio nivel
+    de Kernel; un mensaje, del subnivel al que sustituye (stands_for o base_level) o del mismo."""
+    if m.get("kind") == "fragment":
+        return level_id
+    return info.get("stands_for") or level_id
 
 
 def main(argv):

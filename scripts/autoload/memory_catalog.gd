@@ -15,6 +15,11 @@ const KIND_SECRET: String = "secret"
 ## Nodo Maestro, 2026-11-04; docs/propuesta-mundo-6.md §5.9): sender «???», sin
 ## texto, y notice_lines para el aviso del sistema.
 const KIND_SEALED: String = "sealed"
+## Fragmento de un mensaje sellado (tanda K2 de docs/propuesta-kernel.md §4,
+## 2026-11-04): fragment_of = id del sellado; level y secret del nivel que lo
+## ofrece (o la arena del jefe que lo suelta) y first_lap (Kernel). El texto va
+## tapado: el mensaje solo se lee entero (Decision del usuario 2026-11-04).
+const KIND_FRAGMENT: String = "fragment"
 
 var _entries: Dictionary[StringName, Dictionary] = {}
 var _order: Array[StringName] = []
@@ -67,6 +72,45 @@ func is_boss(id: StringName) -> bool:
 
 func is_sealed(id: StringName) -> bool:
 	return kind(id) == KIND_SEALED
+
+
+func is_fragment(id: StringName) -> bool:
+	return kind(id) == KIND_FRAGMENT
+
+
+## Mensaje sellado del que es fragmento `id` (&"" si no es un fragmento).
+func fragment_of(id: StringName) -> StringName:
+	return StringName(String(entry(id).get("fragment_of", ""))) if is_fragment(id) else &""
+
+
+## Fragmentos del mensaje sellado `parent`, por order (vacio si no tiene).
+func fragments_of(parent: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in _order:
+		if fragment_of(id) == parent:
+			out.append(id)
+	out.sort_custom(func(a: StringName, b: StringName) -> bool:
+		return int(entry(a).get("order", 0)) < int(entry(b).get("order", 0)))
+	return out
+
+
+## Fragmento que ofrece el subnivel `level_id` (&"" si ninguno): la fila del panel
+## de la carpeta (« - Fragmento ?»).
+func fragment_for_level(level_id: StringName) -> StringName:
+	for id: StringName in _order:
+		if is_fragment(id) and level(id) == String(level_id):
+			return id
+	return &""
+
+
+## Titulo y texto del mensaje recompuesto (complete_title / complete_text del
+## sellado; el texto es contenido pendiente del usuario).
+func complete_title(id: StringName) -> String:
+	return String(entry(id).get("complete_title", title(id)))
+
+
+func complete_text(id: StringName) -> String:
+	return String(entry(id).get("complete_text", ""))
 
 
 ## Vuelta en la que el rollback de fin de vuelta PIERDE el recuerdo (0 = nunca; paso

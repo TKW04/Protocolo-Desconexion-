@@ -2130,8 +2130,11 @@ class LevelValidator:
         memory = self._memories().get(mid)
         if memory is None:
             self.error("%s: memory_id '%s' no esta en data/memories.json" % (what, mid), y, x)
-        elif memory.get("kind") != "secret":
-            self.error("%s: memory_id '%s' no es un mensaje de secreto (kind secret)" % (what, mid), y, x)
+        elif memory.get("kind") not in ("secret", "fragment"):
+            self.error("%s: memory_id '%s' no es un mensaje de secreto (kind secret) ni un fragmento (kind fragment)"
+                       % (what, mid), y, x)
+        elif memory.get("kind") == "fragment" and memory.get("level") != self.level.get("id"):
+            self.error("%s: el fragmento %s es del nivel %s" % (what, mid, memory.get("level")), y, x)
         if mid in self.memory_pickups:
             self.error("%s: ya hay otro memory_pickup con memory_id '%s' en el nivel" % (what, mid), y, x)
             return
@@ -2169,11 +2172,12 @@ class LevelValidator:
         if memory is None:
             self.error("%s '%s': memory_id '%s' no esta en data/memories.json" % (what, entry.get("id"), mid),
                        pos[1], pos[0])
-        elif memory.get("kind") != "secret":
-            self.error("%s '%s': memory_id '%s' no es un mensaje de secreto (kind secret)"
+        elif memory.get("kind") not in ("secret", "fragment"):
+            self.error("%s '%s': memory_id '%s' no es un mensaje de secreto (kind secret) ni un fragmento (kind fragment)"
                        % (what, entry.get("id"), mid), pos[1], pos[0])
-        elif memory.get("level") != (self.level.get("stands_for") or self.level.get("base_level")
-                                     or self.level.get("id")) \
+        elif memory.get("level") != (self.level.get("id") if memory.get("kind") == "fragment"
+                                     else (self.level.get("stands_for") or self.level.get("base_level")
+                                           or self.level.get("id"))) \
                 or memory.get("secret") != entry.get("id"):
             self.error("%s '%s': el mensaje %s es del nivel %s y del secreto %s en data/memories.json"
                        % (what, entry.get("id"), mid, memory.get("level"), memory.get("secret")), pos[1], pos[0])

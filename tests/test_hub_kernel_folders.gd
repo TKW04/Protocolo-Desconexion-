@@ -112,7 +112,10 @@ func test_stable_after_the_kernel_boss() -> void:
 	assert_false(HubWorlds.is_fragment_pending(m1.world_entry))
 	assert_eq(m1.get_kernel_look(), HubWorlds.LOOK_STABLE, "Estable con el jefe de Kernel vencido")
 	assert_almost_eq(m1.get_glitch_strength(), 0.25, 0.001, "Glitch residual")
-	assert_eq(_hub.get_folder(&"m2").get_kernel_look(), HubWorlds.LOOK_STRANGE, "M2 se abre extraña")
+	var m2: FolderStation = _hub.get_folder(&"m2")
+	assert_eq(HubWorlds.kernel_look(m2.world_entry), HubWorlds.LOOK_STRANGE, "M2 se abre extraña")
+	assert_true(HubWorlds.is_fragment_pending(m2.world_entry), "Y guarda su fragmento (tanda K2)")
+	assert_almost_eq(m2.get_glitch_strength(), 1.6, 0.001, "Late mas fuerte mientras lo guarda")
 	assert_eq(HubWorlds.panel_title(m1.world_entry), "Mundo 1 - Notificaciones", "Estable: titulo sano")
 
 

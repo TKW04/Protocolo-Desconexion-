@@ -1574,15 +1574,74 @@ func has_memory(id: StringName) -> bool:
 	return memories.has(id)
 
 
+## Estados de un mensaje sellado (docs/propuesta-mundo-6.md §5.11 y tanda K2 de
+## docs/propuesta-kernel.md §4.3): calculados, no guardados.
+## - MESSAGE_NONE: ni obtenido ni perdido (Caché, antes del Nodo Maestro);
+## - MESSAGE_SEALED: obtenido y sin abrir («Mensaje sin abrir», Caché);
+## - MESSAGE_LOST: perdido con el rollback (su fragmented_on_lap ya llego) y
+##   ningun fragmento; MESSAGE_PARTIAL: algunos; MESSAGE_COMPLETE: todos
+##   («Mensaje recompuesto»).
+const MESSAGE_NONE: StringName = &"none"
+const MESSAGE_SEALED: StringName = &"sealed"
+const MESSAGE_LOST: StringName = &"lost"
+const MESSAGE_PARTIAL: StringName = &"partial"
+const MESSAGE_COMPLETE: StringName = &"complete"
+
+
+## Vector2i(encontrados, total) de los fragmentos del mensaje sellado `parent`
+## (cuenta lo obtenido aunque no se haya guardado, como todo recuerdo).
+func get_fragment_progress(parent: StringName) -> Vector2i:
+	var ids: Array[StringName] = MemoryCatalog.shared().fragments_of(parent)
+	var found: int = 0
+	for id: StringName in ids:
+		if memories.has(id):
+			found += 1
+	return Vector2i(found, ids.size())
+
+
+## Estado (MESSAGE_*) del mensaje sellado `parent` en el acceso `at_lap` (por
+## defecto el actual). Completo con todos sus fragmentos aunque el sellado ya no
+## este en el registro (lo quita el rollback de fin de vuelta).
+func get_message_state(parent: StringName, at_lap: int = -1) -> StringName:
+	var catalog: MemoryCatalog = MemoryCatalog.shared()
+	var progress: Vector2i = get_fragment_progress(parent)
+	if progress.y > 0 and progress.x == progress.y:
+		return MESSAGE_COMPLETE
+	if memories.has(parent):
+		return MESSAGE_SEALED
+	var current: int = lap if at_lap < 0 else at_lap
+	var on_lap: int = catalog.fragmented_on_lap(parent)
+	if progress.y == 0 or on_lap <= 0 or current < on_lap:
+		return MESSAGE_NONE
+	return MESSAGE_PARTIAL if progress.x > 0 else MESSAGE_LOST
+
+
+## El recuerdo `id` cuenta como obtenido para el final real (tanda K2 de
+## docs/propuesta-kernel.md §4.4, Decision del usuario 2026-11-04): msg_6_boss
+## cuenta como UN mensaje completo, obtenido sellado (Caché) o con sus 6
+## fragmentos; cada fragmento queda cubierto por su mensaje.
+func _memory_satisfied(id: StringName) -> bool:
+	var catalog: MemoryCatalog = MemoryCatalog.shared()
+	if memories.has(id):
+		return true
+	var parent: StringName = catalog.fragment_of(id)
+	if not parent.is_empty():
+		return memories.has(parent) or get_message_state(parent) == MESSAGE_COMPLETE
+	if catalog.is_sealed(id):
+		return get_message_state(id) == MESSAGE_COMPLETE
+	return false
+
+
 ## Todos los recuerdos de data/memories.json en el registro: las 18 capas de
 ## jefe y todos los mensajes de secretos (condicion del final real, decision
-## del 2026-10-19; §10 de la propuesta).
+## del 2026-10-19; §10 de la propuesta). El sellado msg_6_boss cuenta como un
+## mensaje: sellado o recompuesto con sus fragmentos (_memory_satisfied).
 func has_all_memories() -> bool:
 	var ids: Array[StringName] = MemoryCatalog.shared().ids()
 	if ids.is_empty():
 		return false
 	for id: StringName in ids:
-		if not memories.has(id):
+		if not _memory_satisfied(id):
 			return false
 	return true
 
@@ -1597,7 +1656,7 @@ func real_ending_missing(before_final_boss: bool = false) -> Array[StringName]:
 	var out: Array[StringName] = []
 	var final_layer: StringName = MemoryCatalog.shared().boss_id(REAL_ENDING_FINAL_WORLD, LAP_HARD)
 	for id: StringName in MemoryCatalog.shared().ids():
-		if memories.has(id) or (before_final_boss and id == final_layer):
+		if _memory_satisfied(id) or (before_final_boss and id == final_layer):
 			continue
 		out.append(id)
 	return out

@@ -263,5 +263,76 @@ class LevelLinks(unittest.TestCase):
         self.assertEqual(links["excepciones_test"]["stands_for"], "1-3")
 
 
+
+
+class Fragments(unittest.TestCase):
+    """Fragmentos del mensaje sellado (tanda K2 de docs/propuesta-kernel.md §4, 2026-11-04): kind fragment
+    con fragment_of, nivel de Kernel («W-Nk» con secret o «W-bossk» sin él), texto que puede ir vacio y
+    coherencia con el secreto y el memory_pickup de su propio nivel de Kernel (no de su base)."""
+
+    LEVELS = dict(LEVELS, **{"1-1k": (1, [2]), "6-boss": (6, [1]), "6-bossk": (6, [2])})
+    SECRETS = dict(SECRETS, **{"1-1k": {"sector_danado"}})
+
+    def _sealed(self):
+        return {"id": "msg_6_boss", "world": 6, "kind": "sealed", "order": 1, "level": "6-boss",
+                "first_lap": 1, "sender": "???", "subject": "???", "title": "Mensaje sin abrir",
+                "fragmented_on_lap": 2, "text": "", "complete_title": "Mensaje recompuesto",
+                "complete_text": "(Contenido pendiente: por escribir.)"}
+
+    def _fragment(self, **extra):
+        f = {"id": "msg_6_boss_f1", "world": 1, "kind": "fragment", "fragment_of": "msg_6_boss", "order": 1,
+             "level": "1-1k", "secret": "sector_danado", "first_lap": 2, "title": "Fragmento 1", "text": ""}
+        f.update(extra)
+        return f
+
+    def _validate(self, items, links=None):
+        return vm.validate({"memories": _boss_set() + [_message(), self._sealed()] + items},
+                           levels=self.LEVELS, secrets_of=self.SECRETS.get, links=links)
+
+    def _assert_error(self, items, fragment, links=None):
+        errors = self._validate(items, links)
+        self.assertTrue(any(fragment in e for e in errors), "%r no esta en %r" % (fragment, errors))
+
+    def test_valid_fragments(self):
+        boss = self._fragment(id="msg_6_boss_f6", world=6, order=6, level="6-bossk", title="Fragmento 6")
+        del boss["secret"]
+        self.assertEqual(self._validate([self._fragment(), boss]), [])
+
+    def test_fragment_rules(self):
+        self._assert_error([self._fragment(fragment_of="msg_1_1")], "fragment_of debe ser el id de un mensaje sellado")
+        self._assert_error([self._fragment(level="1-1")], "subnivel o arena de otra vuelta")
+        self._assert_error([self._fragment(world=2)], "el nivel 1-1k no es del mundo 2")
+        self._assert_error([self._fragment(secret="otro")], "el nivel 1-1k no tiene el secreto otro")
+        self._assert_error([self._fragment(first_lap=1)], "no existe en el acceso 1")
+        self._assert_error([self._fragment(sender="Mamá")], "un fragmento no lleva sender")
+        boss = self._fragment(id="msg_6_boss_f6", world=6, order=6, level="6-bossk")
+        self._assert_error([boss], "el fragmento de una arena no lleva secret")
+        no_secret = self._fragment()
+        del no_secret["secret"]
+        self._assert_error([no_secret], "falta el secreto que lo ofrece")
+
+    def test_links_use_the_kernel_level(self):
+        links = {"1-1": {"secrets": {"secreto_a": "msg_1_1"}, "pickups": {"msg_1_1"}},
+                 "1-1k": {"secrets": {"secreto_a": "msg_1_1", "sector_danado": "msg_6_boss_f1"},
+                          "pickups": {"msg_1_1", "msg_6_boss_f1"}, "stands_for": "1-1"}}
+        self.assertEqual(self._validate([self._fragment()], links), [])
+        links["1-1k"]["secrets"]["sector_danado"] = None
+        self._assert_error([self._fragment()], "el secreto sector_danado del nivel 1-1k no lo ofrece", links)
+        links["1-1k"]["secrets"]["sector_danado"] = "msg_6_boss_f1"
+        links["1-1k"]["pickups"] = {"msg_1_1"}
+        self._assert_error([self._fragment()], "no tiene ningun memory_pickup con memory_id msg_6_boss_f1", links)
+
+    def test_real_data_has_six_fragments_of_the_sealed_message(self):
+        with open(DATA, encoding="utf-8") as fh:
+            items = json.load(fh)["memories"]
+        frags = [m for m in items if m.get("kind") == "fragment"]
+        self.assertTrue(all(m["fragment_of"] == "msg_6_boss" and m["first_lap"] == 2 for m in frags))
+        self.assertTrue(all(m["text"] == "" for m in frags), "Fichas tapadas: sin texto por partes")
+        self.assertEqual(sorted(m["world"] for m in frags), sorted({m["world"] for m in frags}), "Uno por mundo")
+        sealed = next(m for m in items if m["id"] == "msg_6_boss")
+        self.assertEqual(sealed["complete_title"], "Mensaje recompuesto")
+        self.assertIn("pendiente", sealed["complete_text"], "Contenido pendiente del usuario")
+
+
 if __name__ == "__main__":
     unittest.main()
