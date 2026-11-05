@@ -264,14 +264,13 @@ const LOOK_STABLE: StringName = &"stable"
 const KERNEL_LAP: int = 2
 
 
-## Id del fragmento de msg_6_boss del mundo `world` (§4.1; los datos llegan en la
-## tanda K2).
+## Id del fragmento de msg_6_boss del mundo `world` (§4.1; data/memories.json).
 static func fragment_id(world: int) -> StringName:
 	return StringName("msg_6_boss_f%d" % world)
 
 
 ## El mundo guarda un fragmento sin encontrar: existe en data/memories.json y no
-## se tiene. Hasta la tanda K2 no hay fragmentos: nunca pendiente.
+## se tiene (tanda K2: msg_6_boss_f1 … f6).
 static func is_fragment_pending(world_entry: Dictionary) -> bool:
 	var id: StringName = fragment_id(int(world_entry.get("world", 0)))
 	return MemoryCatalog.shared().has(id) and not GameState.has_memory(id)
@@ -445,6 +444,10 @@ static func world_progress(world_entry: Dictionary) -> Dictionary:
 	var catalog: MemoryCatalog = MemoryCatalog.shared()
 	if not levels_for_lap(world_entry).is_empty():
 		for id: StringName in catalog.ids_of(world_id, MemoryCatalog.KIND_SECRET):
+			if catalog.is_reached(id, GameState.lap):
+				mems += Vector2i(1 if GameState.has_memory(id) else 0, 1)
+		# El fragmento del mensaje sellado del mundo (tanda K2; desde Kernel).
+		for id: StringName in catalog.ids_of(world_id, MemoryCatalog.KIND_FRAGMENT):
 			if catalog.is_reached(id, GameState.lap):
 				mems += Vector2i(1 if GameState.has_memory(id) else 0, 1)
 		var boss_layer: StringName = catalog.boss_id(world_id, GameState.lap)

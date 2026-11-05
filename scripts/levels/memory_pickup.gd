@@ -13,6 +13,11 @@
 ## memory_pickup_collect subiendo collect_rise_px y se libera. Ajustes en la
 ## seccion memory_pickup de data/world1_objects.json. Arte:
 ## tools/gen_memory_pickup.py (assets/sprites/memory_pickup_frames.tres).
+## FRAGMENTO (tanda K2 de docs/propuesta-kernel.md §4.2, 2026-11-04): con un
+## memory_id kind fragment usa el trozo de sobre que glitchea (fragment de la
+## seccion; tools/gen_memory_fragment.py), su aviso «Fragmento recuperado: ???.»,
+## las franjas del borde de la pantalla al acercarse (FragmentEdgeGlitch) y, la
+## primera vez, la linea de Isak; Eco no lo ve (nunca entra en la ayuda con Q).
 class_name MemoryPickup
 extends Area2D
 
@@ -36,6 +41,10 @@ var _time: float = 0.0
 ## Segundos desde que se recogio (tiempo del mundo); -1 = no recogido.
 var _collect_time: float = -1.0
 var _notice: MemoryNotice
+var _fragment: bool = false
+var _idle_anim: StringName = IDLE_ANIM
+var _collect_anim: StringName = COLLECT_ANIM
+var _edge: FragmentEdgeGlitch
 
 
 func _ready() -> void:
@@ -49,6 +58,20 @@ func _ready() -> void:
 		_taken = true
 		queue_free()
 		return
+	_fragment = MemoryCatalog.shared().is_fragment(memory_id)
+	var frames_path: String = FRAMES_PATH
+	if _fragment:
+		var frag: Dictionary = fragment_config()
+		frames_path = String(frag.get("frames", FRAMES_PATH))
+		_idle_anim = StringName(String(frag.get("idle_anim", IDLE_ANIM)))
+		_collect_anim = StringName(String(frag.get("collect_anim", COLLECT_ANIM)))
+		# Eco no ve los fragmentos (§4.2): fuera de la ayuda con Q aunque el nivel la pida.
+		remove_from_group(HelpCatalog.TARGET_GROUP)
+		_edge = FragmentEdgeGlitch.new()
+		_edge.name = "FragmentEdge"
+		_edge.setup(frag.get("edge", {}))
+		_edge.source = self
+		add_child(_edge)
 	var hit: Rect2 = get_pickup_rect()
 	_shape = CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -58,8 +81,8 @@ func _ready() -> void:
 	add_child(_shape)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.name = "Sprite"
-	_sprite.sprite_frames = load(FRAMES_PATH) as SpriteFrames
-	_sprite.animation = IDLE_ANIM
+	_sprite.sprite_frames = load(frames_path) as SpriteFrames
+	_sprite.animation = _idle_anim
 	_sprite.position = _center()
 	_sprite.scale = Vector2.ONE * _draw_scale()
 	add_child(_sprite)
@@ -74,8 +97,8 @@ func _process(delta: float) -> void:
 		_advance_collect(dt)
 		return
 	_time += dt
-	var fps: float = _sprite.sprite_frames.get_animation_speed(IDLE_ANIM)
-	_sprite.frame = floori(_time * fps) % _sprite.sprite_frames.get_frame_count(IDLE_ANIM)
+	var fps: float = _sprite.sprite_frames.get_animation_speed(_idle_anim)
+	_sprite.frame = floori(_time * fps) % _sprite.sprite_frames.get_frame_count(_idle_anim)
 	var bob: float = roundf(sin(_time * TAU * float(_config.get("bob_hz", 1.0))) * float(_config.get("bob_px", 2.0)))
 	_sprite.position = (_center() + Vector2(0.0, bob)).round()
 
@@ -87,6 +110,25 @@ func is_help_available() -> bool:
 
 func is_taken() -> bool:
 	return _taken
+
+
+## Es un fragmento del mensaje sellado (aspecto y senal propios).
+func is_fragment() -> bool:
+	return _fragment
+
+
+## Franjas del borde de la pantalla (null si no es un fragmento o ya se recogio).
+func get_edge_glitch() -> FragmentEdgeGlitch:
+	return _edge if _edge != null and is_instance_valid(_edge) else null
+
+
+## Animacion de reposo en uso.
+func get_idle_anim() -> StringName:
+	return _idle_anim
+
+
+static func fragment_config() -> Dictionary:
+	return World1ObjectsConfig.section("memory_pickup").get("fragment", {})
 
 
 ## Aviso del sistema que salio al recogerlo (null si aun no).
@@ -111,8 +153,13 @@ func collect() -> bool:
 	set_deferred(&"monitoring", false)
 	GameState.obtain_memory(memory_id)
 	_notice = MemoryNotice.show_for(memory_id, _notice_host())
+	if _fragment:
+		if _edge != null and is_instance_valid(_edge):
+			_edge.queue_free()
+		_edge = null
+		_say_first_fragment_line()
 	_collect_time = 0.0
-	_sprite.animation = COLLECT_ANIM
+	_sprite.animation = _collect_anim
 	_sprite.frame = 0
 	collected.emit(memory_id)
 	return true
@@ -164,13 +211,31 @@ func _notice_host() -> Node:
 func _advance_collect(dt: float) -> void:
 	_collect_time += dt
 	var frames: SpriteFrames = _sprite.sprite_frames
-	var count: int = frames.get_frame_count(COLLECT_ANIM)
-	var length: float = count / maxf(frames.get_animation_speed(COLLECT_ANIM), 0.001)
+	var count: int = frames.get_frame_count(_collect_anim)
+	var length: float = count / maxf(frames.get_animation_speed(_collect_anim), 0.001)
 	var k: float = clampf(_collect_time / length, 0.0, 1.0)
 	_sprite.frame = mini(floori(k * count), count - 1)
 	_sprite.position = (_center() - Vector2(0.0, float(_config.get("collect_rise_px", 32.0)) * k)).round()
 	if _collect_time >= length:
 		queue_free()
+
+
+## La primera vez que se recoge un fragmento (seen_notices first_notice), Isak
+## (interlocutor isak) dice first_line: «Esto… es lo que se llevó Eco.» (propuesto).
+func _say_first_fragment_line() -> void:
+	var frag: Dictionary = fragment_config()
+	var notice: StringName = StringName(String(frag.get("first_notice", "fragment_first")))
+	var text: String = String(frag.get("first_line", ""))
+	if text.is_empty() or GameState.seen_notices.has(notice):
+		return
+	GameState.seen_notices[notice] = true
+	var node: Node = get_parent()
+	while node != null:
+		var box: Node = node.get_node_or_null(^"EcoTextBox")
+		if box != null:
+			box.call(&"show_line", text, -1.0, true, &"isak")
+			return
+		node = node.get_parent()
 
 
 func _on_body_entered(body: Node2D) -> void:

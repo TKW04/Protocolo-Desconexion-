@@ -28,6 +28,14 @@ static func show_for(memory_id: StringName, host: Node) -> MemoryNotice:
 static func lines_for(memory_id: StringName) -> PackedStringArray:
 	var cfg: Dictionary = World1ObjectsConfig.section("memory_pickup").get("notice", {})
 	var catalog: MemoryCatalog = MemoryCatalog.shared()
+	# Fragmento del sellado (tanda K2 de docs/propuesta-kernel.md §4.2): «Fragmento
+	# recuperado: ???.» y «Fragmentos: n/N…» (lo encontrado, contando este).
+	if catalog.is_fragment(memory_id):
+		var progress: Vector2i = GameState.get_fragment_progress(catalog.fragment_of(memory_id))
+		var frag: PackedStringArray = []
+		for line: Variant in (World1ObjectsConfig.section("memory_pickup").get("fragment", {}) as Dictionary).get("notice_lines", []):
+			frag.append(String(line).replace("{n}", str(progress.x)).replace("{total}", str(progress.y)))
+		return frag
 	# Mensaje sellado (msg_6_boss, 2026-11-04): sus propias lineas («Mensaje obtenido: ???.»).
 	if not catalog.notice_lines(memory_id).is_empty():
 		return catalog.notice_lines(memory_id)
@@ -52,7 +60,13 @@ static func show_lines(lines: PackedStringArray, cfg: Dictionary, host: Node) ->
 
 
 func setup(memory_id: StringName) -> void:
-	setup_lines(lines_for(memory_id), World1ObjectsConfig.section("memory_pickup").get("notice", {}))
+	var section: Dictionary = World1ObjectsConfig.section("memory_pickup")
+	var cfg: Dictionary = (section.get("notice", {}) as Dictionary).duplicate()
+	# El de un fragmento va mas abajo: arriba habla Isak la primera vez (tanda K2).
+	if MemoryCatalog.shared().is_fragment(memory_id):
+		var frag: Dictionary = section.get("fragment", {})
+		cfg["top_px"] = float(frag.get("notice_top_px", cfg.get("top_px", 96)))
+	setup_lines(lines_for(memory_id), cfg)
 
 
 func setup_lines(lines: PackedStringArray, cfg: Dictionary) -> void:

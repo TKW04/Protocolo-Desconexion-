@@ -163,16 +163,33 @@ static func memory_entries(world: int, lap: int = -1) -> Array[Dictionary]:
 	var current: int = GameState.lap if lap < 0 else lap
 	var catalog: MemoryCatalog = MemoryCatalog.shared()
 	var out: Array[Dictionary] = []
+	var fragments: Array[Dictionary] = []
 	for memory_kind: String in [MemoryCatalog.KIND_BOSS, MemoryCatalog.KIND_SECRET, MemoryCatalog.KIND_SEALED]:
 		for id: StringName in catalog.ids_of(world, memory_kind):
-			# El sellado (msg_6_boss) solo sale una vez obtenido: «Mensaje sin abrir».
-			if memory_kind == MemoryCatalog.KIND_SEALED and not GameState.has_memory(id):
-				continue
+			if memory_kind == MemoryCatalog.KIND_SEALED:
+				# Tras perderse (tanda K2 de docs/propuesta-kernel.md §4.3): «Mensaje
+				# perdido» con sus fragmentos hasta reunirlos y «Mensaje recompuesto».
+				var state: StringName = GameState.get_message_state(id, current)
+				if state == GameState.MESSAGE_LOST or state == GameState.MESSAGE_PARTIAL \
+						or state == GameState.MESSAGE_COMPLETE:
+					var complete: bool = state == GameState.MESSAGE_COMPLETE
+					out.append({"id": id, "memory": true, "kind": MemoryCatalog.KIND_SECRET, "message_state": state,
+						"obtained": complete, "read": complete})
+					# Cada fragmento recogido, una ficha tapada (no se lee nada por partes).
+					for fragment: StringName in catalog.fragments_of(id):
+						if GameState.has_memory(fragment):
+							fragments.append({"id": fragment, "memory": true, "kind": MemoryCatalog.KIND_FRAGMENT,
+								"obtained": true, "read": GameState.is_memory_read(fragment)})
+					continue
+				# El sellado (msg_6_boss) solo sale una vez obtenido: «Mensaje sin abrir».
+				if not GameState.has_memory(id):
+					continue
 			if catalog.is_reached(id, current):
 				# El sellado va con los mensajes (misma cabecera «Mensajes»).
 				var shown_kind: String = MemoryCatalog.KIND_SECRET if memory_kind == MemoryCatalog.KIND_SEALED else memory_kind
 				out.append({"id": id, "memory": true, "kind": shown_kind,
 					"obtained": GameState.has_memory(id), "read": GameState.is_memory_read(id)})
+	out.append_array(fragments)
 	return out
 
 
@@ -506,6 +523,8 @@ func confirm() -> void:
 					_mode = Mode.CARD
 					GameState.mark_memory_read(_entries[_selected]["id"])
 					refresh()
+				elif _entries[_selected].has("message_state"):
+					_set_message(String(texts.get("message_lost_missing", "")))
 				else:
 					_set_message(String(texts.get("message_memory_missing", "")))
 				return
@@ -636,6 +655,8 @@ func _fill_memory_rows(active: bool) -> void:
 			if memory_kind != last_kind:
 				last_kind = memory_kind
 				var header: String = "section_boss" if memory_kind == MemoryCatalog.KIND_BOSS else "section_messages"
+				if memory_kind == MemoryCatalog.KIND_FRAGMENT:
+					header = "section_fragments"
 				_rows.append({"text": String(texts.get(header, "")), "role": String(colors.get("section", "texto_tenue")),
 					"entry": -1})
 			var role: String = String(colors.get("memory_row", "texto_claro"))
@@ -664,13 +685,30 @@ func _fill_memory_card(id: StringName) -> void:
 	_memory_art.texture = memory_art(id)
 	_memory_art.visible = _memory_art.texture != null
 	var paragraphs := PackedStringArray()
-	if catalog.is_boss(id):
+	if catalog.is_fragment(id):
+		# Ficha tapada (Decision del usuario 2026-11-04: el mensaje solo se lee entero).
+		var parent: StringName = catalog.fragment_of(id)
+		var progress: Vector2i = GameState.get_fragment_progress(parent)
+		paragraphs.append(String(texts.get("card_fragments", "%d/%d")) % [progress.x, progress.y])
+		paragraphs.append("")
+		paragraphs.append(String(texts.get("fragment_covered", "")))
+		paragraphs.append("")
+		paragraphs.append(String(texts.get("fragment_hint", "")))
+	elif catalog.is_sealed(id) and GameState.get_message_state(id) == GameState.MESSAGE_COMPLETE:
+		_labels[&"card_title"].text = catalog.complete_title(id)
+		paragraphs.append(String(texts.get("card_sender", "%s")) % catalog.sender(id))
+		paragraphs.append(String(texts.get("card_subject", "%s")) % catalog.subject(id))
+		paragraphs.append("")
+		paragraphs.append_array(catalog.complete_text(id).split("\n"))
+	elif catalog.is_boss(id):
 		paragraphs.append(String(texts.get("card_layer", "%s")) % HubWorlds.access_name(catalog.layer(id)))
 	else:
 		paragraphs.append(String(texts.get("card_sender", "%s")) % catalog.sender(id))
 		paragraphs.append(String(texts.get("card_subject", "%s")) % catalog.subject(id))
-	paragraphs.append("")
-	paragraphs.append_array(catalog.text(id).split("\n"))
+	if not catalog.is_fragment(id) and not (catalog.is_sealed(id)
+			and GameState.get_message_state(id) == GameState.MESSAGE_COMPLETE):
+		paragraphs.append("")
+		paragraphs.append_array(catalog.text(id).split("\n"))
 	var width: float = float(_cfg.get("width_px", 300)) - float(_cfg.get("padding_px", 10)) * 2.0
 	var lines := PackedStringArray()
 	for paragraph: String in paragraphs:
@@ -742,6 +780,16 @@ func _memory_row_text(e: Dictionary) -> String:
 	if catalog.is_boss(id):
 		row = String(texts.get("layer_row", "%s: %s")) % [HubWorlds.access_name(catalog.layer(id)),
 			catalog.title(id) if obtained else unknown]
+	elif e.has("message_state"):
+		# Mensaje sellado tras perderse: recompuesto o perdido con «Fragmentos: n/N».
+		if obtained:
+			row = catalog.complete_title(id)
+		else:
+			var progress: Vector2i = GameState.get_fragment_progress(id)
+			row = String(texts.get("message_lost_row", "%s %d/%d")) % [String(texts.get("message_lost", "")),
+				progress.x, progress.y]
+	elif catalog.is_fragment(id):
+		row = catalog.title(id)
 	elif obtained and catalog.is_sealed(id):
 		row = catalog.title(id)
 	elif obtained:
@@ -916,6 +964,11 @@ func _build() -> void:
 	var max_rows: int = 0
 	for world: int in range(1, world_count() + 1):
 		max_rows = maxi(max_rows, MemoryCatalog.shared().ids_of(world).size() + 2)
+	# Los fragmentos de un sellado salen en la carpeta de su mensaje (con su cabecera).
+	var catalog: MemoryCatalog = MemoryCatalog.shared()
+	for id: StringName in catalog.ids():
+		if catalog.is_sealed(id):
+			max_rows = maxi(max_rows, catalog.ids_of(catalog.world(id)).size() + 3 + catalog.fragments_of(id).size())
 	for i: int in max_rows:
 		var row: Label = _new_label(_panel, "MemoryRow%d" % i, String(colors.get("memory_row", "texto_claro")))
 		row.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

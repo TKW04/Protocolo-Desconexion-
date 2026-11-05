@@ -140,7 +140,8 @@ func get_level_state(level_id: StringName) -> StringName:
 
 
 ## Texto del subnivel: «1-1 Bandeja de entrada - Completado 9/9 - Power bank 1/1»
-## (el power bank solo si el mapa tiene alguno), «... - Nuevo».
+## (el power bank solo si el mapa tiene alguno; « - Fragmento ?» / « - Fragmento
+## 1/1» si guarda un fragmento del mensaje sellado), «... - Nuevo».
 ## El jefe (kind "boss") sale como «Jefe: Alerta Mayor - Nuevo», sin id ni
 ## puntos (la arena no tiene puntos de atencion).
 func level_text(level: Dictionary) -> String:
@@ -161,6 +162,12 @@ func level_text(level: Dictionary) -> String:
 		var banks: Vector2i = GameState.get_level_power_bank_progress(StringName(id))
 		if banks.y > 0:
 			text += String(texts.get("level_power_banks", " %d/%d")) % [banks.x, banks.y]
+		# Fragmento del mensaje sellado que guarda el mapa (tanda K2 de
+		# docs/propuesta-kernel.md §4.2): «?» hasta encontrarlo.
+		var fragment: StringName = MemoryCatalog.shared().fragment_for_level(StringName(id))
+		if not fragment.is_empty():
+			var key: String = "level_fragment_found" if GameState.has_memory(fragment) else "level_fragment_missing"
+			text += String(texts.get(key, ""))
 		return text
 	return String(texts.get("level", "%s %s")) % [shown, name] + " - " + label
 

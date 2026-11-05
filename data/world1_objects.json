@@ -1092,6 +1092,28 @@
 			"show_s": 3.5,
 			"fade_s": 0.5,
 			"layer": 12
+		},
+		"fragment": {
+			"_notes": "Fragmento del mensaje sellado (tanda K2 de docs/propuesta-kernel.md §4.2, 2026-11-04; PROPUESTA): un memory_pickup cuyo memory_id es kind fragment usa este aspecto (sin param nuevo). frames: trozo de sobre con el borde roto y el sello partido que glitchea (tools/gen_memory_fragment.py). notice_lines: aviso del sistema ({n}/{total} = fragmentos encontrados). edge: franjas de glitch en los bordes de la pantalla a menos de radius_tiles, mas fuertes al acercarse (alpha_max; stripes por borde de stripe_px, cambian cada period_s; color gris azulado del glitch de Kernel, nunca rojo); con «Reducir efectos» solo reduced_alpha y sin parpadeo. Eco no ve los fragmentos: el objeto del nivel lleva help_id vacio (sin Q). notice_top_px: el aviso va mas abajo que el de los mensajes (arriba esta el cuadro de texto). first_line: la primera vez (seen_notices fragment_first) Isak lo dice al recogerlo (interlocutor isak; importante).",
+			"frames": "res://assets/sprites/memory_fragment_frames.tres",
+			"idle_anim": "memory_fragment_idle",
+			"collect_anim": "memory_fragment_collect",
+			"notice_lines": ["Fragmento recuperado: ???.", "Fragmentos: {n}/{total}. Guarda en Notas para conservarlo."],
+			"notice_top_px": 232,
+			"edge": {
+				"radius_tiles": 10,
+				"alpha_max": 0.7,
+				"reduced_alpha": 0.18,
+				"stripes": 5,
+				"stripe_px": [6, 3],
+				"depth_px": 28,
+				"period_s": 0.12,
+				"color": "#8a93a6",
+				"color_alt": "#3dfff5",
+				"layer": 11
+			},
+			"first_notice": "fragment_first",
+			"first_line": "Esto… es lo que se llevó Eco."
 		}
 	},
 	"popup_blocker": {

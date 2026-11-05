@@ -144,6 +144,8 @@
 			"level": "%s %s",
 			"level_points": "%s %s - %s %d/%d",
 			"level_power_banks": " - Power bank %d/%d",
+			"level_fragment_missing": " - Fragmento ?",
+			"level_fragment_found": " - Fragmento 1/1",
 			"boss_level": "Jefe: %s - %s",
 			"state_completed": "Completado",
 			"state_available": "Nuevo",
@@ -429,6 +431,7 @@
 		]
 	},
 	"album": {
+		"fragments_notes": "Mensaje sellado en fragmentos (tanda K2 de docs/propuesta-kernel.md §4.3, 2026-11-04; textos PROPUESTOS): tras perderse con el rollback, la fila del sellado dice message_lost_row (message_lost y Fragmentos n/N) hasta reunirlos y entonces el complete_title del sellado (data/memories.json); cada fragmento recogido sale bajo section_fragments con su ficha TAPADA (card_fragments, fragment_covered y fragment_hint): no se lee nada por partes (Decision del usuario 2026-11-04).",
 		"_notes": "Album de Notas (NotasAlbum; docs/propuesta-asistentes-y-vidas.md §3.5, paso 9 de §10; CARPETAS POR MUNDO desde el 2026-10-16, decision del usuario). Una ficha por tipo de ayuda con Q: mundo (world), categoria (pestana dentro de la carpeta), orden, nombre y texto se leen de data/help.json (no se duplican). Al abrir: vista de carpetas, una por mundo (1..world_count) en folder_columns columnas de folder_card_px (marco cell / cell_selected estirado con folder_frame_margin_px, icono folder_closed / folder_open (la elegida) / folder_locked de folder_icon_px; tools/gen_hub_objects.py; con la miniatura del mundo, miniature de worlds, de folder_miniature_px encima, abajo a la derecha, si la tiene), con SOLO el nombre del mundo en una linea (sin «Mundo n» desde el 2026-10-18, decision del usuario; worlds de este archivo: los 6 mundos de docs/INDEX.md y docs/mundo-N-*.md; Mundo 1 Notificaciones, 2 El Feed, 3 La Vitrina, 4 El Chat, 5 La Tienda, 6 La Nube; 2026-10-16) y folder_counter; y counter global (tipos de los mundos visitados). Mundo visitado = existe en worlds y HubWorlds lo da por desbloqueado (unlocked, o algun subnivel en unlocked_levels / completed_levels) o hay algun tipo suyo aprendido; los demas salen bloqueados con candado y unknown («???»), sin nombre ni contador; abrir uno dice message_folder_locked. Dentro de una carpeta: el titulo es SOLO el nombre del mundo, con su miniatura a la izquierda si la tiene (2026-10-18; el panel de subniveles sigue con folders.texts.title, «Mundo 1 - Notificaciones», HubWorlds.world_title), tabs (category de help.json y su texto) con su counter, celdas de cell_px (px de arte, x pixel_scale) en `columns` columnas con cell_gap_px. Ficha: card_pattern % tipo (tools/gen_album_cards.py, card_px px de pantalla: x1 en la rejilla, x2 en la vista de ficha); no aprendida: silhouette_pattern con unknown («???»): nunca se muestra el nombre ni el texto de un tipo no aprendido. Sin «Olvidar ayudas» (retirado el 2026-10-16). Controles: flechas eligen (carpetas; dentro, fila de pestanas y rejilla), pulso abre la carpeta o la ficha, salto vuelve (ficha -> carpeta -> carpetas -> cerrar). Colores por rol de hub.gpl. Solo glifos de la fuente de textos",
 		"layer": 21,
 		"pixel_scale": 2,
@@ -495,7 +498,14 @@
 			"card_layer": "Capa: %s",
 			"card_sender": "De: %s",
 			"card_subject": "Asunto: %s",
-			"message_memory_missing": "Aún no lo has encontrado"
+			"message_memory_missing": "Aún no lo has encontrado",
+			"section_fragments": "Fragmentos",
+			"message_lost": "Mensaje perdido",
+			"message_lost_row": "%s · Fragmentos: %d/%d",
+			"message_lost_missing": "Reúne sus fragmentos para leerlo",
+			"card_fragments": "Fragmentos: %d/%d",
+			"fragment_covered": "▒▒▒ ▒▒▒▒▒ ▒▒ ▒▒▒▒ ▒▒▒▒▒▒▒ ▒▒▒ ▒▒▒▒▒ ▒▒ ▒▒▒▒▒▒",
+			"fragment_hint": "Solo se lee entero. Reúne todos los fragmentos."
 		},
 		"colors": {
 			"title": "texto_claro",
