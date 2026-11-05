@@ -20,6 +20,10 @@
 ## zonas «Visto», Troll, Fantasma, Sticker, ola).
 ## Mundo 5 en Kernel (tanda K6, pasos 28-30): la cadena de La Nube hereda la de la tienda (Ofertas, Suscripciones,
 ## cajas, cuentas regresivas, combos).
+## Tope de tiempo (tanda K7): si el bot pierde el camino (p. ej. tras una caida en el 5-3k de K6) seguia corriendo sin
+## terminar nunca. Ahora, si los cuadros del bot (juego y hub) pasan del objetivo del nivel (target_duration_s, el 100 %:
+## la prueba ya falla por encima del 55 %) mas TIMEOUT_SLACK_S, falla limpio con un mensaje y el registro, y emite
+## finished(1). --max-s <s> lo cambia. Cuando el bot termina antes no cambia nada.
 ## Lo lanza tools/play_kernel_bot.gd (uso y argumentos alli).
 extends "res://tools/cloud_bot.gd"
 
@@ -41,12 +45,21 @@ var _kernel_world: int = 1
 var _loop_wraps: int = 0
 var _clone_pulses: int = 0
 var _loop_connected: bool = false
+## Tope de tiempo (s de cuadros del bot) y si ya salto.
+var _max_s: float = 0.0
+var _timed_out: bool = false
+## Holgura sobre el objetivo: llegada, hub y exportacion no cuentan (la exportacion no avanza cuadros).
+const TIMEOUT_SLACK_S: float = 60.0
 
 
 func _ready() -> void:
 	super._ready()
-	if OS.get_cmdline_user_args().find("--level") < 0:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.find("--level") < 0:
 		_gallery_level = "1-1k"
+	var at: int = args.find("--max-s")
+	if at >= 0 and at + 1 < args.size():
+		_max_s = float(args[at + 1])
 
 
 func _level_problem() -> String:
@@ -62,7 +75,25 @@ func _level_problem() -> String:
 		return "el %s no es un nivel de Kernel (lap 2)" % _gallery_level
 	_kernel_world = int((data as Dictionary).get("world", 1))
 	_target_s = float((data as Dictionary).get("target_duration_s", 0.0))
+	if _max_s <= 0.0:
+		_max_s = (_target_s if _target_s > 0.0 else 900.0) + TIMEOUT_SLACK_S
 	return ""
+
+
+## Tope de tiempo: tras cada cuadro, si se pasa, falla limpio una sola vez (el lanzador sale con finished).
+func _tick(guard: bool = true) -> void:
+	await super._tick(guard)
+	if _timed_out or _max_s <= 0.0 or _frame < int(_max_s * 60.0):
+		return
+	_timed_out = true
+	_fail("tope de tiempo: %.0f s sin terminar el %s (objetivo %.0f s; el bot perdio el camino en %s)" % [_max_s,
+		_gallery_level, _target_s, _where()])
+	_release_all()
+	Input.action_release(A_WALK)
+	print("%s: FALLO" % _bot_label())
+	for line: String in _log:
+		print("  " + line)
+	finished.emit(1)
 
 
 func _is_test_room() -> bool:
