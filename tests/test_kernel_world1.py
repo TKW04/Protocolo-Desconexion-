@@ -26,6 +26,11 @@ LEVELS = {
         "types": {"loading_wall", "small_frame", "commenter", "sticker"},
         "copies": 2,
     },
+    "1-2k": {
+        "without": {"compress": "no hay camino", "combo": "persiana persiana_actualizaciones", "debug": "no hay camino"},
+        "types": {"small_frame", "glitch_wall", "shutter"},
+        "copies": 2,
+    },
 }
 
 
@@ -99,6 +104,13 @@ class KernelWorld1Test(unittest.TestCase):
         receiver = next(o for o in level["objects"] if o["type"] == "receiver" and o["x"] == 56)
         self.assertIs(receiver["params"].get("fails"), True, "El receptor del 2a falla")
         self.assertNotIn("ability_pickup", [o["type"] for o in level["objects"]], "Chip del laser inerte: fuera")
+
+    def test_1_2k_spam_secret_needs_debug(self):
+        res = self.results[("1-2k", None)]
+        info = {i["id"]: i for i in res["secrets"]["items"]}
+        self.assertFalse(info["secreto_spam"]["without_debug"], "El Spam ya no se alcanza sin el Debug (K0)")
+        self.assertTrue(info["secreto_spam"]["with_debug"])
+        self.assertEqual(_load("data/levels/1-2k.json")["validation"]["snooze_required"], [])
 
 
 if __name__ == "__main__":

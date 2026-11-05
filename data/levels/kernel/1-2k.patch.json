@@ -1,0 +1,151 @@
+{
+	"_notes": "1-2k (paso 8 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el piso 1 tiene el atajo de la derecha (columna 26) tapado; el Correo pierde su acertijo del chip (con el Debug ya obtenido el chip es inerte y el lector, el receptor enlazado, el puente, el anuncio y el pop-up que lo guardaban sobran: fuera; donde estaba el puente queda una repisa de una via fija) y el paso del pozo de la izquierda a la sala es un MARCO PEQUEÑO (M3) en la columna 3: solo comprimido (Comprimir). La plataforma oculta de la izquierda sigue siendo obligatoria (Debug). Secreto del Spam: con el kit completo se llegaba sin plataformas ocultas (hallazgo de K0); ahora una pared con glitch que solo ve el Debug cierra su repisa. Piso 4: una PERSIANA (M5) de pared en la columna 22 cierra el paso hacia la izquierda: solo la Embestida (Deslizar + abajo). Recordatorios: con Deslizar y el Filo se cruzan sin Posponer (sobra tiempo aun con -15 %): en Kernel Posponer es ayuda, no requisito (validation.snooze_required vacio); el laser ya no es obligatorio (validation.laser_required false: su acertijo era el del chip). Enemigos: dos Copias de Notificación (M6) en el vestíbulo y el piso 1. El puente del 3c (receptor y puente_3c) se quita: con Deslizar se subia sin el. Cargadores nuevos al entrar al piso 3 (cargador_k3: los Filos de los recordatorios) y al piso 4 (cargador_k: la Embestida). Objetivo 210 s (Caché 300 s): sin el acertijo del chip ni el de Calc (Calc ya conocida) el camino dura ~100 s. La repisa de una via de la fila 45 (columnas 14-15) se quita: solo servia de escalon hacia abajo y el salto que esquiva el banner del piso 2 aterrizaba en ella.",
+	"base": "1-2",
+	"lap": 2,
+	"remove": [
+		"lector_1",
+		"receptor_enlazado_1",
+		"puente_correo",
+		"popup_buzon",
+		"anuncio_buzon",
+		"debug_1_2",
+		"receiver@23,24",
+		"puente_3c"
+	],
+	"set": {
+		"validation": {
+			"laser_required": false,
+			"debug_required": true,
+			"snooze_required": [],
+			"time_margin_s": 1.5,
+			"ceiling_margin_px": 16,
+			"start_energy": 100,
+			"sync_damage_budget": 0
+		},
+		"target_duration_s": 210
+	},
+	"grid": [
+		{
+			"x": 26,
+			"y": 53,
+			"rows": [
+				"#"
+			]
+		},
+		{
+			"x": 3,
+			"y": 39,
+			"rows": [
+				"#",
+				"#"
+			]
+		},
+		{
+			"x": 15,
+			"y": 64,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 17,
+			"y": 52,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 10,
+			"y": 38,
+			"rows": [
+				"------"
+			]
+		},
+		{
+			"x": 14,
+			"y": 45,
+			"rows": [
+				".."
+			]
+		}
+	],
+	"add_objects": [
+		{
+			"type": "small_frame",
+			"x": 3,
+			"y": 41,
+			"params": {
+				"id": "marco_correo",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 24,
+			"y": 36,
+			"params": {
+				"id": "pared_spam",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true
+			}
+		},
+		{
+			"type": "shutter",
+			"x": 22,
+			"y": 18,
+			"params": {
+				"id": "persiana_actualizaciones",
+				"length_tiles": 3,
+				"orientation": "wall"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 26,
+			"y": 20,
+			"params": {
+				"id": "cargador_k",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 10,
+			"y": 34,
+			"params": {
+				"id": "cargador_k3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		}
+	],
+	"add_enemies": [
+		{
+			"id": "copia_notificacion_1",
+			"type": "alert_bubble",
+			"x": 15,
+			"y": 64,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_2",
+			"type": "alert_bubble",
+			"x": 17,
+			"y": 52,
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			},
+			"open": true
+		}
+	]
+}

@@ -1,0 +1,845 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/1-2.json + data/levels/kernel/1-2k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 1-2k (paso 8 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: el piso 1 tiene el atajo de la derecha (columna 26) tapado; el Correo pierde su acertijo del chip (con el Debug ya obtenido el chip es inerte y el lector, el receptor enlazado, el puente, el anuncio y el pop-up que lo guardaban sobran: fuera; donde estaba el puente queda una repisa de una via fija) y el paso del pozo de la izquierda a la sala es un MARCO PEQUEÑO (M3) en la columna 3: solo comprimido (Comprimir). La plataforma oculta de la izquierda sigue siendo obligatoria (Debug). Secreto del Spam: con el kit completo se llegaba sin plataformas ocultas (hallazgo de K0); ahora una pared con glitch que solo ve el Debug cierra su repisa. Piso 4: una PERSIANA (M5) de pared en la columna 22 cierra el paso hacia la izquierda: solo la Embestida (Deslizar + abajo). Recordatorios: con Deslizar y el Filo se cruzan sin Posponer (sobra tiempo aun con -15 %): en Kernel Posponer es ayuda, no requisito (validation.snooze_required vacio); el laser ya no es obligatorio (validation.laser_required false: su acertijo era el del chip). Enemigos: dos Copias de Notificación (M6) en el vestíbulo y el piso 1. El puente del 3c (receptor y puente_3c) se quita: con Deslizar se subia sin el. Cargadores nuevos al entrar al piso 3 (cargador_k3: los Filos de los recordatorios) y al piso 4 (cargador_k: la Embestida). Objetivo 210 s (Caché 300 s): sin el acertijo del chip ni el de Calc (Calc ya conocida) el camino dura ~100 s. La repisa de una via de la fila 45 (columnas 14-15) se quita: solo servia de escalon hacia abajo y el salto que esquiva el banner del piso 2 aterrizaba en ella.",
+	"id": "1-2k",
+	"name": "Centro de notificaciones",
+	"base_level": "1-2",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 1,
+	"tile_size": 64,
+	"debug_color": "cyan",
+	"target_duration_s": 210,
+	"difficulty": 3,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true,
+		"combo": true
+	},
+	"camera": {
+		"vertical": "tower",
+		"limits": "grid"
+	},
+	"validation": {
+		"laser_required": false,
+		"debug_required": true,
+		"snooze_required": [],
+		"time_margin_s": 1.5,
+		"ceiling_margin_px": 16,
+		"start_energy": 100,
+		"sync_damage_budget": 0
+	},
+	"sections": [
+		{
+			"name": "Azotea",
+			"y_from": 0,
+			"y_to": 10,
+			"patterns": []
+		},
+		{
+			"name": "Piso 4: Actualizaciones",
+			"y_from": 11,
+			"y_to": 21,
+			"patterns": [
+				"aturdir_y_rematar",
+				"carrera_contra_amenaza"
+			]
+		},
+		{
+			"name": "Piso 3: Recordatorios",
+			"y_from": 22,
+			"y_to": 35,
+			"patterns": [
+				"posponer"
+			]
+		},
+		{
+			"name": "Piso 2: Correo",
+			"y_from": 36,
+			"y_to": 47,
+			"patterns": [
+				"carrera_contra_amenaza",
+				"desbloquear_a_distancia_y_activar_de_cerca",
+				"quitar_la_proteccion_y_cerrar"
+			]
+		},
+		{
+			"name": "Piso 1: Mensajes",
+			"y_from": 48,
+			"y_to": 59,
+			"patterns": [
+				"aturdir_y_rematar"
+			]
+		},
+		{
+			"name": "Vestíbulo",
+			"y_from": 60,
+			"y_to": 65,
+			"patterns": []
+		}
+	],
+	"grid": [
+		"############################",
+		"#...........#..............#",
+		"#...........#..............#",
+		"#...........#..............#",
+		"#...........#............--#",
+		"#...........#..............#",
+		"#...........#..........--..#",
+		"#...........#..............#",
+		"#..................---.....#",
+		"#...o.....G................#",
+		"#--#########################",
+		"#..#.......................#",
+		"#--#.......................#",
+		"#..........................#",
+		"#--.......----....----.....#",
+		"#..........................#",
+		"#####..#####----############",
+		"#####--#####....############",
+		"####.......................#",
+		"####.--......--............#",
+		"####.................E.C...#",
+		"########################--##",
+		"#..........................#",
+		"#.......................--.#",
+		"#..........................#",
+		"#.----------..........##...#",
+		"#..........................#",
+		"#---.......................#",
+		"#..o.......................#",
+		"##########..........--.....#",
+		"#..........................#",
+		"#..........................#",
+		"#-----.....................#",
+		"#..........................#",
+		"#..........................#",
+		"#..#-----##########----#####",
+		"#--......................S.#",
+		"#........................oo#",
+		"#.hhh.----------#####.hhh###",
+		"#..#............#####....###",
+		"#..#.---........#####-...###",
+		"#...............#####....###",
+		"#..#####----##--############",
+		"#--#####....##....##########",
+		"#..........................#",
+		"#--......--................#",
+		"#...................E....Co#",
+		"#####################----###",
+		"#..........................#",
+		"#....................----..#",
+		"#.................E...E....#",
+		"#....................----..#",
+		"#oS..............E.......o.#",
+		"#####..-------------------##",
+		"#..........................#",
+		"#....E...----............E.#",
+		"#.........................o#",
+		"#............----........--#",
+		"#..........................#",
+		"#####################----###",
+		"#..........................#",
+		"#....................----..#",
+		"#..........................#",
+		"#.................----.....#",
+		"#...P.......o..E...........#",
+		"############################"
+	],
+	"checkpoints": [
+		{
+			"id": "sync_1",
+			"x": 25,
+			"y": 46
+		},
+		{
+			"id": "sync_2",
+			"x": 23,
+			"y": 20
+		}
+	],
+	"secrets": [
+		{
+			"id": "secreto_spam",
+			"x": 25,
+			"y": 36,
+			"reward": [
+				"attention_points",
+				"memory"
+			],
+			"points": 2,
+			"memory_id": "msg_1_2",
+			"needs_debug": true,
+			"note": "A. Carpeta de Spam: a la derecha de la caja fuerte, tras una plataforma oculta de 3 tiles (unos 2 s de Debug). 2 puntos. Paso 14: aqui ira el primer recuerdo coleccionable (celda 26, 37). Hecho el 2026-10-19 (paso 4 de docs/propuesta-recuerdos.md): el mensaje de secreto msg_1_2 (memory_pickup mensaje_1_2 en la celda 26, 37, en la mitad alta: no tapa el punto de esa celda)."
+		},
+		{
+			"id": "secreto_borradores",
+			"x": 2,
+			"y": 52,
+			"reward": "attention_points",
+			"points": 1,
+			"note": "B. Borradores: nicho a la izquierda del rellano del piso 1; badge_2 aturdido sirve de escalon desde abajo (o un salto de 2 tiles desde el rellano). 1 punto."
+		},
+		{
+			"id": "secreto_olvidado",
+			"x": 2,
+			"y": 31,
+			"object": "power_bank_pickup",
+			"reward": "power_bank",
+			"note": "C. Recordatorio olvidado: grupo de cinco recordatorios de 1 s; desde su entrada solo se llega al nicho con dos Posponer seguidos (snooze_olvidado, detras). El unico power bank (vacio) del 1-2."
+		}
+	],
+	"enemies": [
+		{
+			"id": "badge_1",
+			"type": "notification_badge",
+			"x": 25,
+			"y": 55,
+			"params": {
+				"leash_width_px": 1664.0,
+				"leash_height_px": 640.0,
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			},
+			"help_id": "notification_badge"
+		},
+		{
+			"id": "badge_2",
+			"type": "notification_badge",
+			"x": 5,
+			"y": 55,
+			"params": {
+				"leash_width_px": 1664.0,
+				"leash_height_px": 640.0,
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			},
+			"help_id": "notification_badge"
+		},
+		{
+			"id": "badge_3",
+			"type": "notification_badge",
+			"x": 18,
+			"y": 50,
+			"params": {
+				"leash_width_px": 1664.0,
+				"leash_height_px": 640.0,
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			},
+			"help_id": "notification_badge"
+		},
+		{
+			"id": "badge_4",
+			"type": "notification_badge",
+			"x": 22,
+			"y": 50,
+			"params": {
+				"leash_width_px": 1664.0,
+				"leash_height_px": 640.0,
+				"chase_speed_px_s": 80.5,
+				"health": 3.0
+			},
+			"help_id": "notification_badge"
+		},
+		{
+			"id": "banner_1",
+			"type": "spam_banner",
+			"x": 20,
+			"y": 46,
+			"params": {
+				"corridor_tiles": 18,
+				"direction": -1,
+				"interval_s": 3.0
+			},
+			"help_id": "spam_banner"
+		},
+		{
+			"id": "banner_2",
+			"type": "spam_banner",
+			"x": 21,
+			"y": 20,
+			"params": {
+				"corridor_tiles": 15,
+				"direction": -1,
+				"interval_s": 3.0
+			},
+			"help_id": "spam_banner"
+		},
+		{
+			"id": "copia_notificacion_1",
+			"type": "alert_bubble",
+			"x": 15,
+			"y": 64,
+			"params": {
+				"patrol_range_px": 192.0,
+				"optimized": true
+			},
+			"open": true
+		},
+		{
+			"id": "copia_notificacion_2",
+			"type": "alert_bubble",
+			"x": 17,
+			"y": 52,
+			"params": {
+				"patrol_range_px": 128.0,
+				"optimized": true
+			},
+			"open": true
+		}
+	],
+	"objects": [
+		{
+			"type": "overlay_popup",
+			"x": 20,
+			"y": 47,
+			"params": {
+				"id": "overlay_1",
+				"text": "Tienes 99+ mensajes que no son importantes",
+				"width_tiles": 6,
+				"height_tiles": 5,
+				"close_button_px": [
+					8,
+					280
+				]
+			},
+			"help_id": "overlay_popup"
+		},
+		{
+			"type": "charger",
+			"x": 4,
+			"y": 41,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			},
+			"help_id": "charger"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 22,
+			"y": 33,
+			"params": {
+				"id": "suelto_a",
+				"group": "suelto_a",
+				"width_tiles": 2,
+				"timer_s": 2.125
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 25,
+			"y": 31,
+			"params": {
+				"id": "suelto_b",
+				"group": "suelto_b",
+				"width_tiles": 2,
+				"timer_s": 2.125
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 22,
+			"y": 29,
+			"params": {
+				"id": "suelto_c",
+				"group": "suelto_c",
+				"width_tiles": 2,
+				"timer_s": 2.125
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 17,
+			"y": 29,
+			"params": {
+				"id": "posponer_3b_a",
+				"group": "posponer_3b",
+				"width_tiles": 2,
+				"timer_s": 1.955
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 14,
+			"y": 29,
+			"params": {
+				"id": "posponer_3b_b",
+				"group": "posponer_3b",
+				"width_tiles": 2,
+				"timer_s": 1.955
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 11,
+			"y": 29,
+			"params": {
+				"id": "posponer_3b_c",
+				"group": "posponer_3b",
+				"width_tiles": 2,
+				"timer_s": 1.955
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "snooze_button",
+			"x": 26,
+			"y": 28,
+			"params": {
+				"id": "snooze_1",
+				"targets": [
+					"posponer_3b"
+				],
+				"extend_s": 4.0,
+				"cap_s": 8.0
+			},
+			"help_id": "snooze_button"
+		},
+		{
+			"type": "overlay_popup",
+			"x": 23,
+			"y": 25,
+			"params": {
+				"id": "overlay_2",
+				"text": "Recordatorio: no olvides tus recordatorios",
+				"width_tiles": 4,
+				"height_tiles": 4,
+				"close_button_px": [
+					8,
+					224
+				]
+			},
+			"help_id": "overlay_popup"
+		},
+		{
+			"type": "charger",
+			"x": 5,
+			"y": 24,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			},
+			"help_id": "charger"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 13,
+			"y": 25,
+			"params": {
+				"id": "posponer_3c_a",
+				"group": "posponer_3c",
+				"width_tiles": 2,
+				"timer_s": 2.04
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 16,
+			"y": 25,
+			"params": {
+				"id": "posponer_3c_b",
+				"group": "posponer_3c",
+				"width_tiles": 2,
+				"timer_s": 2.04
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 19,
+			"y": 25,
+			"params": {
+				"id": "posponer_3c_c",
+				"group": "posponer_3c",
+				"width_tiles": 2,
+				"timer_s": 2.04
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "snooze_button",
+			"x": 26,
+			"y": 24,
+			"params": {
+				"id": "snooze_2",
+				"targets": [
+					"posponer_3c"
+				],
+				"extend_s": 4.0,
+				"cap_s": 8.0
+			},
+			"help_id": "snooze_button"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 19,
+			"y": 32,
+			"params": {
+				"id": "olvidado_a",
+				"group": "olvidado",
+				"width_tiles": 2,
+				"timer_s": 1.0
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 16,
+			"y": 32,
+			"params": {
+				"id": "olvidado_b",
+				"group": "olvidado",
+				"width_tiles": 2,
+				"timer_s": 1.0
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 13,
+			"y": 32,
+			"params": {
+				"id": "olvidado_c",
+				"group": "olvidado",
+				"width_tiles": 2,
+				"timer_s": 1.0
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 9,
+			"y": 32,
+			"params": {
+				"id": "olvidado_d",
+				"group": "olvidado",
+				"width_tiles": 3,
+				"timer_s": 1.0
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "reminder_platform",
+			"x": 6,
+			"y": 32,
+			"params": {
+				"id": "olvidado_e",
+				"group": "olvidado",
+				"width_tiles": 3,
+				"timer_s": 1.0
+			},
+			"help_id": "reminder_platform"
+		},
+		{
+			"type": "snooze_button",
+			"x": 24,
+			"y": 31,
+			"params": {
+				"id": "snooze_olvidado",
+				"targets": [
+					"olvidado"
+				],
+				"extend_s": 4.0,
+				"cap_s": 8.0
+			},
+			"help_id": "snooze_button"
+		},
+		{
+			"type": "memory_pickup",
+			"x": 26,
+			"y": 37,
+			"params": {
+				"id": "mensaje_1_2",
+				"memory_id": "msg_1_2"
+			}
+		},
+		{
+			"type": "power_bank_pickup",
+			"x": 2,
+			"y": 31,
+			"params": {
+				"id": "power_bank_1_2"
+			},
+			"help_id": "power_bank_pickup"
+		},
+		{
+			"type": "overlay_popup",
+			"x": 4,
+			"y": 15,
+			"params": {
+				"id": "overlay_3",
+				"text": "Actualización disponible. ¿Instalar ahora? Sí / Sí",
+				"width_tiles": 5,
+				"height_tiles": 4,
+				"close_button_px": [
+					200,
+					232
+				]
+			},
+			"help_id": "overlay_popup"
+		},
+		{
+			"type": "update_bar",
+			"x": 3,
+			"y": 13,
+			"params": {
+				"id": "barra_99",
+				"wait_s": 20.0,
+				"zone": [
+					4,
+					11,
+					22,
+					5
+				],
+				"waves": [
+					{
+						"t": 4.0,
+						"type": "alert_bubble",
+						"x": 9
+					},
+					{
+						"t": 4.0,
+						"type": "alert_bubble",
+						"x": 18
+					},
+					{
+						"t": 10.0,
+						"type": "notification_badge",
+						"x": 11
+					},
+					{
+						"t": 10.0,
+						"type": "notification_badge",
+						"x": 20
+					},
+					{
+						"t": 15.0,
+						"type": "alert_bubble",
+						"x": 14
+					},
+					{
+						"t": 15.0,
+						"type": "notification_badge",
+						"x": 7,
+						"params": {
+							"chase_speed_px_s": 60.0
+						}
+					}
+				]
+			},
+			"help_id": "update_bar"
+		},
+		{
+			"type": "charger",
+			"x": 6,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			},
+			"help_id": "charger"
+		},
+		{
+			"type": "calc_actor",
+			"x": 11,
+			"y": 9,
+			"params": {
+				"id": "calc",
+				"dock": "dock_calc",
+				"path": [
+					[
+						11,
+						9
+					],
+					[
+						12,
+						9
+					],
+					[
+						16,
+						9
+					]
+				],
+				"done_if_ally": "calc"
+			}
+		},
+		{
+			"type": "exit_terminal",
+			"x": 10,
+			"y": 8,
+			"params": {
+				"id": "terminal_azotea",
+				"text": "Marcar todo como leído",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"requires_power": true,
+				"power_source": "dock_calc"
+			},
+			"help_id": "exit_terminal"
+		},
+		{
+			"type": "glitch_wall",
+			"x": 12,
+			"y": 8,
+			"params": {
+				"id": "pared_glitch",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"door_when": "interruptor_luz",
+				"lamps": [
+					"interruptor_luz",
+					"interruptor_laser",
+					"panel_oculto"
+				],
+				"done_if_ally": "calc"
+			},
+			"help_id": "glitch_wall"
+		},
+		{
+			"type": "power_switch",
+			"x": 14,
+			"y": 9,
+			"params": {
+				"id": "interruptor_luz",
+				"pulses": 3,
+				"done_if_ally": "calc"
+			},
+			"help_id": "power_switch"
+		},
+		{
+			"type": "charge_dock",
+			"x": 16,
+			"y": 9,
+			"params": {
+				"id": "dock_calc",
+				"requires": [
+					"interruptor_luz",
+					"interruptor_laser",
+					"panel_oculto"
+				],
+				"charge_s": 3.0,
+				"done_if_ally": "calc"
+			},
+			"help_id": "charge_dock"
+		},
+		{
+			"type": "laser_switch",
+			"x": 26,
+			"y": 7,
+			"params": {
+				"id": "interruptor_laser",
+				"done_if_ally": "calc"
+			},
+			"help_id": "laser_switch"
+		},
+		{
+			"type": "debug_switch",
+			"x": 26,
+			"y": 3,
+			"params": {
+				"id": "panel_oculto",
+				"pulses": 1,
+				"done_if_ally": "calc"
+			},
+			"help_id": "debug_switch"
+		},
+		{
+			"type": "dark_room",
+			"x": 13,
+			"y": 1,
+			"params": {
+				"id": "cuarto",
+				"width_tiles": 14,
+				"height_tiles": 9,
+				"switch": "interruptor_luz",
+				"done_if_ally": "calc"
+			}
+		},
+		{
+			"type": "eco_guide",
+			"x": 1,
+			"y": 1,
+			"params": {
+				"id": "guia_calc",
+				"guide": "calc_rooftop",
+				"done_if_ally": "calc"
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 3,
+			"y": 41,
+			"params": {
+				"id": "marco_correo",
+				"orientation": "wall",
+				"length_tiles": 1
+			}
+		},
+		{
+			"type": "glitch_wall",
+			"x": 24,
+			"y": 36,
+			"params": {
+				"id": "pared_spam",
+				"width_tiles": 1,
+				"height_tiles": 2,
+				"visible_only_with_debug": true
+			}
+		},
+		{
+			"type": "shutter",
+			"x": 22,
+			"y": 18,
+			"params": {
+				"id": "persiana_actualizaciones",
+				"length_tiles": 3,
+				"orientation": "wall"
+			}
+		},
+		{
+			"type": "charger",
+			"x": 26,
+			"y": 20,
+			"params": {
+				"id": "cargador_k",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 10,
+			"y": 34,
+			"params": {
+				"id": "cargador_k3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 10.0
+			}
+		}
+	],
+	"unlocks": [
+		{
+			"type": "level",
+			"id": "1-3k"
+		}
+	]
+}
