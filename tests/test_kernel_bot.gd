@@ -9,6 +9,9 @@
 # para el «¿Deshacer escritura?», Embestida, Sismo con la ola detras y nodo de sesion.
 # Tanda K6 (pasos 28-30): tambien los del Mundo 5 (5-1k, 5-2k, 5-3k): marcos pequenos con el tiron de las Ofertas, nodo
 # de servidor, nodo de sesion con Modo Avion entre Copias de Tienda, muro «Cargando más…», tramo a oscuras y nodo grande.
+# Tanda K7 (paso 32): tambien los del Mundo 6 (6-1k, 6-2k, 6-3k): dos nodos de sesion en una zona, marco pequeno en una
+# zona remix del M3, persiana, tramo a oscuras con la ola detras, estanteria con nodo de sesion y ranura entre nodos.
+# Y el tope de tiempo del bot (falla limpio con --max-s).
 extends GutTest
 
 const PLAYER: String = "res://tools/play_kernel_bot.gd"
@@ -110,3 +113,33 @@ func test_kernel_bot_completes_5_2k() -> void:
 
 func test_kernel_bot_completes_5_3k() -> void:
 	_check("5-3k", 600, ["nodos desconectados 1 de 1", "hub cargado tras completar el 5-3k"])
+
+
+func test_kernel_bot_completes_6_1k() -> void:
+	_check("6-1k", 520, ["sesiones cerradas 6 de 6", "hub cargado tras completar el 6-1k"])
+
+
+func test_kernel_bot_completes_6_2k() -> void:
+	_check("6-2k", 600, ["sesiones cerradas 8 de 8", "Embestidas 1", "hub cargado tras completar el 6-2k"])
+
+
+func test_kernel_bot_completes_6_3k() -> void:
+	_check("6-3k", 680, ["sesiones cerradas 15 de 15", "nodos desconectados 10 de 10", "hub cargado tras completar el 6-3k"])
+
+
+## Tanda K7: con un tope menor que el recorrido el bot falla limpio (codigo 1 y el mensaje), no sigue corriendo.
+func test_kernel_bot_time_cap_fails_cleanly() -> void:
+	var args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", PLAYER, "--", "--level", "1-1k", "--max-s", "10"]
+	var output: Array = []
+	var previous: String = OS.get_environment(GameState.SAVE_PATH_ENV)
+	OS.set_environment(GameState.SAVE_PATH_ENV, "user://kernel_bot_test_tope.json")
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	if previous.is_empty():
+		OS.unset_environment(GameState.SAVE_PATH_ENV)
+	else:
+		OS.set_environment(GameState.SAVE_PATH_ENV, previous)
+	var text: String = "".join(output)
+	assert_eq(code, 1, "Falla con codigo 1")
+	assert_string_contains(text, "play_kernel_bot (1-1k): FALLO")
+	assert_string_contains(text, "tope de tiempo: 10 s sin terminar el 1-1k")
