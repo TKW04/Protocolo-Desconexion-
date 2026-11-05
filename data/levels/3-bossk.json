@@ -1,0 +1,217 @@
+{
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/3-boss.json + data/levels/kernel/3-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 3-bossk (paso 22 de docs/propuesta-kernel.md §8, §5.1): la arena de La Curadora de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/curator.json tal cual (Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerla entrega boss_w3_l2, enciende la pieza del Mundo 3 (nitida en Kernel) y deja M4 disponible (unlocked_by_lap 2: 3-bossk; el upgrade del hub se conserva en Kernel: sin acertijo).",
+	"id": "3-bossk",
+	"name": "Exposición",
+	"base_level": "3-boss",
+	"lap": 2,
+	"lap_look": "kernel",
+	"world": 3,
+	"kind": "boss",
+	"boss": "curator",
+	"tile_size": 64,
+	"debug_color": "green",
+	"target_duration_s": 300,
+	"difficulty": 4,
+	"debug_drain_scale": 0.25,
+	"debug_world_scale": 0.7,
+	"abilities_available": {
+		"pulse": true,
+		"laser": true,
+		"debug": true,
+		"dash": true,
+		"ground_pound": true,
+		"compress": true
+	},
+	"camera": {
+		"vertical": "simple",
+		"limits": "grid"
+	},
+	"sections": [
+		{
+			"name": "Exposición",
+			"x_from": 0,
+			"x_to": 19,
+			"patterns": [
+				"sin_filtro",
+				"de_espaldas",
+				"retrato_perfecto"
+			]
+		}
+	],
+	"grid": [
+		"####################",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"#..................#",
+		"###..............###",
+		"#...EP.........E...#",
+		"####################"
+	],
+	"checkpoints": [],
+	"secrets": [],
+	"enemies": [
+		{
+			"type": "like_thief",
+			"id": "ladron_izq",
+			"x": 4,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128,
+				"start_direction": 1
+			},
+			"active_in_phase": [
+				2
+			]
+		},
+		{
+			"type": "like_thief",
+			"id": "ladron_der",
+			"x": 15,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 128,
+				"start_direction": -1
+			},
+			"active_in_phase": [
+				2
+			]
+		}
+	],
+	"objects": [
+		{
+			"type": "charger",
+			"x": 3,
+			"y": 9,
+			"params": {
+				"id": "cargador_1",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 7,
+			"y": 9,
+			"params": {
+				"id": "cargador_2",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 12,
+			"y": 9,
+			"params": {
+				"id": "cargador_3",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "charger",
+			"x": 16,
+			"y": 9,
+			"params": {
+				"id": "cargador_4",
+				"amount": 50.0,
+				"reusable": true,
+				"cooldown_s": 4.0
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 3,
+			"y": 6,
+			"params": {
+				"id": "likes_izq",
+				"threshold": 5,
+				"width_tiles": 3,
+				"one_way": true
+			}
+		},
+		{
+			"type": "like_platform",
+			"x": 14,
+			"y": 6,
+			"params": {
+				"id": "likes_der",
+				"threshold": 5,
+				"width_tiles": 3,
+				"one_way": true
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 1,
+			"y": 9,
+			"params": {
+				"id": "marco_izq",
+				"orientation": "wall",
+				"length_tiles": 2
+			}
+		},
+		{
+			"type": "small_frame",
+			"x": 17,
+			"y": 9,
+			"params": {
+				"id": "marco_der",
+				"orientation": "wall",
+				"length_tiles": 2
+			}
+		},
+		{
+			"type": "mirror",
+			"x": 1,
+			"y": 1,
+			"params": {
+				"id": "espejo_izq",
+				"orientation": "\\"
+			},
+			"active_in_phase": [
+				2
+			]
+		},
+		{
+			"type": "mirror",
+			"x": 18,
+			"y": 1,
+			"params": {
+				"id": "espejo_der",
+				"orientation": "/"
+			},
+			"active_in_phase": [
+				2
+			]
+		},
+		{
+			"type": "hunter_mirror",
+			"x": 9,
+			"y": 9,
+			"params": {
+				"id": "cazador",
+				"facing": "n"
+			},
+			"active_in_phase": [
+				2
+			]
+		},
+		{
+			"type": "curator",
+			"x": 6,
+			"y": 1,
+			"params": {
+				"id": "curator"
+			}
+		}
+	],
+	"unlocks": []
+}

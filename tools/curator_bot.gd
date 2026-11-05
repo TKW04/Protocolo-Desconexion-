@@ -59,6 +59,10 @@
 ## Caché, la pieza verde encendida. Usa user://bot_save.json (borrado al
 ## empezar). Lo lanza tools/play_boss_bot.gd -- --boss curator; lo ejecuta
 ## tests/test_curator_bot.gd.
+## --kernel (tanda K4 de docs/propuesta-kernel.md, paso 22): la fila 3-bossk de Kernel (misma arena con lap 2) con el
+## progreso de quien llega a Kernel y completa los Mundos 1-2 de Kernel y 3-1k, 3-2k y 3-3k; comprueba boss_w3_l2, M4
+## disponible en Kernel (el upgrade del hub se conserva: sin acertijo) y la pieza del Mundo 3 encendida (nitida).
+## Lo ejecuta tests/test_kernel_boss.gd.
 extends Node
 
 signal finished(code: int)
@@ -111,6 +115,7 @@ const RESTUN_LEFT_S: float = 0.6
 
 var _profile: String = "ideal"
 var _lap: int = 1
+var _kernel: bool = false
 var _verbose: bool = false
 var _trace: bool = false
 var _model: Dictionary = {}
@@ -228,12 +233,16 @@ func _ready() -> void:
 		_lap = clampi(int(args[at + 1]), 1, 3)
 	_verbose = args.has("--verbose") or args.has("--trace")
 	_trace = args.has("--trace")
+	_kernel = args.has("--kernel")
+	if _kernel:
+		_lap = 2
 	if not _profile in ["ideal", "clumsy", "idle"]:
 		_note("perfil desconocido «%s» (ideal, clumsy, idle)" % _profile)
 		_finish(false)
 		return
 	_boss_cfg = JSON.parse_string(FileAccess.get_file_as_string(BOSS_DATA))
-	var lv: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LEVEL_DATA))
+	var lv: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/levels/%s.json" % _level_id() if _kernel else LEVEL_DATA))
 	_target_s = float(lv.get("target_duration_s", 240.0))
 	_model = _boss_cfg.get("validation_model", {})
 	var env_path: String = OS.get_environment(GameState.SAVE_PATH_ENV)
@@ -251,7 +260,7 @@ func _ready() -> void:
 		if on:
 			_pinches += 1)
 	_runner = (load(MAIN_SCENE) as PackedScene).instantiate() as LevelRunner
-	_runner.start_level_id = LEVEL_ID
+	_runner.start_level_id = _level_id()
 	add_child(_runner)
 	_note("perfil %s, acceso %s (vuelta %d)" % [_profile, ACCESS_NAMES[_lap], _lap])
 
@@ -259,8 +268,15 @@ func _ready() -> void:
 ## Progreso de quien acaba de completar el 3-3: Eco, Notas y Calc conocidos, las
 ## seis habilidades (con Comprimir), los avisos vistos y el jefe del Mundo 3
 ## desbloqueado, en la vuelta pedida.
+func _level_id() -> String:
+	return "3-bossk" if _kernel else LEVEL_ID
+
+
 func _setup_progress() -> void:
 	GameState.lap = _lap
+	if _kernel:
+		_setup_kernel_progress()
+		return
 	for ally: StringName in [GameState.ALLY_ECO, GameState.ALLY_NOTAS, GameState.ALLY_CALC]:
 		GameState.meet_ally(ally)
 	for ability: StringName in [GameState.ABILITY_PULSE, GameState.ABILITY_LASER, GameState.ABILITY_DEBUG,
@@ -1524,9 +1540,33 @@ func _after_defeat() -> void:
 		_finish(false)
 
 
+## Kernel: Caché completo (con las capas Caché de los jefes y el upgrade del hub, que Kernel conserva), todo el kit,
+## la Papelera ya recuperada, los Mundos 1-2 de Kernel completados (con boss_w1_l2 y boss_w2_l2) y 3-1k, 3-2k y 3-3k.
+func _setup_kernel_progress() -> void:
+	for ally: StringName in [GameState.ALLY_ECO, GameState.ALLY_NOTAS, GameState.ALLY_CALC, GameState.ALLY_LINTERNA]:
+		GameState.meet_ally(ally)
+	for ability: StringName in [GameState.ABILITY_PULSE, GameState.ABILITY_LASER, GameState.ABILITY_DEBUG,
+			GameState.ABILITY_DASH, GameState.ABILITY_GROUND_POUND, GameState.ABILITY_COMPRESS, GameState.ABILITY_COMBO]:
+		GameState.obtain_ability(ability)
+		GameState.seen_notices[ability] = true
+	for id: String in ["1-1", "1-2", "1-3", "1-boss", "2-1", "2-2", "2-3", "2-boss", "3-1", "3-2", "3-3", "3-boss",
+			"4-1", "4-2", "4-3", "4-boss", "5-1", "5-2", "5-3", "5-boss", "6-1", "6-2", "6-3", "6-boss",
+			"1-1k", "1-2k", "1-3k", "1-bossk", "2-1k", "2-2k", "2-3k", "2-bossk", "3-1k", "3-2k", "3-3k"]:
+		GameState.unlock_level(StringName(id))
+		GameState.mark_level_completed(StringName(id))
+	GameState.install_hub_upgrade(&"hub_update_4_6")
+	for n: int in range(1, 7):
+		GameState.memories[StringName("boss_w%d_l1" % n)] = true
+	GameState.memories[&"boss_w1_l2"] = true
+	GameState.memories[&"boss_w2_l2"] = true
+	GameState.unlock_level(&"3-bossk")
+
+
 func _check_victory(hub: HubRoom) -> bool:
 	var layer: StringName = StringName("boss_w3_l%d" % _lap)
 	var ok: bool = true
+	if _kernel:
+		return _check_kernel_victory(hub, layer)
 	var checks: Array = [
 		["3-boss completado", GameState.is_level_completed(&"3-boss")],
 		["recuerdo %s sin guardar" % layer, GameState.has_memory(layer) and GameState.has_unsaved_changes()],
@@ -1555,6 +1595,32 @@ func _check_victory(hub: HubRoom) -> bool:
 	if _profile == "ideal" and _lap == 1 and (_fight_s() < IDEAL_CACHE_S.x or _fight_s() > IDEAL_CACHE_S.y):
 		_note("FALLO: el ideal en Caché tarda %.1f s (franja %.0f-%.0f s)" % [_fight_s(), IDEAL_CACHE_S.x,
 			IDEAL_CACHE_S.y])
+		ok = false
+	return ok
+
+
+## Kernel (--kernel): 3-bossk completado, boss_w3_l2 sin guardar, M4 disponible en Kernel (sin acertijo: el upgrade
+## del hub se conserva), la carpeta M3 completada en Kernel y la pieza del Mundo 3 encendida con el barrido nitido.
+func _check_kernel_victory(hub: HubRoom, layer: StringName) -> bool:
+	var ok: bool = true
+	var checks: Array = [
+		["3-bossk completado", GameState.is_level_completed(&"3-bossk")],
+		["recuerdo %s sin guardar" % layer, GameState.has_memory(layer) and GameState.has_unsaved_changes()],
+		["Mundo 4 desbloqueado", HubWorlds.is_world_unlocked(HubWorlds.world(&"m4"))],
+		["carpeta M3 completada en Kernel", HubWorlds.folder_state(HubWorlds.world(&"m3")) == HubWorlds.STATE_COMPLETED],
+		["pieza verde encendida", hub.get_piece_animation(3) == &"on"],
+		["pieza nitida (barrido de Kernel)", hub.get_piece_sharpened(3)],
+	]
+	var parts: PackedStringArray = []
+	for c: Array in checks:
+		parts.append("%s %s" % [c[0], "si" if c[1] else "NO"])
+		ok = ok and bool(c[1])
+	_note("hub tras la pelea: " + ", ".join(parts))
+	if _deaths > 0 and _profile != "idle":
+		_note("FALLO: el perfil %s muere %d veces" % [_profile, _deaths])
+		ok = false
+	if _min_energy_window <= 0.0:
+		_note("FALLO: energia 0 dentro de una ventana")
 		ok = false
 	return ok
 

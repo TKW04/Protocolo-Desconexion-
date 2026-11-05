@@ -3,6 +3,8 @@
 # Mundo 1 siguiendo el camino exportado, con el progreso de quien llega a Kernel (lap 2, todo el kit): sin golpes
 # ni muertes, en el 40-55 % del objetivo, y vuelve al hub con la carpeta de su mundo «extraña». Usa su propio guardado.
 # Tanda K3 (pasos 15-17): tambien los del Mundo 2 (2-1k, 2-2k, 2-3k), sin tocar el borde del scroll ni repetir el bucle.
+# Tanda K4 (pasos 19-21): tambien los del Mundo 3 (3-1k, 3-2k, 3-3k): Sismo, golpes al suelo, Embestida, filtro a
+# oscuras, nodo de sesion con Modo Avion y Filo.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_kernel_bot.gd"
@@ -65,3 +67,15 @@ func test_kernel_bot_completes_2_2k() -> void:
 
 func test_kernel_bot_completes_2_3k() -> void:
 	_check("2-3k", 462, ["sesiones cerradas 1 de 1", "contactos con el borde 0", "hub cargado tras completar el 2-3k"])
+
+
+func test_kernel_bot_completes_3_1k() -> void:
+	_check("3-1k", 160, ["Sismos 1 (camino 1)", "hub cargado tras completar el 3-1k"])
+
+
+func test_kernel_bot_completes_3_2k() -> void:
+	_check("3-2k", 180, ["Embestidas 1 (camino 1)", "hub cargado tras completar el 3-2k"])
+
+
+func test_kernel_bot_completes_3_3k() -> void:
+	_check("3-3k", 280, ["Filos 1 (camino 1)", "sesiones cerradas 1 de 1", "hub cargado tras completar el 3-3k"])

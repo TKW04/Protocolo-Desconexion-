@@ -1,0 +1,5 @@
+{
+	"_notes": "3-bossk (paso 22 de docs/propuesta-kernel.md §8, §5.1): la arena de La Curadora de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/curator.json tal cual (Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerla entrega boss_w3_l2, enciende la pieza del Mundo 3 (nitida en Kernel) y deja M4 disponible (unlocked_by_lap 2: 3-bossk; el upgrade del hub se conserva en Kernel: sin acertijo).",
+	"base": "3-boss",
+	"lap": 2
+}

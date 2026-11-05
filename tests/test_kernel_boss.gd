@@ -6,6 +6,9 @@
 # - El barrido nitido solo sale desde Kernel (room.piece_sharpen.from_lap de data/hub.json).
 # - Tanda K3 (paso 18): la fila 2-bossk (Autoplay con laps.2; tools/play_boss_bot.gd -- --boss autoplay --kernel)
 #   entrega boss_w2_l2, completa la carpeta M2 en Kernel, abre M3 y la pieza del Mundo 2 se enciende nitida.
+# - Tanda K4 (paso 22): la fila 3-bossk (La Curadora con laps.2; tools/play_boss_bot.gd -- --boss curator --kernel)
+#   entrega boss_w3_l2, completa la carpeta M3 en Kernel, abre M4 (sin acertijo: el upgrade del hub se conserva) y la
+#   pieza del Mundo 3 se enciende nitida.
 extends GutTest
 
 const PLAYER: String = "res://tools/play_boss_bot.gd"
@@ -119,4 +122,45 @@ func test_autoplay_bot_wins_2_bossk() -> void:
 	for piece: String in ["acceso Kernel (vuelta 2)", "2-bossk completado si", "recuerdo boss_w2_l2 sin guardar si",
 			"Mundo 3 desbloqueado si", "carpeta M2 completada en Kernel si", "pieza ambar encendida si",
 			"pieza nitida (barrido de Kernel) si"]:
+		assert_string_contains(text, piece)
+
+
+# --- Tanda K4 (paso 22): fila 3-bossk (La Curadora con laps.2), boss_w3_l2, pieza nitida del Mundo 3 y M4 en Kernel ---
+
+func test_row_3_bossk_and_m4_by_lap() -> void:
+	GameState.lap = GameState.LAP_NORMAL
+	GameState.install_hub_upgrade(GameState.HUB_UPGRADE_UPDATE_4_6)
+	var row: Dictionary = {}
+	for level: Dictionary in HubWorlds.world(&"m3").get("levels", []):
+		if String(level.get("id", "")) == "3-bossk":
+			row = level
+	assert_true(bool(row.get("playable", false)), "3-bossk jugable")
+	assert_eq(String(row.get("base_level", "")), "3-boss")
+	var level_3_3k: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/3-3k.json"))
+	assert_eq((level_3_3k as Dictionary).get("unlocks", []), [{"type": "level", "id": "3-bossk"}], "El 3-3k abre la fila del jefe")
+	var arena: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/3-bossk.json"))
+	assert_eq(int((arena as Dictionary).get("lap", 0)), 2)
+	assert_eq(String((arena as Dictionary).get("kind", "")), "boss")
+	assert_true(ResourceLoader.exists("res://scenes/levels/3-bossk.tscn"), "Escena generada")
+	assert_false(HubWorlds.is_world_unlocked(HubWorlds.world(&"m4")), "M4 cerrada en Kernel sin 3-bossk")
+	GameState.mark_level_completed(&"3-bossk")
+	assert_true(HubWorlds.is_world_unlocked(HubWorlds.world(&"m4")), "M4 disponible tras 3-bossk")
+
+
+func test_curator_bot_wins_3_bossk() -> void:
+	var args: PackedStringArray = ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", PLAYER, "--", "--boss", "curator", "--kernel"]
+	var output: Array = []
+	var previous: String = OS.get_environment(GameState.SAVE_PATH_ENV)
+	OS.set_environment(GameState.SAVE_PATH_ENV, "user://kernel_boss_bot_test_3.json")
+	var code: int = OS.execute(OS.get_executable_path(), args, output, true)
+	if previous.is_empty():
+		OS.unset_environment(GameState.SAVE_PATH_ENV)
+	else:
+		OS.set_environment(GameState.SAVE_PATH_ENV, previous)
+	var text: String = "".join(output)
+	assert_eq(code, 0, "El bot de La Curadora en Kernel termina con 0:\n%s" % text.right(2000))
+	for piece: String in ["acceso Kernel (vuelta 2)", "3-bossk completado si", "recuerdo boss_w3_l2 sin guardar si",
+			"Mundo 4 desbloqueado si", "carpeta M3 completada en Kernel si", "pieza verde encendida si",
+			"pieza nitida (barrido de Kernel) si", "golpes 0, muertes 0"]:
 		assert_string_contains(text, piece)

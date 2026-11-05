@@ -209,7 +209,7 @@
 			{"id": "3-1k", "name": "Galería de perfil", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_3_1_00.png", "base_level": "3-1"},
 			{"id": "3-2k", "name": "Sin filtro", "laps": [2], "playable": true, "available_text": "Nueva foto", "icon": "res://assets/sprites/hub/menu/menu_level_3_2_00.png", "base_level": "3-2"},
 			{"id": "3-3k", "name": "Espejo, espejito", "laps": [2], "playable": true, "available_text": "Nueva foto", "icon": "res://assets/sprites/hub/menu/menu_level_3_3_00.png", "base_level": "3-3"},
-			{"id": "3-bossk", "name": "La Curadora", "kind": "boss", "laps": [2], "playable": false, "icon": "res://assets/sprites/hub/menu/menu_level_3_boss_00.png", "base_level": "3-boss"}
+			{"id": "3-bossk", "name": "La Curadora", "kind": "boss", "laps": [2], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_3_boss_00.png", "base_level": "3-boss"}
 		]},
 		{"id": "m4", "world": 4, "name": "El Chat", "page": 2, "col": 4, "unlocked": false, "unlocked_by": ["3-boss"], "unlocked_by_lap": {"2": ["3-bossk"]}, "requires_upgrade": "hub_update_4_6", "miniature": "res://assets/sprites/hub/icons/world_icon_m4_00.png", "folder_frames": "res://assets/sprites/hub/folder_m4_frames.tres", "levels": [
 			{"id": "4-1", "name": "Chats recientes", "laps": [1], "playable": true, "icon": "res://assets/sprites/hub/menu/menu_level_4_1_00.png"},
