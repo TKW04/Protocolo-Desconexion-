@@ -6,6 +6,10 @@
 ## Estados: patrol (flota de lado a lado) -> aim (la linea sigue a Isak) -> lock (linea gruesa que
 ## parpadea; ya no lo sigue) -> disparo instantaneo -> cooldown -> patrol. stunned (pulso; cancela la
 ## mira) y defeated (laser: vida health). Tiempo del mundo. Origen: pies de su celda E.
+## MIRA DE JEFE (Kernel M1, 2026-11-06; Alerta Mayor de Kernel): con `manual` no busca a Isak solo (quien lo
+## maneja llama a begin_aim()), no patrulla (se coloca con place_eye()) y con `bodyless` no tiene cuerpo ni arte:
+## solo la mira y el rayo (ni el laser ni el pulso le afectan). `overrides` (claves de su JSON) se aplica tras
+## cargar los datos. Sin estos campos (todos los Avisos de los niveles) se comporta igual que siempre.
 class_name WarningSign
 extends Node2D
 
@@ -34,6 +38,15 @@ const LAYER_ENEMY: int = 4
 const TILE: float = 64.0
 
 @export var data_path: String = DEFAULT_DATA_PATH
+## Mira de jefe: sin busqueda propia (begin_aim) ni patrulla (place_eye).
+var manual: bool = false
+## Sin cuerpo ni arte (solo la mira y el rayo): ni laser ni pulso.
+var bodyless: bool = false
+## Valores que sustituyen a los del JSON (mismas claves), tras cargarlo.
+var overrides: Dictionary = {}
+## Mira de jefe: el terreno por encima de esta y (global) no corta la vista ni el rayo (las plataformas de la
+## arena no tapan); INF = todo el terreno corta (lo de siempre).
+var pierce_above_y: float = INF
 
 var patrol_range_px: float = 192.0
 var patrol_speed_px_s: float = 60.0
@@ -105,12 +118,13 @@ func _ready() -> void:
 	if not _load_data():
 		set_physics_process(false)
 		return
-	add_to_group(GROUP)
+	if not bodyless:
+		add_to_group(GROUP)
 	add_to_group(TYPE_GROUP)
 	_health = EnemyHealth.new(max_health)
 	_body = StaticBody2D.new()
 	_body.name = "Body"
-	_body.collision_layer = LAYER_ENEMY
+	_body.collision_layer = 0 if bodyless else LAYER_ENEMY
 	_body.collision_mask = 0
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -148,9 +162,10 @@ func step(delta: float) -> void:
 	_beam_left = maxf(_beam_left - dt, 0.0)
 	match _state:
 		STATE_PATROL:
-			_patrol(dt)
-			if can_see_isak():
-				_start_aim()
+			if not manual:
+				_patrol(dt)
+				if can_see_isak():
+					_start_aim()
 		STATE_AIM:
 			var isak: Isak = _find_player()
 			if not can_see_isak():
@@ -174,7 +189,8 @@ func step(delta: float) -> void:
 				_stun_left = 0.0
 				_change_state(STATE_COOLDOWN)
 				_state_t = maxf(cooldown_s - lost_cooldown_s, 0.0)
-	_update_position()
+	if not manual:
+		_update_position()
 	queue_redraw()
 
 
@@ -205,16 +221,37 @@ func is_dangerous() -> bool:
 	return false
 
 
+## Mira de jefe: empieza a apuntar ya (si ve a Isak). Verdadero si empieza.
+func begin_aim() -> bool:
+	if not _ready_ok or _state == STATE_DEFEATED or is_aiming() or not can_see_isak():
+		return false
+	_start_aim()
+	return true
+
+
+## Mira de jefe: pone el ojo en `eye` (global).
+func place_eye(eye: Vector2) -> void:
+	global_position = eye - Vector2(0.0, -center_y_px) - eye_offset
+
+
+## Mira de jefe: cancela la mira y el rayo (cambio de fase, ventana).
+func cancel_aim() -> void:
+	if not _ready_ok or _state == STATE_DEFEATED:
+		return
+	_beam_left = 0.0
+	_change_state(STATE_PATROL)
+
+
 func is_combat_active() -> bool:
 	return is_aiming()
 
 
 func is_help_available() -> bool:
-	return _state != STATE_DEFEATED
+	return _state != STATE_DEFEATED and not bodyless
 
 
 func is_laser_vulnerable() -> bool:
-	return _state != STATE_DEFEATED
+	return _state != STATE_DEFEATED and not bodyless
 
 
 func get_health() -> float:
@@ -256,11 +293,28 @@ func get_beam_segment() -> Array:
 		dir = Vector2.DOWN
 	var to: Vector2 = from + dir.normalized() * beam_range_tiles * TILE
 	if is_inside_tree():
-		var params := PhysicsRayQueryParameters2D.create(from, to, LAYER_WORLD)
-		var res: Dictionary = get_world_2d().direct_space_state.intersect_ray(params)
+		var res: Dictionary = _terrain_hit(from, to)
 		if not res.is_empty():
 			to = res["position"]
 	return [from, to]
+
+
+## Primer choque con el terreno de `from` a `to` ({} si nada), sin el de por encima de pierce_above_y.
+func _terrain_hit(from: Vector2, to: Vector2) -> Dictionary:
+	var a: Vector2 = from
+	var dir: Vector2 = (to - from).normalized()
+	for i: int in 6:
+		var params := PhysicsRayQueryParameters2D.create(a, to, LAYER_WORLD)
+		var res: Dictionary = get_world_2d().direct_space_state.intersect_ray(params)
+		if res.is_empty():
+			return {}
+		var hit: Vector2 = res["position"]
+		if is_inf(pierce_above_y) or hit.y >= pierce_above_y:
+			return res
+		a = hit + dir * 4.0
+		if (to - a).dot(dir) <= 0.0:
+			return {}
+	return {}
 
 
 ## El rayo se ve (beam_s tras dispararlo): [desde, hasta] o [].
@@ -286,8 +340,7 @@ func can_see_isak() -> bool:
 	var c: Vector2 = _isak_center(isak)
 	if eye.distance_to(c) > sight_tiles * TILE:
 		return false
-	var params := PhysicsRayQueryParameters2D.create(eye, c, LAYER_WORLD)
-	return get_world_2d().direct_space_state.intersect_ray(params).is_empty()
+	return _terrain_hit(eye, c).is_empty()
 
 
 ## Parte de Isak que cuenta para el rayo (su caja sin hurt_inset).
@@ -343,7 +396,7 @@ func stun(duration_scale: float = 1.0) -> void:
 
 
 func receive_pulse(area: Area2D) -> bool:
-	if _state == STATE_DEFEATED or not PulseReceiver.pulse_reaches(area, get_body_rect()):
+	if bodyless or _state == STATE_DEFEATED or not PulseReceiver.pulse_reaches(area, get_body_rect()):
 		return false
 	stun(GameState.get_pulse_stun_multiplier())
 	if GameState.claim_pulse_return(self) > 0.0:
@@ -486,6 +539,8 @@ func _art_texture(anim: String, frame: int) -> Texture2D:
 
 
 func _draw() -> void:
+	if bodyless:
+		return
 	var art: Array = get_art_frame()
 	if _state == STATE_DEFEATED and _state_t > 0.5:
 		return
@@ -553,6 +608,16 @@ func _load_data() -> bool:
 	sprite_dir = String(sprites.get("dir", ""))
 	sprite_prefix = String(sprites.get("prefix", sprite_prefix))
 	sprite_anims = sprites.get("animations", {})
+	for key: Variant in overrides:
+		var k: String = String(key)
+		var v: Variant = overrides[key]
+		if k == "hurt_inset_px":
+			hurt_inset = Vector2(float((v as Array)[0]), float((v as Array)[1]))
+		elif k == "health":
+			max_health = float(v)
+		elif k in self:
+			var cur: Variant = get(k)
+			set(k, int(v) if cur is int else (float(v) if cur is float else v))
 	return true
 
 
