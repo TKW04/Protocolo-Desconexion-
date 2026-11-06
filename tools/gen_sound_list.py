@@ -29,7 +29,7 @@ AUDIO_JSON = os.path.join(REPO, "data", "audio.json")
 AUDIO_DIR = os.path.join(REPO, "assets", "audio")
 MD_PATH = os.path.join(REPO, "docs", "lista-sonidos.md")
 CSV_PATH = os.path.join(REPO, "docs", "lista-sonidos.csv")
-DATE = "2026-11-04"
+DATE = "2026-11-06"
 
 # IDs con el sonido definitivo ya integrado en assets/audio/ (ninguno a 2026-11-04).
 FINAL: set[str] = set()
@@ -152,6 +152,10 @@ SOUNDS: dict[str, tuple[str, str, str]] = {
     "sfx_boss1_launch": ("b1", "Alerta Mayor lanza Burbujas o hace un barrido (fase 1)", "0,4 s"),
     "sfx_boss1_popup_storm": ("b1", "Lluvia de pop-ups (fase 2)", "0,6 s"),
     "sfx_boss1_clones": ("b1", "Copias del jefe al compás (fase 3)", "0,6 s"),
+    "sfx_boss1_kernel_mode": ("b1", "Kernel: Alerta Mayor entra en «Modo Kernel» (cuarta fase; glitch con una alarma grave que se corta)", "1,0-1,5 s"),
+    "sfx_boss1_summon": ("b1", "Kernel: Alerta Mayor suelta un Aviso (fase 2; «pop» de notificación con un eco metálico)", "0,4 s"),
+    "sfx_boss1_corrupt_tick": ("b1", "Kernel: cuenta atrás de la arena corrupta (3, 2, 1; tic seco, un poco más agudo en el 1)", "0,1 s"),
+    "sfx_boss1_corrupt": ("b1", "Kernel: el suelo o la plataforma marcados se corrompen y dañan (chisporroteo de interferencia)", "0,5 s"),
     "amb_boss1_lockscreen": ("b1", "Ambiente de la arena «Pantalla de bloqueo»: relojes y notificaciones flotando; suena en la intro hasta que entra mus_boss1", "bucle 20-40 s"),
     "mus_boss1": ("b1", "Música de Alerta Mayor, de la fase 1 al golpe final", "bucle 60-120 s"),
     # Jefes (común)

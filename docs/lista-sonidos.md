@@ -1,8 +1,8 @@
 # Lista de sonidos: SFX, ambientes, música, voces y UI
 
-**Actualizada el 2026-11-04.** Generada por `tools/gen_sound_list.py` desde `data/audio.json` (la fuente de verdad) y `assets/audio/`: no editar a mano (cambiar el script y regenerar). Hoja de cálculo con las mismas filas: `docs/lista-sonidos.csv`.
+**Actualizada el 2026-11-06.** Generada por `tools/gen_sound_list.py` desde `data/audio.json` (la fuente de verdad) y `assets/audio/`: no editar a mano (cambiar el script y regenerar). Hoja de cálculo con las mismas filas: `docs/lista-sonidos.csv`.
 
-**211 IDs** en el juego (214 archivos contando variantes): **170 provisionales por script**, **41 sin archivo** (hoy en silencio), **0 finales**. Además, §5 lista 122 sonidos planeados que todavía no tienen ID (no suenan aunque se entreguen).
+**215 IDs** en el juego (218 archivos contando variantes): **170 provisionales por script**, **45 sin archivo** (hoy en silencio), **0 finales**. Además, §5 lista 122 sonidos planeados que todavía no tienen ID (no suenan aunque se entreguen).
 
 ## 1. Guía para quien hace el audio
 
@@ -58,7 +58,7 @@
 | UI y menús | 3 | 3 | 0 | 0 |
 | Hub | 19 | 15 | 4 | 0 |
 | Mundo 1 «Notificaciones» (1-1, 1-2, 1-3) | 12 | 8 | 4 | 0 |
-| Jefe del Mundo 1: Alerta Mayor | 6 | 0 | 6 | 0 |
+| Jefe del Mundo 1: Alerta Mayor | 10 | 0 | 10 | 0 |
 | Jefes: sonidos comunes | 6 | 0 | 6 | 0 |
 | Mundo 2 «El Feed» (2-1, 2-2, 2-3) | 14 | 14 | 0 | 0 |
 | Jefe del Mundo 2: Autoplay | 6 | 6 | 0 | 0 |
@@ -72,7 +72,7 @@
 | Jefe del Mundo 6: Nodo Maestro | 9 | 9 | 0 | 0 |
 | Jefe final: Isak Optimizado (Caché) | 7 | 7 | 0 | 0 |
 | Música y stingers comunes (recuerdos, Eco, fin de nivel) | 5 | 0 | 5 | 0 |
-| **Total** | **211** | **170** | **41** | **0** |
+| **Total** | **215** | **170** | **45** | **0** |
 
 ## 4. Lista por zona
 
@@ -195,6 +195,10 @@ Columnas: archivo esperado (nombre = ID), ruta en el proyecto (para probar: carp
 | `sfx_boss1_launch` | sfx_boss1_launch.wav (o .ogg) | assets/audio/ | World | Efecto | Alerta Mayor lanza Burbujas o hace un barrido (fase 1) | 0,4 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlertMajor.attack_started [0=spit]; AlertMajor.attack_started [0=sweep] |
 | `sfx_boss1_popup_storm` | sfx_boss1_popup_storm.wav (o .ogg) | assets/audio/ | World | Efecto | Lluvia de pop-ups (fase 2) | 0,6 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlertMajor.attack_started [0=popup] |
 | `sfx_boss1_clones` | sfx_boss1_clones.wav (o .ogg) | assets/audio/ | World | Efecto | Copias del jefe al compás (fase 3) | 0,6 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlertMajor.attack_started [0=clones] |
+| `sfx_boss1_kernel_mode` | sfx_boss1_kernel_mode.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: Alerta Mayor entra en «Modo Kernel» (cuarta fase; glitch con una alarma grave que se corta) | 1,0-1,5 s | Sin archivo |  | real | AlertMajor.attack_started [0=kernel_mode] |
+| `sfx_boss1_summon` | sfx_boss1_summon.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: Alerta Mayor suelta un Aviso (fase 2; «pop» de notificación con un eco metálico) | 0,4 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlertMajor.attack_started [0=summon] |
+| `sfx_boss1_corrupt_tick` | sfx_boss1_corrupt_tick.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: cuenta atrás de la arena corrupta (3, 2, 1; tic seco, un poco más agudo en el 1) | 0,1 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlertMajorKernel.countdown_tick |
+| `sfx_boss1_corrupt` | sfx_boss1_corrupt.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: el suelo o la plataforma marcados se corrompen y dañan (chisporroteo de interferencia) | 0,5 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlertMajor.attack_started [0=corrupt] |
 | `amb_boss1_lockscreen` | amb_boss1_lockscreen.ogg | assets/audio/ | Ambience | Ambiente (bucle) | Ambiente de la arena «Pantalla de bloqueo»: relojes y notificaciones flotando; suena en la intro hasta que entra mus_boss1 | bucle 20-40 s | Sin archivo |  | real | fondo de AlertMajor (prioridad 0) |
 | `mus_boss1` | mus_boss1.ogg | assets/audio/ | Music | Música en bucle | Música de Alerta Mayor, de la fase 1 al golpe final | bucle 60-120 s | Sin archivo |  | real | fondo de BossMusic (prioridad 20) |
 
