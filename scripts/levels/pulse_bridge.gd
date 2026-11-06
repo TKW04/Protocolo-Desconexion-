@@ -196,7 +196,8 @@ func _link_receivers() -> void:
 func _update_blocked() -> void:
 	var all_fail: bool = not _receivers.is_empty()
 	for receiver: Node in _receivers:
-		if not bool(receiver.get(&"fails")):
+		# Los receptores sin fails (p. ej. el enlazado del 1-2) no tienen la propiedad: get da null.
+		if receiver.get(&"fails") != true:
 			all_fail = false
 	if not all_fail or _blocked:
 		return
