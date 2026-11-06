@@ -30,6 +30,13 @@
 		"chase_speed_px_s": {"min": 80, "max": 200},
 		"steal_max": {"min": 1, "max": 10, "int": true},
 		"leash_width_px": {"min": 256, "max": 1536},
-		"health": {"min": 1, "max": 6, "int": true}
+		"health": {"min": 1, "max": 6, "int": true},
+		"_swipe_notes": "Zarpazo de Kernel (2026-11-05; scripts/enemies/like_thief.gd): swipe_damage > 0 lo activa (Caché: sin el param, 0). Lo pone el perfil de Kernel (data/lap_profiles.json, enemy_rules.like_thief.set) junto a una huida mas rapida (flee_speed_px_s).",
+		"swipe_damage": {"min": 0, "max": 30},
+		"swipe_radius_px": {"min": 48, "max": 256},
+		"swipe_windup_s": {"min": 0.5, "max": 1.0},
+		"swipe_speed_px_s": {"min": 200, "max": 800},
+		"swipe_s": {"min": 0.1, "max": 0.6},
+		"flee_speed_px_s": {"min": 100, "max": 500}
 	}
 }

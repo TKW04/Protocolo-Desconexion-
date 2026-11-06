@@ -455,7 +455,7 @@ metadata/help_id = "optimized_alert_bubble"
 [node name="ladron_k" parent="Enemies" instance=ExtResource("25_like_thief") groups=["help_target"]]
 position = Vector2(416, 2496)
 patrol_range_px = 128
-metadata/params = {"chase_speed_px_s": 161.0, "health": 3, "patrol_range_px": 128}
+metadata/params = {"chase_speed_px_s": 161.0, "flee_speed_px_s": 300.0, "health": 3, "patrol_range_px": 128, "swipe_damage": 10.0}
 metadata/help_id = "like_thief"
 
 [node name="Goal" type="Marker2D" parent="." groups=["goal"]]

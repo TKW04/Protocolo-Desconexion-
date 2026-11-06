@@ -414,7 +414,7 @@ metadata/help_id = "influencer_bot"
 [node name="ladron_1" parent="Enemies" instance=ExtResource("24_like_thief") groups=["help_target"]]
 position = Vector2(9440, 768)
 patrol_range_px = 128
-metadata/params = {"chase_speed_px_s": 161.0, "health": 3, "patrol_range_px": 128}
+metadata/params = {"chase_speed_px_s": 161.0, "flee_speed_px_s": 300.0, "health": 3, "patrol_range_px": 128, "swipe_damage": 10.0}
 metadata/help_id = "like_thief"
 
 [node name="copia_vitrina_1" parent="Enemies" instance=ExtResource("23_influencer_bot") groups=["help_target"]]

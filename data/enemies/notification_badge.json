@@ -43,7 +43,9 @@
 		"give_up_radius_px": {"min": 64.0, "max": 2560.0},
 		"leash_width_px": {"min": 64.0, "max": 4096.0},
 		"leash_height_px": {"min": 64.0, "max": 4096.0},
-		"stun_duration_s": {"min": 1.0, "max": 10.0}
+		"stun_duration_s": {"min": 1.0, "max": 10.0},
+		"lunge_radius_px": {"min": 64.0, "max": 256.0},
+		"recover_s": {"min": 0.1, "max": 2.0}
 	},
 	"sprites": {
 		"_notes": "Generados por tools/gen_world1_enemies.py (solo colores de mundo1.gpl sin debug_cian, alfa 0/255), validados por tools/validate_world1_enemies.py (y tools/validate_enemy_sprites.py). tools/build_enemy_frames.gd crea frames_resource. anticipate dura exactamente anticipation_frames a anim_fps y wake wake_warn_frames a anim_fps. deflect es la chispa gris (se dibuja en un segundo sprite, encima).",

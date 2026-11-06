@@ -669,7 +669,7 @@ metadata/help_id = "false_reflection"
 [node name="ladron_k" parent="Enemies" instance=ExtResource("35_like_thief") groups=["help_target"]]
 position = Vector2(7712, 832)
 patrol_range_px = 128
-metadata/params = {"chase_speed_px_s": 161.0, "health": 3, "patrol_range_px": 128}
+metadata/params = {"chase_speed_px_s": 161.0, "flee_speed_px_s": 300.0, "health": 3, "patrol_range_px": 128, "swipe_damage": 10.0}
 metadata/help_id = "like_thief"
 
 [node name="tomi_falso" parent="Enemies" instance=ExtResource("36_troll_mimic") groups=["help_target"]]

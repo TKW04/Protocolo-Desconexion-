@@ -185,7 +185,9 @@
 			"params": {
 				"patrol_range_px": 128,
 				"chase_speed_px_s": 161.0,
-				"health": 3
+				"health": 3,
+				"flee_speed_px_s": 300.0,
+				"swipe_damage": 10.0
 			}
 		},
 		{

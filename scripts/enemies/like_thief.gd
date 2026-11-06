@@ -19,6 +19,12 @@
 ## - defeated: vida a 0 (laser aturdido; despierto, chispa gris); suelta lo que
 ##   lleve y no vuelve.
 ## El dash lo atraviesa sin que robe. Al reaparecer Isak, a su sitio sin bolsa.
+## ZARPAZO (Kernel, 2026-11-05, prueba del usuario: «el que roba corazones no hace nada mas»; por
+## defecto swipe_damage 0 = Caché, sin cambios): persiguiendo, con Isak a <= swipe_radius_px en su fila,
+## se para y ARMA el zarpazo swipe_windup_s (aviso: dedos rojos que tiemblan; 6 cuadros a 12 fps) y se
+## lanza swipe_s a swipe_speed_px_s en esa direccion: al contacto quita swipe_damage de Sync (x la escala de
+## dano de Kernel) con el retroceso, roba lo que pueda y huye (flee_speed_px_s, mas rapido en Kernel). Si
+## falla, vuelve a perseguir. El pulso lo cancela (aturde); el dash lo atraviesa.
 ## Aspecto PROVISIONAL por codigo.
 class_name LikeThief
 extends CharacterBody2D
@@ -32,6 +38,9 @@ signal stunned
 signal damaged(amount: float, health_left: float)
 signal defeated
 signal deflected
+## Kernel: arma el zarpazo (aviso) / se lanza / el zarpazo da a Isak.
+signal swipe_started
+signal swipe_hit(amount: float)
 
 const STATE_PATROL: StringName = &"patrol"
 const STATE_NOTICE: StringName = &"notice"
@@ -40,6 +49,8 @@ const STATE_FLEE: StringName = &"flee"
 const STATE_SEARCH: StringName = &"search"
 const STATE_STUNNED: StringName = &"stunned"
 const STATE_DEFEATED: StringName = &"defeated"
+const STATE_WINDUP: StringName = &"windup"
+const STATE_SWIPE: StringName = &"swipe"
 
 const DEFAULT_DATA_PATH: String = "res://data/enemies/like_thief.json"
 const GROUP: StringName = &"enemy"
@@ -76,6 +87,13 @@ var search_s: float = 1.0
 var stun_s: float = 3.0
 var deflect_s: float = 0.25
 var drops: Dictionary = {}
+## Zarpazo de Kernel (0 = sin zarpazo, Caché). Params del nivel (perfil de Kernel).
+var swipe_damage: float = 0.0
+var swipe_radius_px: float = 112.0
+var swipe_windup_s: float = 0.5
+var swipe_speed_px_s: float = 460.0
+var swipe_s: float = 0.25
+var _swipe_dir: float = 1.0
 var max_health: float = 2.0:
 	set(value):
 		max_health = maxf(value, 1.0)
@@ -172,8 +190,22 @@ func step(delta: float) -> void:
 				_back_to_patrol()
 			else:
 				var dx: float = isak.global_position.x - global_position.x
-				_move(dt, _leash_clamped_vx(signf(dx) * chase_speed_px_s if absf(dx) > 2.0 else 0.0))
-				_check_contact(isak)
+				if _can_swipe(isak):
+					_swipe_dir = signf(dx) if not is_zero_approx(dx) else _direction
+					_direction = _swipe_dir
+					_change_state(STATE_WINDUP)
+				else:
+					_move(dt, _leash_clamped_vx(signf(dx) * chase_speed_px_s if absf(dx) > 2.0 else 0.0))
+					_check_contact(isak)
+		STATE_WINDUP:
+			_move(dt, 0.0)
+			if _state_t >= swipe_windup_s:
+				_change_state(STATE_SWIPE)
+				swipe_started.emit()
+		STATE_SWIPE:
+			_move(dt, _leash_clamped_vx(_swipe_dir * swipe_speed_px_s))
+			if not _check_swipe_hit(isak) and _state == STATE_SWIPE and _state_t >= swipe_s:
+				_change_state(STATE_CHASE)
 		STATE_FLEE:
 			var away: float = -signf(isak.global_position.x - global_position.x) if isak != null else _direction
 			if is_zero_approx(away):
@@ -231,11 +263,16 @@ func is_defeated() -> bool:
 
 ## No quita Sync: no cuenta como peligro para el contorno bajo el flash.
 func is_dangerous() -> bool:
-	return false
+	return _state == STATE_SWIPE
+
+
+## Kernel: arma el zarpazo o se lanza.
+func is_swiping() -> bool:
+	return _state == STATE_WINDUP or _state == STATE_SWIPE
 
 
 func is_combat_active() -> bool:
-	return _state == STATE_NOTICE or _state == STATE_CHASE
+	return _state in [STATE_NOTICE, STATE_CHASE, STATE_WINDUP, STATE_SWIPE]
 
 
 func is_help_available() -> bool:
@@ -371,6 +408,34 @@ func _check_contact(isak: Isak) -> void:
 	_change_state(STATE_FLEE)
 
 
+## Kernel: Isak a tiro del zarpazo (en su fila, a <= swipe_radius_px).
+func _can_swipe(isak: Isak) -> bool:
+	if swipe_damage <= 0.0 or isak == null or isak.is_dead():
+		return false
+	var r: Rect2 = LevelLookup.isak_body_rect(isak)
+	var me: Rect2 = get_body_rect()
+	if r.end.y < me.position.y or r.position.y > me.end.y:
+		return false
+	return absf(r.get_center().x - me.get_center().x) <= swipe_radius_px
+
+
+## Zarpazo que da: dano (con la escala de Kernel), robo y huida. Verdadero si ha dado.
+func _check_swipe_hit(isak: Isak) -> bool:
+	if isak == null or isak.is_dead() or isak.is_dashing():
+		return false
+	if not LevelLookup.isak_body_rect(isak).intersects(get_body_rect().grow(4.0)):
+		return false
+	if isak.take_hit(_swipe_dir):
+		var dealt: float = GameState.apply_enemy_damage(swipe_damage)
+		swipe_hit.emit(dealt)
+	var taken: int = GameState.lose_likes(steal_max) if GameState.likes > 0 else 0
+	if taken > 0:
+		_carried += taken
+		stole.emit(taken, _carried)
+	_change_state(STATE_FLEE)
+	return true
+
+
 func _release() -> void:
 	if _carried <= 0:
 		return
@@ -463,6 +528,10 @@ func _draw() -> void:
 	var finger := Color(World3ObjectsConfig.color("ambar"), a) if lit else skin
 	if _state == STATE_NOTICE and int(floor(_state_t * anim_fps)) % 2 == 1:
 		finger = Color(World3ObjectsConfig.color("dorado_luz"), a)
+	var claw: bool = _state == STATE_WINDUP or _state == STATE_SWIPE
+	if claw:
+		# Kernel: zarpazo armado (dedos en el rojo de dano que tiemblan) y lanzado.
+		finger = Color("#ff4a2a") if int(floor(_state_t * anim_fps * 2.0)) % 2 == 0 else Color("#ffd2c8")
 	var w: float = body_size.x
 	var h: float = body_size.y
 	# Marco y palma.
@@ -475,6 +544,17 @@ func _draw() -> void:
 		var fx: float = -w * 0.5 + 6.0 + float(i) * fw
 		var fh: float = h * (0.38 if i in [1, 2] else 0.3)
 		draw_rect(Rect2(fx + 1.0, -h * 0.55 - fh, fw - 2.0, fh), finger)
+	if claw:
+		var jit: float = 2.0 if _state == STATE_WINDUP and int(floor(_state_t * 30.0)) % 2 == 0 else 0.0
+		for i: int in 3:
+			var y0: float = -h * (0.85 - 0.18 * float(i))
+			var x0: float = _swipe_dir * (w * 0.5 + 4.0 + jit)
+			draw_line(Vector2(x0, y0), Vector2(x0 + _swipe_dir * 18.0, y0 + 10.0), Color("#ff4a2a"), 3.0)
+		if _state == STATE_SWIPE:
+			for i: int in 3:
+				var yy: float = -h * (0.2 + 0.25 * float(i))
+				draw_line(Vector2(-_swipe_dir * w * 0.5, yy), Vector2(-_swipe_dir * (w * 0.5 + 26.0), yy),
+					Color(white, 0.7), 2.0)
 	if _carried > 0:
 		var bag := Vector2(-float(signf(_direction)) * (w * 0.5 + 10.0), -h * 0.45)
 		draw_circle(bag, 13.0, World3ObjectsConfig.color("rosa_sombra"))

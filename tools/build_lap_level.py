@@ -95,6 +95,38 @@ def _scaled(value, factor, floor):
     return out
 
 
+def _set_params(params, rule, ranges):
+    """set {param: valor} de una regla (2026-11-05): valor fijo, acotado a level_params si es un numero."""
+    for key, value in sorted(rule.get("set", {}).items()):
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            value = _clamp(value, ranges.get(key))
+        params[key] = copy.deepcopy(value)
+
+
+def apply_world_rules(level, profile, root=ROOT):
+    """world_enemy_rules del perfil (2026-11-05, Kernel M1 tras la prueba del usuario): reglas por mundo que se
+    aplican DESPUES del parche a TODOS los enemigos del nivel (base y añadidos) de ese mundo ("*": de todos): set {param: valor} y
+    scale {param: factor} (sobre el valor que ya tenga la instancia o el del tipo). Las arenas no cambian. Asi las
+    reglas nuevas del M1 no tocan los niveles de Kernel de los Mundos 2-6."""
+    by_world = profile.get("world_enemy_rules") or {}
+    rules = dict(by_world.get("*", {}))  # "*": todos los mundos (p. ej. el zarpazo del Ladron de likes)
+    rules.update(by_world.get(str(level.get("world")), {}))
+    if not rules or level.get("kind") == "boss":
+        return level
+    for enemy in level.get("enemies", []):
+        rule = rules.get(enemy.get("type"))
+        if not rule:
+            continue
+        defaults = _enemy_defaults(root, enemy["type"])
+        ranges = defaults.get("level_params") or {}
+        params = enemy.setdefault("params", {})
+        _set_params(params, rule, ranges)
+        _scale_params(params, {"scale": rule.get("scale", {})}, defaults, ranges)
+        if not params:
+            del enemy["params"]
+    return level
+
+
 def _scale_params(params, rule, defaults, ranges):
     """Aplica scale / scale_list / scale_nested de `rule` a `params` (en sitio). floor {param: v}
     (o {param: {clave: v}} en scale_nested): una bajada no pasa de v (regla del validador, p. ej.
@@ -202,6 +234,7 @@ def apply_profile(base, profile, lap, root=ROOT):
         ranges = defaults.get("level_params") or {}
         params = enemy.setdefault("params", {})
         _scale_params(params, rule, defaults, ranges)
+        _set_params(params, rule, ranges)
         add = rule.get("health_add")
         if add:
             health = params.get("health", defaults.get("health"))
@@ -319,7 +352,8 @@ def _set_path(level, path, value):
 
 def generate(base, patch, root=ROOT, patch_name="parche vacio"):
     lap = int(patch.get("lap", 2))
-    level = apply_patch(apply_profile(base, load_profile(lap, root), lap, root), patch)
+    profile = load_profile(lap, root)
+    level = apply_world_rules(apply_patch(apply_profile(base, profile, lap, root), patch), profile, root)
     note = GENERATED_NOTE % ("data/levels/%s.json" % base["id"], patch_name, lap)
     level["_notes"] = note + (" Notas del parche: " + patch["_notes"] if patch.get("_notes") else "")
     return _ordered(level)

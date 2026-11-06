@@ -31,6 +31,8 @@ class_name AlertBubble
 extends CharacterBody2D
 
 signal state_changed(previous: StringName, current: StringName)
+## Kernel: una copia que caza ha visto a Isak y arranca su aceleron (hunt_tiles).
+signal hunt_started
 ## Ha danado a Isak (amount = Sync Rate restado).
 signal hit_player(amount: float)
 signal stunned
@@ -105,6 +107,11 @@ var copy_burst_warn_s: float = 0.5
 var copy_burst_s: float = 0.6
 var copy_burst_scale: float = 2.0
 var _burst_t: float = 0.0
+## Kernel M1 (2026-11-05, prueba del usuario: los enemigos esperaban): CAZA. Con hunt_tiles > 0 (0 =
+## nunca, Caché) y una copia con aceleron, si Isak esta DELANTE (hacia donde va) a <= hunt_tiles en
+## horizontal y a <= 2 tiles en vertical, la copia arranca enseguida su aceleron hacia el (aviso del filo y
+## salida al doble), sin salir de su patrulla ni girarse; despues sigue con su ciclo.
+var hunt_tiles: float = 0.0
 var edge_probe_depth_px: float
 var contact_damage: float
 var body_size: Vector2
@@ -190,6 +197,7 @@ func step(delta: float) -> void:
 		_opt.update(dt)
 	match _state:
 		STATE_PATROL:
+			_hunt()
 			_move(dt, _direction * speed_px_s * _burst_factor(dt))
 			_update_direction()
 		STATE_STUNNED, STATE_ANTICIPATE:
@@ -241,6 +249,24 @@ func is_burst_warning() -> bool:
 ## En pleno aceleron.
 func is_bursting() -> bool:
 	return _opt != null and copy_burst_every_s > 0.0 and _burst_t >= copy_burst_every_s - copy_burst_s
+
+
+## Kernel: caza (hunt_tiles). Con Isak delante adelanta el aceleron si esta en crucero.
+func _hunt() -> void:
+	if hunt_tiles <= 0.0 or _opt == null or copy_burst_every_s <= 0.0:
+		return
+	var isak: Isak = _find_player()
+	if isak == null or isak.is_dead():
+		return
+	var dx: float = isak.global_position.x - global_position.x
+	if absf(dx) > hunt_tiles * 64.0 or absf(isak.global_position.y - global_position.y) > 128.0:
+		return
+	if signf(dx) != signf(_direction):
+		return
+	var at: float = copy_burst_every_s - copy_burst_s
+	if _burst_t < at - copy_burst_warn_s:
+		_burst_t = at - copy_burst_warn_s
+		hunt_started.emit()
 
 
 func _burst_factor(dt: float) -> float:

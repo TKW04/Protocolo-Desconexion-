@@ -2129,7 +2129,13 @@ class _EnemySim:
                         dx = x - st["x"]
                         vx = (1.0 if dx > 0 else -1.0) * float(p.get("chase_speed_px_s", 140.0)) if abs(dx) > 2.0 else 0.0
                         self.thief_move(st, self.thief_clamp(st, vx), dt, world)
-                        if not me["dash"] and rects_overlap(irect, self.thief_rect(st)):
+                        # Zarpazo de Kernel (2026-11-05; swipe_damage del perfil): en cuanto Isak esta a tiro del
+                        # zarpazo (swipe_radius_px en su fila) arma el golpe, asi que el contacto cuenta desde ahi.
+                        reach = self.thief_rect(st)
+                        if float(p.get("swipe_damage", 0.0)) > 0.0:
+                            sr = float(p.get("swipe_radius_px", 112.0))
+                            reach = (st["x"] - sr, reach[1], st["x"] + sr, reach[3])
+                        if not me["dash"] and rects_overlap(irect, reach):
                             if likes > 0:
                                 fail = ("Ladron de likes %s: alcanza a Isak en (fila %d, columna %d) a los %.1f s y le "
                                         "roba likes; el camino tiene que evitarlo o aturdirlo antes con el pulso (0 "

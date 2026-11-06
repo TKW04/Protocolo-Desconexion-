@@ -106,10 +106,13 @@ class PatchTest(unittest.TestCase):
         level = blb.generate(self.base, patch)
         ids = [e["id"] for e in level["enemies"]]
         self.assertNotIn("burbuja_t1a", ids)
+        # world_enemy_rules del Mundo 1 (2026-11-05): despues del parche, toda Burbuja es Copia que caza.
+        world1 = {"optimized": True, "hunt_tiles": 6.0}
         t1b = next(e for e in level["enemies"] if e["id"] == "burbuja_t1b")
-        self.assertEqual(t1b["params"], {"patrol_range_px": 192.0, "patrol_speed_px_s": 50.0})
+        self.assertEqual(t1b["params"], dict({"patrol_range_px": 192.0, "patrol_speed_px_s": 50.0}, **world1))
         added = next(e for e in level["enemies"] if e["id"] == "nueva")
-        self.assertEqual(added["params"], {"patrol_speed_px_s": 60.0}, "Lo que añade el parche no se escala")
+        self.assertEqual(added["params"], dict({"patrol_speed_px_s": 60.0}, **world1),
+                         "Lo que añade el parche no se escala (solo las reglas del mundo)")
         self.assertEqual(level["name"], "Bandeja de entrada (Kernel)")
         self.assertEqual(level["grid"][0][:2], "##")
 
@@ -122,6 +125,23 @@ class PatchTest(unittest.TestCase):
         self.assertFalse(any(o["type"] == "receiver" and o["x"] == 153 for o in level["objects"]))
         with self.assertRaises(blb.PatchError):
             blb.generate(self.base, {"base": "1-1", "remove": ["receiver@1,1"]})
+
+    def test_world_rules_apply_after_the_patch_only_in_their_world(self):
+        # 2026-11-05: world_enemy_rules["1"] (M1) y ["*"] (todo Kernel: el zarpazo del Ladron de likes).
+        profile = blb.load_profile(2)
+        level = blb.generate(self.base, {"base": "1-1", "add_enemies": [
+            {"id": "pr", "type": "notification_badge", "x": 40, "y": 7}]})
+        badge = next(e for e in level["enemies"] if e["id"] == "pr")
+        for key, value in profile["world_enemy_rules"]["1"]["notification_badge"]["set"].items():
+            self.assertEqual(badge["params"][key], value, key)
+        base2 = _load("data/levels/2-1.json")
+        level2 = blb.generate(base2, {"base": "2-1", "add_enemies": [
+            {"id": "lt", "type": "like_thief", "x": 5, "y": 5}]})
+        thief = next(e for e in level2["enemies"] if e["id"] == "lt")
+        self.assertGreater(thief["params"]["swipe_damage"], 0.0, "Zarpazo en todo Kernel")
+        self.assertFalse(any("hunt_tiles" in (e.get("params") or {}) for e in level2["enemies"]), "Sin reglas del M1")
+        arena = blb.generate(_load("data/levels/3-boss.json"), {"base": "3-boss"})
+        self.assertFalse(any("swipe_damage" in (e.get("params") or {}) for e in arena["enemies"]), "Arenas: sin cambios")
 
     def test_set_path_keeps_the_profile_elsewhere(self):
         # Tanda K3: set_path cambia un valor anidado (la zona que arma la inversion del 2-3k) y el resto de la

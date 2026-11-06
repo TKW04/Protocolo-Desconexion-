@@ -523,3 +523,30 @@ func test_copy_edges_by_shape() -> void:
 			assert_true(node.has_method("draw_copy_edge"), "%s dibuja su forma" % node.name)
 	assert_eq(modes, {"alert_bubble": "outline", "autoplay_video": "rect", "influencer_bot": "outline",
 		"ghost": "shape", "offer_sign": "rect"})
+
+
+# --- Kernel M1 (2026-11-05): la Copia de Notificación caza (hunt_tiles) ---
+
+func test_hunting_copy_bursts_as_soon_as_isak_is_ahead() -> void:
+	var copy := _add(BUBBLE_SCENE, 6.0, true) as AlertBubble
+	copy.hunt_tiles = 6.0
+	var dir: float = copy.get_direction()
+	_stand_at(6.0 + 4.0 * dir)
+	var hunts: Array[int] = [0]
+	copy.hunt_started.connect(func() -> void: hunts[0] += 1)
+	copy.step(1.0 / 60.0)
+	assert_eq(hunts[0], 1, "Con Isak delante arranca el aceleron enseguida")
+	assert_true(copy.is_burst_warning(), "Primero el aviso del filo")
+	assert_eq(copy.get_direction(), dir, "Sin girarse")
+
+
+func test_hunting_copy_ignores_isak_behind_and_cache_copies_never_hunt() -> void:
+	var copy := _add(BUBBLE_SCENE, 6.0, true) as AlertBubble
+	copy.hunt_tiles = 6.0
+	_stand_at(6.0 - 4.0 * copy.get_direction())
+	var hunts: Array[int] = [0]
+	copy.hunt_started.connect(func() -> void: hunts[0] += 1)
+	copy.step(1.0 / 60.0)
+	assert_eq(hunts[0], 0, "Detras: no caza")
+	var cache := _add(BUBBLE_SCENE, 12.0, true) as AlertBubble
+	assert_eq(cache.hunt_tiles, 0.0, "Caché / Mundo 6: sin caza")
