@@ -159,6 +159,7 @@ import world3_model  # noqa: E402
 import world4_model  # noqa: E402
 import world5_model  # noqa: E402
 import world6_model  # noqa: E402
+import warning_model  # noqa: E402
 
 DEFAULT_LIMIT = 0.85
 DEFAULT_JUMP_EFFICIENCY = 0.92
@@ -3914,6 +3915,7 @@ def format_text(path, result):
     out.extend(world4_model.format_lines(result))
     out.extend(world5_model.format_lines(result))
     out.extend(world6_model.format_lines(result))
+    out.extend(warning_model.format_lines(result))
     out.extend(format_plan(result.get("plan")))
     for e in result["errors"]:
         out.append("  ERROR: " + e["message"])

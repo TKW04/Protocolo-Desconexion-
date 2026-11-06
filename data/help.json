@@ -373,6 +373,29 @@
 			"center_px": [32, 4],
 			"prompt_px": [32, -20]
 		},
+		"warning_sign": {
+			"_notes": "Aviso (warning_sign), enemigo de Kernel (M1 Kernel, 2026-11-05). Texto de Eco PROPUESTO por el agente, revisar al jugar.",
+			"category": "enemy",
+			"title": "Aviso",
+			"text": "Un aviso que no avisa dos veces. Cuando te ve, su mira te sigue; cuando se queda quieta y parpadea, va a disparar ahí. Muévete justo entonces, o atúrdelo con un pulso.",
+			"first_level": "1-1k",
+			"world": 1,
+			"order": 41,
+			"radius_tiles": 8.0,
+			"center_px": [0, -32],
+			"prompt_px": [0, -84]
+		},
+		"receiver_broken": {
+			"_notes": "Kernel M1 (2026-11-05, prueba del usuario: el puente del 2a del 1-1k «no funciona»): receptor con fails y su puente, con la senal de danado / bloqueado (BrokenMark). Lo usa el help_id propio de los dos objetos en el 1-1k. Texto de Eco PROPUESTO por el agente, revisar al jugar.",
+			"category": "object",
+			"title": "Receptor dañado",
+			"text": "Este receptor está roto: el pulso ya no lo despierta y su puente no se va a tender. Donde veas esa señal roja, busca otro camino. Ese hueco se cruza deslizándote.",
+			"first_level": "1-1k",
+			"world": 1,
+			"order": 40,
+			"center_px": [32, 32],
+			"prompt_px": [32, -50]
+		},
 		"alert_major": {
 			"category": "enemy",
 			"title": "Alerta Mayor",

@@ -158,6 +158,16 @@ def build(rng: np.random.Generator) -> dict[str, np.ndarray]:
     bell = sum(a * sine(f, d) * np.exp(-t_axis(d) * r) for f, a, r in
         [(392, 1.0, 6), (392 * 2.76, 0.35, 10), (392 * 5.4, 0.12, 16), (196, 0.4, 5)])
     s["sfx_alarm_bell_wave"] = lowpass(bell, 2500) * env(len(t_axis(d)), 0.003, 0.15, 0.4)
+    # Aviso (Kernel, 2026-11-05): mira que sube, bloqueo con pitido doble y rayo seco.
+    d = 0.3
+    s["sfx_warning_aim"] = 0.5 * tri(sweep(600, 1200, d), d) * env(len(t_axis(d)), 0.01, 0.08, 1.5)
+    lock = np.zeros(int(0.35 * RATE))
+    for k in range(2):
+        mix_at(lock, note(1480, 0.12, tri, 1.5), 0.16 * k)
+    s["sfx_warning_lock"] = lock
+    d = 0.2
+    s["sfx_warning_fire"] = (0.6 * lowpass(noise(d, rng), 6000) + 0.5 * sine(sweep(1800, 300, d), d)) \
+        * env(len(t_axis(d)), 0.001, 0.1, 2.0)
     # Blips de texto: Eco por acceso (Cache servicial, Kernel insistente, Raiz seco).
     s["vox_eco_blip_cache"] = note(880, 0.035, sine, 1.5)
     s["vox_eco_blip_kernel"] = note(988, 0.028, lambda f, dd: soft_square(f, dd, 1.6), 1.8)
@@ -286,6 +296,10 @@ def world3(s: dict[str, np.ndarray], rng: np.random.Generator) -> None:
     s["sfx_w3_like_collect"] = np.concatenate([note(988, 0.04, sine, 2), note(1319, 0.07, sine, 1.6)])
     d = 0.2
     zip_ = 0.4 * lowpass(noise(d, rng), 3000) * env(len(t_axis(d)), 0.002, 0.08, 2)
+    # Zarpazo del Ladron de likes en Kernel (2026-11-05): golpe de aire que baja.
+    d = 0.2
+    s["sfx_w3_thief_swipe"] = (0.6 * lowpass(noise(d, rng), 3500) + 0.3 * tri(sweep(900, 250, d), d)) \
+        * env(len(t_axis(d)), 0.002, 0.08, 1.8)
     s["sfx_w3_like_stolen"] = mix_at(np.concatenate([note(784, 0.06, tri, 2), note(523, 0.12, tri, 1.5)]),
         zip_, 0.0)
     # Plataforma de likes que aparece o avisa: acorde corto de cristal.

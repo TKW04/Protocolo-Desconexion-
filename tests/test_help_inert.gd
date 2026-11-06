@@ -189,6 +189,23 @@ func test_activated_receiver_keeps_helping() -> void:
 	await _assert_used_keeps_help(receiver, func() -> void: receiver.activate(), "receptor activado")
 
 
+func test_broken_receiver_keeps_helping_after_a_failed_pulse() -> void:
+	var receiver := _scene("receiver") as PulseReceiver
+	receiver.fails = true
+	_place(receiver, &"receiver_broken")
+	await _assert_used_keeps_help(receiver, func() -> void: receiver.activate(), "receptor dañado tras el pulso")
+
+
+func test_defeated_warning_sign_drops_help() -> void:
+	var sign := (load("res://scenes/enemies/warning_sign.tscn") as PackedScene).instantiate() as WarningSign
+	sign.set_physics_process(false)
+	_place(sign, &"warning_sign")
+	sign.drops = {}  # sin recargas: lo que suelta tiene su propia Q
+	await _assert_inert_drops_help(sign, func() -> void:
+		for i: int in 3:
+			sign.on_laser_hit(1.0, null), "Aviso derrotado")
+
+
 func test_extended_bridge_keeps_helping() -> void:
 	var bridge := _scene("bridge_inactive") as PulseBridge
 	_place(bridge, &"bridge")
@@ -1061,7 +1078,9 @@ func test_every_help_type_is_covered() -> void:
 		# Jefes del Mundo 6 (paso 25): sus marcas dejan de ayudar tras el golpe final, fuera de su fase o
 		# con el conector cortado (tests/test_world6_step25.gd).
 		&"master_node_boss", &"master_node_replica", &"master_node_mirror", &"master_node_sector",
-		&"isak_optimized", &"final_connector"]
+		&"isak_optimized", &"final_connector",
+		# Kernel M1 (2026-11-05): el receptor dañado sigue ayudando (no cambia nunca); el Aviso derrotado, no.
+		&"receiver_broken", &"warning_sign"]
 	for id: StringName in HelpCatalog.shared().ids():
 		assert_true(covered.has(id), "Tipo %s sin prueba de «lo destruido no ayuda»" % id)
 

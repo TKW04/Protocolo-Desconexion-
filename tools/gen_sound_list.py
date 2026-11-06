@@ -144,6 +144,9 @@ SOUNDS: dict[str, tuple[str, str, str]] = {
     "sfx_banner_warn": ("w1", "Banner de spam a punto de barrer su pasillo (1-2, 1-3 y Alerta Mayor)", "0,4-0,6 s"),
     "sfx_alarm_bell_warn": ("w1", "Campana de alarma del túnel del 1-3 a punto de sonar (temblor metálico suave)", "0,3 s"),
     "sfx_alarm_bell_wave": ("w1", "Onda de la campana que baja hasta el suelo (campana amortiguada, no estridente)", "0,5 s"),
+    "sfx_warning_aim": ("w1", "Aviso (Kernel): ve a Isak y su mira empieza a seguirlo (zumbido fino que sube)", "0,3 s"),
+    "sfx_warning_lock": ("w1", "Aviso (Kernel): la mira se bloquea, va a disparar (pitido doble de alarma)", "0,35 s"),
+    "sfx_warning_fire": ("w1", "Aviso (Kernel): dispara el rayo (chasquido eléctrico seco)", "0,2 s"),
     # Alerta Mayor
     "sfx_boss1_intro": ("b1", "Aparece Alerta Mayor (un «99+» que se infla)", "1,5 s"),
     "sfx_boss1_launch": ("b1", "Alerta Mayor lanza Burbujas o hace un barrido (fase 1)", "0,4 s"),
@@ -183,6 +186,7 @@ SOUNDS: dict[str, tuple[str, str, str]] = {
     # Mundo 3
     "sfx_w3_like_collect": ("w3", "Recoger un corazón (like)", "0,1 s"),
     "sfx_w3_like_stolen": ("w3", "El Ladrón de likes roba", "0,2 s"),
+    "sfx_w3_thief_swipe": ("w3", "El Ladrón de likes se lanza al zarpazo (Kernel): zarpazo rápido de aire", "0,2 s"),
     "sfx_w3_like_platform": ("w3", "Una plataforma de likes aparece o avisa de que se va", "0,2 s"),
     "sfx_w3_like_source": ("w3", "Una publicación suma likes", "0,2 s"),
     "sfx_w3_like_reset": ("w3", "«Borrar publicaciones» (pulso de espaldas): los likes vuelven a 0", "0,3 s"),

@@ -37,8 +37,12 @@ MAX = 64
 # puntos del HUD: su ficha es el icono del HUD a x2.
 SOURCES = {
     "alert_bubble": ("assets/sprites/enemies/bubble_idle_00.png", None, 1),
+    "warning_sign": ("assets/sprites/enemies/warning_sign/warning_sign_idle_00.png", None, 1),
     "attention_point": ("assets/sprites/ui/hud_attention.png", None, 2),
     "receiver": ("assets/sprites/tiles/mundo1_receiver.png", (0, 0, 64, 64), 1),
+    # Kernel M1 (2026-11-05): el receptor que falla usa el dibujo del receptor (en el juego, con el tinte
+    # y la senal de danado de BrokenMark por codigo).
+    "receiver_broken": ("assets/sprites/tiles/mundo1_receiver.png", (0, 0, 64, 64), 1),
     "bridge": ("assets/sprites/tiles/mundo1_bridge.png", (0, 0, 64, 64), 1),
     "popup_blocker": ("assets/sprites/tiles/mundo1_popup.png", (0, 0, 192, 192), 1),
     "power_bank_pickup": ("assets/sprites/pickups/power_bank_full_00.png", None, 1),

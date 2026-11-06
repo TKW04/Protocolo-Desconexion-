@@ -46,6 +46,7 @@ import math
 import world3_model
 import world5_model
 import world6_model
+import warning_model
 
 DT = 1.0 / 60.0
 EPS = 1e-6
@@ -659,6 +660,8 @@ class Planner:
         steps = self.check_scroll(steps)
         # Mundo 3 (paso 8b): Influencer, Ladron, Reflejo falso y puertas de marco (pulsos y esperas wait_reflection).
         steps = world3_model.plan_enemies(self, steps)
+        # Aviso (Kernel M1, 2026-11-05; tools/warning_model.py): pulsos que lo aturden si su rayo daria.
+        steps = warning_model.plan(self, steps)
         if self.m.w4 is not None:
             # Mundo 4 (paso 9; tools/world4_model.py): zonas «Visto», burbujas, enemigos y ola.
             steps = self.m.w4.plan(self, steps)

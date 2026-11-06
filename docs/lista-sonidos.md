@@ -2,7 +2,7 @@
 
 **Actualizada el 2026-11-04.** Generada por `tools/gen_sound_list.py` desde `data/audio.json` (la fuente de verdad) y `assets/audio/`: no editar a mano (cambiar el script y regenerar). Hoja de cálculo con las mismas filas: `docs/lista-sonidos.csv`.
 
-**207 IDs** en el juego (210 archivos contando variantes): **166 provisionales por script**, **41 sin archivo** (hoy en silencio), **0 finales**. Además, §5 lista 122 sonidos planeados que todavía no tienen ID (no suenan aunque se entreguen).
+**211 IDs** en el juego (214 archivos contando variantes): **170 provisionales por script**, **41 sin archivo** (hoy en silencio), **0 finales**. Además, §5 lista 122 sonidos planeados que todavía no tienen ID (no suenan aunque se entreguen).
 
 ## 1. Guía para quien hace el audio
 
@@ -57,12 +57,12 @@
 | Eco, ayudas y voces (blips de texto) | 9 | 6 | 3 | 0 |
 | UI y menús | 3 | 3 | 0 | 0 |
 | Hub | 19 | 15 | 4 | 0 |
-| Mundo 1 «Notificaciones» (1-1, 1-2, 1-3) | 9 | 5 | 4 | 0 |
+| Mundo 1 «Notificaciones» (1-1, 1-2, 1-3) | 12 | 8 | 4 | 0 |
 | Jefe del Mundo 1: Alerta Mayor | 6 | 0 | 6 | 0 |
 | Jefes: sonidos comunes | 6 | 0 | 6 | 0 |
 | Mundo 2 «El Feed» (2-1, 2-2, 2-3) | 14 | 14 | 0 | 0 |
 | Jefe del Mundo 2: Autoplay | 6 | 6 | 0 | 0 |
-| Mundo 3 «La Vitrina» (3-1, 3-2, 3-3) | 15 | 15 | 0 | 0 |
+| Mundo 3 «La Vitrina» (3-1, 3-2, 3-3) | 16 | 16 | 0 | 0 |
 | Jefe del Mundo 3: La Curadora | 4 | 4 | 0 | 0 |
 | Mundo 4 «El Chat» (4-1, 4-2, 4-3) | 18 | 18 | 0 | 0 |
 | Jefe del Mundo 4: El Visto | 6 | 6 | 0 | 0 |
@@ -72,7 +72,7 @@
 | Jefe del Mundo 6: Nodo Maestro | 9 | 9 | 0 | 0 |
 | Jefe final: Isak Optimizado (Caché) | 7 | 7 | 0 | 0 |
 | Música y stingers comunes (recuerdos, Eco, fin de nivel) | 5 | 0 | 5 | 0 |
-| **Total** | **207** | **166** | **41** | **0** |
+| **Total** | **211** | **170** | **41** | **0** |
 
 ## 4. Lista por zona
 
@@ -183,6 +183,9 @@ Columnas: archivo esperado (nombre = ID), ruta en el proyecto (para probar: carp
 | `sfx_banner_warn` | sfx_banner_warn.wav (o .ogg) | assets/audio/ | World | Efecto | Banner de spam a punto de barrer su pasillo (1-2, 1-3 y Alerta Mayor) | 0,4-0,6 s | Sin archivo |  | del mundo (el Debug baja el tono) | SpamBanner.state_changed [1=warn] (posicional) |
 | `sfx_alarm_bell_warn` | sfx_alarm_bell_warn.wav (o .ogg) | assets/audio/ | World | Efecto | Campana de alarma del túnel del 1-3 a punto de sonar (temblor metálico suave) | 0,3 s | Sin archivo |  | del mundo (el Debug baja el tono) | AlarmBell.state_changed [1=warn] (posicional) |
 | `sfx_alarm_bell_wave` | sfx_alarm_bell_wave.wav (o .ogg) | assets/audio/ | World | Efecto | Onda de la campana que baja hasta el suelo (campana amortiguada, no estridente) | 0,5 s | Provisional (script) |  | del mundo (el Debug baja el tono) | AlarmBell.state_changed [1=wave] (posicional) |
+| `sfx_warning_aim` | sfx_warning_aim.wav (o .ogg) | assets/audio/ | World | Efecto | Aviso (Kernel): ve a Isak y su mira empieza a seguirlo (zumbido fino que sube) | 0,3 s | Provisional (script) |  | del mundo (el Debug baja el tono) | WarningSign.aim_started (posicional) |
+| `sfx_warning_lock` | sfx_warning_lock.wav (o .ogg) | assets/audio/ | World | Efecto | Aviso (Kernel): la mira se bloquea, va a disparar (pitido doble de alarma) | 0,35 s | Provisional (script) |  | del mundo (el Debug baja el tono) | WarningSign.aim_locked (posicional) |
+| `sfx_warning_fire` | sfx_warning_fire.wav (o .ogg) | assets/audio/ | World | Efecto | Aviso (Kernel): dispara el rayo (chasquido eléctrico seco) | 0,2 s | Provisional (script) |  | del mundo (el Debug baja el tono) | WarningSign.fired (posicional) |
 
 ### Jefe del Mundo 1: Alerta Mayor
 
@@ -242,6 +245,7 @@ Columnas: archivo esperado (nombre = ID), ruta en el proyecto (para probar: carp
 |---|---|---|---|---|---|---|---|---|---|---|
 | `sfx_w3_like_collect` | sfx_w3_like_collect.wav (o .ogg) | assets/audio/ | World | Efecto | Recoger un corazón (like) | 0,1 s | Provisional (script) |  | del mundo (el Debug baja el tono) | HeartPickup.collected (posicional) |
 | `sfx_w3_like_stolen` | sfx_w3_like_stolen.wav (o .ogg) | assets/audio/ | World | Efecto | El Ladrón de likes roba | 0,2 s | Provisional (script) |  | del mundo (el Debug baja el tono) | LikeThief.stole (posicional) |
+| `sfx_w3_thief_swipe` | sfx_w3_thief_swipe.wav (o .ogg) | assets/audio/ | World | Efecto | El Ladrón de likes se lanza al zarpazo (Kernel): zarpazo rápido de aire | 0,2 s | Provisional (script) |  | del mundo (el Debug baja el tono) | LikeThief.swipe_started (posicional) |
 | `sfx_w3_like_platform` | sfx_w3_like_platform.wav (o .ogg) | assets/audio/ | World | Efecto | Una plataforma de likes aparece o avisa de que se va | 0,2 s | Provisional (script) |  | del mundo (el Debug baja el tono) | LikePlatform.switched_on (posicional); LikePlatform.warning_started (posicional) |
 | `sfx_w3_like_source` | sfx_w3_like_source.wav (o .ogg) | assets/audio/ | World | Efecto | Una publicación suma likes | 0,2 s | Provisional (script) |  | del mundo (el Debug baja el tono) | LikeSource.liked (posicional) |
 | `sfx_w3_like_reset` | sfx_w3_like_reset.wav (o .ogg) | assets/audio/ | World | Efecto | «Borrar publicaciones» (pulso de espaldas): los likes vuelven a 0 | 0,3 s | Provisional (script) |  | del mundo (el Debug baja el tono) | LikeReset.reset_done (posicional) |
