@@ -39,8 +39,12 @@
 ## Accesos (--lap 1|2|3: Caché / Kernel / Raíz): fija GameState.lap antes de
 ## cargar la arena; el jefe toma laps.<n> de su JSON (golpes 4/4/4, marca 3 /
 ## 2,5 s, cargadores 5 / 6 s, 3 pop-ups, compas 1,6 / 1,4 s y 4 copias en Raíz).
-## Lo propio de Kernel y Raíz que aun no existe (nucleo detras, cambio de copia
-## con el Debug) no se prueba.
+## Lo propio de Raíz que aun no existe (cambio de copia con el Debug) no se prueba.
+## --kernel (1-bossk, variantes de Kernel desde el 2026-11-06; AlertMajorKernel): ademas esquiva las miras de
+## Aviso del jefe y de sus invocaciones (cuando la mira se bloquea y el rayo le daria: un paso a un lado si le da
+## tiempo; si no, Deslizar justo antes del disparo, hacia donde no hay zona corrupta), aturde con el pulso a los
+## Avisos invocados que apuntan si le llegan, y en la cuarta fase (Modo Kernel) se queda en el suelo fuera de las
+## zonas corruptas (avisando o activas), cerca del centro para la ventana.
 ##
 ## Mide y comprueba: duracion de la pelea (tiempo de juego real, sin pausas,
 ## desde boss_started hasta el golpe final) frente a target_duration_s del
@@ -375,6 +379,13 @@ func _hook_boss() -> void:
 	_boss.final_blow.connect(_on_final_blow)
 
 
+## Kernel: miras esquivadas (paso o dash), pulsos a invocaciones y golpes por tipo.
+var _aim_dodges: int = 0
+var _aim_walks: int = 0
+var _summon_pulses: int = 0
+var _hits_by: Dictionary = {}
+
+
 func _on_hurt() -> void:
 	_hits += 1
 	var what: String = _nearest_hazard()
@@ -382,6 +393,7 @@ func _on_hurt() -> void:
 		_boss.get_phase() if _boss != null else 0, _state_label(), _isak.global_position.x, _isak.global_position.y,
 		GameState.sync_rate, what]
 	_hit_log.append(line)
+	_hits_by[what] = int(_hits_by.get(what, 0)) + 1
 	_note(line)
 
 
@@ -472,7 +484,7 @@ func _fight() -> void:
 	var phase: int = _boss.get_phase()
 	_track_window_debug()
 	# Reflejos primero: si esquivan, este cuadro no hace nada mas.
-	if _reflexes() or _dodge_burst():
+	if _kernel_reflexes() or _reflexes() or _dodge_burst():
 		# Esquivar no cambia lo que se hacia con el Debug.
 		_debug_want = _last_debug_want
 		# Torpe, fase 2: el Debug de mas para ver a traves de los pop-ups sigue
@@ -500,6 +512,8 @@ func _fight() -> void:
 			_phase2()
 		3:
 			_phase3()
+		4:
+			_phase4()
 
 
 ## Golpes que este perfil quiere dar en la ventana actual (ideal: todos).
@@ -1603,7 +1617,7 @@ func _finish(ok: bool) -> void:
 		print("  " + line)
 	if _started:
 		var phases: PackedStringArray = []
-		for p: int in [1, 2, 3]:
+		for p: int in range(1, (4 if _kernel else 3) + 1):
 			var w: Dictionary = _windows.get(p, {})
 			phases.append("F%d %.1f s, %d ventanas, %d golpes, energia min %.0f" % [p,
 				float(_phase_frames.get(p, 0)) / 60.0, int(w.get("windows", 0)), int(w.get("hits", 0)),
@@ -1615,6 +1629,9 @@ func _finish(ok: bool) -> void:
 		print("  ACCIONES: dashes %d, laseres %d, pulsos %d, Debug %.1f s, cargas %d" % [_dashes, _lasers, _pulses,
 			float(_debug_frames) / 60.0, _charges])
 		print("  FASES: " + "; ".join(phases))
+		if _kernel:
+			print("  KERNEL: miras esquivadas %d (andando %d), pulsos a invocaciones %d, golpes por tipo %s" % [
+				_aim_dodges, _aim_walks, _summon_pulses, str(_hits_by)])
 	finished.emit(0 if ok else 1)
 
 
@@ -1640,6 +1657,13 @@ func _nearest_hazard() -> String:
 	for bell: AlarmBell in _bells():
 		if bell.is_wave() and bell.get_wave_rect().grow(16.0).intersects(body):
 			return "campana"
+	var k: AlertMajorKernel = _boss.get_kernel()
+	if k != null:
+		for a: WarningSign in _kernel_signs():
+			if not a.get_beam().is_empty():
+				return "mira" if a.bodyless else "Aviso invocado"
+		if not k.zone_at(_isak.global_position, true, 16.0).is_empty():
+			return "zona corrupta"
 	if _boss.get_round_state() == &"launch":
 		return "lanzamiento"
 	for b: AlertBubble in _boss.get_bubbles():
@@ -1669,3 +1693,168 @@ func _all_nodes(root: Node) -> Array[Node]:
 		for child: Node in node.get_children():
 			stack.append(child)
 	return out
+
+
+# --- Kernel (1-bossk, variantes de Kernel; 2026-11-06) ---
+
+## Miras del jefe y Avisos invocados vivos.
+func _kernel_signs() -> Array[WarningSign]:
+	var out: Array[WarningSign] = []
+	var k: AlertMajorKernel = _boss.get_kernel() if _boss != null else null
+	if k == null:
+		return out
+	for a: WarningSign in k.get_aims():
+		out.append(a)
+	for s: WarningSign in k.get_summons():
+		out.append(s)
+	return out
+
+
+## Esquiva las miras bloqueadas cuyo rayo le daria (paso a un lado o dash justo antes del disparo) y aturde
+## los Avisos invocados que apuntan si el pulso les llega. Verdadero si este cuadro actua.
+func _kernel_reflexes() -> bool:
+	var k: AlertMajorKernel = _boss.get_kernel()
+	if k == null:
+		return false
+	if _isak.is_dashing():
+		_axis = 0.0
+		return true
+	var me: Rect2 = LevelLookup.isak_body_rect(_isak)
+	var scale: float = maxf(WorldTime.scale(), 0.05)
+	for sign: WarningSign in _kernel_signs():
+		if not sign.is_aiming():
+			continue
+		# Un Aviso invocado que apunta y esta a tiro: pulso (lo aturde y cancela el disparo).
+		if not sign.bodyless and _pulse_reaches_rect(sign.get_body_rect()) and _try_pulse():
+			_face_x(sign.get_center().x)
+			_summon_pulses += 1
+			_note("pulso a un Aviso invocado (fase %d)" % _boss.get_phase())
+			return true
+		if not sign.is_locked():
+			continue
+		var seg: Array = sign.get_beam_segment()
+		var half: float = sign.beam_half_width_px + 8.0
+		if not WarningSign.segment_hits_rect(seg[0], seg[1], half, sign.get_hurt_rect(_isak).grow(4.0)):
+			continue
+		var left: float = sign.get_fire_left() / scale
+		# Un paso: corriendo lo que queda hasta el disparo (menos un margen) le saca de la linea?
+		var run_px: float = 330.0 * maxf(left - 0.06, 0.0)
+		var best_dir: float = 0.0
+		for dir: float in _dodge_dirs(seg):
+			var moved: Rect2 = sign.get_hurt_rect(_isak).grow(4.0)
+			moved.position.x += dir * run_px
+			if not WarningSign.segment_hits_rect(seg[0], seg[1], half, moved) and _x_safe(_isak.global_position.x + dir * run_px):
+				best_dir = dir
+				break
+		if best_dir != 0.0 and _isak.is_on_floor():
+			_axis = best_dir
+			_run = true
+			if int(sign.get_meta(&"bot_walk", -1)) != sign.get_shot_count():
+				sign.set_meta(&"bot_walk", sign.get_shot_count())
+				_aim_walks += 1
+				_note("se aparta de la mira andando (fase %d)" % _boss.get_phase())
+			return true
+		if left <= 0.12:
+			for dir: float in _dodge_dirs(seg):
+				var land: float = _isak.global_position.x + dir * DASH_LAND_PX
+				if land < _plats[&"floor"].x + 24.0 or land > _plats[&"floor"].y - 24.0 or not _x_safe(land):
+					continue
+				if _try_dash(dir):
+					_aim_dodges += 1
+					_note("esquiva una mira deslizandose (fase %d)" % _boss.get_phase())
+					return true
+		# Sin paso ni dash: se aparta igual.
+		var dirs: Array[float] = _dodge_dirs(seg)
+		_axis = dirs[0]
+		_run = true
+		return true
+	return false
+
+
+## Direcciones para salir de la linea del rayo: primero la que aleja a Isak del punto donde cae el rayo.
+func _dodge_dirs(seg: Array) -> Array[float]:
+	var a: Vector2 = seg[0]
+	var b: Vector2 = seg[1]
+	var x: float = _isak.global_position.x
+	# x de la linea a la altura del cuerpo de Isak.
+	var y: float = _isak.global_position.y - 40.0
+	var lx: float = b.x
+	if absf(b.y - a.y) > 1.0:
+		lx = a.x + (b.x - a.x) * clampf((y - a.y) / (b.y - a.y), 0.0, 1.0)
+	var away: float = signf(x - lx)
+	if away == 0.0:
+		away = 1.0
+	if not _x_safe(x + away * 96.0) and _x_safe(x - away * 96.0):
+		away = -away
+	var out: Array[float] = [away, -away]
+	return out
+
+
+## `x` del suelo esta fuera de las zonas corruptas (avisando o activas) y dentro de la arena.
+func _x_safe(x: float) -> bool:
+	if x < _plats[&"floor"].x + 24.0 or x > _plats[&"floor"].y - 24.0:
+		return false
+	var k: AlertMajorKernel = _boss.get_kernel()
+	if k == null:
+		return true
+	var half: float = _isak.hitbox_size.x * 0.5 + 10.0
+	return k.zone_at(Vector2(x, _floor_y), false, half).is_empty()
+
+
+## Fase 4 (Modo Kernel): en el suelo, fuera de las zonas corruptas; cerca del centro para la ventana.
+func _phase4() -> void:
+	_want_debug(false)
+	var k: AlertMajorKernel = _boss.get_kernel()
+	var move: StringName = _boss.get_move()
+	if move == AlertMajor.MOVE_DESCEND or move == AlertMajor.MOVE_DOWN:
+		var spot: Vector2 = _boss.get_body_center()
+		_go(_stand_x(Vector2(spot.x, _floor_y - 56.0), &"floor"), &"floor")
+		if _profile == "ideal":
+			_want_debug(true)
+		return
+	if k != null and not k.get_zones().is_empty():
+		var x: float = _isak.global_position.x
+		if _isak_surface() != &"floor" or not _x_safe(x):
+			_go(_safe_floor_x(), &"floor", 8.0)
+			return
+		# Ya a salvo: quieto (las miras se esquivan con los reflejos).
+		_axis = 0.0
+		return
+	if _maybe_recharge_safe():
+		return
+	# Sin zonas: hacia el centro (la ventana baja al suelo del centro).
+	_go(_safe_floor_x(true), &"floor", 24.0)
+
+
+## x segura del suelo mas cercana a Isak (o al centro, `center`), con margen.
+func _safe_floor_x(center: bool = false) -> float:
+	var ref: float = _boss.get_spot_center(&"floor_center").x + (-STAND_DX if _isak.global_position.x < 768.0 else STAND_DX) \
+		if center else _isak.global_position.x
+	var best: float = ref
+	var best_d: float = INF
+	var x: float = _plats[&"floor"].x + 40.0
+	while x <= _plats[&"floor"].y - 40.0:
+		if _x_safe(x) and _x_safe(x - 40.0) and _x_safe(x + 40.0):
+			var d: float = absf(x - ref)
+			if d < best_d:
+				best_d = d
+				best = x
+		x += 16.0
+	return best
+
+
+## Recarga sin pisar zonas corruptas.
+func _maybe_recharge_safe() -> bool:
+	if GameState.debug_energy >= RECHARGE_BELOW:
+		return false
+	var best: Charger = null
+	for node: Node in _all_nodes(_level):
+		var c := node as Charger
+		if c == null or not c.is_ready() or not _x_safe(c.global_position.x + _tile * 0.5):
+			continue
+		if best == null or absf(c.global_position.x - _isak.global_position.x) < absf(best.global_position.x - _isak.global_position.x):
+			best = c
+	if best == null:
+		return false
+	_go(best.global_position.x + _tile * 0.5, &"floor", 8.0)
+	return true

@@ -3,6 +3,8 @@
 # - Bot del jefe con --kernel (tools/play_boss_bot.gd, proceso aparte): vence con la tabla laps.2, entrega
 #   boss_w1_l2 sin guardar, la carpeta M1 queda completada en Kernel, M2 disponible y la pieza del Mundo 1 se
 #   enciende con el barrido nitido (HubRoom.get_piece_sharpened).
+#   Desde el 2026-11-06 con las variantes de Kernel de Alerta Mayor (kernel_variants): cuatro fases (la cuarta, el
+#   Modo Kernel) y el bot esquiva las miras (tests/test_alert_major_kernel.gd prueba cada ataque).
 # - El barrido nitido solo sale desde Kernel (room.piece_sharpen.from_lap de data/hub.json).
 # - Tanda K3 (paso 18): la fila 2-bossk (Autoplay con laps.2; tools/play_boss_bot.gd -- --boss autoplay --kernel)
 #   entrega boss_w2_l2, completa la carpeta M2 en Kernel, abre M3 y la pieza del Mundo 2 se enciende nitida.
@@ -73,7 +75,7 @@ func test_boss_bot_wins_1_bossk() -> void:
 	assert_eq(code, 0, "El bot del jefe en Kernel termina con 0:\n%s" % text.right(2000))
 	for piece: String in ["acceso Kernel (vuelta 2)", "1-bossk completado si", "recuerdo boss_w1_l2 sin guardar si",
 			"Mundo 2 desbloqueado si", "carpeta M1 completada en Kernel si", "pieza nitida (barrido de Kernel) si",
-			"golpes 0, muertes 0"]:
+			"golpes 0, muertes 0", "fase 4 a los", "KERNEL: miras esquivadas"]:
 		assert_string_contains(text, piece)
 
 
