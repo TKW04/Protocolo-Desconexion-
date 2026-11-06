@@ -142,6 +142,7 @@ metadata/active_in_phase = [3]
 [node name="alerta_mayor" parent="Objects" instance=ExtResource("8_alert_major")]
 position = Vector2(640, 64)
 object_id = &"alerta_mayor"
+kernel_variants = true
 
 [node name="Enemies" type="Node2D" parent="."]
 

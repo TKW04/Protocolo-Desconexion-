@@ -29,6 +29,10 @@
 ## y a las copias. El resto del arte (escudo, notificacion, «pop»...) es por
 ## script (tools/gen_boss_alert_major.py; definitivo, sin _placeholder desde el 2026-10-22). Ataques de cada
 ## fase: _phase1_* (paso 6), _phase2_* (paso 7) y _phase3_* (paso 8).
+## VARIANTES DE KERNEL (2026-11-06; solo con kernel_variants, que pone el nivel 1-bossk): AlertMajorKernel
+## (scripts/bosses/alert_major_kernel.gd) anade la mira de Aviso, las invocaciones, la cuarta fase «Modo
+## Kernel» con la arena corrupta, y kernel_variants de su JSON cambia golpes, marca, ventanas y vuelo. Sin el
+## flag (1-boss, tambien con --lap 2) nada de esto existe y todo va igual que antes.
 class_name AlertMajor
 extends BossBase
 
@@ -74,6 +78,9 @@ const ART_SHIELD: String = "alert_major_shield.png"
 @export var object_id: StringName = &""
 ## Con Isak llegando por el vortice, espera a que termine y dice la intro.
 @export var intro_on_arrival: bool = true
+## Variantes de Kernel (kernel_variants de data/bosses/alert_major.json). La pone el nivel (params del
+## objeto alert_major de 1-bossk); Caché, sin ella.
+@export var kernel_variants: bool = false
 
 var _arena: Dictionary = {}
 var _texts: Dictionary = {}
@@ -145,6 +152,8 @@ var _beats_seen: int = 0
 var _launch_index: int = -1
 var _launch_phase: StringName = &""
 var _launch_target: Vector2 = Vector2.ZERO
+## Kernel (null sin kernel_variants).
+var _kernel: AlertMajorKernel
 
 
 func _ready() -> void:
@@ -157,6 +166,8 @@ func _ready() -> void:
 	_tile = float(World1ObjectsConfig.tile_size())
 	_lap = _lap_entry()
 	_build()
+	if kernel_variants:
+		_setup_kernel()
 	_center = get_hover_center(clampf(position.x / _tile + 2.0, _hover_x_min(), _hover_x_max()))
 	_set_move(MOVE_HOVER)
 	_apply_lap_settings.call_deferred()
@@ -195,6 +206,26 @@ func get_camera_focus_xs() -> PackedFloat32Array:
 
 func is_down() -> bool:
 	return _down
+
+
+## Variantes de Kernel (null en Caché).
+func get_kernel() -> AlertMajorKernel:
+	return _kernel
+
+
+## Seccion de kernel_variants (vacia sin el flag).
+func kernel_section(key: String) -> Variant:
+	if _kernel == null:
+		return {}
+	return (get_config().get("kernel_variants", {}) as Dictionary).get(key, {})
+
+
+## Ventana de la fase `phase_index` (s del mundo): la de su fase o, con las variantes de Kernel, la suya.
+func window_s_for(phase_index: int) -> float:
+	var base: float = float(phase_data(phase_index).get("window_s", 5.0 if phase_index != 2 else 4.0))
+	if _kernel == null:
+		return base
+	return float((kernel_section("window_s") as Dictionary).get(str(phase_index), base))
 
 
 func get_core() -> WeakPoint:
@@ -265,6 +296,8 @@ func _on_phase_started(phase_index: int) -> void:
 	_down = false
 	_set_core_enabled(false)
 	_set_move(MOVE_HOVER)
+	if _kernel != null:
+		_kernel.phase_started(phase_index, _restarting)
 	match phase_index:
 		1:
 			_phase1_start()
@@ -275,6 +308,9 @@ func _on_phase_started(phase_index: int) -> void:
 			_phase3_start()
 	if phase_index > 1:
 		var line: String = String((_texts.get("phase_lines", {}) as Dictionary).get(str(phase_index), ""))
+		if _kernel != null and line.is_empty():
+			line = String(((kernel_section("texts") as Dictionary).get("phase_lines", {}) as Dictionary).get(
+				str(phase_index), ""))
 		if not line.is_empty():
 			say_line(line, false, Callable(), &"phase")
 	_update_label()
@@ -283,7 +319,9 @@ func _on_phase_started(phase_index: int) -> void:
 func _on_phase_restarted(phase_index: int) -> void:
 	for charger: Charger in _chargers():
 		charger.make_ready()
+	_restarting = true
 	_on_phase_started(phase_index)
+	_restarting = false
 
 
 func _on_advance(dt: float) -> void:
@@ -297,6 +335,11 @@ func _on_advance(dt: float) -> void:
 			_phase2_advance(dt)
 		3:
 			_phase3_advance(dt)
+		4:
+			if _kernel != null and _move == MOVE_HOVER:
+				_kernel.phase4_step(dt)
+	if _kernel != null and is_fighting():
+		_kernel.advance(dt)
 	if not _warnings.is_empty():
 		_warn_layer.queue_redraw()
 
@@ -309,6 +352,9 @@ func _on_window_closed() -> void:
 			_phase2_window_closed()
 		3:
 			_phase3_window_closed()
+		4:
+			_set_core_enabled(false)
+			move_body_to(get_hover_center(_from_global(_center).x / _tile), false)
 
 
 func _on_core_hit(_remaining_hits: int) -> void:
@@ -321,6 +367,8 @@ func _on_defeated() -> void:
 	_free_copies(false)
 	_clear_attacks(true)
 	_round = &""
+	if _kernel != null:
+		_kernel.reset()
 	for node: Node in BossBase.phase_nodes(_level_root()):
 		if node is BlinkPlatform:
 			(node as BlinkPlatform).hold_on()
@@ -414,6 +462,8 @@ func _advance_move(dt: float) -> void:
 	match _move:
 		MOVE_HOVER:
 			var speed: float = float((_arena.get("hover", {}) as Dictionary).get("speed_tiles_s", 1.5)) * _tile
+			if _kernel != null:
+				speed = float((get_config().get("kernel_variants", {}) as Dictionary).get("hover_speed_tiles_s", speed / _tile)) * _tile
 			var x: float = _from_global(_center).x + _hover_dir * speed * dt
 			var lo: float = _hover_x_min() * _tile
 			var hi: float = _hover_x_max() * _tile
@@ -452,6 +502,12 @@ func _on_arrived(move_done: StringName) -> void:
 			_phase1_arrived(move_done)
 		2:
 			_phase2_arrived(move_done)
+		4:
+			if move_done == MOVE_DESCEND:
+				_set_core_enabled(true)
+				open_window(window_s_for(4))
+			elif _kernel != null:
+				_kernel.phase4_resume()
 
 
 func _set_move(move: StringName) -> void:
@@ -738,6 +794,8 @@ func _clear_attacks(keep_clones: bool = false) -> void:
 	_popups.clear()
 	_burst_state = &""
 	_shield = null
+	if _kernel != null:
+		_kernel.reset()
 	if _attacks == null:
 		return
 	for child: Node in _attacks.get_children():
@@ -938,12 +996,15 @@ func _phase1_advance(dt: float) -> void:
 			_set_warnings_spit(targets)
 			attack_started.emit(&"spit")
 			return
+	# Kernel: la mira de Aviso (nunca escupiendo, barriendo ni con las Burbujas neutralizadas; mientras
+	# apunta no empiezan barridos ni baja).
+	var aiming: bool = _kernel != null and _kernel.phase1_step(dt, not _any_banner_busy() and not are_bubbles_neutralized())
 	# Barridos alternos (uno cada sweep_interval_s). Con hold_sweeps_for_window (ritmo,
 	# 2026-10-21) no empieza uno nuevo con las Burbujas neutralizadas: la ventana se abre
 	# en cuanto acaba el que este en curso, sin esperar al hueco entre dos barridos.
 	_sweep_t += dt
 	var interval: float = float(p1.get("sweep_interval_s", 3.0))
-	var hold: bool = bool(p1.get("hold_sweeps_for_window", false)) and are_bubbles_neutralized()
+	var hold: bool = aiming or bool(p1.get("hold_sweeps_for_window", false)) and are_bubbles_neutralized()
 	if _sweep_t >= interval and not hold:
 		var sweeps: Array = p1.get("sweeps", [])
 		if not sweeps.is_empty():
@@ -952,14 +1013,14 @@ func _phase1_advance(dt: float) -> void:
 				_sweep_index += 1
 				_sweep_t = 0.0
 	# Ventana: Burbujas neutralizadas y ningun barrido en curso.
-	if are_bubbles_neutralized() and not _any_banner_busy():
+	if are_bubbles_neutralized() and not _any_banner_busy() and not aiming:
 		move_body_to(get_spot_center(StringName(String(p1.get("window_spot", "floor_center")))), true)
 
 
 func _phase1_arrived(move_done: StringName) -> void:
 	if move_done == MOVE_DESCEND:
 		_set_core_enabled(true)
-		open_window(float(phase_data(1).get("window_s", 5.0)))
+		open_window(window_s_for(1))
 	else:
 		_round_id += 1
 		_round_spit_done = false
@@ -1123,7 +1184,11 @@ func _phase2_advance(dt: float) -> void:
 	match _move:
 		MOVE_HOVER:
 			_window_t += dt
+			if _kernel != null:
+				_kernel.phase2_step(dt)
 			if _window_t >= float(p2.get("window_every_s", 12.0)) and _burst_state == &"":
+				if _kernel != null:
+					_kernel.on_perch()
 				_perch_spot = _far_perch_spot()
 				_shield.reopen()
 				_shield.visible = true
@@ -1161,7 +1226,7 @@ func _on_shield_closing() -> void:
 	if get_phase() != 2 or _move != MOVE_DOWN or is_window_open():
 		return
 	_set_core_enabled(true)
-	open_window(float(phase_data(2).get("window_s", 4.0)))
+	open_window(window_s_for(2))
 
 
 func _build_shield() -> void:
@@ -1569,7 +1634,7 @@ func _open_round_window() -> void:
 	_round = &"window"
 	_round_t = 0.0
 	_set_core_enabled(true)
-	open_window(float(phase_data(3).get("window_s", 5.0)))
+	open_window(window_s_for(3))
 
 
 func _phase3_window_closed() -> void:
@@ -1610,3 +1675,38 @@ func _rhythm() -> RhythmZone:
 func _beat_count() -> int:
 	var r: RhythmZone = _rhythm()
 	return r.get_cycle_count() if r != null else 0
+
+
+# --- Variantes de Kernel (2026-11-06; AlertMajorKernel) ---
+
+var _restarting: bool = false
+
+
+func _setup_kernel() -> void:
+	var kv: Dictionary = get_config().get("kernel_variants", {})
+	_hits_per_phase.clear()
+	for value: Variant in kv.get("hits_per_phase", [4, 4, 4, 3]):
+		_hits_per_phase.append(maxi(int(value), 1))
+	_remaining = get_total_hits()
+	if float(kv.get("mark_duration_s", 0.0)) > 0.0:
+		_mark_duration_s = float(kv["mark_duration_s"])
+	_mark_hits = maxi(int(kv.get("mark_hits", 0)), 0)
+	_apply_mark_duration()
+	_kernel = AlertMajorKernel.new()
+	add_child(_kernel)
+	_kernel.setup(self, kv)
+
+
+## Aviso dibujado por las variantes de Kernel (la flecha de una invocacion).
+func add_kernel_warning(w: Dictionary) -> void:
+	_warnings.append(w)
+	_warn_layer.queue_redraw()
+
+
+func remove_kernel_warning(id: String) -> void:
+	_remove_warning(id)
+
+
+## Fase 4: baja a `spot` y, al llegar, abre la ventana (_on_arrived).
+func kernel_descend_to_window(spot: StringName) -> void:
+	move_body_to(get_spot_center(spot), true)

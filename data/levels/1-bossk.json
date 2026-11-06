@@ -1,5 +1,5 @@
 {
-	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/1-boss.json + data/levels/kernel/1-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 1-bossk (paso 10 de docs/propuesta-kernel.md §8, §5.1): la arena de Alerta Mayor de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/alert_major.json tal cual (golpes 4 por fase, marca 3 s, cargador 5 s, pop-ups 3; Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w1_l2 (BossReward.grant con la vuelta), enciende la pieza del Mundo 1 (nitida en Kernel) y deja M2 disponible (unlocked_by_lap 2: 1-bossk).",
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/1-boss.json + data/levels/kernel/1-bossk.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 1-bossk (paso 10 de docs/propuesta-kernel.md §8, §5.1): la arena de Alerta Mayor de siempre con lap 2 y, desde el 2026-11-06 (prueba del usuario: «está muy fácil»), sus VARIANTES de Kernel: kernel_variants en el objeto alert_major (data/bosses/alert_major.json, kernel_variants: mira de Aviso en la fase 1, invocaciones de Avisos en la fase 2, marca y ventanas mas cortas, vuelo mas rapido y una cuarta fase «Modo Kernel» con la arena corrupta por turnos y dos miras; golpes 4/4/4/3). La tabla laps.2 sigue igual para el 1-boss con --lap 2; el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w1_l2 (BossReward.grant con la vuelta), enciende la pieza del Mundo 1 (nitida en Kernel) y deja M2 disponible (unlocked_by_lap 2: 1-bossk).",
 	"id": "1-bossk",
 	"name": "Pantalla de bloqueo",
 	"base_level": "1-boss",
@@ -239,7 +239,8 @@
 			"x": 10,
 			"y": 1,
 			"params": {
-				"id": "alerta_mayor"
+				"id": "alerta_mayor",
+				"kernel_variants": true
 			}
 		}
 	],

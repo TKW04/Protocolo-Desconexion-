@@ -800,9 +800,14 @@
 				"id"
 			],
 			"fields": {
-				"id": "object_id"
+				"id": "object_id",
+				"kernel_variants": "kernel_variants"
 			},
 			"defaults": {},
+			"level_params": {
+				"_notes": "kernel_variants (Kernel M1, 2026-11-06): las variantes de Kernel de data/bosses/alert_major.json (kernel_variants: mira, invocaciones, ventanas mas cortas y la cuarta fase «Modo Kernel» con la arena corrupta); solo la arena 1-bossk.",
+				"kernel_variants": {"bool": true}
+			},
 			"example": {
 				"type": "alert_major",
 				"x": 10,

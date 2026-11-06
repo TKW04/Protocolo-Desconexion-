@@ -1,5 +1,10 @@
 {
-	"_notes": "1-bossk (paso 10 de docs/propuesta-kernel.md §8, §5.1): la arena de Alerta Mayor de siempre con lap 2. El jefe usa su tabla laps.2 de data/bosses/alert_major.json tal cual (golpes 4 por fase, marca 3 s, cargador 5 s, pop-ups 3; Decision del usuario 2026-11-04: solo los numeros de Kernel ya hechos); el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w1_l2 (BossReward.grant con la vuelta), enciende la pieza del Mundo 1 (nitida en Kernel) y deja M2 disponible (unlocked_by_lap 2: 1-bossk).",
+	"_notes": "1-bossk (paso 10 de docs/propuesta-kernel.md §8, §5.1): la arena de Alerta Mayor de siempre con lap 2 y, desde el 2026-11-06 (prueba del usuario: «está muy fácil»), sus VARIANTES de Kernel: kernel_variants en el objeto alert_major (data/bosses/alert_major.json, kernel_variants: mira de Aviso en la fase 1, invocaciones de Avisos en la fase 2, marca y ventanas mas cortas, vuelo mas rapido y una cuarta fase «Modo Kernel» con la arena corrupta por turnos y dos miras; golpes 4/4/4/3). La tabla laps.2 sigue igual para el 1-boss con --lap 2; el generador no aplica el perfil a las arenas. Vencerlo entrega boss_w1_l2 (BossReward.grant con la vuelta), enciende la pieza del Mundo 1 (nitida en Kernel) y deja M2 disponible (unlocked_by_lap 2: 1-bossk).",
 	"base": "1-boss",
-	"lap": 2
+	"lap": 2,
+	"set_params": {
+		"alerta_mayor": {
+			"kernel_variants": true
+		}
+	}
 }

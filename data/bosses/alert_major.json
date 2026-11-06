@@ -173,6 +173,51 @@
 		"window_s": 5.0,
 		"bubble_on_pop": true
 	},
+	"_kernel_variants_notes": "VARIANTES DE KERNEL (2026-11-06, prueba del usuario del 1-bossk: «está muy fácil», más ataques o algo diferente; anula para el M1 la decisión 2026-11-04 «jefes de mundo solo números en Kernel»). Solo con kernel_variants en el objeto alert_major del nivel (1-bossk, como el Nodo Maestro de 6-bossk); la arena 1-boss (también con --lap 2 sin el flag) y la tabla laps no cambian. Núcleo de siempre: el Debug revela, el pulso marca y el láser daña. hits_per_phase / mark_duration_s sustituyen a los de laps.2 (cuatro fases: la cuarta es el MODO KERNEL); mark_hits: golpes de laser por marca (2: hay que volver a marcar dentro de la ventana). hover_speed_tiles_s: vuela más deprisa. window_s: ventanas por fase (más cortas). aim: la MIRA DE AVISO del jefe (un WarningSign sin cuerpo con estos valores: sigue a Isak track_s, se bloquea lock_s —6 cuadros— y dispara un rayo fino desde el centro del cuerpo; el terreno lo corta). phase1.aim_every_s / aim_first_s: una mira cada tanto mientras flota (nunca mientras escupe, barre ni con la ventana; los barridos esperan a que acabe). phase2.summon: INVOCACIONES (Avisos con vida health; como mucho max_alive; aviso de warn_frames con la flecha en su sitio; se van solos a los life_s y todos al bajar el jefe a su plataforma). phase4: MODO KERNEL al empezar la cuarta fase: intro_s sin ataques con el rótulo, el glitch de pantalla, el sonido y las líneas; después ARENA CORRUPTA por turnos (turns, zonas de zones: [col desde, col hasta, fila de la superficie]): cada turno avisa warn_s (tinte rojizo, señal de dañado y cuenta atrás 3-2-1, un número por segundo; parpadeo rápido los últimos blink_frames cuadros) y daña active_s (contact_damage x1,5 al pisarla), con dos miras escalonadas (aim_at_s, aim_stagger_s); cada turns_per_window turnos baja a window_spot (ventana). texts: líneas propuestas (Eco por el jefe y la voz de Isak, repetida hasta el primer acierto). validation_model: el torpe de cuatro fases (solo para la arena con el flag). Valores PROPUESTOS, ajustar jugando.",
+	"kernel_variants": {
+		"hits_per_phase": [4, 4, 4, 3],
+		"mark_duration_s": 2.5,
+		"mark_hits": 2,
+		"hover_speed_tiles_s": 3.5,
+		"window_s": {"1": 4.5, "2": 3.5, "3": 4.7, "4": 3.5},
+		"aim": {"track_s": 0.8, "lock_s": 0.5, "beam_s": 0.18, "beam_range_tiles": 18.0, "beam_half_width_px": 6.0, "hurt_inset_px": [10.0, 16.0], "beam_damage": 10.0, "sight_tiles": 20.0, "cooldown_s": 0.4},
+		"phase1": {"aim_every_s": 5.0, "aim_first_s": 3.0},
+		"phase2": {"summon": {"every_s": 7.0, "first_s": 2.5, "max_alive": 2, "life_s": 10.0, "warn_frames": 9, "health": 2, "patrol_range_px": 64.0, "start_delay_s": 1.0, "spots": [[7.5, 7.6], [16.5, 7.6]]}},
+		"phase4": {
+			"intro_s": 2.5,
+			"restart_intro_s": 1.0,
+			"zones": {"floor_left": [1, 7, 10], "floor_mid": [9, 14, 10], "floor_right": [16, 22, 10], "plat_left": [3, 6, 8], "plat_right": [17, 20, 8], "plat_center": [9, 14, 6]},
+			"turns": [["floor_left", "plat_right"], ["floor_mid", "plat_center"], ["floor_right", "plat_left"], ["floor_left", "floor_right"]],
+			"warn_s": 3.0,
+			"blink_frames": 9,
+			"active_s": 2.4,
+			"gap_s": 0.8,
+			"contact_damage": 10.0,
+			"aims_per_turn": 2,
+			"aim_at_s": 2.0,
+			"aim_stagger_s": 0.5,
+			"turns_per_window": 2,
+			"window_spot": "floor_center"
+		},
+		"texts": {
+			"phase_lines": {"4": "Modo Kernel. Ya no te pregunto si quieres verlo, {apodo}."},
+			"kernel_banner": "MODO KERNEL",
+			"hint_aim": "Esa línea me sigue. Cuando se quede quieta y parpadee, ya no: me aparto entonces.",
+			"hint_summon": "Suelta Avisos. Desde el borde de una plataforma llego con el pulso.",
+			"hint_corrupt": "El suelo en rojo con números se rompe al llegar a cero. Fuera de ahí.",
+			"hint_repeat_s": 8.0
+		},
+		"validation_model": {
+			"window_from": {"4": {"lane": "floor", "cols": [7, 16]}},
+			"dashes_per_window": [2, 1, 0, 2],
+			"extra_debug_s": [0.0, 3.0, 0.0, 0.0],
+			"early_debug_s": [2.0, 0.0, 0.0, 0.0],
+			"bubble_kills": [1, 0, 1, 0],
+			"laps": {"2": {"debug_s": [3.0, 3.0, 3.5, 3.0], "windows": [[0, 2, 1, 1], [0, 2, 1, 1], [0, 2, 1, 1], [0, 2, 1]]}},
+			"min_safe_tiles": 4,
+			"safe_k": 2.0
+		}
+	},
 	"_validation_notes": "Modelo de la pelea TORPE del validador de arenas (tools/validate_boss.py; §2.4.7 y §4.2): por acceso (laps del modelo) y fase, windows: golpes al nucleo de cada ventana (0 = ventana perdida: la marca caduca, el Debug antes de tiempo o la copia equivocada); debug_s: segundos reales de Debug por ventana (por fase); extra_debug_s: Debug de mas en cada ventana de la fase (3 s para ver a traves de los pop-ups en la fase 2); early_debug_s: Debug gastado antes de tiempo en la ventana perdida; dashes_per_window: dashes antes de cada ventana (fases 1 y 2; en la 3, los lanzamientos de la ronda, launches_per_round); misses_per_window: laseres fallados por ventana; bubble_kills: Burbujas rematadas en la fase (2 laseres, +25 de drop). El pico por ventana (lo gastado seguido entre dos ocasiones de recargar) debe quedar <= energia maxima - min_margin con la barra base (100), con el tope del acceso y con todo al maximo. charger_max_tiles / charger_second_max_tiles: desde cada celda del suelo, un cargador a esa distancia como mucho (y otro, si ese se enfria). detour_s_per_charge: tiempo de ir y volver a un cargador del suelo. window_k: margen de las ventanas (k = 2, propuesta-1-2.md §0.1); window_from: donde puede estar Isak al abrirse cada ventana (fase 1: todo el suelo; fase 2: la plataforma del escudo, y el escudo perch_s desde todo el suelo; fase 3: el suelo del centro, columnas 7-16, donde se esquivan los lanzamientos).",
 	"validation_model": {
 		"min_margin": 20.0,
