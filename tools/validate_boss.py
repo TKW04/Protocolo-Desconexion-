@@ -74,6 +74,7 @@ LATERAL_REACT_S = 0.2
 CENTER_SPOT = "platform_center"
 # Parte del enfriamiento del dash en que Isak puede volver corriendo hacia atras (§6.4, rafaga).
 DASH_RETREAT_FRACTION = 0.5
+INF_S = float("inf")
 
 
 def load_json(path):
@@ -861,7 +862,187 @@ def validate_arena(level, root=ROOT, boss=None, upgrades=(), physics_path=None,
     check_mark(arena, boss, errors, report)
     check_center_climb(arena, boss, root, errors, report)
     check_energy(arena, boss, rules, list(upgrades), errors, report, root)
+    # Variantes de Kernel (2026-11-06): solo la arena 1-bossk (lap 2 y kernel_variants en el objeto alert_major).
+    _alert_kernel_checks(level, boss, arena, rules, list(upgrades), errors, report, root)
     return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
+
+
+def _alert_kernel_checks(level, boss, arena, rules, upgrades, errors, report, root):
+    """Variantes de Kernel de Alerta Mayor (2026-11-06, docs/propuesta-kernel.md §8.1), solo con lap >= 2 y
+    kernel_variants en el objeto alert_major del nivel (1-bossk): la arena de Caché no cambia.
+      KA. Mira de Aviso: el bloqueo (lock_s) dura de 6 a 12 cuadros y la mira entera (track_s + lock_s) al menos 6;
+          desde el bloqueo, un paso corriendo saca a Isak de un rayo vertical (cuerpo sin hurt_inset + grosor) y
+          el dash es invulnerable mas que el rayo; la fase 1 la repite cada aim_every_s >= mira + rayo + enfriamiento.
+      KB. Invocaciones: sitios en celdas libres de la arena con el cuerpo dentro, aviso de 6 a 12 cuadros, tope de
+          vivos <= sitios y cada sitio al alcance del pulso desde alguna celda de pie.
+      KC. Arena corrupta (fase 4): cada zona es una superficie de la arena (tiles '#' o '-'); cada turno deja en el
+          suelo un tramo seguro de min_safe_tiles seguidos como poco, y desde cualquier celda de pie (suelo o
+          plataforma corrupta) se llega a una celda segura en warn_s / safe_k; la cuenta atras da 3 numeros de
+          >= 0,5 s y el parpadeo final dura de 6 a 12 cuadros y cabe en el aviso.
+      KD. Ventanas mas cortas (fases 1-3, comprobacion 6 con los window_s de kernel_variants) y la de la fase 4
+          (window_spot desde window_from de su validation_model); marca de kernel_variants (7b) y golpes por marca.
+      KE. Energia torpe de cuatro fases (validation_model de kernel_variants, vuelta 2) con las tres barras."""
+    obj = next((o for o in level.get("objects", []) if o.get("type") == "alert_major"), {})
+    if int(level.get("lap", 1)) < 2 or not (obj.get("params") or {}).get("kernel_variants"):
+        return
+    kv = boss.get("kernel_variants", {})
+    T = arena.T
+    fps = anim_fps(boss)
+    lo, hi = TELEGRAPH_FRAMES
+    out = {}
+    # KA.
+    aim = kv.get("aim", {})
+    ws = load_json(os.path.join(root, "data", "enemies", "warning_sign.json"))
+    track = float(aim.get("track_s", ws.get("track_s", 0.8)))
+    lock = float(aim.get("lock_s", ws.get("lock_s", 0.35)))
+    beam_s = float(aim.get("beam_s", ws.get("beam_s", 0.18)))
+    half_w = float(aim.get("beam_half_width_px", ws.get("beam_half_width_px", 6.0)))
+    inset = aim.get("hurt_inset_px", ws.get("hurt_inset_px", [10.0, 16.0]))
+    cool = float(aim.get("cooldown_s", ws.get("cooldown_s", 1.5)))
+    if not lo <= lock * fps + EPS and lock * fps <= hi + EPS:
+        _err(errors, "Kernel: el bloqueo de la mira dura %.1f cuadros (deben ser de %d a %d)" % (lock * fps, lo, hi))
+    if (track + lock) * fps + EPS < lo:
+        _err(errors, "Kernel: la mira entera dura %.1f cuadros (< %d)" % ((track + lock) * fps, lo))
+    step_px = arena.rules.hitbox_w - 2.0 * float(inset[0]) + 2.0 * half_w + 8.0
+    step_s = step_px / arena.rules.run_speed
+    if step_s > lock + EPS:
+        _err(errors, "Kernel: tras el bloqueo hacen falta %.2f s para salir del rayo y el bloqueo dura %.2f" % (step_s, lock))
+    if arena.rules.dash_invulnerable_s + EPS < 0.1:
+        _err(errors, "Kernel: el dash no cubre el disparo de la mira")
+    every = float(kv.get("phase1", {}).get("aim_every_s", 0.0))
+    if every + EPS < track + lock + beam_s + cool:
+        _err(errors, "Kernel, fase 1: una mira cada %.2f s y cada una dura %.2f" % (every, track + lock + beam_s + cool))
+    out["aim"] = {"lock_frames": round(lock * fps, 2), "aim_frames": round((track + lock) * fps, 2),
+                  "step_out_s": round(step_s, 3), "every_s": every}
+    # KB.
+    sm = kv.get("phase2", {}).get("summon", {})
+    spots = sm.get("spots", [])
+    body = ws.get("body_size", [72.0, 64.0])
+    cy = float(ws.get("center_y_px", 32.0))
+    if not lo <= float(sm.get("warn_frames", 0)) <= hi:
+        _err(errors, "Kernel, fase 2: aviso de la invocacion de %s cuadros (de %d a %d)" % (sm.get("warn_frames"), lo, hi))
+    if int(sm.get("max_alive", 0)) > len(spots):
+        _err(errors, "Kernel, fase 2: tope de %d Avisos y %d sitios" % (int(sm.get("max_alive", 0)), len(spots)))
+    reach = []
+    for sp in spots:
+        fx, fy = float(sp[0]) * T, float(sp[1]) * T
+        rect = (fx - float(body[0]) / 2.0, fy - cy - float(body[1]) / 2.0, float(body[0]), float(body[1]))
+        cells = [(int(rect[0] // T), int(rect[1] // T)), (int((rect[0] + rect[2] - 1) // T), int((rect[1] + rect[3] - 1) // T))]
+        if any(arena.solid(c, r) or arena.grid[r][c] == "-" for c, r in cells):
+            _err(errors, "Kernel, fase 2: el Aviso invocado en %s choca con el terreno" % (sp,), cells[0][1], cells[0][0])
+        n = 0
+        for node in arena.reachable:
+            for facing in (1.0, -1.0):
+                px, py = arena.phone(node, facing)
+                qx = min(max(px, rect[0]), rect[0] + rect[2])
+                qy = min(max(py, rect[1]), rect[1] + rect[3])
+                if math.hypot(px - qx, py - qy) <= arena.rules.pulse_radius - 8.0 + EPS:
+                    n += 1
+                    break
+        if n == 0:
+            _err(errors, "Kernel, fase 2: el Aviso invocado en %s no se alcanza con el pulso" % (sp,))
+        reach.append(n)
+    out["summon"] = {"spots": len(spots), "pulse_cells": reach, "max_alive": int(sm.get("max_alive", 0))}
+    # KC.
+    p4 = kv.get("phase4", {})
+    model = kv.get("validation_model", {})
+    zones = p4.get("zones", {})
+    warn = float(p4.get("warn_s", 0.0))
+    blink = float(p4.get("blink_frames", 0))
+    if warn / 3.0 + EPS < 0.5:
+        _err(errors, "Kernel, fase 4: la cuenta atras de %.2f s no da 3 numeros de 0,5 s" % warn)
+    if not lo <= blink <= hi or blink / fps > warn + EPS:
+        _err(errors, "Kernel, fase 4: parpadeo final de %s cuadros (de %d a %d y dentro del aviso)" % (blink, lo, hi))
+    for zid, z in zones.items():
+        c0, c1, row = int(z[0]), int(z[1]), int(z[2])
+        if any(arena.grid[row][c] not in "#-" for c in range(c0, c1 + 1)):
+            _err(errors, "Kernel, fase 4: la zona %s no es una superficie de la arena" % zid, row, c0)
+    floor = sorted(n for n in arena.lane_cells("floor") if n in arena.reachable)
+    floor_row = int(arena.lanes["floor"]["surface_row"])
+    min_safe = int(model.get("min_safe_tiles", 4))
+    k = float(model.get("safe_k", 2.0))
+    stands = sorted(arena.reachable)
+    turns_out = []
+    for i, turn in enumerate(p4.get("turns", [])):
+        bad = {}
+        for zid in turn:
+            if zid not in zones:
+                _err(errors, "Kernel, fase 4: el turno %d usa la zona desconocida %s" % (i, zid))
+                continue
+            c0, c1, row = int(zones[zid][0]), int(zones[zid][1]), int(zones[zid][2])
+            for c in range(c0, c1 + 1):
+                bad.setdefault(row, set()).add(c)
+        safe = [n for n in floor if n[0] not in bad.get(floor_row, set())]
+        runs, run = [], []
+        for n in safe:
+            if run and n[0] != run[-1][0] + 1:
+                runs.append(run)
+                run = []
+            run.append(n)
+        if run:
+            runs.append(run)
+        longest = max((len(r) for r in runs), default=0)
+        if longest < min_safe:
+            _err(errors, "Kernel, fase 4: el turno %d deja %d tiles seguidos de suelo seguro (< %d)" % (i, longest, min_safe))
+        targets = [n for r in runs if len(r) >= 2 for n in r]
+        worst = 0.0
+        for n in stands:
+            on_bad = n[0] in bad.get(n[1] + 1, set())
+            if not on_bad:
+                continue
+            t = min((arena.travel_s(n, b) for b in targets), default=INF_S)
+            worst = max(worst, t)
+        if worst * k > warn + EPS:
+            _err(errors, "Kernel, fase 4: en el turno %d hacen falta %.2f s para salir de lo corrupto (k = %g) y el aviso "
+                         "dura %.2f" % (i, worst * k, k, warn))
+        turns_out.append({"turn": i, "zones": list(turn), "safe_run_tiles": longest, "worst_exit_s": round(worst, 3)})
+    out["corrupt"] = {"warn_s": warn, "active_s": float(p4.get("active_s", 0.0)), "turns": turns_out}
+    # KD.
+    kboss = copy.deepcopy(boss)
+    wins = kv.get("window_s", {})
+    for ph in (1, 2, 3):
+        if str(ph) in wins:
+            kboss.setdefault("phase%d" % ph, {})["window_s"] = float(wins[str(ph)])
+    lap2 = dict(boss.get("laps", {}).get("2", {}))
+    lap2["hits_per_phase"] = kv.get("hits_per_phase", lap2.get("hits_per_phase"))
+    lap2["mark_duration_s"] = float(kv.get("mark_duration_s", lap2.get("mark_duration_s", 3.0)))
+    kboss["laps"] = {"2": lap2}
+    vm = copy.deepcopy(boss.get("validation_model", {}))
+    for key, value in model.items():
+        if key in ("window_from",):
+            vm.setdefault("window_from", {}).update(value)
+        elif key in ("laps",):
+            vm["laps"] = value
+        elif key not in ("min_safe_tiles", "safe_k"):
+            vm[key] = value
+    kboss["validation_model"] = vm
+    kreport = {}
+    check_windows(arena, kboss, errors, kreport)
+    spot = p4.get("window_spot", "floor_center")
+    w4 = float(wins.get("4", 0.0))
+    spec = vm.get("window_from", {}).get("4", {"lane": "floor", "cols": [0, arena.cols]})
+    src = [n for n in arena.lane_cells(spec.get("lane", "floor")) if spec["cols"][0] <= n[0] <= spec["cols"][1]
+           and n in arena.reachable]
+    pulse, laser = _reach_cells(arena, spot)
+    if not pulse or not laser:
+        _err(errors, "Kernel, fase 4: el nucleo en %s no se alcanza con el pulso y el laser" % spot)
+    else:
+        travel = max(min(arena.travel_s(a, b) for b, _ in pulse) for a in src)
+        need = float(vm.get("window_k", 2.0)) * _window_need(arena, travel)
+        if w4 + EPS < need:
+            _err(errors, "Kernel, fase 4: la ventana en %s dura %.2f s del mundo y hacen falta %.2f" % (spot, w4, need))
+        kreport["windows"].append({"phase": 4, "spot": spot, "window_s": w4, "need_s": round(need, 3),
+                                   "travel_s": round(travel, 3), "pulse_cells": len(pulse), "laser_cells": len(laser)})
+    check_mark(arena, kboss, errors, kreport)
+    mark_hits = int(kv.get("mark_hits", 0))
+    worst_win = max((h for w in vm.get("laps", {}).get("2", {}).get("windows", []) for h in w), default=0)
+    if mark_hits > 0 and worst_win > mark_hits:
+        _err(errors, "Kernel: la pelea torpe pide %d golpes en una ventana y cada marca da %d" % (worst_win, mark_hits))
+    kreport["mark_hits"] = mark_hits
+    # KE.
+    check_energy(arena, kboss, rules, upgrades, errors, kreport, root)
+    out.update(kreport)
+    report["kernel"] = out
 
 
 # Pantalla de referencia (resolucion base del juego).
@@ -3906,6 +4087,29 @@ def format_text(path, result):
                                                                  e["laser_cost"], e["laser_damage"], e["dash_cost"],
                                                                  peaks, e["total_spend"], e["total_charges"],
                                                                  e["total_detour_s"]))
+    ak = rep.get("kernel") if rep else None
+    if ak:
+        a = ak["aim"]
+        out.append("  Kernel, mira de Aviso: bloqueo %g cuadros, mira %g cuadros, salir del rayo %g s, fase 1 cada %g s"
+                   % (a["lock_frames"], a["aim_frames"], a["step_out_s"], a["every_s"]))
+        sm = ak["summon"]
+        out.append("  Kernel, invocaciones: %d sitios (pulso desde %s celdas), tope %d" % (
+            sm["spots"], "/".join(str(n) for n in sm["pulse_cells"]), sm["max_alive"]))
+        co = ak["corrupt"]
+        out.append("  Kernel, arena corrupta: aviso %g s, activa %g s; %s" % (co["warn_s"], co["active_s"], "; ".join(
+            "turno %d %s: suelo seguro %d tiles, salir %g s" % (t["turn"], "+".join(t["zones"]), t["safe_run_tiles"],
+                                                              t["worst_exit_s"]) for t in co["turns"])))
+        for w in ak.get("windows", []):
+            out.append("  Kernel, ventana fase %d en %s: %.2f s (hacen falta %.2f; recorrido %.2f s)"
+                       % (w["phase"], w["spot"], w["window_s"], w["need_s"], w["travel_s"]))
+        for lap, m in sorted(ak.get("mark", {}).items()):
+            out.append("  Kernel, marca: %g s del mundo, %d golpes por marca; caben %d laser(es), la peor ventana torpe "
+                       "pide %d" % (m["mark_s"], ak.get("mark_hits", 0), m["shots"], m["need"]))
+        for lap, scen in sorted((ak.get("energy") or {}).items()):
+            for name, e in scen.items():
+                peaks = " / ".join("%g (%g)" % (ph["peak"], ph["margin"]) for ph in e["phases"])
+                out.append("  Kernel, energia (4 fases), %s: picos torpes %s; gasto %g, %d cargas" % (
+                    name, peaks, e["total_spend"], e["total_charges"]))
     sc = rep.get("seen_chargers") if rep else None
     if sc:
         out.append("  cargadores: %d, %s; Debug x%g; ciclos entre ventanas por fase: %s" % (
