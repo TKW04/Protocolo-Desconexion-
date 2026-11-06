@@ -10,7 +10,10 @@
 ## El origen del nodo es la esquina superior izquierda de su celda (64x64).
 ## fails (Kernel, paso 3 de docs/propuesta-kernel.md §8, 2026-11-04): el receptor
 ## FALLA: el pulso que lo alcanza da una chispa gris (failed) y no lo activa;
-## su puente nunca se extiende.
+## su puente nunca se extiende. Desde el 2026-11-05 (prueba del usuario: «hay un puente al principio
+## del 1-1 que no funciona», no se entendia que fallaba a proposito) se ve DANADO: tinte apagado y
+## rojizo, sin el parpadeo de «esperando pulso» y con la senal de danado (BrokenMark) encima, que
+## destella con cada pulso; su puente lleva la de bloqueado (PulseBridge).
 class_name PulseReceiver
 extends Node2D
 
@@ -33,6 +36,7 @@ var _config: Dictionary = World1ObjectsConfig.section("receiver")
 var _active: bool = false
 var _blink_time: float = 0.0
 var _frames: Dictionary = {}
+var _mark: BrokenMark
 
 @onready var _sprite: Sprite2D = $Sprite2D
 
@@ -44,11 +48,14 @@ func _ready() -> void:
 	_sprite.hframes = 3
 	_sprite.centered = false
 	EventBus.pulse_fired.connect(receive_pulse)
+	if fails:
+		_sprite.modulate = BrokenMark.tint_color()
+		_mark = BrokenMark.attach(self, BrokenMark.KIND_DAMAGED, Vector2(32.0, -30.0))
 	_update_frame()
 
 
 func _process(delta: float) -> void:
-	if _active:
+	if _active or fails:
 		return
 	_blink_time += WorldTime.scaled_delta(delta)
 	_update_frame()
@@ -58,6 +65,11 @@ func _process(delta: float) -> void:
 ## fallo del usuario: usarlo antes de pedir la Q no debe quitar la explicacion)
 func is_help_available() -> bool:
 	return true
+
+
+## Kernel: lleva la senal de danado (fails).
+func get_broken_mark() -> BrokenMark:
+	return _mark
 
 
 ## Verdadero si ya esta activado.
@@ -85,13 +97,16 @@ func receive_pulse(area: Area2D) -> bool:
 	return true
 
 
-## Chispa gris de un receptor que falla: el sprite parpadea en gris.
+## Chispa gris de un receptor que falla: el sprite parpadea en gris, vuelve a su tinte de danado y la
+## senal destella.
 func _spark() -> void:
 	failed.emit()
+	if _mark != null:
+		_mark.flash()
 	if _sprite == null:
 		return
 	_sprite.modulate = Color(0.55, 0.55, 0.6)
-	create_tween().tween_property(_sprite, "modulate", Color.WHITE, FAIL_SPARK_S)
+	create_tween().tween_property(_sprite, "modulate", BrokenMark.tint_color() if fails else Color.WHITE, FAIL_SPARK_S)
 
 
 ## Activa el receptor sin pulso (p. ej. al restaurar un estado guardado).

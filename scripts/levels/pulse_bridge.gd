@@ -11,6 +11,9 @@
 ##
 ## El origen del nodo es la esquina superior izquierda de la primera celda;
 ## con direction "left" el puente crece hacia la izquierda desde esa celda.
+## BLOQUEADO (Kernel, 2026-11-05): si todos sus receptores fallan (PulseReceiver.fails) nunca se
+## tiende y se ve distinto: contorno con el tinte apagado y rojizo y la senal de bloqueado
+## (BrokenMark) sobre el centro del tramo; con cada pulso fallido el primer tile asoma y se retrae.
 class_name PulseBridge
 extends StaticBody2D
 
@@ -40,6 +43,9 @@ var _shapes: Array[CollisionShape2D] = []
 ## Receptores enlazados: PulseReceiver o RelayReceiver (grupo pulse_receiver,
 ## con target_id, is_active() y la senal activated).
 var _receivers: Array[Node] = []
+var _blocked: bool = false
+var _mark: BrokenMark
+var _flicker_left: float = 0.0
 
 
 func _ready() -> void:
@@ -50,6 +56,19 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	advance(WorldTime.scaled_delta(delta))
+	if _flicker_left > 0.0:
+		_flicker_left = maxf(_flicker_left - delta, 0.0)
+		if _flicker_left <= 0.0 and _state == State.RETRACTED and not _sprites.is_empty():
+			_sprites[0].frame = _frame("off")
+
+
+## Kernel: todos sus receptores fallan; no se tiende nunca y lleva la senal de bloqueado.
+func is_blocked() -> bool:
+	return _blocked
+
+
+func get_broken_mark() -> BrokenMark:
+	return _mark
 
 
 ## Estado actual (State).
@@ -166,8 +185,42 @@ func _link_receivers() -> void:
 			continue
 		_receivers.append(receiver)
 		receiver.connect(&"activated", _on_receiver_activated)
+		if receiver.has_signal(&"failed"):
+			receiver.connect(&"failed", _on_receiver_failed)
 		if bool(receiver.call(&"is_active")):
 			activate()
+	_update_blocked()
+
+
+## Bloqueado si tiene receptores y todos fallan (Kernel).
+func _update_blocked() -> void:
+	var all_fail: bool = not _receivers.is_empty()
+	for receiver: Node in _receivers:
+		if not bool(receiver.get(&"fails")):
+			all_fail = false
+	if not all_fail or _blocked:
+		return
+	_blocked = true
+	for sprite: Sprite2D in _sprites:
+		sprite.modulate = BrokenMark.tint_color()
+	var t: float = World1ObjectsConfig.tile_size()
+	var span: Rect2 = get_span_rect()
+	_mark = BrokenMark.attach(self, BrokenMark.KIND_BLOCKED,
+		span.get_center() - global_position + Vector2(0.0, -t * 0.5 - 8.0))
+
+
+## Pulso a un receptor que falla: el primer tile asoma a medias y se retrae; la senal destella.
+func _on_receiver_failed() -> void:
+	if _state != State.RETRACTED or _sprites.is_empty():
+		return
+	_sprites[0].frame = _frame("half")
+	_flicker_left = float(World1ObjectsConfig.section("broken_mark").get("bridge_flicker_s", 0.35))
+	if _mark != null:
+		_mark.flash()
+
+
+func is_flickering() -> bool:
+	return _flicker_left > 0.0
 
 
 func _on_receiver_activated(_target_id: StringName) -> void:

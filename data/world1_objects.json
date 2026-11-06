@@ -1020,6 +1020,17 @@
 		"blink_s": 0.5,
 		"stays_active": true
 	},
+	"broken_mark": {
+		"_notes": "Senal de danado / bloqueado de Kernel (BrokenMark, scripts/levels/broken_mark.gd; 2026-11-05, pedido del usuario: lo que en Kernel no funciona a proposito se ve distinto). tint: color con que se tine el dibujo del objeto (apagado y rojizo). size_px: lado de la placa del icono; colors: placa (noche_profunda), icono (alerta), su sombra (alerta_sombra) y el claro del destello (banner_blanco), de la paleta del Mundo 1 (alerta = dano). pulse_s / alpha_min: latido. flash_s: destello al intentar usarlo. bridge_flicker_s: el primer tile del puente asoma y se retrae tras cada pulso fallido. Hoy la llevan el receptor con fails (danado) y su puente (bloqueado). Caché no tiene receptores con fails: no sale nunca.",
+		"tint": [0.72, 0.42, 0.42, 1.0],
+		"size_px": 44.0,
+		"colors": {"plate": "#0b0e1a", "mark": "#ff4a2a", "mark_shadow": "#a3221c", "light": "#f2f4f8"},
+		"pulse_s": 1.2,
+		"alpha_min": 0.7,
+		"flash_s": 0.6,
+		"bridge_flicker_s": 0.35,
+		"z_index": 5
+	},
 	"exceptions_panel": {
 		"_notes": "2026-10-20 (paso 7 de docs/propuesta-1-3.md; arte por script desde el paso 8: tools/gen_world1_dnd.py). frame: marco nine-patch de 24x24 con frame_margin_px (borde tile_luz con brillo borde_luz y fondo tile_base); contact: avatar redondo con la persona (banner_blanco sobre resplandor, 32 px); star: estrella de favorito (borde_luz, no ambar: el ambar es de los puntos); line_color: raya bajo el titulo (tile_luz). Texto con la fuente de textos (banner_blanco). z_index -1: detras de Isak.",
 		"font": "res://assets/sprites/ui/text_font.fnt",
