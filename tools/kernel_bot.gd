@@ -464,8 +464,98 @@ func _wait_beat(s: Dictionary) -> bool:
 	return await _wait_beat_on(copy, zone)
 
 
+## Aviso (Kernel M1, 2026-11-05): como un jugador. Si apunta y esta al alcance del pulso, pulso (lo aturde y
+## cancela el disparo). Si no, se espera al BLOQUEO y, justo antes del disparo, si el rayo bloqueado le daria (el
+## bot no va al cuadro del camino: llega antes o despues), se desliza (invulnerable). Andando, el propio movimiento
+## lo saca (el validador lo comprueba con holgura). Verdadero si actua.
+var _warning_dodges: int = 0
+var _warning_pulses: int = 0
+var _warning_seen: Dictionary = {}
+var _warning_shots: Dictionary = {}
+var _warning_hits: Dictionary = {}
+var _warning_hit_total: int = 0
+
+
+func _guard_warnings() -> bool:
+	if not _has_control() or not is_instance_valid(_level):
+		return false
+	var me: Rect2 = LevelLookup.isak_body_rect(_isak)
+	for node: Node in get_tree().get_nodes_in_group(WarningSign.TYPE_GROUP):
+		var sign := node as WarningSign
+		if sign == null:
+			continue
+		var shots: int = sign.get_shot_count()
+		if shots != int(_warning_shots.get(sign.name, 0)):
+			_warning_shots[sign.name] = shots
+			var hits: int = sign.get_hit_count()
+			var hit_now: bool = hits != int(_warning_hits.get(sign.name, 0))
+			_warning_hits[sign.name] = hits
+			if hit_now:
+				_warning_hit_total += 1
+			_note("Aviso %s dispara: %s (%s)" % [sign.name, "LE DA" if hit_now else "esquivado", _where()])
+		if not sign.is_aiming():
+			continue
+		if not _warning_seen.has(sign.name):
+			_warning_seen[sign.name] = true
+			_note("Aviso %s apunta (%s)" % [sign.name, _where()])
+		if _can_pulse_now() and _in_pulse_range(sign.get_body_rect(), 0.9, _isak.facing):
+			_tap(A_PULSE)
+			_guard_lock = 4
+			_warning_pulses += 1
+			_note("defensa: pulso al Aviso %s (%s)" % [sign.name, _where()])
+			return true
+		# Al bloquearse (no antes: la mira lo seguiria), si el rayo bloqueado le daria quieto, sale de la linea.
+		if not sign.is_locked():
+			continue
+		var seg: Array = sign.get_beam_segment()
+		if not WarningSign.segment_hits_rect(seg[0], seg[1], sign.beam_half_width_px + 6.0, me):
+			continue
+		# Justo antes del disparo (como un jugador que espera al bloqueo): Deslizar hacia donde mira. El dash es
+		# invulnerable desde su primer cuadro (0,3 s) y saca a Isak de la linea; el bot vuelve despues a su camino.
+		# Tambien andando: con un rayo poco inclinado andar no saca a Isak (es alto). Si el dash lo saca de una
+		# repisa, el bot replanifica desde donde cae (siempre hacia donde sigue el camino).
+		if sign.get_fire_left() > 0.12 or _isak.is_dashing() \
+				or _isak.get_dash_cooldown_left() > 0.0 \
+				or GameState.debug_energy < 10.0 or DebugMode.is_engaged():
+			continue
+		# Hacia donde va (andando, la direccion mantenida; quieto, hacia donde mira), sin meterse en otro enemigo.
+		if _enemy_in_dash(signf(_isak.velocity.x) if absf(_isak.velocity.x) > 40.0 else signf(_isak.facing)):
+			continue
+		_tap(A_DASH)
+		_guard_lock = 3
+		_warning_dodges += 1
+		_note("esquiva el rayo del Aviso %s deslizandose (%s)" % [sign.name, _where()])
+		return true
+	return false
+
+
+## Con un Aviso cerca (a su vista + 2 tiles), no se para a rematar enemigos aturdidos: sigue el camino al ritmo del
+## validador, que es el que comprueba que su movimiento esquiva los rayos.
+func _try_finish(node: Node, rect: Rect2) -> bool:
+	for sign: Node in get_tree().get_nodes_in_group(WarningSign.TYPE_GROUP):
+		var ws := sign as WarningSign
+		if ws.is_aiming() or (not ws.is_defeated() and ws.get_eye_point().distance_to(_isak.global_position) \
+				<= (ws.sight_tiles + 2.0) * TILE):
+			return false
+	return super._try_finish(node, rect)
+
+
+## Un enemigo peligroso en el tramo del dash (3,5 tiles hacia `dir`, en la fila de Isak).
+func _enemy_in_dash(dir: float) -> bool:
+	var me: Rect2 = LevelLookup.isak_body_rect(_isak)
+	var span := Rect2(me.position.x + (0.0 if dir > 0.0 else -224.0), me.position.y, me.size.x + 224.0, me.size.y)
+	for node: Node in _enemies():
+		if node is WarningSign or not node.has_method(&"is_dangerous") or not bool(node.call(&"is_dangerous")):
+			continue
+		if node.has_method(&"get_body_rect") and span.intersects(node.call(&"get_body_rect") as Rect2):
+			return true
+	return false
+
+
 ## Defensa del enjambre: un clon peligroso que se acerca por la fila de Isak al alcance del pulso -> pulso.
 func _guard() -> void:
+	if _guard_lock == 0 and _guard_warnings():
+		return
 	if _kernel_world == 2 and _has_control() and _can_pulse_now() and is_instance_valid(_level) and _guard_lock == 0:
 		for zone: Node in _level.get_node(^"Objects").get_children():
 			if not zone is CloneZone:
@@ -556,6 +646,28 @@ func _jump(s: Dictionary, action: String) -> bool:
 			and absf(_px(s["from"]).y - _px(s["to"]).y) > 4.0:
 		return await _walk_to(_px(s["to"]).x, _px(s["to"]).y)
 	return await super._jump(s, action)
+
+
+## Aviso (Kernel M1): en el aire no se esquiva (el bot no se desliza en un salto), asi que, como un jugador, no
+## despega con un Aviso a punto de disparar: espera quieto en el despegue al disparo (la defensa se desliza
+## entonces si el rayo le daria) y despues salta. Maximo 1,5 s.
+func _wait_warning_shot(action: String) -> void:
+	if action == "fall":
+		return
+	var waited: int = 0
+	while waited < 90:
+		var pending: bool = false
+		for node: Node in get_tree().get_nodes_in_group(WarningSign.TYPE_GROUP):
+			var sign := node as WarningSign
+			if sign != null and sign.is_aiming():
+				pending = true
+		if not pending:
+			if waited > 0:
+				_note("espera al disparo del Aviso antes de saltar (%.2f s; %s)" % [waited / 60.0, _where()])
+			return
+		_set_axis(0.0)
+		await _tick()
+		waited += 1
 
 
 ## Terminal con cuenta (countdown_s): quieto hasta que la cuenta termina.
@@ -668,3 +780,23 @@ func _pulse_step(s: Dictionary) -> bool:
 			_tap(A_PINCH)
 		await _wait_until(func() -> bool: return not _isak.is_compressed(), 0.6)
 	return await super._pulse_step(s)
+
+
+## Tras un dash que esquiva el rayo de un Aviso, Isak puede quedar MAS ADELANTE del camino (cae de una repisa hacia
+## donde sigue): si el replanificado de siempre (hacia atras) no encuentra paso, se busca hacia delante (hasta 8
+## pasos) uno cuyo origen este en la fila de Isak y a su alcance andando.
+func _replan(failed: int) -> int:
+	var best: int = await super._replan(failed)
+	if best >= 0 or _warning_dodges == 0 or not _has_control():
+		return best
+	var pos: Vector2 = _isak.global_position
+	for j: int in range(failed + 1, mini(failed + 9, _steps.size())):
+		var s: Dictionary = _steps[j]
+		var origin: Vector2 = _px(s["from"]) if s.has("from") else (_px(s["at"]) if s.has("at") else Vector2.INF)
+		if origin == Vector2.INF or absf(origin.y - pos.y) > ROW_TOL or not _walkable(pos.x, origin.x, pos.y):
+			continue
+		_note("replanifica hacia delante tras el rayo del Aviso: sigue desde el paso %d (%s)" % [j, _where()])
+		if s.has("from") and not await _walk_to(origin.x, origin.y):
+			return -1
+		return j
+	return -1

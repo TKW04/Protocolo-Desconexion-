@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/generated_level.gd" id="1_generated_level"]
 [ext_resource type="PackedScene" path="res://scenes/levels/world1_background.tscn" id="2_world1_background"]
@@ -6,8 +6,8 @@
 [ext_resource type="TileSet" path="res://assets/tilesets/mundo1.tres" id="4_mundo1"]
 [ext_resource type="PackedScene" path="res://scenes/levels/attention_point.tscn" id="5_attention_point"]
 [ext_resource type="Script" path="res://scripts/levels/checkpoint.gd" id="6_checkpoint"]
-[ext_resource type="PackedScene" path="res://scenes/levels/receiver.tscn" id="7_receiver"]
-[ext_resource type="PackedScene" path="res://scenes/levels/bridge.tscn" id="8_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/levels/bridge.tscn" id="7_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/levels/receiver.tscn" id="8_receiver"]
 [ext_resource type="PackedScene" path="res://scenes/levels/memory_pickup.tscn" id="9_memory_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/levels/power_bank_pickup.tscn" id="10_power_bank_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/levels/popup_blocker.tscn" id="11_popup_blocker"]
@@ -20,10 +20,12 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/alert_bubble.tscn" id="18_alert_bubble"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/commenter.tscn" id="19_commenter"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sticker.tscn" id="20_sticker"]
-[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="21_isak"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="22_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="23_eco_text_box"]
-[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="24_help_system"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/warning_sign.tscn" id="21_warning_sign"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/notification_badge.tscn" id="22_notification_badge"]
+[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="23_isak"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="24_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="25_eco_text_box"]
+[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="26_help_system"]
 
 [node name="Level_1_1k" type="Node2D"]
 script = ExtResource("1_generated_level")
@@ -116,27 +118,14 @@ metadata/secret_id = "sector_danado"
 
 [node name="Objects" type="Node2D" parent="."]
 
-[node name="receiver_56_9" parent="Objects" instance=ExtResource("7_receiver") groups=["help_target"]]
-position = Vector2(3584, 576)
-fails = true
-target_id = &"puente_1"
-metadata/help_id = "receiver"
-
-[node name="puente_1" parent="Objects" instance=ExtResource("8_bridge") groups=["help_target"]]
-position = Vector2(3776, 640)
-direction = "right"
-object_id = &"puente_1"
-length_tiles = 3
-metadata/help_id = "bridge"
-
-[node name="puente_servicio" parent="Objects" instance=ExtResource("8_bridge") groups=["help_target"]]
+[node name="puente_servicio" parent="Objects" instance=ExtResource("7_bridge") groups=["help_target"]]
 position = Vector2(6976, 320)
 direction = "left"
 object_id = &"puente_servicio"
 length_tiles = 8
 metadata/help_id = "bridge"
 
-[node name="receiver_110_4" parent="Objects" instance=ExtResource("7_receiver") groups=["help_target"]]
+[node name="receiver_110_4" parent="Objects" instance=ExtResource("8_receiver") groups=["help_target"]]
 position = Vector2(7040, 256)
 target_id = &"puente_servicio"
 metadata/help_id = "receiver"
@@ -162,12 +151,12 @@ text = "Cerrar es fácil. El botón está un poco más allá"
 width_tiles = 3
 metadata/help_id = "popup_blocker"
 
-[node name="receiver_164_5" parent="Objects" instance=ExtResource("7_receiver") groups=["help_target"]]
+[node name="receiver_164_5" parent="Objects" instance=ExtResource("8_receiver") groups=["help_target"]]
 position = Vector2(10496, 320)
 target_id = &"puente_laser_2"
 metadata/help_id = "receiver"
 
-[node name="puente_laser_2" parent="Objects" instance=ExtResource("8_bridge") groups=["help_target"]]
+[node name="puente_laser_2" parent="Objects" instance=ExtResource("7_bridge") groups=["help_target"]]
 position = Vector2(10560, 384)
 direction = "right"
 object_id = &"puente_laser_2"
@@ -212,12 +201,12 @@ text = "Tienes 99+ mensajes que no son importantes"
 width_tiles = 3
 metadata/help_id = "popup_blocker"
 
-[node name="receiver_250_9" parent="Objects" instance=ExtResource("7_receiver") groups=["help_target"]]
+[node name="receiver_250_9" parent="Objects" instance=ExtResource("8_receiver") groups=["help_target"]]
 position = Vector2(16000, 576)
 target_id = &"puente_4"
 metadata/help_id = "receiver"
 
-[node name="puente_4" parent="Objects" instance=ExtResource("8_bridge") groups=["help_target"]]
+[node name="puente_4" parent="Objects" instance=ExtResource("7_bridge") groups=["help_target"]]
 position = Vector2(16192, 640)
 direction = "right"
 object_id = &"puente_4"
@@ -274,6 +263,19 @@ object_id = &"vida_extra_1_1"
 secret_id = &"D"
 metadata/help_id = "extra_life"
 
+[node name="receiver_56_9" parent="Objects" instance=ExtResource("8_receiver") groups=["help_target"]]
+position = Vector2(3584, 576)
+fails = true
+target_id = &"puente_1"
+metadata/help_id = "receiver_broken"
+
+[node name="puente_1" parent="Objects" instance=ExtResource("7_bridge") groups=["help_target"]]
+position = Vector2(3776, 640)
+direction = "right"
+object_id = &"puente_1"
+length_tiles = 3
+metadata/help_id = "receiver_broken"
+
 [node name="muro_carga_k" parent="Objects" instance=ExtResource("16_loading_wall") groups=["help_target"]]
 position = Vector2(12544, 448)
 height_tiles = 3
@@ -298,89 +300,117 @@ memory_id = &"msg_6_boss_f1"
 [node name="burbuja_t1a" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(1952, 640)
 patrol_range_px = 128.0
-metadata/params = {"health": 3.0, "patrol_range_px": 128.0, "patrol_speed_px_s": 69.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0, "patrol_speed_px_s": 69.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_t1b" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(3232, 640)
 patrol_range_px = 192.0
-metadata/params = {"health": 3.0, "patrol_range_px": 192.0, "patrol_speed_px_s": 92.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 192.0, "patrol_speed_px_s": 92.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_t2c" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(6688, 640)
 patrol_range_px = 256.0
-metadata/params = {"health": 3.0, "patrol_range_px": 256.0, "patrol_speed_px_s": 115.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 256.0, "patrol_speed_px_s": 115.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_1" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(8480, 640)
 patrol_range_px = 320.0
-metadata/params = {"health": 3.0, "patrol_range_px": 320.0, "patrol_speed_px_s": 92.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 320.0, "patrol_speed_px_s": 92.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_3" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(11680, 640)
 patrol_range_px = 128.0
-metadata/params = {"health": 3.0, "patrol_range_px": 128.0, "patrol_speed_px_s": 92.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0, "patrol_speed_px_s": 92.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_4" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(12192, 640)
 patrol_range_px = 128.0
-metadata/params = {"health": 3.0, "patrol_range_px": 128.0, "patrol_speed_px_s": 115.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0, "patrol_speed_px_s": 115.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_t4a" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(13472, 640)
 patrol_range_px = 192.0
-metadata/params = {"health": 3.0, "patrol_range_px": 192.0, "patrol_speed_px_s": 92.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 192.0, "patrol_speed_px_s": 92.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_5" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(14752, 640)
 patrol_range_px = 128.0
-metadata/params = {"health": 3.0, "patrol_range_px": 128.0, "patrol_speed_px_s": 115.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 3.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0, "patrol_speed_px_s": 115.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="burbuja_cierre" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(18144, 640)
 patrol_range_px = 128.0
-metadata/params = {"health": 4.0, "patrol_range_px": 128.0, "patrol_speed_px_s": 92.0}
-metadata/help_id = "alert_bubble"
+metadata/params = {"health": 4.0, "hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0, "patrol_speed_px_s": 92.0}
+metadata/help_id = "optimized_alert_bubble"
 
 [node name="copia_notificacion_1" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(4320, 640)
 patrol_range_px = 128.0
-metadata/params = {"optimized": true, "patrol_range_px": 128.0}
+metadata/params = {"hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0}
 metadata/help_id = "optimized_alert_bubble"
 
 [node name="copia_notificacion_2" parent="Enemies" instance=ExtResource("18_alert_bubble") groups=["help_target"]]
 position = Vector2(17312, 640)
 patrol_range_px = 192.0
-metadata/params = {"optimized": true, "patrol_range_px": 192.0}
+metadata/params = {"hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 192.0}
 metadata/help_id = "optimized_alert_bubble"
 
 [node name="comentarista_k" parent="Enemies" instance=ExtResource("19_commenter") groups=["help_target"]]
 position = Vector2(7328, 640)
-metadata/params = {"facing": 1, "health": 3}
+metadata/params = {"facing": 1, "health": 3, "interval_s": 1.8}
 metadata/help_id = "commenter"
 
 [node name="sticker_k" parent="Enemies" instance=ExtResource("20_sticker") groups=["help_target"]]
 position = Vector2(14112, 640)
-metadata/params = {"chase_speed_px_s": 138.0}
+metadata/params = {"chase_speed_px_s": 150.0}
 metadata/help_id = "sticker"
+
+[node name="aviso_t1" parent="Enemies" instance=ExtResource("21_warning_sign") groups=["help_target"]]
+position = Vector2(1760, 320)
+patrol_range_px = 128.0
+metadata/params = {"patrol_range_px": 128.0}
+metadata/help_id = "warning_sign"
+
+[node name="badge_k_t1" parent="Enemies" instance=ExtResource("22_notification_badge") groups=["help_target"]]
+position = Vector2(928, 512)
+metadata/params = {"chase_speed_px_s": 115.0, "lunge_radius_px": 136.0, "recover_s": 0.3, "wake_radius_px": 512.0}
+metadata/help_id = "notification_badge"
+
+[node name="aviso_t4b" parent="Enemies" instance=ExtResource("21_warning_sign") groups=["help_target"]]
+position = Vector2(15200, 320)
+patrol_range_px = 192.0
+metadata/params = {"patrol_range_px": 192.0}
+metadata/help_id = "warning_sign"
+
+[node name="aviso_cierre" parent="Enemies" instance=ExtResource("21_warning_sign") groups=["help_target"]]
+position = Vector2(18400, 320)
+patrol_range_px = 128.0
+metadata/params = {"patrol_range_px": 128.0, "start_direction": -1}
+metadata/help_id = "warning_sign"
+
+[node name="badge_k_t2c" parent="Enemies" instance=ExtResource("22_notification_badge") groups=["help_target"]]
+position = Vector2(6304, 512)
+metadata/params = {"chase_speed_px_s": 115.0, "lunge_radius_px": 136.0, "recover_s": 0.3, "wake_radius_px": 512.0}
+metadata/help_id = "notification_badge"
 
 [node name="Goal" type="Marker2D" parent="." groups=["goal"]]
 position = Vector2(18592, 640)
 
-[node name="Isak" parent="." instance=ExtResource("21_isak")]
+[node name="Isak" parent="." instance=ExtResource("23_isak")]
 position = Vector2(288, 640)
 camera_limits = Rect2i(0, 0, 19200, 896)
 
-[node name="Hud" parent="." instance=ExtResource("22_hud")]
+[node name="Hud" parent="." instance=ExtResource("24_hud")]
 
-[node name="EcoTextBox" parent="." instance=ExtResource("23_eco_text_box")]
+[node name="EcoTextBox" parent="." instance=ExtResource("25_eco_text_box")]
 
 [node name="Help" type="Node" parent="."]
-script = ExtResource("24_help_system")
+script = ExtResource("26_help_system")

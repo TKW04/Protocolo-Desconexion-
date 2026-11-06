@@ -86,7 +86,7 @@
 		"############################",
 		"#...........#..............#",
 		"#...........#..............#",
-		"#...........#..............#",
+		"#.....E.....#..............#",
 		"#...........#............--#",
 		"#...........#..............#",
 		"#...........#..........--..#",
@@ -132,7 +132,7 @@
 		"#...................E....Co#",
 		"#####################----###",
 		"#..........................#",
-		"#....................----..#",
+		"#....E...............----..#",
 		"#.................E...E....#",
 		"#....................----..#",
 		"#oS..............E.......o.#",
@@ -143,7 +143,7 @@
 		"#............----........--#",
 		"#..........................#",
 		"#####################----###",
-		"#..........................#",
+		"#.........E................#",
 		"#....................----..#",
 		"#..........................#",
 		"#.................----.....#",
@@ -202,10 +202,12 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 105.0,
+				"chase_speed_px_s": 115.0,
 				"stun_duration_s": 1.8,
-				"wake_radius_px": 480.0,
-				"health": 3.0
+				"wake_radius_px": 512.0,
+				"health": 3.0,
+				"lunge_radius_px": 136.0,
+				"recover_s": 0.3
 			},
 			"help_id": "notification_badge"
 		},
@@ -217,10 +219,12 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 105.0,
+				"chase_speed_px_s": 115.0,
 				"stun_duration_s": 1.8,
-				"wake_radius_px": 480.0,
-				"health": 3.0
+				"wake_radius_px": 512.0,
+				"health": 3.0,
+				"lunge_radius_px": 136.0,
+				"recover_s": 0.3
 			},
 			"help_id": "notification_badge"
 		},
@@ -232,10 +236,12 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 105.0,
+				"chase_speed_px_s": 115.0,
 				"stun_duration_s": 1.8,
-				"wake_radius_px": 480.0,
-				"health": 3.0
+				"wake_radius_px": 512.0,
+				"health": 3.0,
+				"lunge_radius_px": 136.0,
+				"recover_s": 0.3
 			},
 			"help_id": "notification_badge"
 		},
@@ -247,10 +253,12 @@
 			"params": {
 				"leash_width_px": 1664.0,
 				"leash_height_px": 640.0,
-				"chase_speed_px_s": 105.0,
+				"chase_speed_px_s": 115.0,
 				"stun_duration_s": 1.8,
-				"wake_radius_px": 480.0,
-				"health": 3.0
+				"wake_radius_px": 512.0,
+				"health": 3.0,
+				"lunge_radius_px": 136.0,
+				"recover_s": 0.3
 			},
 			"help_id": "notification_badge"
 		},
@@ -285,7 +293,8 @@
 			"y": 64,
 			"params": {
 				"patrol_range_px": 192.0,
-				"optimized": true
+				"optimized": true,
+				"hunt_tiles": 6.0
 			},
 			"open": true
 		},
@@ -296,9 +305,37 @@
 			"y": 52,
 			"params": {
 				"patrol_range_px": 128.0,
-				"optimized": true
+				"optimized": true,
+				"hunt_tiles": 6.0
 			},
 			"open": true
+		},
+		{
+			"id": "aviso_vestibulo",
+			"type": "warning_sign",
+			"x": 10,
+			"y": 60,
+			"params": {
+				"patrol_range_px": 192.0
+			}
+		},
+		{
+			"id": "aviso_piso1",
+			"type": "warning_sign",
+			"x": 5,
+			"y": 49,
+			"params": {
+				"patrol_range_px": 256.0
+			}
+		},
+		{
+			"id": "aviso_azotea",
+			"type": "warning_sign",
+			"x": 6,
+			"y": 3,
+			"params": {
+				"patrol_range_px": 192.0
+			}
 		}
 	],
 	"objects": [

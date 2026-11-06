@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/generated_level.gd" id="1_generated_level"]
 [ext_resource type="PackedScene" path="res://scenes/levels/world1_background.tscn" id="2_world1_background"]
@@ -28,10 +28,11 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/notification_badge.tscn" id="26_notification_badge"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spam_banner.tscn" id="27_spam_banner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/alert_bubble.tscn" id="28_alert_bubble"]
-[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="29_isak"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="30_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="31_eco_text_box"]
-[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="32_help_system"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/warning_sign.tscn" id="29_warning_sign"]
+[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="30_isak"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="31_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="32_eco_text_box"]
+[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="33_help_system"]
 
 [node name="Level_1_2k" type="Node2D"]
 script = ExtResource("1_generated_level")
@@ -505,22 +506,22 @@ metadata/help_id = "charger"
 
 [node name="badge_1" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(1632, 3584)
-metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
+metadata/params = {"chase_speed_px_s": 115.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "lunge_radius_px": 136.0, "recover_s": 0.3, "stun_duration_s": 1.8, "wake_radius_px": 512.0}
 metadata/help_id = "notification_badge"
 
 [node name="badge_2" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(352, 3584)
-metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
+metadata/params = {"chase_speed_px_s": 115.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "lunge_radius_px": 136.0, "recover_s": 0.3, "stun_duration_s": 1.8, "wake_radius_px": 512.0}
 metadata/help_id = "notification_badge"
 
 [node name="badge_3" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(1184, 3264)
-metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
+metadata/params = {"chase_speed_px_s": 115.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "lunge_radius_px": 136.0, "recover_s": 0.3, "stun_duration_s": 1.8, "wake_radius_px": 512.0}
 metadata/help_id = "notification_badge"
 
 [node name="badge_4" parent="Enemies" instance=ExtResource("26_notification_badge") groups=["help_target"]]
 position = Vector2(1440, 3264)
-metadata/params = {"chase_speed_px_s": 105.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "stun_duration_s": 1.8, "wake_radius_px": 480.0}
+metadata/params = {"chase_speed_px_s": 115.0, "health": 3.0, "leash_height_px": 640.0, "leash_width_px": 1664.0, "lunge_radius_px": 136.0, "recover_s": 0.3, "stun_duration_s": 1.8, "wake_radius_px": 512.0}
 metadata/help_id = "notification_badge"
 
 [node name="banner_1" parent="Enemies" instance=ExtResource("27_spam_banner") groups=["help_target"]]
@@ -536,27 +537,45 @@ metadata/help_id = "spam_banner"
 [node name="copia_notificacion_1" parent="Enemies" instance=ExtResource("28_alert_bubble") groups=["help_target"]]
 position = Vector2(992, 4160)
 patrol_range_px = 192.0
-metadata/params = {"optimized": true, "patrol_range_px": 192.0}
+metadata/params = {"hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 192.0}
 metadata/help_id = "optimized_alert_bubble"
 
 [node name="copia_notificacion_2" parent="Enemies" instance=ExtResource("28_alert_bubble") groups=["help_target"]]
 position = Vector2(1120, 3392)
 patrol_range_px = 128.0
-metadata/params = {"optimized": true, "patrol_range_px": 128.0}
+metadata/params = {"hunt_tiles": 6.0, "optimized": true, "patrol_range_px": 128.0}
 metadata/help_id = "optimized_alert_bubble"
+
+[node name="aviso_vestibulo" parent="Enemies" instance=ExtResource("29_warning_sign") groups=["help_target"]]
+position = Vector2(672, 3904)
+patrol_range_px = 192.0
+metadata/params = {"patrol_range_px": 192.0}
+metadata/help_id = "warning_sign"
+
+[node name="aviso_piso1" parent="Enemies" instance=ExtResource("29_warning_sign") groups=["help_target"]]
+position = Vector2(352, 3200)
+patrol_range_px = 256.0
+metadata/params = {"patrol_range_px": 256.0}
+metadata/help_id = "warning_sign"
+
+[node name="aviso_azotea" parent="Enemies" instance=ExtResource("29_warning_sign") groups=["help_target"]]
+position = Vector2(416, 256)
+patrol_range_px = 192.0
+metadata/params = {"patrol_range_px": 192.0}
+metadata/help_id = "warning_sign"
 
 [node name="Goal" type="Marker2D" parent="." groups=["goal"]]
 position = Vector2(672, 640)
 
-[node name="Isak" parent="." instance=ExtResource("29_isak")]
+[node name="Isak" parent="." instance=ExtResource("30_isak")]
 position = Vector2(288, 4160)
 camera_limits = Rect2i(0, 0, 1792, 4224)
 camera_mode = &"tower"
 camera_bands = PackedVector2Array(0, 704, 704, 1408, 1408, 2304, 2304, 3072, 3072, 3840, 3840, 4224)
 
-[node name="Hud" parent="." instance=ExtResource("30_hud")]
+[node name="Hud" parent="." instance=ExtResource("31_hud")]
 
-[node name="EcoTextBox" parent="." instance=ExtResource("31_eco_text_box")]
+[node name="EcoTextBox" parent="." instance=ExtResource("32_eco_text_box")]
 
 [node name="Help" type="Node" parent="."]
-script = ExtResource("32_help_system")
+script = ExtResource("33_help_system")

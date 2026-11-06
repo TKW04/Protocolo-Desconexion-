@@ -67,6 +67,27 @@
 			"rows": [
 				".."
 			]
+		},
+		{
+			"x": 10,
+			"y": 60,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 5,
+			"y": 49,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 6,
+			"y": 3,
+			"rows": [
+				"E"
+			]
 		}
 	],
 	"add_objects": [
@@ -146,6 +167,33 @@
 				"optimized": true
 			},
 			"open": true
+		},
+		{
+			"id": "aviso_vestibulo",
+			"type": "warning_sign",
+			"x": 10,
+			"y": 60,
+			"params": {
+				"patrol_range_px": 192.0
+			}
+		},
+		{
+			"id": "aviso_piso1",
+			"type": "warning_sign",
+			"x": 5,
+			"y": 49,
+			"params": {
+				"patrol_range_px": 256.0
+			}
+		},
+		{
+			"id": "aviso_azotea",
+			"type": "warning_sign",
+			"x": 6,
+			"y": 3,
+			"params": {
+				"patrol_range_px": 192.0
+			}
 		}
 	]
 }

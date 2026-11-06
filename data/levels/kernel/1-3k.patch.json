@@ -73,6 +73,34 @@
 			"rows": [
 				"."
 			]
+		},
+		{
+			"x": 95,
+			"y": 4,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 173,
+			"y": 4,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 248,
+			"y": 4,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 248,
+			"y": 9,
+			"rows": [
+				"E"
+			]
 		}
 	],
 	"add_objects": [
@@ -159,6 +187,43 @@
 			"params": {
 				"chase_speed_px_s": 138.0
 			}
+		},
+		{
+			"id": "aviso_t1",
+			"type": "warning_sign",
+			"x": 95,
+			"y": 4,
+			"params": {
+				"patrol_range_px": 192.0
+			}
+		},
+		{
+			"id": "aviso_t3",
+			"type": "warning_sign",
+			"x": 173,
+			"y": 4,
+			"params": {
+				"patrol_range_px": 192.0
+			}
+		},
+		{
+			"id": "aviso_cierre",
+			"type": "warning_sign",
+			"x": 248,
+			"y": 4,
+			"params": {
+				"patrol_range_px": 128.0
+			}
+		},
+		{
+			"id": "copia_k_cierre",
+			"type": "alert_bubble",
+			"x": 248,
+			"y": 9,
+			"params": {
+				"patrol_range_px": 192.0
+			},
+			"open": true
 		}
 	],
 	"set": {

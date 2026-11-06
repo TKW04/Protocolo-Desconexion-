@@ -51,7 +51,7 @@ func _check(level: String, target_s: int, pieces: PackedStringArray) -> void:
 
 
 func test_kernel_bot_completes_1_1k() -> void:
-	_check("1-1k", 200, ["pulso a sticker sticker_k", "hub cargado tras completar el 1-1k"])
+	_check("1-1k", 210, ["pulso a sticker sticker_k", "hub cargado tras completar el 1-1k"])
 
 
 func test_kernel_bot_completes_1_2k() -> void:

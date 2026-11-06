@@ -23,19 +23,22 @@ import build_lap_level as blb  # noqa: E402
 LEVELS = {
     "1-1k": {
         "without": {"dash": "no hay camino", "ground_pound": "muro Cargando mas", "compress": "sector_danado"},
-        "types": {"loading_wall", "small_frame", "commenter", "sticker"},
-        "copies": 2,
+        "types": {"loading_wall", "small_frame", "commenter", "sticker", "warning_sign", "notification_badge"},
+        "copies": 11,
+        "enemies": (13, 18),
     },
     "1-2k": {
         "without": {"compress": "no hay camino", "combo": "persiana persiana_actualizaciones", "debug": "no hay camino"},
-        "types": {"small_frame", "glitch_wall", "shutter"},
+        "types": {"small_frame", "glitch_wall", "shutter", "warning_sign"},
         "copies": 2,
+        "enemies": (8, 11),
     },
     "1-3k": {
         # "allies=calc": sin la Linterna (en Kernel se conoce de serie), los pasos en tinta del tunel no existen.
         "without": {"combo": "saldos_k", "allies=calc": "no hay camino"},
-        "types": {"clearance_shelf", "dark_zone", "ink_only", "sticker"},
-        "copies": 2,
+        "types": {"clearance_shelf", "dark_zone", "ink_only", "sticker", "warning_sign"},
+        "copies": 5,
+        "enemies": (19, 23),
     },
 }
 
@@ -106,12 +109,36 @@ class KernelWorld1Test(unittest.TestCase):
             self.assertTrue(spec["types"] <= kinds, "%s: faltan %s" % (lid, spec["types"] - kinds))
             copies = [e for e in level["enemies"] if (e.get("params") or {}).get("optimized") is True]
             self.assertEqual(len(copies), spec["copies"], "%s: Copias de Notificación" % lid)
+            # 2026-11-05 (prueba del usuario): toda Burbuja del M1 en Kernel es Copia de Notificación que caza.
+            bubbles = [e for e in level["enemies"] if e["type"] == "alert_bubble"]
+            self.assertEqual(len(bubbles), len(copies), "%s: ninguna Burbuja sin copiar" % lid)
+            self.assertTrue(all(e["params"].get("hunt_tiles", 0) > 0 for e in bubbles), "%s: las copias cazan" % lid)
+            signs = [e for e in level["enemies"] if e["type"] == "warning_sign"]
+            self.assertTrue(2 <= len(signs) <= 4, "%s: 2-4 Avisos (%d)" % (lid, len(signs)))
+            self.assertEqual(len(level["enemies"]), spec["enemies"][1], "%s: enemigos (antes %d)" % (lid, spec["enemies"][0]))
             self.assertTrue(rows[lid]["playable"], "%s jugable desde el hub" % lid)
+
+    def test_avisos_are_dodged_by_the_path(self):
+        for lid in LEVELS:
+            info = self.results[(lid, None)].get("warning_signs") or []
+            self.assertTrue(info, lid)
+            self.assertEqual([i["id"] for i in info if i["hits"]], [], "%s: ningun rayo da en el camino" % lid)
+            self.assertTrue(any(i["shots"] for i in info), "%s: los Avisos disparan" % lid)
+
+    def test_world1_rules_only_touch_world1(self):
+        profile = _load("data/lap_profiles.json")["2"]
+        self.assertEqual(set(profile["world_enemy_rules"]) - {"*", "1"}, set(), "Solo reglas del M1 y comunes")
+        level = _load("data/levels/2-1k.json")
+        for e in level["enemies"]:
+            self.assertNotIn("hunt_tiles", e.get("params", {}), "2-1k sin la caza del M1")
 
     def test_1_1k_failing_receiver(self):
         level = _load("data/levels/1-1k.json")
         receiver = next(o for o in level["objects"] if o["type"] == "receiver" and o["x"] == 56)
         self.assertIs(receiver["params"].get("fails"), True, "El receptor del 2a falla")
+        self.assertEqual(receiver.get("help_id"), "receiver_broken", "Con su Q de «Receptor dañado»")
+        bridge = next(o for o in level["objects"] if (o.get("params") or {}).get("id") == "puente_1")
+        self.assertEqual(bridge.get("help_id"), "receiver_broken")
         self.assertNotIn("ability_pickup", [o["type"] for o in level["objects"]], "Chip del laser inerte: fuera")
 
     def test_1_2k_spam_secret_needs_debug(self):
