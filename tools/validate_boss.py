@@ -1388,11 +1388,27 @@ def validate_autoplay_arena(level, boss, root=ROOT, upgrades=(), physics_path=No
     k = float(model.get("window_k", 2.0))
     climb_k = float(model.get("climb_k", 1.0))
     climb_laps = {str(v) for v in model.get("climb_required_laps", [1])}
+    report["aw_windows"] = _autoplay_window_rows(boss, (1, 2, 3), rules, T, conv, bar, slots, bar_reach, floor_cells,
+                                                 k, climb_k, climb_laps, errors)
+    # H. Pausa.
+    check_mark(arena, boss, errors, report)
+    # I. Energia.
+    check_energy(arena, boss, rules, list(upgrades), errors, report, root, lap_fn=energy_lap_autoplay)
+    # K. Variantes de Kernel (2026-11-10): solo la arena 2-bossk (lap 2 y kernel_variants en el objeto autoplay).
+    _autoplay_kernel_checks(level, boss, arena, rules, list(upgrades), errors, report, root, conv, bar, slots,
+                            bar_reach, floor_cells)
+    return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
+
+
+def _autoplay_window_rows(boss, phases, rules, T, conv, bar, slots, bar_reach, floor_cells, k, climb_k, climb_laps,
+                          errors, prefix=""):
+    """G y G2: ventanas de Autoplay por vuelta y fase (la de la fase 2 es la cuenta) desde la peor celda de la barra
+    (k x (recorrido con el cabezal en marcha + Debug + golpe)) y, en climb_laps, desde el suelo por la cinta."""
     columns = conv["columns"]
     windows = []
     for lap, entry in sorted(boss.get("laps", {}).items()):
         v = float(entry.get("playhead_window_speed_tiles_s", 0.0))
-        for p in (1, 2, 3):
+        for p in phases:
             scale = float(boss.get("phase%d" % p, {}).get("speed_scale", 1.0))
             window = _phase_window(boss, entry, p)
             worst_bar = worst_floor = 0.0
@@ -1415,21 +1431,187 @@ def validate_autoplay_arena(level, boss, root=ROOT, upgrades=(), physics_path=No
             wait = conv["worst_wait_s"] / max(scale, EPS)
             climb = climb_k * (_window_need_pound(rules, worst_floor) + wait)
             if window + EPS < need:
-                _err(errors, "vuelta %s, fase %d: la ventana dura %.2f s del mundo y desde la barra hacen falta %.2f "
-                             "(k = %g x (recorrido %.2f s + Debug + golpe))" % (lap, p, window, need, k, worst_bar))
+                _err(errors, "%svuelta %s, fase %d: la ventana dura %.2f s del mundo y desde la barra hacen falta %.2f "
+                             "(k = %g x (recorrido %.2f s + Debug + golpe))" % (prefix, lap, p, window, need, k, worst_bar))
             required = lap in climb_laps
             if required and window + EPS < climb:
-                _err(errors, "vuelta %s, fase %d: desde el suelo (cinta: espera %.2f s) hacen falta %.2f s del mundo y la "
-                             "ventana dura %.2f" % (lap, p, wait, climb, window))
+                _err(errors, "%svuelta %s, fase %d: desde el suelo (cinta: espera %.2f s) hacen falta %.2f s del mundo y la "
+                             "ventana dura %.2f" % (prefix, lap, p, wait, climb, window))
             windows.append({"lap": lap, "phase": p, "window_s": window, "need_bar_s": round(need, 3),
                             "travel_bar_s": round(worst_bar, 3), "need_floor_s": round(climb, 3),
                             "card_wait_s": round(wait, 3), "floor_required": required})
-    report["aw_windows"] = windows
-    # H. Pausa.
-    check_mark(arena, boss, errors, report)
-    # I. Energia.
-    check_energy(arena, boss, rules, list(upgrades), errors, report, root, lap_fn=energy_lap_autoplay)
-    return {"ok": not errors, "errors": errors, "warnings": warnings, "path": [], "boss": report}
+    return windows
+
+
+AUTOPLAY_CLIPS = ("wave", "rays", "sweep_high", "countdown_shots", "aim")
+
+
+def _autoplay_kernel_checks(level, boss, arena, rules, upgrades, errors, report, root, conv, bar, slots, bar_reach,
+                            floor_cells):
+    """Variantes de Kernel de Autoplay (Kernel M2 jefe, 2026-11-10, docs/propuesta-kernel.md §8.1), solo con
+    lap >= 2 y kernel_variants en el objeto autoplay del nivel (2-bossk): la arena de Caché no cambia.
+      KA. Mira de la pantalla (clip aim): el bloqueo (lock_s) dura de 6 a 12 cuadros y la mira entera al menos 6;
+          desde el bloqueo un paso corriendo saca a Isak del rayo y el dash es invulnerable mas que el rayo; los
+          clips de cada fase (phases.<n>.clips y phase4.clips / punish_clips) son conocidos.
+      KB. Invocaciones: sitios en celdas alcanzables de la barra (pies en su superficie), aviso de 6 a 12 cuadros,
+          tope de vivos <= sitios, clones mas lentos que Isak corriendo y vida > 0.
+      KC. Arena corrupta (fase 4): cada zona es una superficie de la arena ('#' o '-'); cada turno deja en el suelo
+          o en la barra un tramo seguro de min_safe_tiles seguidos como poco y desde cualquier celda de pie sobre lo
+          corrupto se llega a una segura en warn_s / safe_k; cuenta atras de 3 numeros de >= 0,5 s y parpadeo final
+          de 6 a 12 cuadros dentro del aviso; las dos miras del turno salen antes de que acabe el aviso + dano.
+      KD. Ventanas de las cuatro fases (G y G2 con phases.<n> y phase4.window_s, «Siguiente en 3-2-1», desde la barra
+          con el cabezal en marcha) y pausa de kernel_variants (H).
+      KE. Energia torpe de cuatro fases (validation_model de kernel_variants, vuelta 2) con las tres barras."""
+    obj = next((o for o in level.get("objects", []) if o.get("type") == "autoplay"), {})
+    if int(level.get("lap", 1)) < 2 or not (obj.get("params") or {}).get("kernel_variants"):
+        return
+    kv = boss.get("kernel_variants", {})
+    T = arena.T
+    fps = anim_fps(boss)
+    lo, hi = TELEGRAPH_FRAMES
+    out = {}
+    pre = "Kernel: "
+    # KA.
+    aim = kv.get("aim", {})
+    ws = load_json(os.path.join(root, "data", "enemies", "warning_sign.json"))
+    track = float(aim.get("track_s", ws.get("track_s", 0.8)))
+    lock = float(aim.get("lock_s", ws.get("lock_s", 0.35)))
+    half_w = float(aim.get("beam_half_width_px", ws.get("beam_half_width_px", 6.0)))
+    inset = aim.get("hurt_inset_px", ws.get("hurt_inset_px", [10.0, 16.0]))
+    if not (lo <= lock * fps + EPS and lock * fps <= hi + EPS):
+        _err(errors, pre + "el bloqueo de la mira dura %.1f cuadros (deben ser de %d a %d)" % (lock * fps, lo, hi))
+    if (track + lock) * fps + EPS < lo:
+        _err(errors, pre + "la mira entera dura %.1f cuadros (< %d)" % ((track + lock) * fps, lo))
+    step_px = rules.hitbox_w - 2.0 * float(inset[0]) + 2.0 * half_w + 8.0
+    step_s = step_px / rules.run_speed
+    if step_s > lock + EPS:
+        _err(errors, pre + "tras el bloqueo hacen falta %.2f s para salir del rayo y el bloqueo dura %.2f" % (step_s, lock))
+    if rules.dash_invulnerable_s + EPS < float(aim.get("beam_s", ws.get("beam_s", 0.18))):
+        _err(errors, pre + "el dash no cubre el rayo de la mira")
+    p4 = kv.get("phase4", {})
+    clip_lists = {str(n): list(v.get("clips", boss.get("phase%s" % n, {}).get("clips", [])))
+                  for n, v in kv.get("phases", {}).items()}
+    clip_lists["4"] = list(p4.get("clips", [])) + list(p4.get("punish_clips", []))
+    for n, names in sorted(clip_lists.items()):
+        for name in names:
+            if name not in AUTOPLAY_CLIPS:
+                _err(errors, pre + "fase %s: clip desconocido '%s'" % (n, name))
+    out["aim"] = {"lock_frames": round(lock * fps, 2), "aim_frames": round((track + lock) * fps, 2),
+                  "step_out_s": round(step_s, 3), "phases": sorted(n for n, v in clip_lists.items() if "aim" in v)
+                  + (["4"] if int(p4.get("aims_per_turn", 0)) > 0 else [])}
+    # KB.
+    sm = kv.get("summon", {})
+    spots = sm.get("spots", [])
+    if not lo <= float(sm.get("warn_frames", 0)) <= hi:
+        _err(errors, pre + "aviso de la invocacion de %s cuadros (de %d a %d)" % (sm.get("warn_frames"), lo, hi))
+    if int(sm.get("max_alive", 0)) > len(spots):
+        _err(errors, pre + "tope de %d clones y %d sitios" % (int(sm.get("max_alive", 0)), len(spots)))
+    bar_row = int(bar.get("surface_row", 6))
+    spot_cells = []
+    for sp in spots:
+        cell = (int(float(sp[0])), int(sp[1]) - 1)
+        if int(sp[1]) != bar_row or cell not in bar_reach:
+            _err(errors, pre + "el clon invocado en %s no nace en una celda alcanzable de la barra" % (sp,), cell[1], cell[0])
+        spot_cells.append(list(cell))
+    chase = float(sm.get("chase_speed_px_s", 0.0))
+    if chase >= rules.run_speed - EPS:
+        _err(errors, pre + "los clones persiguen a %g px/s y Isak corre a %g" % (chase, rules.run_speed))
+    if float(sm.get("life_s", 0.0)) <= 0.0:
+        _err(errors, pre + "los clones invocados necesitan life_s > 0")
+    out["summon"] = {"spots": spot_cells, "max_alive": int(sm.get("max_alive", 0)), "chase_px_s": chase,
+                     "phases": list(sm.get("phases", []))}
+    # KC.
+    model = kv.get("validation_model", {})
+    zones = p4.get("zones", {})
+    warn = float(p4.get("warn_s", 0.0))
+    active = float(p4.get("active_s", 0.0))
+    blink = float(p4.get("blink_frames", 0))
+    if warn / 3.0 + EPS < 0.5:
+        _err(errors, pre + "fase 4: la cuenta atras de %.2f s no da 3 numeros de 0,5 s" % warn)
+    if not lo <= blink <= hi or blink / fps > warn + EPS:
+        _err(errors, pre + "fase 4: parpadeo final de %s cuadros (de %d a %d y dentro del aviso)" % (blink, lo, hi))
+    last_aim = float(p4.get("aim_at_s", 0.0)) + float(p4.get("aim_stagger_s", 0.0)) * max(int(p4.get("aims_per_turn", 0)) - 1, 0)
+    if int(p4.get("aims_per_turn", 0)) > 0 and last_aim + track + lock > warn + active + EPS:
+        _err(errors, pre + "fase 4: la ultima mira del turno dispara a los %.2f s y el turno dura %.2f"
+             % (last_aim + track + lock, warn + active))
+    for zid, z in zones.items():
+        c0, c1, row = int(z[0]), int(z[1]), int(z[2])
+        if any(arena.grid[row][c] not in "#-" for c in range(c0, c1 + 1)):
+            _err(errors, pre + "fase 4: la zona %s no es una superficie de la arena" % zid, row, c0)
+    stands = sorted(arena.reachable)
+    surfaces = {}
+    for n in stands:
+        row = n[1] + 1
+        if arena.grid[row][n[0]] in "#-" and row in (int(arena.lanes["floor"]["surface_row"]), bar_row):
+            surfaces.setdefault(row, []).append(n)
+    min_safe = int(model.get("min_safe_tiles", 4))
+    k_safe = float(model.get("safe_k", 2.0))
+    turns_out = []
+    for i, turn in enumerate(p4.get("turns", [])):
+        bad = {}
+        for zid in turn:
+            if zid not in zones:
+                _err(errors, pre + "fase 4: el turno %d usa la zona desconocida %s" % (i, zid))
+                continue
+            c0, c1, row = int(zones[zid][0]), int(zones[zid][1]), int(zones[zid][2])
+            for c in range(c0, c1 + 1):
+                bad.setdefault(row, set()).add(c)
+        runs = []
+        for row, cells in sorted(surfaces.items()):
+            run = []
+            for n in sorted(cells):
+                if n[0] in bad.get(row, set()):
+                    if run:
+                        runs.append(run)
+                    run = []
+                    continue
+                if run and n[0] != run[-1][0] + 1:
+                    runs.append(run)
+                    run = []
+                run.append(n)
+            if run:
+                runs.append(run)
+        longest = max((len(r) for r in runs), default=0)
+        if longest < min_safe:
+            _err(errors, pre + "fase 4: el turno %d deja %d tiles seguidos seguros (< %d)" % (i, longest, min_safe))
+        targets = [n for r in runs if len(r) >= 2 for n in r]
+        worst = 0.0
+        for n in stands:
+            if n[0] not in bad.get(n[1] + 1, set()):
+                continue
+            t = min((arena.travel_s(n, b) for b in targets), default=INF_S)
+            worst = max(worst, t)
+        if worst * k_safe > warn + EPS:
+            _err(errors, pre + "fase 4: en el turno %d hacen falta %.2f s para salir de lo corrupto (k = %g) y el aviso "
+                               "dura %.2f" % (i, worst * k_safe, k_safe, warn))
+        turns_out.append({"turn": i, "zones": list(turn), "safe_run_tiles": longest, "worst_exit_s": round(worst, 3)})
+    out["corrupt"] = {"warn_s": warn, "active_s": active, "turns": turns_out}
+    # KD.
+    kboss = copy.deepcopy(boss)
+    for n, over in kv.get("phases", {}).items():
+        kboss.setdefault("phase%s" % n, {}).update(over)
+    kboss["phase4"] = copy.deepcopy(p4)
+    lap2 = dict(boss.get("laps", {}).get("2", {}))
+    lap2["hits_per_phase"] = kv.get("hits_per_phase", lap2.get("hits_per_phase"))
+    lap2["mark_duration_s"] = float(kv.get("mark_duration_s", lap2.get("mark_duration_s", 3.0)))
+    kboss["laps"] = {"2": lap2}
+    vm = copy.deepcopy(boss.get("validation_model", {}))
+    for key, value in model.items():
+        if key not in ("min_safe_tiles", "safe_k"):
+            vm[key] = value
+    kboss["validation_model"] = vm
+    kreport = {}
+    for name in _phase_slots(kboss, 4):
+        if name not in slots:
+            _err(errors, pre + "fase 4: slot '%s' no esta en arena.slots" % name)
+    kreport["windows"] = _autoplay_window_rows(kboss, (1, 2, 3, 4), rules, T, conv, bar, slots, bar_reach, floor_cells,
+                                               float(vm.get("window_k", 2.0)), float(vm.get("climb_k", 1.0)),
+                                               set(), errors, pre)
+    check_mark(arena, kboss, errors, kreport)
+    # KE.
+    check_energy(arena, kboss, rules, upgrades, errors, kreport, root, lap_fn=energy_lap_autoplay)
+    out.update(kreport)
+    report["autoplay_kernel"] = out
 
 
 def _window_need_pound(rules, travel):
@@ -4106,6 +4288,30 @@ def format_text(path, result):
             out.append("  Kernel, marca: %g s del mundo, %d golpes por marca; caben %d laser(es), la peor ventana torpe "
                        "pide %d" % (m["mark_s"], ak.get("mark_hits", 0), m["shots"], m["need"]))
         for lap, scen in sorted((ak.get("energy") or {}).items()):
+            for name, e in scen.items():
+                peaks = " / ".join("%g (%g)" % (ph["peak"], ph["margin"]) for ph in e["phases"])
+                out.append("  Kernel, energia (4 fases), %s: picos torpes %s; gasto %g, %d cargas" % (
+                    name, peaks, e["total_spend"], e["total_charges"]))
+    apk = rep.get("autoplay_kernel") if rep else None
+    if apk:
+        a = apk["aim"]
+        out.append("  Kernel, mira de la pantalla: bloqueo %g cuadros, mira %g cuadros, salir del rayo %g s; en las fases %s"
+                   % (a["lock_frames"], a["aim_frames"], a["step_out_s"], "/".join(a["phases"])))
+        sm = apk["summon"]
+        out.append("  Kernel, clones que persiguen por la barra: sitios %s, tope %d, %g px/s, fases %s" % (
+            " ".join("(%d,%d)" % tuple(c) for c in sm["spots"]), sm["max_alive"], sm["chase_px_s"],
+            "/".join(str(p) for p in sm["phases"])))
+        co = apk["corrupt"]
+        out.append("  Kernel, arena corrupta: aviso %g s, activa %g s; %s" % (co["warn_s"], co["active_s"], "; ".join(
+            "turno %d %s: tramo seguro %d tiles, salir %g s" % (t["turn"], "+".join(t["zones"]), t["safe_run_tiles"],
+                                                               t["worst_exit_s"]) for t in co["turns"])))
+        for w in apk.get("windows", []):
+            out.append("  Kernel, ventana fase %d: %.2f s; desde la barra hacen falta %.2f (recorrido %.2f s)"
+                       % (w["phase"], w["window_s"], w["need_bar_s"], w["travel_bar_s"]))
+        for lap, m in sorted(apk.get("mark", {}).items()):
+            out.append("  Kernel, pausa: %g s del mundo; caben %d laser(es), la peor ventana torpe pide %d"
+                       % (m["mark_s"], m["shots"], m["need"]))
+        for lap, scen in sorted((apk.get("energy") or {}).items()):
             for name, e in scen.items():
                 peaks = " / ".join("%g (%g)" % (ph["peak"], ph["margin"]) for ph in e["phases"])
                 out.append("  Kernel, energia (4 fases), %s: picos torpes %s; gasto %g, %d cargas" % (
