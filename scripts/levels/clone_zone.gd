@@ -30,6 +30,9 @@ const CLONE_SCENE: PackedScene = preload("res://scenes/enemies/video_clone.tscn"
 @export var zone: Array = [0, 0, 1, 1]
 @export var spawn_s: float = 1.5
 @export var max_clones: int = 6
+## Kernel del Mundo 2 (2026-11-10): velocidad a la que sus clones persiguen a Isak dentro de la zona
+## (VideoClone.chase_speed_px_s); 0 = patrullan (Caché).
+@export var chase_speed_px_s: float = 0.0
 
 var _cfg: Dictionary = World2ObjectsConfig.section("clone_zone")
 ## Isak (si es null se busca en el nivel).
@@ -182,6 +185,8 @@ func _spawn_clone(at: Vector2) -> void:
 	clone.patrol_min_x = rect.position.x + t * 0.5
 	clone.patrol_max_x = rect.end.x - t * 0.5
 	clone.target = _find_player()
+	clone.chase_speed_px_s = chase_speed_px_s
+	clone.chase_rect = rect
 	HelpCatalog.tag(clone, StringName(String(_cfg.get("clone_help_id", "video_clone"))))
 	_clones.append(clone)
 	_spawned += 1

@@ -170,7 +170,7 @@
 		"clone_zone": {
 			"scene": "res://scenes/levels/clone_zone.tscn",
 			"help_id": "",
-			"description": "Zona de clones de «Un video más» (2026-10-22, paso 7 de docs/propuesta-mundo-2.md §8, §3.4 y patron 12 de §3.6; CloneZone). Objeto logico: zone = [columna, fila, ancho, alto] en celdas (dentro del grid, al menos 2 columnas). Con los pies de Isak dentro, cada spawn_s (1,5 s, tiempo del mundo) nace un clon (enemigo video_clone, data/enemies/video_clone.json) en el borde de la zona mas lejano a Isak, a ras de la fila de abajo de la zona, tras un aviso de 9 cuadros a 12 fps (un marco de video que se enciende); tope max_clones (6) entre vivos y avisando (con el tope lleno el reloj vuelve a cero); al salir de la zona el reloj vuelve a cero. Los clones patrullan dentro de las columnas de la zona, danan al contacto, vida 1, sin drops. Un GOLPE AL SUELO cuya onda toca la zona elimina a TODOS sus clones a la vez (y cancela el aviso). Al reaparecer Isak (o al repetir un bucle) se quitan todos. El objeto (x, y) es la celda del nodo (sin dibujo propio salvo las marcas de esquina de la zona); no ocupa celdas. Sin Q propia: la llevan sus clones (help_id del clon en la seccion clone_zone). Aspecto PROVISIONAL por codigo.",
+			"description": "Zona de clones de «Un video más» (2026-10-22, paso 7 de docs/propuesta-mundo-2.md §8, §3.4 y patron 12 de §3.6; CloneZone). Objeto logico: zone = [columna, fila, ancho, alto] en celdas (dentro del grid, al menos 2 columnas). Con los pies de Isak dentro, cada spawn_s (1,5 s, tiempo del mundo) nace un clon (enemigo video_clone, data/enemies/video_clone.json) en el borde de la zona mas lejano a Isak, a ras de la fila de abajo de la zona, tras un aviso de 9 cuadros a 12 fps (un marco de video que se enciende); tope max_clones (6) entre vivos y avisando (con el tope lleno el reloj vuelve a cero); al salir de la zona el reloj vuelve a cero. Los clones patrullan dentro de las columnas de la zona, danan al contacto, vida 1, sin drops. Un GOLPE AL SUELO cuya onda toca la zona elimina a TODOS sus clones a la vez (y cancela el aviso). Al reaparecer Isak (o al repetir un bucle) se quitan todos. El objeto (x, y) es la celda del nodo (sin dibujo propio salvo las marcas de esquina de la zona); no ocupa celdas. Sin Q propia: la llevan sus clones (help_id del clon en la seccion clone_zone). Aspecto PROVISIONAL por codigo. chase_speed_px_s (2026-11-10, Kernel del Mundo 2: «clones que persiguen»; 0 = Caché, patrullan): con Isak en la franja de la zona sus clones van hacia el a esa velocidad (sin salir de las columnas de la zona, sin girarse en paredes ni bordes: se paran) y llevan un punto REC rojo que parpadea; lo pone el perfil de Kernel (data/lap_profiles.json, world_object_rules).",
 			"required": [
 				"zone"
 			],
@@ -178,7 +178,8 @@
 				"id": "object_id",
 				"zone": "zone",
 				"spawn_s": "spawn_s",
-				"max_clones": "max_clones"
+				"max_clones": "max_clones",
+				"chase_speed_px_s": "chase_speed_px_s"
 			},
 			"defaults": {
 				"spawn_s": 1.5,
@@ -193,6 +194,10 @@
 					"min": 1,
 					"max": 6,
 					"int": true
+				},
+				"chase_speed_px_s": {
+					"min": 0.0,
+					"max": 240.0
 				}
 			},
 			"example": {

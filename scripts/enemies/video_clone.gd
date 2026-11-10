@@ -50,6 +50,13 @@ const EDGE_PROBE_INSET_PX: float = 2.0
 ## Limites globales de patrulla (los fija la zona; iguales = sin limite).
 var patrol_min_x: float = 0.0
 var patrol_max_x: float = 0.0
+## Persecucion (2026-11-10, Kernel del Mundo 2: «clones que persiguen»; la fija la zona con su
+## chase_speed_px_s): con los pies de Isak dentro de chase_rect (la zona) el clon va hacia el a esta
+## velocidad, sin salir de sus limites ni girarse en paredes o bordes (se para); 0 = patrulla (Caché).
+var chase_speed_px_s: float = 0.0
+var chase_rect: Rect2 = Rect2()
+## Distancia (px) por debajo de la cual deja de corregir la direccion (no tiembla bajo Isak).
+const CHASE_DEADZONE_PX: float = 8.0
 var speed_px_s: float = 100.0
 var gravity: float = 2400.0
 var max_fall_speed_px_s: float = 1200.0
@@ -110,8 +117,11 @@ func step(delta: float) -> void:
 	_time += dt
 	match _state:
 		STATE_PATROL:
-			_move(dt, _direction * speed_px_s)
-			_update_direction()
+			if is_chasing():
+				_chase_step(dt)
+			else:
+				_move(dt, _direction * speed_px_s)
+				_update_direction()
 			_check_player()
 		STATE_STUNNED:
 			_move(dt, 0.0)
@@ -159,6 +169,17 @@ func is_help_available() -> bool:
 
 func get_direction() -> float:
 	return _direction
+
+
+## Persigue ahora: tiene velocidad de persecucion y los pies de Isak estan en su zona.
+func is_chasing() -> bool:
+	if chase_speed_px_s <= 0.0 or _state != STATE_PATROL or not chase_rect.has_area():
+		return false
+	var isak: Isak = _find_player()
+	if isak == null or isak.is_dead():
+		return false
+	var feet: Vector2 = isak.global_position - Vector2(0.0, 1.0)
+	return chase_rect.has_point(feet)
 
 
 func get_stun_left() -> float:
@@ -277,6 +298,28 @@ func _update_direction() -> void:
 		_direction = -_direction
 
 
+## Un paso de persecucion: se gira hacia Isak (fuera de la zona muerta) y avanza; en un limite,
+## una pared o un borde se queda quieto (no se gira: espera a que Isak vuelva).
+func _chase_step(dt: float) -> void:
+	var isak: Isak = _find_player()
+	var dx: float = isak.global_position.x - global_position.x
+	var vx: float = 0.0
+	if absf(dx) > CHASE_DEADZONE_PX:
+		_direction = signf(dx)
+		vx = _direction * chase_speed_px_s
+		var lo: float = patrol_min_x
+		var hi: float = patrol_max_x
+		if hi > lo and ((_direction > 0.0 and global_position.x >= hi) or (_direction < 0.0 and global_position.x <= lo)):
+			vx = 0.0
+		elif is_on_floor() and _at_edge():
+			vx = 0.0
+		elif is_on_wall() and signf(get_wall_normal().x) == -_direction:
+			vx = 0.0
+	_move(dt, vx)
+	if patrol_max_x > patrol_min_x:
+		global_position.x = clampf(global_position.x, patrol_min_x, patrol_max_x)
+
+
 func _at_edge() -> bool:
 	var x: float = global_position.x + _direction * (body_size.x * 0.5 + EDGE_PROBE_INSET_PX)
 	var params := PhysicsRayQueryParameters2D.create(Vector2(x, global_position.y - EDGE_PROBE_INSET_PX),
@@ -330,6 +373,10 @@ func _draw() -> void:
 		var d: float = _direction
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-6.0 * d, -7.0), c + Vector2(-6.0 * d, 7.0),
 			c + Vector2(8.0 * d, 0.0)]), white)
+	if chase_speed_px_s > 0.0 and _state == STATE_PATROL and int(floor(_time * 4.0)) % 2 == 0:
+		# Kernel (2026-11-10): punto REC rojo que parpadea en los clones que persiguen.
+		var rec := Color(World2ObjectsConfig.color("alerta"), alpha)
+		draw_circle(rect.position + Vector2(9.0, 7.0), 4.0, rec)
 
 
 func _load_data() -> bool:

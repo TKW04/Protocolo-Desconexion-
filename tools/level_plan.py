@@ -114,6 +114,8 @@ VIEW_W_PX = 1280.0
 VIEW_H_PX = 720.0
 SHOT_PROBE_PX = 4.0
 MAX_CLONE_POUNDS = 40
+# Zona muerta de la persecucion de los clones de Kernel (VideoClone.CHASE_DEADZONE_PX, 2026-11-10).
+CLONE_CHASE_DEADZONE_PX = 8.0
 
 
 def path_to(parent, target):
@@ -1847,6 +1849,9 @@ class Planner:
                         "warn": float(cfg.get("warn_frames", 9)) / float(cfg.get("anim_fps", 12.0)),
                         "left": rect[0] + T * 0.5, "right": rect[2] - T * 0.5, "feet": rect[3],
                         "row": zr + zh - 1, "speed": float(data["patrol_speed_px_s"]),
+                        # Kernel del Mundo 2 (2026-11-10): con los pies de Isak en la zona sus clones van hacia el
+                        # (VideoClone._chase_step); 0 = patrullan.
+                        "chase": float(p.get("chase_speed_px_s", 0.0)),
                         "body": (float(data["body_size"][0]), float(data["body_size"][1])),
                         "damage": (float(data["damage_size"][0]), float(data["damage_size"][1]))})
         return out
@@ -1915,7 +1920,22 @@ class Planner:
                     else:
                         zs["inside"] = 0.0
                     half = z["body"][0] * 0.5
+                    chasing = z["chase"] > 0.0 and r[0] <= x < r[2] and r[1] <= feet - 1.0 < r[3]
                     for cl in zs["clones"]:
+                        if chasing:
+                            # Persecucion (VideoClone._chase_step): se gira hacia Isak fuera de la zona muerta y se
+                            # para (sin girarse) en los limites de la zona, en las paredes y en los bordes.
+                            dx = x - cl[0]
+                            if abs(dx) <= CLONE_CHASE_DEADZONE_PX:
+                                continue
+                            cl[1] = 1.0 if dx > 0.0 else -1.0
+                            nx = cl[0] + cl[1] * z["chase"] * dt
+                            col = int(math.floor((nx + cl[1] * half) / T))
+                            if (nx < z["left"] or nx > z["right"] or self.clone_solid(col, z["row"], live)
+                                    or not self.clone_support(col, z["row"] + 1, live)):
+                                nx = min(max(cl[0], z["left"]), z["right"])
+                            cl[0] = nx
+                            continue
                         nx = cl[0] + cl[1] * z["speed"] * dt
                         lead = nx + cl[1] * half
                         col = int(math.floor(lead / T))
