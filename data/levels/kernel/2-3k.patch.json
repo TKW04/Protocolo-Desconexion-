@@ -1,8 +1,12 @@
 {
-	"_notes": "2-3k (paso 17 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la inversion del scroll llega antes (la arma la caida por la fragil del primer piso de la bajada, fila 103, no el suelo del segundo piso, filas 104-105; armarla en el primer piso deja el borde de arriba a 1,1 tiles al romper la segunda fragil, por debajo del minimo de 2) y la Pausa (parada sync_1) se cierra con un nodo de sesion (M6, columna 14, filas 120-122; el suelo de la derecha, columnas 14-18 de la fila 123, macizo): solo se cierra dentro de la zona sin señal del interruptor Modo Avion (M6, columna 11, a 3 tiles) y sin pulsarlo (--without pulse falla: sin pulso el interruptor no se enciende). Componente 2: tramo a oscuras (Modo oscuro, M4) en el Tramo 4 (columnas 1-13, filas 28-36) con la tarjeta de la fila 33 cambiada por pasos en tinta (solo se pisan bajo la Linterna; sin la Linterna, --allies calc, no hay camino) y la de la fila 31 por una fragil (columnas 9-11, fuera de la vertical de los pasos: una fragil que se pisa es maciza y no deja estar de pie debajo). Enemigos: una Copia de Feed (M6, ola corta de 3 tiles, 3 tiles antes) junto a la pared derecha del Tramo 1 (con la ola de 8 tiles su fase, distinta de la de video_rafagas, cortaba la subida).",
+	"_notes": "2-3k (paso 17 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la inversion del scroll llega antes (la arma la caida por la fragil del primer piso de la bajada, fila 103, no el suelo del segundo piso, filas 104-105; armarla en el primer piso deja el borde de arriba a 1,1 tiles al romper la segunda fragil, por debajo del minimo de 2) y la Pausa (parada sync_1) se cierra con un nodo de sesion (M6, columna 14, filas 120-122; el suelo de la derecha, columnas 14-18 de la fila 123, macizo): solo se cierra dentro de la zona sin señal del interruptor Modo Avion (M6, columna 11, a 3 tiles) y sin pulsarlo (--without pulse falla: sin pulso el interruptor no se enciende). Componente 2: tramo a oscuras (Modo oscuro, M4) en el Tramo 4 (columnas 1-13, filas 28-36) con la tarjeta de la fila 33 cambiada por pasos en tinta (solo se pisan bajo la Linterna; sin la Linterna, --allies calc, no hay camino) y la de la fila 31 por una fragil (columnas 9-11, fuera de la vertical de los pasos: una fragil que se pisa es maciza y no deja estar de pie debajo). Enemigos: una Copia de Feed (M6, ola corta de 3 tiles, 3 tiles antes) junto a la pared derecha del Tramo 1 (con la ola de 8 tiles su fase, distinta de la de video_rafagas, cortaba la subida). 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): sin paradas (la Pausa del nodo de sesion y el muro «Cargando más…» se hacen con el scroll en marcha); el tramo de la bajada (filas 100-125) a 0,9 tiles/s (mas rapido, el borde alcanza a Isak al bajar por las fragiles); objetivo 330 s; cartel «Sin pausa»; «Historias en directo»: cada Historia del Tramo 3 va mas rapida que la de abajo (3,0 / 2,6 / 2,3 / 2,0 s, encendida la mitad) con su cartel; un Aviso en el Tramo 1, un Comentarista en el Tramo 1 y un punto rojo en el Tramo 3.",
 	"base": "2-3",
 	"lap": 2,
+	"set": {
+		"target_duration_s": 330
+	},
 	"set_path": {
+		"scroll/stages/9/speed_tiles_s": 0.9,
 		"scroll/reverses/0/trigger": [
 			6,
 			103,
@@ -54,6 +58,27 @@
 		{
 			"x": 17,
 			"y": 140,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 15,
+			"y": 134,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 4,
+			"y": 146,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 8,
+			"y": 60,
 			"rows": [
 				"E"
 			]
@@ -114,6 +139,17 @@
 				"id": "fragil_oscura",
 				"width_tiles": 3
 			}
+		},
+		{
+			"type": "feed_sign",
+			"x": 8,
+			"y": 68,
+			"params": {
+				"id": "cartel_directo",
+				"text": "Historias en directo:\ncada vez más rápido",
+				"width_tiles": 6,
+				"height_tiles": 2
+			}
 		}
 	],
 	"add_enemies": [
@@ -129,6 +165,56 @@
 				"pre_trigger_tiles": 3,
 				"optimized": true
 			}
+		},
+		{
+			"id": "aviso_t1",
+			"type": "warning_sign",
+			"x": 15,
+			"y": 134,
+			"params": {
+				"patrol_range_px": 128.0,
+				"sight_tiles": 5.0
+			}
+		},
+		{
+			"id": "comentarista_t1",
+			"type": "commenter",
+			"x": 4,
+			"y": 146,
+			"params": {
+				"facing": 1,
+				"health": 3
+			}
+		},
+		{
+			"id": "punto_rojo_t3",
+			"type": "notification_badge",
+			"x": 8,
+			"y": 60,
+			"params": {
+				"health": 3.0
+			}
 		}
-	]
+	],
+	"set_params": {
+		"historia_1": {
+			"cycle_s": 3.0,
+			"on_s": 1.5
+		},
+		"historia_2": {
+			"cycle_s": 2.6,
+			"on_s": 1.3
+		},
+		"historia_3": {
+			"cycle_s": 2.3,
+			"on_s": 1.15
+		},
+		"historia_alta": {
+			"cycle_s": 2.0,
+			"on_s": 1.0
+		},
+		"cartel_pausa": {
+			"text": "Sin pausa"
+		}
+	}
 }

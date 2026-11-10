@@ -1,15 +1,17 @@
 {
-	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-2.json + data/levels/kernel/2-2k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-2k (paso 16 de docs/propuesta-kernel.md §8, §2.4 y §4.1). Ruta alterada: el reproductor arranca hecho (con el golpe al suelo ya obtenido es inerte: fuera) y su sala guarda el «Sector dañado» bajo el suelo; el pasillo largo del Tramo 1 (filas 125-128) se corta con un foso de 4 tiles (columnas 9-12) bajo una ranura de precios (M5, filas 125-128, ranura en la fila 127): solo un Filo la cruza (--without combo falla); quien cae vuelve por la sala de abajo. Componente 2: persiana de pared (M5) a la salida de la segunda sala del enjambre (columna 11, filas 87-89, sobre la tarjeta de la fila 90, maciza en las columnas 10-12 (la caida de la Embestida necesita suelo), y encima de la zona de clones): solo una Embestida la rompe (--without combo). Secreto nuevo «Sector dañado» bajo el nivel (filas 150-154, columnas 1-11, bajo la sala del reproductor): una tarjeta fragil oculta del suelo de la sala (columnas 6-7) que solo se ve con el Debug y solo rompe el golpe al suelo (--without debug: no se alcanza); 1 punto y el fragmento 2 del mensaje sellado (msg_6_boss_f2, sin Q: Eco no lo ve); se vuelve por una escalera de una via (columnas 1-2). El scroll no ha arrancado bajo la sala (arranca al subir a la fila 146), asi que la sala no es una trampa. Enemigos: una Copia de Feed (M6, ola, 3 tiles antes) en el Tramo 4 y un Ladron de likes (M3, vida 3, x1,15) en el pasillo del Tramo 1. Desvio: la sala del reproductor no se cierra (una sala cerrada no añade nada y bajo el scroll seria la trampa prohibida); el cambio de ruta es la ranura del pasillo. Los dos videos de rayo del bucle arrancan 3 tiles antes de entrar en la vista (pre_trigger_tiles): con el scroll +15 % el bot llegaba a su espera con el video aun parado y el rayo le daba despues.",
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-2.json + data/levels/kernel/2-2k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-2k (paso 16 de docs/propuesta-kernel.md §8, §2.4 y §4.1). Ruta alterada: el reproductor arranca hecho (con el golpe al suelo ya obtenido es inerte: fuera) y su sala guarda el «Sector dañado» bajo el suelo; el pasillo largo del Tramo 1 (filas 125-128) se corta con un foso de 4 tiles (columnas 9-12) bajo una ranura de precios (M5, filas 125-128, ranura en la fila 127): solo un Filo la cruza (--without combo falla); quien cae vuelve por la sala de abajo. Componente 2: persiana de pared (M5) a la salida de la segunda sala del enjambre (columna 11, filas 87-89, sobre la tarjeta de la fila 90, maciza en las columnas 10-12 (la caida de la Embestida necesita suelo), y encima de la zona de clones): solo una Embestida la rompe (--without combo). Secreto nuevo «Sector dañado» bajo el nivel (filas 150-154, columnas 1-11, bajo la sala del reproductor): una tarjeta fragil oculta del suelo de la sala (columnas 6-7) que solo se ve con el Debug y solo rompe el golpe al suelo (--without debug: no se alcanza); 1 punto y el fragmento 2 del mensaje sellado (msg_6_boss_f2, sin Q: Eco no lo ve); se vuelve por una escalera de una via (columnas 1-2). El scroll no ha arrancado bajo la sala (arranca al subir a la fila 146), asi que la sala no es una trampa. Enemigos: una Copia de Feed (M6, ola, 3 tiles antes) en el Tramo 4 y un Ladron de likes (M3, vida 3, x1,15) en el pasillo del Tramo 1. Desvio: la sala del reproductor no se cierra (una sala cerrada no añade nada y bajo el scroll seria la trampa prohibida); el cambio de ruta es la ranura del pasillo. Los dos videos de rayo del bucle arrancan 3 tiles antes de entrar en la vista (pre_trigger_tiles): con el scroll +15 % el bot llegaba a su espera con el video aun parado y el rayo le daba despues. 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): scroll_rule propia (x1,5 sobre Caché x1,15, minimo 0,85 tiles/s, sin paradas), con el Tramo 3 del bucle a 0,85 (mas rapido, el camino queda a menos de 2 tiles del borde en la salida del bucle) y los tres tramos de arriba a 1,0 / 0,95 / 1,1 (mas rapido, los rayos del par de videos del Tramo 4 apuntan a la columna de Isak y el camino no llega); objetivo 340 s; cartel «Sin pausa»;; un Aviso en el Tramo 1 y un Comentarista en el Tramo 4. La Copia de Feed añadida en K3 al Tramo 4 (17, 29) se quita: con el scroll rapido el bot no encuentra la fase de su ola en la fila 29 y el borde lo alcanza (ahora todos los videos de ola y cuenta del nivel son Copias). Del par de videos de rayo del Tramo 4 queda uno, de cuenta (abanico de 3) y normal (world_rules_skip): como par de rayos (o de cuentas) el camino espera 7-9 s su fase en la fila 29 y el borde alcanza al bot; como Copias, el bot llega con el clip en reposo y espera un ciclo de mas.",
 	"id": "2-2k",
 	"name": "Un video más",
 	"base_level": "2-2",
 	"lap": 2,
 	"lap_look": "kernel",
 	"enemy_damage_scale": 1.5,
+	"hazard_damage_scale": 1.5,
+	"fall_sync_damage": 15.0,
 	"world": 2,
 	"tile_size": 64,
 	"debug_color": "amber",
-	"target_duration_s": 396,
+	"target_duration_s": 340,
 	"difficulty": 4,
 	"abilities_available": {
 		"pulse": true,
@@ -26,49 +28,50 @@
 	},
 	"scroll": {
 		"start_resume_row": 146,
-		"default_speed_tiles_s": 0.69,
+		"default_speed_tiles_s": 1.035,
 		"stages": [
 			{
 				"y_from": 136,
 				"y_to": 155,
-				"speed_tiles_s": 0.575
+				"speed_tiles_s": 0.862
 			},
 			{
 				"y_from": 110,
 				"y_to": 135,
-				"speed_tiles_s": 0.69
+				"speed_tiles_s": 1.035
 			},
 			{
 				"y_from": 88,
 				"y_to": 109,
-				"speed_tiles_s": 0.575
+				"speed_tiles_s": 0.862
 			},
 			{
 				"y_from": 50,
 				"y_to": 87,
-				"speed_tiles_s": 0.69
+				"speed_tiles_s": 0.85
 			},
 			{
 				"y_from": 35,
 				"y_to": 49,
-				"speed_tiles_s": 0.805
+				"speed_tiles_s": 1.0
 			},
 			{
 				"y_from": 20,
 				"y_to": 34,
-				"speed_tiles_s": 0.92
+				"speed_tiles_s": 0.95
 			},
 			{
 				"y_from": 0,
 				"y_to": 19,
-				"speed_tiles_s": 1.035
+				"speed_tiles_s": 1.1
 			}
 		],
 		"stops": [
 			{
 				"id": "sync_1",
 				"at_row": 88,
-				"resume_row": 85
+				"resume_row": 85,
+				"respawn_only": true
 			}
 		],
 		"safe_respawn": [
@@ -479,7 +482,9 @@
 				"clip": "wave",
 				"facing": 1,
 				"wave_tiles": 8,
-				"health": 3
+				"health": 3,
+				"optimized": true,
+				"pre_trigger_tiles": 3
 			}
 		},
 		{
@@ -516,7 +521,8 @@
 			"y": 70,
 			"params": {
 				"facing": -1,
-				"health": 3
+				"health": 3,
+				"interval_s": 1.8
 			}
 		},
 		{
@@ -528,7 +534,9 @@
 				"clip": "wave",
 				"facing": 1,
 				"wave_tiles": 8,
-				"health": 3
+				"health": 3,
+				"optimized": true,
+				"pre_trigger_tiles": 3
 			}
 		},
 		{
@@ -541,7 +549,9 @@
 				"facing": -1,
 				"wave_tiles": 8,
 				"start_delay_s": 1.25,
-				"health": 3
+				"health": 3,
+				"optimized": true,
+				"pre_trigger_tiles": 3
 			}
 		},
 		{
@@ -550,36 +560,9 @@
 			"x": 1,
 			"y": 24,
 			"params": {
-				"clip": "ray",
+				"clip": "count",
 				"facing": 1,
-				"ray_tiles": 5,
 				"health": 3
-			}
-		},
-		{
-			"id": "video_par_2_der",
-			"type": "autoplay_video",
-			"x": 17,
-			"y": 24,
-			"params": {
-				"clip": "ray",
-				"facing": -1,
-				"ray_tiles": 5,
-				"start_delay_s": 1.25,
-				"health": 3
-			}
-		},
-		{
-			"id": "copia_feed_1",
-			"type": "autoplay_video",
-			"x": 17,
-			"y": 29,
-			"params": {
-				"clip": "wave",
-				"facing": -1,
-				"wave_tiles": 8,
-				"pre_trigger_tiles": 3,
-				"optimized": true
 			}
 		},
 		{
@@ -589,10 +572,33 @@
 			"y": 128,
 			"params": {
 				"patrol_range_px": 128,
-				"chase_speed_px_s": 161,
+				"chase_speed_px_s": 200.0,
 				"health": 3,
 				"flee_speed_px_s": 300.0,
-				"swipe_damage": 10.0
+				"leash_width_px": 1280.0,
+				"swipe_damage": 10.0,
+				"swipe_radius_px": 160.0
+			}
+		},
+		{
+			"id": "aviso_t1",
+			"type": "warning_sign",
+			"x": 8,
+			"y": 118,
+			"params": {
+				"patrol_range_px": 192.0,
+				"sight_tiles": 5.0
+			}
+		},
+		{
+			"id": "comentarista_t4",
+			"type": "commenter",
+			"x": 3,
+			"y": 47,
+			"params": {
+				"facing": 1,
+				"health": 3,
+				"interval_s": 1.8
 			}
 		}
 	],
@@ -676,7 +682,9 @@
 					100,
 					6,
 					6
-				]
+				],
+				"chase_speed_px_s": 130.0,
+				"spawn_s": 1.2
 			}
 		},
 		{
@@ -711,7 +719,9 @@
 					90,
 					6,
 					6
-				]
+				],
+				"chase_speed_px_s": 130.0,
+				"spawn_s": 1.2
 			}
 		},
 		{
@@ -725,7 +735,9 @@
 					90,
 					4,
 					2
-				]
+				],
+				"chase_speed_px_s": 130.0,
+				"spawn_s": 1.2
 			}
 		},
 		{
@@ -743,7 +755,7 @@
 			"y": 85,
 			"params": {
 				"id": "cartel_pausa",
-				"text": "En p▒usa",
+				"text": "Sin pausa",
 				"width_tiles": 4,
 				"accent": "tarjeta_borde"
 			}
@@ -932,12 +944,12 @@
 		"#..................#",
 		"#.------...........#",
 		"#..................#",
-		"#E....------.....E.#",
+		"#E....------.......#",
 		"#..................#",
 		"#...........------.#",
 		"#........o.........#",
 		"#......------......#",
-		"#................E.#",
+		"#..................#",
 		"#..------..........#",
 		"#..................#",
 		"#.......------.....#",
@@ -955,7 +967,7 @@
 		"#.........------...#",
 		"#..................#",
 		"#....------........#",
-		"#..................#",
+		"#..E...............#",
 		"#-----.............#",
 		"#..................#",
 		"#---#..............#",
@@ -1026,7 +1038,7 @@
 		"#..................#",
 		"################...#",
 		"#.............##...#",
-		"#.............##.--#",
+		"#.......E.....##.--#",
 		"#.............##...#",
 		"#.............##--.#",
 		"#..########..###...#",

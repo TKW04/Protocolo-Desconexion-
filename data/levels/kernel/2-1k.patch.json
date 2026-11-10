@@ -1,5 +1,5 @@
 {
-	"_notes": "2-1k (paso 15 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: (1) la Pausa (parada sync_1 del scroll) se cierra con una pared en la columna 8 (filas 63-65) y solo se sigue por un marco pequeño de 1 tile en la fila 66: Comprimir sin salir de la tarjeta de la Pausa (--without compress falla); (2) la salida del bucle «Solo uno más» la tapa un nodo de servidor (M6, columna 16, filas 32-34, sobre la tarjeta de la fila 35, a la salida del bucle: corta el paso de la columna 17 a la 14; un tile macizo encima, fila 31, para que su tapa no sea un sitio donde quedarse, y la tarjeta de la fila 35 maciza a su izquierda, columnas 13-15, para que no se rodee por debajo con un Filo): dos pulsos o golpes al suelo (--without pulse falla: sin pulso ni golpe el nodo no cae); (3) segunda salida falsa del bucle: dos pares de tarjetas ocultas (h) a la izquierda de la banda (filas 45 y 47) que con el Debug parecen otra subida y vuelven a las tarjetas de siempre (el bucle se repite igual). Enemigos: una Copia de Feed (M6, ola, se activa 3 tiles antes) en el Tramo 1 y un punto rojo (M1, vida 3, x1,15) en el Tramo 4. Objetivo 260 s (no 330, el «Caché +10 %»): con el scroll +15 % el camino dura unos 118 s y tiene que quedar en el 40-55 %.",
+	"_notes": "2-1k (paso 15 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: (1) la Pausa (parada sync_1 del scroll) se cierra con una pared en la columna 8 (filas 63-65) y solo se sigue por un marco pequeño de 1 tile en la fila 66: Comprimir sin salir de la tarjeta de la Pausa (--without compress falla); (2) la salida del bucle «Solo uno más» la tapa un nodo de servidor (M6, columna 16, filas 32-34, sobre la tarjeta de la fila 35, a la salida del bucle: corta el paso de la columna 17 a la 14; un tile macizo encima, fila 31, para que su tapa no sea un sitio donde quedarse, y la tarjeta de la fila 35 maciza a su izquierda, columnas 13-15, para que no se rodee por debajo con un Filo): dos pulsos o golpes al suelo (--without pulse falla: sin pulso ni golpe el nodo no cae); (3) segunda salida falsa del bucle: dos pares de tarjetas ocultas (h) a la izquierda de la banda (filas 45 y 47) que con el Debug parecen otra subida y vuelven a las tarjetas de siempre (el bucle se repite igual). Enemigos: una Copia de Feed (M6, ola, se activa 3 tiles antes) en el Tramo 1 y un punto rojo (M1, vida 3, x1,15) en el Tramo 4. Objetivo 260 s (no 330, el «Caché +10 %»): con el scroll +15 % el camino dura unos 118 s y tiene que quedar en el 40-55 %. 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): el scroll no para en la Pausa (sync_1 respawn_only, regla del perfil) y su cartel dice «Sin pausa»; objetivo 200 s; el margen del scroll baja a 2 tiles (validation.scroll_margin_tiles; con 3, la regla de dificultad <= 3, el camino no cabe: arriba del todo el scroll se para a 2,2 tiles del suelo de la terminal); cargador_bucle se enfria en 8 s (una repeticion del bucle dura 9,4 s con el scroll rapido); un Aviso en el Tramo 1 y otro en el Tramo 4 (vista 5 tiles) y un Comentarista en el Tramo 1;",
 	"base": "2-1",
 	"lap": 2,
 	"grid": [
@@ -55,6 +55,27 @@
 			"rows": [
 				"###"
 			]
+		},
+		{
+			"x": 15,
+			"y": 100,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 16,
+			"y": 98,
+			"rows": [
+				"E"
+			]
+		},
+		{
+			"x": 16,
+			"y": 23,
+			"rows": [
+				"E"
+			]
 		}
 	],
 	"add_objects": [
@@ -100,9 +121,56 @@
 				"chase_speed_px_s": 80.5,
 				"health": 3.0
 			}
+		},
+		{
+			"id": "aviso_t1",
+			"type": "warning_sign",
+			"x": 15,
+			"y": 100,
+			"params": {
+				"patrol_range_px": 192.0,
+				"sight_tiles": 5.0
+			}
+		},
+		{
+			"id": "comentarista_t1",
+			"type": "commenter",
+			"x": 16,
+			"y": 98,
+			"params": {
+				"facing": -1,
+				"health": 3
+			}
+		},
+		{
+			"id": "aviso_t4",
+			"type": "warning_sign",
+			"x": 16,
+			"y": 23,
+			"params": {
+				"patrol_range_px": 128.0,
+				"sight_tiles": 5.0
+			}
 		}
 	],
 	"set": {
-		"target_duration_s": 260
+		"target_duration_s": 200,
+		"validation": {
+			"debug_required": true,
+			"time_margin_s": 0.2,
+			"ceiling_margin_px": 16,
+			"hazard_margin_s": 0.1,
+			"start_energy": 100,
+			"sync_damage_budget": 0,
+			"scroll_margin_tiles": 2
+		}
+	},
+	"set_params": {
+		"cargador_bucle": {
+			"cooldown_s": 8.0
+		},
+		"cartel_pausa": {
+			"text": "Sin pausa"
+		}
 	}
 }

@@ -63,17 +63,17 @@ func test_kernel_bot_completes_1_3k() -> void:
 
 
 func test_kernel_bot_completes_2_1k() -> void:
-	_check("2-1k", 260, ["compresiones 1", "nodos desconectados 1 de 1", "contactos con el borde 0",
+	_check("2-1k", 200, ["compresiones 1", "nodos desconectados 1 de 1", "contactos con el borde 0",
 		"repeticiones de bucle 0", "hub cargado tras completar el 2-1k"])
 
 
 func test_kernel_bot_completes_2_2k() -> void:
-	_check("2-2k", 396, ["Embestidas 1", "contactos con el borde 0", "repeticiones de bucle 0",
+	_check("2-2k", 340, ["Embestidas 1", "contactos con el borde 0", "repeticiones de bucle 0",
 		"hub cargado tras completar el 2-2k"])
 
 
 func test_kernel_bot_completes_2_3k() -> void:
-	_check("2-3k", 462, ["sesiones cerradas 1 de 1", "contactos con el borde 0", "hub cargado tras completar el 2-3k"])
+	_check("2-3k", 330, ["sesiones cerradas 1 de 1", "contactos con el borde 0", "hub cargado tras completar el 2-3k"])
 
 
 func test_kernel_bot_completes_3_1k() -> void:

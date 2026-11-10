@@ -24,6 +24,8 @@ abilities_available = {"combo": true, "compress": true, "dash": true, "debug": t
 debug_drain_scale = 0.25
 debug_world_scale = 0.7
 enemy_damage_scale = 1.5
+hazard_damage_scale = 1.5
+fall_sync_damage = 15.0
 source_path = "res://data/levels/5-bossk.json"
 
 [node name="Background" parent="." instance=ExtResource("2_world5_background")]

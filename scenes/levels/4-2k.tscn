@@ -48,6 +48,8 @@ size_tiles = Vector2i(260, 14)
 debug_color = "coral"
 abilities_available = {"combo": true, "compress": true, "dash": true, "debug": true, "ground_pound": true, "laser": true, "pulse": true}
 enemy_damage_scale = 1.5
+hazard_damage_scale = 1.5
+fall_sync_damage = 15.0
 source_path = "res://data/levels/4-2k.json"
 
 [node name="Background" parent="." instance=ExtResource("2_world4_background")]

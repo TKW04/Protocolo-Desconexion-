@@ -6,6 +6,8 @@
 	"lap": 2,
 	"lap_look": "kernel",
 	"enemy_damage_scale": 1.5,
+	"hazard_damage_scale": 1.5,
+	"fall_sync_damage": 15.0,
 	"world": 1,
 	"kind": "boss",
 	"boss": "alert_major",
