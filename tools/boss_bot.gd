@@ -1567,8 +1567,12 @@ func _check_victory(hub: HubRoom) -> bool:
 	var checks: Array = [
 		["%s completado" % level, GameState.is_level_completed(StringName(level))],
 		["recuerdo %s sin guardar" % layer, GameState.has_memory(layer) and GameState.has_unsaved_changes()],
-		["Mundo 2 desbloqueado", HubWorlds.is_world_unlocked(HubWorlds.world(&"m2"))],
 	]
+	# Con --lap 2 sin --kernel (la arena de Caché con los numeros laps.2) M2 no se abre: desde la tanda K1 de Kernel lo
+	# abre la fila 1-bossk (unlocked_by_lap); el flujo de Kernel lo comprueba --kernel (como los bots de Autoplay, El
+	# Visto y El Vendedor).
+	if not (_lap == 2 and not _kernel):
+		checks.append(["Mundo 2 desbloqueado", HubWorlds.is_world_unlocked(HubWorlds.world(&"m2"))])
 	# La pieza cian depende de la carpeta del acceso actual: solo Caché tiene hoy
 	# la fila del jefe (los subniveles de Kernel y Raíz aun no existen).
 	if _lap == 1 or _kernel:

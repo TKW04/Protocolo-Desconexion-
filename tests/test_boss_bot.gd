@@ -34,6 +34,10 @@ func _assert_victory(profile: String, lap: int) -> void:
 	assert_string_contains(r["text"], label + ": OK")
 	assert_false(String(r["text"]).contains("FALLO"), "Sin fallos:\n%s" % r["summary"])
 	var hub: String = "hub tras la pelea: 1-boss completado si, recuerdo boss_w1_l%d sin guardar si, Mundo 2 desbloqueado si" % lap
+	if lap == 2:
+		# Desde Kernel (tanda K1) M2 lo abre la fila 1-bossk: la arena de Caché con laps.2 solo comprueba los numeros
+		# (el flujo de Kernel, en tests/test_kernel_boss.gd con --kernel).
+		hub = "hub tras la pelea: 1-boss completado si, recuerdo boss_w1_l2 sin guardar si"
 	assert_string_contains(r["text"], hub)
 	if lap == 1:
 		assert_string_contains(r["text"], "pieza cian encendida si")
