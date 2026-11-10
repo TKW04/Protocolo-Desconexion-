@@ -43,6 +43,10 @@
 ## la pieza ambar encendida. Usa user://bot_save.json (borrado al empezar).
 ## Lo lanza tools/play_boss_bot.gd -- --boss autoplay (o tools/play_autoplay_bot.gd);
 ## lo ejecuta tests/test_autoplay_bot.gd.
+## --kernel (2-bossk con las variantes de Kernel de Autoplay desde el 2026-11-10; AutoplayKernel): ademas esquiva
+## las miras de la pantalla (un paso si le da tiempo; si no, Deslizar justo antes del disparo), borra con un golpe
+## al suelo los clones que le persiguen por la barra y en la cuarta fase se queda en la parte segura de la barra (o
+## del suelo) durante los turnos de la arena corrupta; la ventana «Siguiente en 3-2-1» la juega como las demas.
 extends Node
 
 signal finished(code: int)
@@ -97,6 +101,11 @@ const POUND_TOL_PX: float = 14.0
 const POUND_FLIGHT_S: float = 0.2
 ## Margen (px) a los extremos de la barra al esperar o esquivar en ella.
 const BAR_EDGE_PX: float = 30.0
+## Kernel: velocidad corriendo de Isak (px/s) para decidir si un paso le saca de la mira; aterrizaje del dash.
+const RUN_PX_S: float = 330.0
+const DASH_LAND_PX: float = 192.0
+## Kernel: distancia (px) a la que un clon de la barra merece un golpe al suelo.
+const CLONE_POUND_PX: float = 300.0
 
 var _profile: String = "ideal"
 var _lap: int = 1
@@ -193,6 +202,12 @@ var _log: PackedStringArray = []
 var _was_debug_active: bool = false
 var _last_phase: int = 0
 var _last_counter: String = ""
+# Kernel.
+var _aim_walks: int = 0
+var _aim_dodges: int = 0
+var _phase4_at: float = -1.0
+## Kernel: lo que cuenta AutoplayKernel, copiado en el golpe final (despues la arena se libera).
+var _kstats: Array = []
 
 
 func _ready() -> void:
@@ -219,6 +234,12 @@ func _ready() -> void:
 		"res://data/levels/%s.json" % _level_id() if _kernel else LEVEL_DATA))
 	_target_s = float(lv.get("target_duration_s", 240.0))
 	_model = _boss_cfg.get("validation_model", {})
+	if _kernel:
+		# Torpe de cuatro fases: el validation_model de kernel_variants sustituye sus claves.
+		_model = _model.duplicate(true)
+		var km: Dictionary = (_boss_cfg.get("kernel_variants", {}) as Dictionary).get("validation_model", {})
+		for key: String in km:
+			_model[key] = km[key]
 	var env_path: String = OS.get_environment(GameState.SAVE_PATH_ENV)
 	GameState.use_save_path(BOT_SAVE_PATH if env_path.is_empty() else env_path, true)
 	GameState.reset_progress()
@@ -381,9 +402,26 @@ func _hook_boss() -> void:
 
 func _on_hurt() -> void:
 	_hits += 1
-	_note("golpe a Isak en la fase %d (clip %s, %s; x %.0f, y %.0f; Sync %.0f)" % [
+	_note("golpe a Isak en la fase %d (clip %s, %s; x %.0f, y %.0f; Sync %.0f)%s" % [
 		_boss.get_phase() if _boss != null else 0, _boss.get_clip() if _boss != null else &"?", _surface(),
-		_isak.global_position.x, _isak.global_position.y, GameState.sync_rate])
+		_isak.global_position.x, _isak.global_position.y, GameState.sync_rate, _kernel_hurt_source()])
+
+
+## Kernel: que le ha dado (clon, mira o zona), para el informe.
+func _kernel_hurt_source() -> String:
+	var k: AutoplayKernel = _boss.get_kernel() if _boss != null else null
+	if k == null:
+		return ""
+	var body: Rect2 = LevelLookup.isak_body_rect(_isak).grow(6.0)
+	for c: VideoClone in k.get_clones():
+		if c.get_damage_rect().intersects(body):
+			return " [clon]"
+	for a: WarningSign in k.get_aims():
+		if not a.get_beam().is_empty():
+			return " [mira]"
+	if not k.zone_at(_isak.global_position, true, 20.0).is_empty():
+		return " [zona]"
+	return ""
 
 
 func _on_window_opened(s: float) -> void:
@@ -412,6 +450,8 @@ func _on_window_closed() -> void:
 func _on_phase_changed(phase: int) -> void:
 	_note("fase %d a los %.1f s (%s; energia %.0f)" % [phase, _fight_s(), _boss.get_counter_label(),
 		GameState.debug_energy])
+	if phase == 4 and _phase4_at < 0.0:
+		_phase4_at = _fight_s()
 	_reset_phase_state()
 
 
@@ -435,6 +475,10 @@ func _on_attack(attack: StringName) -> void:
 
 
 func _on_final_blow() -> void:
+	var k: AutoplayKernel = _boss.get_kernel()
+	if k != null:
+		_kstats = [k.get_aim_fired() - k.get_aim_hits(), _aim_walks, _aim_dodges, k.get_aim_fired(), k.get_aim_hits(),
+			k.get_summons_cleared(), k.get_clone_hits(), k.get_corrupt_hits(), k.get_next_expired(), _phase4_at]
 	_defeated = true
 	_after_frames = 0
 	_debug_hold = false
@@ -493,11 +537,20 @@ func _fight(_delta: float) -> void:
 	if paused:
 		_pause_play()
 		return
+	if _kernel_reflexes():
+		return
 	if _reflexes():
 		_debug_want = DebugMode.is_engaged() and window
 		return
 	if window:
+		if _kernel_clones(true):
+			_want_debug(DebugMode.is_engaged())
+			return
 		_window_play()
+		return
+	if _kernel_clones(false):
+		return
+	if _phase4_turns():
 		return
 	_between_windows()
 
@@ -654,6 +707,10 @@ func _recharge() -> void:
 		_recharge_side = &""
 		_go_bar(_wait_x())
 		return
+	if _boss.get_kernel() != null and _surface() == &"bar" and _floor_busy():
+		# Kernel (sin pausa entre clips): no baja con la ola, los rayos o el abanico en curso; espera en la barra.
+		_walk_to(_wait_x(), 10.0)
+		return
 	var best: Charger = null
 	for side_first: bool in [true, false]:
 		for node: Node in _all_nodes(_level):
@@ -661,6 +718,9 @@ func _recharge() -> void:
 			if c == null or not c.is_ready():
 				continue
 			var cx: float = c.global_position.x + _tile * 0.5
+			# Kernel, fase 4: nunca a un cargador en lo corrupto.
+			if _boss.get_kernel() != null and not _boss.get_kernel().zone_at(Vector2(cx, _floor_y), false, 40.0).is_empty():
+				continue
 			var mine: bool = (cx < (_floor.x + _floor.y) * 0.5) == (_recharge_side == &"left")
 			if side_first and not mine:
 				continue
@@ -743,6 +803,13 @@ func _moving_hazards() -> Array[Dictionary]:
 			out.append({"rect": sb.get_damage_rect(), "v": Vector2(float(sb.direction) * sb.sweep_speed_px_s, 0.0)})
 	for shot: NotificationShot in _boss.get_shots():
 		out.append({"rect": shot.get_damage_rect(), "v": shot.heading.normalized() * shot.speed_px_s})
+	var k: AutoplayKernel = _boss.get_kernel()
+	if k != null:
+		# Kernel: los clones que persiguen (se atraviesan con el dash o se saltan como lo demas).
+		for c: VideoClone in k.get_clones():
+			if c.is_dangerous():
+				var vx: float = c.get_direction() * (c.chase_speed_px_s if c.is_chasing() else c.speed_px_s)
+				out.append({"rect": c.get_damage_rect(), "v": Vector2(vx, 0.0)})
 	return out
 
 
@@ -798,9 +865,9 @@ func _in_ray_band(x: float, wave_only: bool) -> bool:
 ## en la barra vale bajarse por un extremo.
 func _ray_escape_x(x: float) -> float:
 	var r: Vector2 = _surface_range()
-	if _surface() == &"bar" or _surface() == &"card":
+	if (_surface() == &"bar" and _boss.get_kernel() == null) or _surface() == &"card":
 		# Vale bajarse por un extremo (la tarjeta sube: quedarse en su columna no
-		# siempre cabe).
+		# siempre cabe). Kernel: de la barra no (sin pausa, el rayo siguiente le pilla cayendo).
 		r = Vector2(r.x - 100.0, r.y + 100.0)
 	r = Vector2(maxf(r.x, _floor.x + 20.0), minf(r.y, _floor.y - 20.0))
 	# En el suelo, mejor no huir hacia el muro (el rayo siguiente cae en la
@@ -809,6 +876,10 @@ func _ray_escape_x(x: float) -> float:
 	var ranges: Array[Vector2] = [r]
 	if _surface() == &"floor":
 		ranges.push_front(Vector2(maxf(r.x, _floor.x + RAY_WALL_GAP_PX), minf(r.y, _floor.y - RAY_WALL_GAP_PX)))
+	elif _surface() == &"bar" and _boss.get_kernel() != null:
+		# Kernel (sin bajarse de la barra): mejor hacia el centro, donde queda sitio para el rayo siguiente.
+		var mid: float = (_bar.x + _bar.y) * 0.5
+		ranges.push_front(Vector2(x, r.y) if x < mid else Vector2(r.x, x))
 	for strict: bool in [true, false]:
 		for range_x: Vector2 in ranges:
 			var best: float = _ray_escape_in(x, range_x, strict)
@@ -964,6 +1035,10 @@ func _go_floor(x: float) -> void:
 
 func _walk_to(x: float, tol: float, force_run: bool = false) -> bool:
 	var dx: float = x - _isak.global_position.x
+	# Kernel: no volver a la linea de una mira bloqueada.
+	if _beam_ahead(_isak.global_position.x + signf(dx) * 40.0):
+		_axis = 0.0
+		return false
 	# No entrar en la columna de un rayo que avisa o suena.
 	if _band_ahead(_isak.global_position.x, _isak.global_position.x + signf(dx) * 28.0, true):
 		_axis = 0.0
@@ -1266,7 +1341,7 @@ func _finish(ok: bool) -> void:
 		print("  " + line)
 	if _started:
 		var phases: PackedStringArray = []
-		for p: int in [1, 2, 3]:
+		for p: int in ([1, 2, 3, 4] if _kernel else [1, 2, 3]):
 			var w: Dictionary = _windows.get(p, {})
 			phases.append("F%d %.1f s, %d ventanas, %d golpes, energia min %.0f, gasto max por ventana %.0f" % [p,
 				float(_phase_frames.get(p, 0)) / 60.0, int(w.get("windows", 0)), int(w.get("hits", 0)),
@@ -1281,6 +1356,8 @@ func _finish(ok: bool) -> void:
 		print("  ACCIONES: golpes al suelo %d, pausas %d, laseres %d, dashes %d, Debug %.1f s, cargas %d" % [
 			_pounds, _pauses, _lasers, _dashes, float(_debug_frames) / 60.0, _charges])
 		print("  FASES: " + "; ".join(phases))
+		if not _kstats.is_empty():
+			print("  KERNEL: miras esquivadas %d (apartandose %d, deslizando %d) de %d, rayos recibidos %d, clones borrados %d, golpes de clon %d, zona corrupta %d, «Siguiente» a 0 %d, fase 4 a los %.1f s" % _kstats)
 	finished.emit(0 if ok else 1)
 
 
@@ -1309,3 +1386,237 @@ func _all_nodes(root: Node) -> Array[Node]:
 		for child: Node in node.get_children():
 			stack.append(child)
 	return out
+
+
+# --- Kernel (2-bossk, variantes de Kernel de Autoplay; 2026-11-10) ---
+
+## Esquiva la mira de la pantalla bloqueada cuyo rayo le daria (paso a un lado o dash justo antes del disparo).
+## Verdadero si este cuadro actua.
+func _kernel_reflexes() -> bool:
+	var k: AutoplayKernel = _boss.get_kernel()
+	if k == null:
+		return false
+	if _isak.is_dashing():
+		_axis = 0.0
+		return true
+	var scale: float = maxf(WorldTime.scale(), 0.05)
+	for sign: WarningSign in k.get_aims():
+		if not sign.is_locked():
+			continue
+		var seg: Array = sign.get_beam_segment()
+		var half: float = sign.beam_half_width_px + 8.0
+		if not WarningSign.segment_hits_rect(seg[0], seg[1], half, sign.get_hurt_rect(_isak).grow(4.0)):
+			continue
+		var left: float = sign.get_fire_left() / scale
+		var run_px: float = RUN_PX_S * maxf(left - 0.06, 0.0)
+		# Una direccion por disparo (cambiarla cada cuadro le deja en la linea): la que antes le saca del rayo
+		# sin pisar lo corrupto ni salirse; si ninguna cabe, la que mas le aleja.
+		var shot_key: int = sign.get_shot_count()
+		var dir: float = 0.0
+		if int(sign.get_meta(&"bot_dir_shot", -1)) == shot_key:
+			dir = float(sign.get_meta(&"bot_dir", 0.0))
+		else:
+			dir = _aim_escape_dir(sign, seg, half, run_px)
+			sign.set_meta(&"bot_dir_shot", shot_key)
+			sign.set_meta(&"bot_dir", dir)
+			_aim_walks += 1
+			if _verbose:
+				_note("se aparta de la mira andando hacia %s (fase %d)" % ["la derecha" if dir > 0.0 else "la izquierda",
+					_boss.get_phase()])
+		if left <= 0.12 and not _x_safe(_isak.global_position.x + dir * 24.0):
+			for d: float in [dir, -dir]:
+				var land: float = _isak.global_position.x + d * DASH_LAND_PX
+				if _x_safe(land) and _try_dash(d):
+					_aim_dodges += 1
+					return true
+		_axis = dir if _x_safe(_isak.global_position.x + dir * 24.0) else 0.0
+		_run = true
+		return true
+	return false
+
+
+## Direcciones para salir de la linea del rayo: primero la que aleja a Isak del punto donde cae.
+func _dodge_dirs(seg: Array) -> Array[float]:
+	var a: Vector2 = seg[0]
+	var b: Vector2 = seg[1]
+	var x: float = _isak.global_position.x
+	var y: float = _isak.global_position.y - 40.0
+	var lx: float = b.x
+	if absf(b.y - a.y) > 1.0:
+		lx = a.x + (b.x - a.x) * clampf((y - a.y) / (b.y - a.y), 0.0, 1.0)
+	var away: float = signf(x - lx)
+	if away == 0.0:
+		away = 1.0
+	if not _x_safe(x + away * 96.0) and _x_safe(x - away * 96.0):
+		away = -away
+	var out: Array[float] = [away, -away]
+	return out
+
+
+## `x` de la superficie de Isak esta dentro de ella y fuera de las zonas corruptas (avisando o activas).
+func _x_safe(x: float) -> bool:
+	var r: Vector2 = _surface_range()
+	if x < r.x or x > r.y:
+		return false
+	var k: AutoplayKernel = _boss.get_kernel()
+	if k == null:
+		return true
+	var y: float = _bar_y if _surface() == &"bar" else _floor_y
+	return k.zone_at(Vector2(x, y), false, _isak.hitbox_size.x * 0.5 + 10.0).is_empty()
+
+
+## Clones invocados en la barra: con uno cerca, golpe al suelo (los borra a todos). `in_window`: solo si esta muy
+## cerca (en la ventana el golpe al cabezal ya los borra). Verdadero si este cuadro actua.
+func _kernel_clones(in_window: bool) -> bool:
+	var k: AutoplayKernel = _boss.get_kernel()
+	if k == null or _surface() != &"bar":
+		return false
+	if _isak.is_ground_pounding():
+		_axis = 0.0
+		return true
+	var nearest: float = INF
+	for c: VideoClone in k.get_clones():
+		if c.is_dangerous():
+			nearest = minf(nearest, absf(c.global_position.x - _isak.global_position.x))
+	if nearest > (110.0 if in_window else CLONE_POUND_PX):
+		return false
+	if _isak.get_ground_pound_cooldown_left() > 0.0 or not _isak.is_on_floor():
+		return false
+	# El golpe (0,35 s en el suelo) no deja deslizarse: solo sin barrido, abanico ni rayo cerca.
+	if _bar_busy() or _in_ray_band(_isak.global_position.x, false):
+		return false
+	_axis = 0.0
+	_down = true
+	return true
+
+
+## Fase 4 (Modo Kernel), entre ventanas: en la parte segura de la barra (o del suelo, si esta abajo y no le da
+## tiempo a subir); recarga solo en cargadores fuera de lo corrupto. Verdadero si este cuadro actua.
+func _phase4_turns() -> bool:
+	var k: AutoplayKernel = _boss.get_kernel()
+	if k == null or _boss.get_phase() != 4 or _boss.get_attack_state() != Autoplay.ATTACK_KERNEL:
+		return false
+	_debug_off()
+	var zones: bool = not k.get_zones().is_empty()
+	var s: StringName = _surface()
+	if not zones and _recharge_side != &"":
+		return false
+	if zones:
+		_recharge_side = &""
+	if s == &"floor" and zones:
+		if not _x_safe(_isak.global_position.x):
+			_walk_to(_safe_x(), 6.0, true)
+			return true
+		if _bar_safe_exists():
+			_go_bar(_safe_bar_x())
+		else:
+			_axis = 0.0
+		return true
+	if s == &"bar":
+		_walk_to(_safe_bar_x(), 8.0, true)
+		return true
+	_go_bar(_safe_bar_x())
+	return true
+
+
+func _bar_safe_exists() -> bool:
+	var k: AutoplayKernel = _boss.get_kernel()
+	var x: float = _bar.x + 40.0
+	while x <= _bar.y - 40.0:
+		if k.zone_at(Vector2(x, _bar_y), false, 40.0).is_empty():
+			return true
+		x += 16.0
+	return false
+
+
+## x segura de la barra mas cercana al centro de la pantalla (donde empieza la ventana), con margen.
+func _safe_bar_x() -> float:
+	var k: AutoplayKernel = _boss.get_kernel()
+	var ref: float = _screen_center_x() + (-1.0 if _isak.global_position.x < _screen_center_x() else 1.0) * _tile
+	var best: float = ref
+	var best_d: float = INF
+	var x: float = _bar.x + 40.0
+	var half: float = _isak.hitbox_size.x * 0.5 + 24.0
+	while x <= _bar.y - 40.0:
+		if k.zone_at(Vector2(x, _bar_y), false, half).is_empty():
+			var d: float = absf(x - ref)
+			if d < best_d:
+				best_d = d
+				best = x
+		x += 16.0
+	return best
+
+
+## x segura mas cercana a Isak en su superficie.
+func _safe_x() -> float:
+	var r: Vector2 = _surface_range()
+	var best: float = _isak.global_position.x
+	var best_d: float = INF
+	var x: float = r.x + 24.0
+	while x <= r.y - 24.0:
+		if _x_safe(x) and _x_safe(x - 32.0) and _x_safe(x + 32.0):
+			var d: float = absf(x - _isak.global_position.x)
+			if d < best_d:
+				best_d = d
+				best = x
+		x += 16.0
+	return best
+
+
+## Kernel: en el suelo hay ola, rayos o abanico (en curso o avisando).
+func _floor_busy() -> bool:
+	var floor_banner := _boss.get_banners().get("floor") as SpamBanner
+	if floor_banner != null and floor_banner.is_busy():
+		return true
+	if not _boss.get_shots().is_empty() or _boss.get_clip() in [Autoplay.CLIP_RAYS, Autoplay.CLIP_COUNTDOWN, Autoplay.CLIP_WAVE,
+			Autoplay.CLIP_AIM]:
+		return true
+	return _boss.get_bells().any(func(b: AlarmBell) -> bool: return b.is_busy())
+
+
+## Kernel: en la barra hay barrido o abanico (en curso o avisando).
+func _bar_busy() -> bool:
+	var bar_banner := _boss.get_banners().get("bar") as SpamBanner
+	if bar_banner != null and bar_banner.is_busy():
+		return true
+	return not _boss.get_shots().is_empty() or _boss.get_clip() in [Autoplay.CLIP_COUNTDOWN, Autoplay.CLIP_SWEEP_HIGH]
+
+
+## Kernel: en `x` (misma superficie) le daria el rayo de una mira bloqueada.
+func _beam_ahead(x: float) -> bool:
+	var k: AutoplayKernel = _boss.get_kernel() if _boss != null else null
+	if k == null:
+		return false
+	for sign: WarningSign in k.get_aims():
+		if not sign.is_locked():
+			continue
+		var seg: Array = sign.get_beam_segment()
+		var r: Rect2 = sign.get_hurt_rect(_isak).grow(8.0)
+		r.position.x += x - _isak.global_position.x
+		if WarningSign.segment_hits_rect(seg[0], seg[1], sign.beam_half_width_px + 8.0, r):
+			return true
+	return false
+
+
+## Kernel: hacia donde salir de la mira bloqueada: la direccion (dentro de la superficie y fuera de lo corrupto)
+## que antes deja el cuerpo fuera del rayo.
+func _aim_escape_dir(sign: WarningSign, seg: Array, half: float, run_px: float) -> float:
+	var best: float = 0.0
+	var best_px: float = INF
+	for dir: float in [1.0, -1.0]:
+		var px: float = 8.0
+		while px <= maxf(run_px, 8.0) + 160.0:
+			var x: float = _isak.global_position.x + dir * px
+			if not _x_safe(x):
+				break
+			var moved: Rect2 = sign.get_hurt_rect(_isak).grow(6.0)
+			moved.position.x += dir * px
+			if not WarningSign.segment_hits_rect(seg[0], seg[1], half, moved):
+				if px < best_px:
+					best_px = px
+					best = dir
+				break
+			px += 8.0
+	if best == 0.0:
+		best = _dodge_dirs(seg)[0]
+	return best
