@@ -40,6 +40,12 @@ const ENEMY_PARAMS_META: StringName = &"params"
 ## Kernel la del perfil de la vuelta, data/lap_profiles.json). Se fija en GameState al entrar y
 ## vuelve a 1 al salir (GameState.apply_enemy_damage).
 @export var enemy_damage_scale: float = 1.0
+## Escala del dano del borde del scroll forzado (hazard_damage_scale del JSON; 1 = Caché; 1,5 en Kernel,
+## 2026-11-10). Se fija en GameState al entrar y vuelve a 1 al salir (GameState.apply_hazard_damage).
+@export var hazard_damage_scale: float = 1.0
+## Sync Rate que cuesta ademas de la vida caer por debajo del nivel (fall_sync_damage del JSON; 0 = Caché:
+## reaparece lleno; 15 en Kernel, 2026-11-10). Lo aplica LevelRunner al reaparecer tras la caida.
+@export var fall_sync_damage: float = 0.0
 ## JSON de origen.
 @export var source_path: String = ""
 
@@ -62,6 +68,7 @@ func _enter_tree() -> void:
 	DebugMode.set_level_drain_scale(debug_drain_scale)
 	DebugMode.set_level_world_scale(debug_world_scale)
 	GameState.enemy_damage_scale = maxf(enemy_damage_scale, 0.0)
+	GameState.hazard_damage_scale = maxf(hazard_damage_scale, 0.0)
 
 
 func _ready() -> void:
@@ -81,6 +88,7 @@ func _exit_tree() -> void:
 	DebugMode.set_level_drain_scale(1.0)
 	DebugMode.set_level_world_scale(DebugMode.LEVEL_WORLD_SCALE_NONE)
 	GameState.enemy_damage_scale = 1.0
+	GameState.hazard_damage_scale = 1.0
 	for ability: StringName in _previous_abilities:
 		if GameState.is_ability_obtained(ability):
 			continue

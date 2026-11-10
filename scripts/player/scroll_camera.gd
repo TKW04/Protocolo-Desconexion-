@@ -10,7 +10,10 @@
 ##   - en la sala de inicio hasta que los pies de Isak suben por encima de
 ##     start_resume_row (arranque on_enter);
 ##   - en cada parada (scroll.stops: at_row = fila del borde de abajo parado)
-##     hasta que los pies suben por encima de su resume_row;
+##     hasta que los pies suben por encima de su resume_row; una parada con
+##     `respawn_only` (Kernel del Mundo 2, 2026-11-10: «que nunca pause») no para
+##     al cruzarla: solo sirve para colocar el scroll al reaparecer tras morir
+##     (reset_for), parado hasta que Isak sube por encima de su resume_row;
 ##   - arriba del todo (la vista no sale del nivel).
 ## scroll.reverses: al llegar a su at_row, el scroll baja duration_s (tiempo del
 ## mundo) a su velocidad y el borde que dana pasa a ser el de arriba. Con
@@ -54,7 +57,7 @@ var _tile: float = 64.0
 var _default_speed: float = 32.0
 ## Tramos: {top, bottom (px, lineas de las filas), speed (px/s)}.
 var _stages: Array[Dictionary] = []
-## Paradas: {id, line (px del borde de abajo parado), resume (px), done}.
+## Paradas: {id, line (px del borde de abajo parado), resume (px), done, respawn_only}.
 var _stops: Array[Dictionary] = []
 ## Inversiones: {line, duration, speed (px/s), done, zone (Rect2 px; vacio = sin
 ## zona), armed (s que faltan para empezar; < 0 = sin armar)}.
@@ -110,7 +113,8 @@ func configure(view_size: Vector2, limits: Rect2, config: Dictionary, tile_px: f
 		if raw is Dictionary:
 			_stops.append({"id": StringName(String(raw.get("id", ""))),
 					"line": (float(raw.get("at_row", 0)) + 1.0) * _tile,
-					"resume": float(raw.get("resume_row", 0)) * _tile, "done": false})
+					"resume": float(raw.get("resume_row", 0)) * _tile, "done": false,
+					"respawn_only": bool(raw.get("respawn_only", false))})
 	_stops.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["line"] > b["line"])
 	_reverses.clear()
 	for raw: Variant in config.get("reverses", []):
@@ -230,7 +234,9 @@ func update(feet: Vector2, world_delta: float) -> Vector2:
 	# Paradas e inversiones que se cruzan en este paso.
 	for i: int in _stops.size():
 		var stop: Dictionary = _stops[i]
-		if not stop["done"] and next <= float(stop["line"]) and _bottom >= float(stop["line"]):
+		if stop["done"] or stop["respawn_only"]:
+			continue
+		if next <= float(stop["line"]) and _bottom >= float(stop["line"]):
 			next = float(stop["line"])
 			_parked = i
 			break

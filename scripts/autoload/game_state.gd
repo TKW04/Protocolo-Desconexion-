@@ -235,6 +235,11 @@ var seen_notices: Dictionary[StringName, bool] = {}
 ## al entrar (enemy_damage_scale del JSON; 1,5 en Kernel por data/lap_profiles.json) y vuelve a 1 al
 ## salir. No se guarda.
 var enemy_damage_scale: float = 1.0
+## Escala del dano de los peligros del nivel que vienen de quedarse sin suelo (el borde del scroll
+## forzado; 2026-11-10, Kernel del Mundo 2: «el borde y las caidas hacen mas dano»). La fija
+## GeneratedLevel al entrar (hazard_damage_scale del JSON; 1,5 en Kernel por data/lap_profiles.json) y
+## vuelve a 1 al salir. No se guarda.
+var hazard_damage_scale: float = 1.0
 ## Vuelta actual (LAP_EASY a LAP_HARD). Solo la cambiara el rollback.
 var lap: int = LAP_EASY:
 	set(value):
@@ -515,6 +520,14 @@ func apply_sync_damage(amount: float) -> void:
 ## borde del scroll, congelarse) siguen con apply_sync_damage. Devuelve el dano aplicado.
 func apply_enemy_damage(amount: float) -> float:
 	var scaled: float = maxf(amount, 0.0) * enemy_damage_scale
+	apply_sync_damage(scaled)
+	return scaled
+
+
+## Dano del borde del scroll forzado (2026-11-10): `amount` x hazard_damage_scale (1 en Caché; el
+## del perfil de la vuelta en Kernel). Devuelve el dano aplicado.
+func apply_hazard_damage(amount: float) -> float:
+	var scaled: float = maxf(amount, 0.0) * hazard_damage_scale
 	apply_sync_damage(scaled)
 	return scaled
 

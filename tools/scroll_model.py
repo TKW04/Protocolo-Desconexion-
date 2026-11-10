@@ -4,7 +4,7 @@ ScrollSim reproduce scripts/player/scroll_camera.gd (ScrollCamera) con la seccio
 data/camera_scroll.json: el borde de abajo de la vista sube en tiempo del mundo con la velocidad del tramo
 (stages, por la fila del borde de abajo; default_speed_tiles_s fuera), se para en el inicio hasta que los
 pies de Isak suben por encima de start_resume_row, en cada parada (stops) hasta que suben por encima de su
-resume_row y arriba del todo; las inversiones (reverses) lo hacen bajar duration_s (con `trigger`, zona de celdas
+resume_row (salvo las paradas `respawn_only`, que solo cuentan al reaparecer) y arriba del todo; las inversiones (reverses) lo hacen bajar duration_s (con `trigger`, zona de celdas
 [columna, fila, ancho, alto], las arma Isak al entrar con los pies y empiezan reverse_warn_s despues; at_row es el
 respaldo; 2-3, paso 14). El plan del camino
 (tools/level_plan.py, check_scroll) lo avanza con los pies de Isak cuadro a cuadro.
@@ -50,7 +50,8 @@ class ScrollSim:
         self.stages = [(float(s["y_from"]) * self.T, (float(s["y_to"]) + 1.0) * self.T,
                         float(s["speed_tiles_s"]) * self.T) for s in scroll.get("stages", [])]
         self.stops = sorted(({"id": str(s["id"]), "line": (float(s["at_row"]) + 1.0) * self.T,
-                              "resume": float(s["resume_row"]) * self.T, "done": False}
+                              "resume": float(s["resume_row"]) * self.T, "done": False,
+                              "respawn_only": bool(s.get("respawn_only", False))}
                              for s in scroll.get("stops", [])), key=lambda s: -s["line"])
         self.reverses = [{"line": (float(r["at_row"]) + 1.0) * self.T, "duration": float(r["duration_s"]),
                           "speed": float(r["speed_tiles_s"]) * self.T, "done": False, "armed": -1.0,
@@ -190,7 +191,9 @@ class ScrollSim:
         speed = self.speed_at(self.bottom)
         nxt = max(self.bottom - speed * dt, self.top_limit())
         for i, stop in enumerate(self.stops):
-            if not stop["done"] and nxt <= stop["line"] <= self.bottom:
+            # respawn_only (Kernel del Mundo 2, 2026-11-10): no para al cruzarla (solo al reaparecer tras morir,
+            # que el plan no recorre).
+            if not stop["done"] and not stop["respawn_only"] and nxt <= stop["line"] <= self.bottom:
                 nxt = stop["line"]
                 self.parked = i
                 break

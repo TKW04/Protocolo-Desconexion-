@@ -122,6 +122,9 @@ CAMERA_VERTICAL_MODES = ("simple", "tower", "autoscroll", "sections")
 # distancia maxima en filas entre tarjetas seguras (docs/propuesta-mundo-2.md §3.1-§3.2).
 AUTOSCROLL_WIDTH_TILES = 20
 SCROLL_SPEED_RANGE = (0.2, 1.5)
+# Kernel (lap >= 2; 2026-11-10, M2 «moverse rapido»): el scroll puede subir hasta 2 tiles/s (el validador sigue
+# exigiendo scroll_margin_tiles del borde en todo el camino).
+SCROLL_SPEED_RANGE_KERNEL = (0.2, 2.0)
 SCROLL_SAFE_GAP_ROWS = 6
 SCROLL_KEYS = ("start_resume_row", "start_bottom_row", "default_speed_tiles_s", "stages", "stops", "reverses",
                "safe_respawn", "section")
@@ -2387,7 +2390,7 @@ class LevelValidator:
             return True
 
         def speed_ok(value, what):
-            lo, hi = SCROLL_SPEED_RANGE
+            lo, hi = SCROLL_SPEED_RANGE_KERNEL if int(self.level.get("lap", 1) or 1) >= 2 else SCROLL_SPEED_RANGE
             if not _is_number(value) or not lo <= value <= hi:
                 self.error("scroll.%s debe estar entre %g y %g tiles/s" % (what, lo, hi))
 
@@ -2417,9 +2420,12 @@ class LevelValidator:
         ids = set()
         for i, stop in enumerate(scroll.get("stops", [])):
             tag = "stops[%d]" % i
-            if not isinstance(stop, dict) or set(stop) - {"id", "at_row", "resume_row"}:
-                self.error("scroll.%s debe ser {id, at_row, resume_row}" % tag)
+            if not isinstance(stop, dict) or set(stop) - {"id", "at_row", "resume_row", "respawn_only"}:
+                self.error("scroll.%s debe ser {id, at_row, resume_row, respawn_only?}" % tag)
                 continue
+            if "respawn_only" in stop and not isinstance(stop["respawn_only"], bool):
+                # Kernel del Mundo 2 (2026-11-10): la parada no para al cruzarla, solo al reaparecer tras morir.
+                self.error("scroll.%s.respawn_only debe ser true o false" % tag)
             if not isinstance(stop.get("id"), str) or not stop["id"] or stop["id"] in ids:
                 self.error("scroll.%s: id debe ser un texto no vacio y unico" % tag)
             ids.add(stop.get("id"))

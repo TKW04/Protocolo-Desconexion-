@@ -489,7 +489,11 @@ def build_scene(level, root=ROOT, warnings=None):
         [("debug_world_scale", fmt_number(level["debug_world_scale"]))]
         if "debug_world_scale" in level else []) + (
         [("enemy_damage_scale", fmt_number(level["enemy_damage_scale"]))]
-        if "enemy_damage_scale" in level else []) + [
+        if "enemy_damage_scale" in level else []) + (
+        [("hazard_damage_scale", fmt_number(level["hazard_damage_scale"]))]
+        if "hazard_damage_scale" in level else []) + (
+        [("fall_sync_damage", fmt_number(level["fall_sync_damage"]))]
+        if "fall_sync_damage" in level else []) + [
         ("source_path", fmt_string("res://data/levels/%s.json" % level["id"])),
     ])
 

@@ -617,6 +617,10 @@ func _respawn(after_death: bool) -> void:
 	Engine.time_scale = 1.0
 	if after_death or fall_costs_life():
 		GameState.sync_rate = GameState.get_sync_rate_max()
+		if not after_death and _level != null and is_instance_valid(_level) and _level.fall_sync_damage > 0.0:
+			# Kernel (2026-11-10): la caida cuesta la vida y ademas fall_sync_damage de Sync al reaparecer
+			# (nunca mata: deja al menos 1).
+			GameState.sync_rate = maxf(GameState.sync_rate - _level.fall_sync_damage, 1.0)
 	else:
 		GameState.apply_sync_damage(float(_data.get("fall_sync_penalty", 0.0)))
 	_isak.respawn(at, float(_data.get("respawn_invulnerability_s", 1.0)))

@@ -2505,7 +2505,8 @@ func _apply_scroll_limits(cam: ScrollCamera) -> void:
 func _hit_scroll_edge(cam: ScrollCamera) -> void:
 	var damaged: bool = _invulnerable_left <= 0.0
 	if damaged:
-		GameState.apply_sync_damage(cam.edge_damage)
+		# x hazard_damage_scale del nivel (Kernel 1,5; 2026-11-10).
+		GameState.apply_hazard_damage(cam.edge_damage)
 		if is_dead():
 			scroll_edge_hit.emit(true)
 			EventBus.scroll_edge_hit.emit(true)
