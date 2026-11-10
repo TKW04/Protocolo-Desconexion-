@@ -143,6 +143,33 @@ class PatchTest(unittest.TestCase):
         arena = blb.generate(_load("data/levels/3-boss.json"), {"base": "3-boss"})
         self.assertFalse(any("swipe_damage" in (e.get("params") or {}) for e in arena["enemies"]), "Arenas: sin cambios")
 
+    def test_world_2_scroll_objects_and_skip(self):
+        # 2026-11-10 (Kernel M2): world_scroll_rules (sin paradas, mas rapido, sin tramos lentos), world_object_rules
+        # (clones que persiguen), la regla del mundo se suma a la de "*" (el Ladron conserva el zarpazo) y
+        # world_rules_skip deja un enemigo sin las reglas del mundo.
+        profile = blb.load_profile(2)
+        rule = profile["world_scroll_rules"]["2"]
+        base = _load("data/levels/2-3.json")
+        level = blb.generate(base, {"base": "2-3", "world_rules_skip": ["video_rafagas"], "add_enemies": [
+            {"id": "lt", "type": "like_thief", "x": 5, "y": 5}]})
+        self.assertTrue(all(s["respawn_only"] for s in level["scroll"]["stops"]))
+        for stage, old in zip(level["scroll"]["stages"], base["scroll"]["stages"]):
+            self.assertGreaterEqual(stage["speed_tiles_s"], rule["min_speed_tiles_s"] - 1e-9)
+            self.assertGreater(stage["speed_tiles_s"], old["speed_tiles_s"] * 1.15)
+        zones = [o for o in level["objects"] if o["type"] == "clone_zone"]
+        self.assertTrue(zones and all(z["params"]["chase_speed_px_s"] > 0 for z in zones))
+        thief = next(e for e in level["enemies"] if e["id"] == "lt")
+        self.assertGreater(thief["params"]["swipe_damage"], 0.0, "Zarpazo de '*'")
+        self.assertEqual(thief["params"]["chase_speed_px_s"], 200.0, "Y la regla del M2")
+        videos = {e["id"]: e.get("params", {}) for e in level["enemies"] if e["type"] == "autoplay_video"}
+        self.assertNotIn("optimized", videos["video_rafagas"], "world_rules_skip")
+        self.assertTrue(videos["video_historias"]["optimized"], "Los demas videos son Copias de Feed")
+        self.assertNotIn("_world_rules_skip", level)
+        own = blb.generate(base, {"base": "2-3", "scroll_rule": {"speed_scale": 1.0}})
+        self.assertNotIn("respawn_only", own["scroll"]["stops"][0], "scroll_rule del parche sustituye la del mundo")
+        m1 = blb.generate(self.base, {"base": "1-1"})
+        self.assertNotIn("scroll", m1)
+
     def test_set_path_keeps_the_profile_elsewhere(self):
         # Tanda K3: set_path cambia un valor anidado (la zona que arma la inversion del 2-3k) y el resto de la
         # seccion conserva lo que escalo el perfil (velocidades del scroll +15 %).
