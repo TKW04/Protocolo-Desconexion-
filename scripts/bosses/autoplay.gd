@@ -26,6 +26,11 @@
 ## esos cuadros, vuelve a los *_placeholder.png. El pie, el cabezal y las
 ## tarjetas siguen por script (tools/gen_boss_autoplay.py, *_placeholder.png);
 ## textos de la pantalla y miniaturas por codigo. Tiempo del mundo (advance).
+## VARIANTES DE KERNEL (2026-11-10; solo con kernel_variants, que pone el nivel 2-bossk): AutoplayKernel
+## (scripts/bosses/autoplay_kernel.gd) anade la mira de la pantalla (clip «aim»), los clones que persiguen por la
+## barra, la cuarta fase «Modo Kernel» con la arena corrupta y la ventana «Siguiente en 3-2-1», y kernel_variants de
+## su JSON cambia golpes, pausa y huecos (phase_data). Sin el flag (2-boss, tambien con --lap 2) nada de esto existe y
+## todo va igual que antes.
 class_name Autoplay
 extends BossBase
 
@@ -59,6 +64,10 @@ const CLIP_WAVE: StringName = &"wave"
 const CLIP_RAYS: StringName = &"rays"
 const CLIP_SWEEP_HIGH: StringName = &"sweep_high"
 const CLIP_COUNTDOWN: StringName = &"countdown_shots"
+## Kernel: la mira de la pantalla como clip (AutoplayKernel).
+const CLIP_AIM: StringName = &"aim"
+## Kernel, fase 4: los turnos de la arena corrupta (AutoplayKernel lleva el tiempo).
+const ATTACK_KERNEL: StringName = &"kernel"
 const ATTACK_WINDOW: StringName = &"window"
 const ATTACK_PAUSED: StringName = &"paused"
 const ATTACK_GAP: StringName = &"gap"
@@ -90,6 +99,9 @@ const ART_THUMB_BOX := Rect2(420.0, 60.0, 56.0, 120.0)
 @export var object_id: StringName = &""
 ## Con Isak llegando por el vortice, espera a que termine y dice la intro.
 @export var intro_on_arrival: bool = true
+## Variantes de Kernel (kernel_variants de data/bosses/autoplay.json). La pone el nivel (params del objeto autoplay
+## de 2-bossk); Caché, sin ella.
+@export var kernel_variants: bool = false
 
 var _arena: Dictionary = {}
 var _clips_cfg: Dictionary = {}
@@ -142,6 +154,11 @@ var _countdown_stopped: bool = false
 var _pause_impacts: int = 0
 var _ray_volley: int = 0
 var _ray_volley_t: float = 0.0
+## Kernel (null sin kernel_variants).
+var _kernel: AutoplayKernel
+var _restarting: bool = false
+## Kernel, fase 4: videos que suelta la ventana «Siguiente» al llegar a 0 sin pausa.
+var _punish: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -155,6 +172,8 @@ func _ready() -> void:
 	_tile = float(World1ObjectsConfig.tile_size())
 	_lap = _lap_entry()
 	_build()
+	if kernel_variants:
+		_setup_kernel()
 	_playhead_x = _slot_x("center")
 	_place_playhead()
 	_apply_lap_settings.call_deferred()
@@ -208,6 +227,8 @@ func get_speed_scale() -> float:
 
 ## Cuenta de la fase 2 que se ve (0 fuera de su ventana).
 func get_countdown() -> int:
+	if is_next_window():
+		return mini(ceili(get_window_time_left() - 0.0001), int(phase_data(4).get("countdown_max", 3)))
 	if get_phase() != 2 or not is_window_open():
 		return 0
 	return ceili(get_window_time_left() - 0.0001)
@@ -305,7 +326,7 @@ func help_id(key: String) -> StringName:
 func is_countdown_showing() -> bool:
 	if not is_fighting() or is_paused() or _off:
 		return false
-	if get_phase() == 2 and is_window_open():
+	if (get_phase() == 2 or is_next_window()) and is_window_open():
 		return true
 	return _clip == CLIP_COUNTDOWN and not _shots_fired
 
@@ -314,9 +335,31 @@ func get_music() -> AutoplayMusic:
 	return _music if _music != null and is_instance_valid(_music) else null
 
 
-## Datos de una fase (phase1, phase2, phase3).
+## Datos de una fase (phase1, phase2, phase3). Con las variantes de Kernel, kernel_variants.phases.<n> sustituye
+## claves y la fase 4 es kernel_variants.phase4.
 func phase_data(phase_index: int) -> Dictionary:
-	return get_config().get("phase%d" % phase_index, {})
+	var base: Dictionary = get_config().get("phase%d" % phase_index, {})
+	if _kernel == null:
+		return base
+	var kv: Dictionary = get_config().get("kernel_variants", {})
+	if phase_index == 4:
+		return kv.get("phase4", {})
+	var over: Dictionary = (kv.get("phases", {}) as Dictionary).get(str(phase_index), {})
+	if over.is_empty():
+		return base
+	var merged: Dictionary = base.duplicate()
+	merged.merge(over, true)
+	return merged
+
+
+## Variantes de Kernel (null en Caché).
+func get_kernel() -> AutoplayKernel:
+	return _kernel
+
+
+## Kernel, fase 4: la ventana es «Siguiente en 3-2-1».
+func is_next_window() -> bool:
+	return _kernel != null and get_phase() == 4 and is_window_open()
 
 
 ## Aviso de `frames` cuadros a anim_fps (s del mundo).
@@ -342,6 +385,9 @@ func begin_intro() -> void:
 func _on_phase_started(phase_index: int) -> void:
 	_start_music()
 	_clear_attacks()
+	_punish.clear()
+	if _kernel != null:
+		_kernel.phase_started(phase_index, _restarting)
 	_apply_lap_settings()
 	BossBase.apply_phase_nodes(_level_root(), phase_index)
 	_core.set_enabled(true)
@@ -355,10 +401,17 @@ func _on_phase_started(phase_index: int) -> void:
 	_clip = ATTACK_GAP
 	_gap_left = float(p.get("first_delay_s", 1.0))
 	_clips_left = int(p.get("clips_per_cycle", 1))
+	if _kernel != null and phase_index == 4:
+		# Modo Kernel: los turnos los lleva AutoplayKernel (intro sin ataques).
+		_clip = ATTACK_KERNEL
+		_clips_left = 0
 	for card: MovingPlatform in _cards:
 		card.speed_scale = get_speed_scale()
 	if phase_index > 1:
 		var line: String = String((_texts.get("phase_lines", {}) as Dictionary).get(str(phase_index), ""))
+		if _kernel != null and line.is_empty():
+			line = String((((get_config().get("kernel_variants", {}) as Dictionary).get("texts", {}) as Dictionary)
+				.get("phase_lines", {}) as Dictionary).get(str(phase_index), ""))
 		if not line.is_empty():
 			say_line(line, false, Callable(), &"phase")
 	_update_label()
@@ -368,7 +421,9 @@ func _on_phase_started(phase_index: int) -> void:
 func _on_phase_restarted(phase_index: int) -> void:
 	for charger: Charger in _chargers():
 		charger.make_ready()
+	_restarting = true
 	_on_phase_started(phase_index)
+	_restarting = false
 
 
 func _on_advance(dt: float) -> void:
@@ -378,9 +433,16 @@ func _on_advance(dt: float) -> void:
 		return
 	var scale_x: float = get_speed_scale()
 	_step_attacks(dt, scale_x)
+	if _kernel != null:
+		_kernel.advance(dt)
 	if is_window_open():
 		_advance_window_playhead(dt)
 		_tick_countdown()
+	elif _clip == ATTACK_KERNEL:
+		# Kernel, fase 4: el cabezal no para y los turnos siguen hasta la ventana «Siguiente».
+		_advance_clip_playhead(dt, scale_x)
+		if _kernel.phase4_step(dt):
+			open_window(float(phase_data(4).get("window_s", 3.6)))
 	elif _clip == ATTACK_GAP:
 		_gap_left -= dt
 		_advance_clip_playhead(dt, scale_x)
@@ -408,11 +470,26 @@ func _on_window_opened(_duration_s: float) -> void:
 	_playhead_x = _slot_x(_slot)
 	_playhead_dir = 1.0
 	_place_playhead()
+	if is_next_window():
+		_kernel.phase4_window_opened()
 	attack_started.emit(ATTACK_WINDOW)
 
 
 func _on_window_closed() -> void:
 	var p: Dictionary = phase_data(get_phase())
+	if _kernel != null and get_phase() == 4:
+		# «Siguiente en 3-2-1»: a 0 sin pausa suelta otro video (no cura); con pausa, siguen los turnos.
+		_kernel.phase4_window_closed(_countdown_stopped)
+		if not _countdown_stopped:
+			for kind: Variant in p.get("punish_clips", []):
+				_punish.append(StringName(String(kind)))
+			var line: String = _kernel.text("next_line")
+			if not line.is_empty():
+				say_line(line, false, Callable(), &"heal")
+		_clips_left = 0
+		_gap_left = 0.0
+		_clip = ATTACK_GAP
+		return
 	var clips: int = int(p.get("clips_per_cycle", 1))
 	if get_phase() == 2 and not _countdown_stopped:
 		var gained: int = heal_hits(int(p.get("heal_hits", 1)))
@@ -434,6 +511,8 @@ func _on_core_hit(_remaining_hits: int) -> void:
 func _on_defeated() -> void:
 	_stop_music()
 	_clear_attacks()
+	if _kernel != null:
+		_kernel.reset()
 	_clip = &""
 	_core.set_enabled(false)
 	_off = true
@@ -501,6 +580,13 @@ func _stop_music() -> void:
 # --- Linea de tiempo de los clips ---
 
 func _next_clip_or_window() -> void:
+	if _kernel != null and get_phase() == 4:
+		if not _punish.is_empty():
+			start_clip(_punish.pop_front())
+		else:
+			_clip = ATTACK_KERNEL
+			_kernel.phase4_resume()
+		return
 	if _clips_left <= 0:
 		var duration: float = float(phase_data(get_phase()).get("window_s", 5.0))
 		if get_phase() == 2:
@@ -535,6 +621,9 @@ func start_clip(kind: StringName) -> void:
 			_ray_volley_t = 0.0
 		CLIP_COUNTDOWN:
 			_shots_fired = false
+		CLIP_AIM:
+			if _kernel != null:
+				_kernel.start_aim(0)
 	attack_started.emit(kind)
 
 
@@ -576,6 +665,8 @@ func _advance_clip(dt: float, scale_x: float) -> void:
 					_fire_fan(shots, scale_x)
 					_shots_fired = true
 			done = _shots_fired and get_shots().is_empty()
+		CLIP_AIM:
+			done = _kernel == null or not _kernel.is_aiming()
 	if done:
 		_untag_clips()
 		_clip = ATTACK_GAP
@@ -583,7 +674,7 @@ func _advance_clip(dt: float, scale_x: float) -> void:
 
 
 func _tick_countdown() -> void:
-	if get_phase() != 2:
+	if get_phase() != 2 and not is_next_window():
 		return
 	var n: int = get_countdown()
 	if n != _last_count and n > 0:
@@ -709,6 +800,8 @@ func _step_attacks(dt: float, _scale_x: float) -> void:
 	for shot: NotificationShot in get_shots():
 		shot.step(dt)
 	_shots = get_shots()
+	if _kernel != null:
+		_kernel.step_attacks(real)
 
 
 ## Las olas, barridos y rayos solo llevan su ayuda (autoplay_clip) mientras
@@ -951,7 +1044,9 @@ func _refresh_screen() -> void:
 		if is_paused():
 			text = String(_texts.get("screen_paused", "En pausa"))
 		elif _clip == ATTACK_WINDOW:
-			if get_phase() == 2:
+			if is_next_window():
+				text = _kernel.text("screen_next", "Siguiente en %d") % get_countdown()
+			elif get_phase() == 2:
 				text = String(_texts.get("screen_countdown", "Siguiente video en %d")) % get_countdown()
 			else:
 				text = String(_texts.get("screen_next", "A continuación…"))
@@ -975,7 +1070,7 @@ func get_art_anim() -> String:
 		return "countdown"
 	if get_phase() == 3:
 		return "x2"
-	if _clip in [CLIP_WAVE, CLIP_RAYS, CLIP_SWEEP_HIGH, CLIP_COUNTDOWN]:
+	if _clip in [CLIP_WAVE, CLIP_RAYS, CLIP_SWEEP_HIGH, CLIP_COUNTDOWN, CLIP_AIM]:
 		return "clip_cast"
 	return "idle"
 
@@ -1017,7 +1112,7 @@ func _on_intro_finished() -> void:
 
 
 func _on_marked(_duration_s: float, refreshed: bool) -> void:
-	if get_phase() == 2 and is_window_open():
+	if (get_phase() == 2 or is_next_window()) and is_window_open():
 		_countdown_stopped = true
 	if not refreshed:
 		_pause_impacts = 0
@@ -1134,6 +1229,13 @@ class ScreenFx extends Node2D:
 				draw_rect(Rect2(box.position + Vector2(0.0, box.size.y * 0.4), Vector2(box.size.x, 10.0)), thumb)
 			Autoplay.CLIP_COUNTDOWN:
 				draw_rect(Rect2(box.position, box.size), Color(warn, 0.35))
+			Autoplay.CLIP_AIM:
+				# Kernel: una mira (circulo y cruz) en la miniatura.
+				var c: Vector2 = box.get_center()
+				var rad: float = minf(box.size.x, box.size.y) * 0.32
+				draw_arc(c, rad, 0.0, TAU, 20, warn, 3.0)
+				draw_line(c - Vector2(rad + 6.0, 0.0), c + Vector2(rad + 6.0, 0.0), warn, 2.0)
+				draw_line(c - Vector2(0.0, rad + 6.0), c + Vector2(0.0, rad + 6.0), warn, 2.0)
 		if boss.is_paused():
 			draw_rect(Rect2(r.position + Vector2(12.0, 12.0), r.size - Vector2(24.0, 24.0)), Color(0.0, 0.0, 0.0, 0.25))
 
@@ -1146,3 +1248,19 @@ class CountdownHelp extends Node2D:
 
 	func is_help_available() -> bool:
 		return available.is_valid() and bool(available.call())
+
+
+# --- Variantes de Kernel (2026-11-10; AutoplayKernel) ---
+
+func _setup_kernel() -> void:
+	var kv: Dictionary = get_config().get("kernel_variants", {})
+	_hits_per_phase.clear()
+	for value: Variant in kv.get("hits_per_phase", [4, 4, 4, 3]):
+		_hits_per_phase.append(maxi(int(value), 1))
+	_remaining = get_total_hits()
+	if float(kv.get("mark_duration_s", 0.0)) > 0.0:
+		_mark_duration_s = float(kv["mark_duration_s"])
+	_apply_mark_duration()
+	_kernel = AutoplayKernel.new()
+	add_child(_kernel)
+	_kernel.setup(self, kv)

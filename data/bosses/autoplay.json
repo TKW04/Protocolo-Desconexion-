@@ -14,6 +14,63 @@
 	},
 	"_laps_notes": "Por acceso (§5.8, PROPUESTA; Kernel y Raíz se cierran al hacer esas vueltas): golpes por fase, duracion de la pausa (mark_duration_s), enfriamiento de los 4 cargadores, cuenta de la fase 2 (countdown_s) velocidad del cabezal DURANTE la ventana (playhead_window_speed_tiles_s: 0 = quieto en su sitio en Caché; Kernel y Raíz, avanza por la barra y hay que golpearlo en marcha), impactos de laser por pausa (pause_hits; 0 = sin tope) y tandas de rayos por clip en cada fase (ray_volleys; Raíz, fase 3: 2, con clips.rays.volley_gap_s entre tandas). Pendiente para esas vueltas: el cabezal falso «Saltar anuncio» de Raíz y la cinta que cambia de sentido de la fase 3.",
 	"_arena_notes": "Posiciones en celdas de data/levels/2-boss.json (x = columna, y = fila; px = celdas x 64). screen: pantalla [col, fila, ancho, alto] (no solida: Isak pasa por delante); stand: su pie hasta el suelo. damage_rects: donde el laser da a la pantalla (la pantalla hasta la superficie de la barra y el pie hasta el suelo: desde la barra el celular de Isak va a unos 58 px sobre los pies, por debajo del borde de la pantalla). bar: barra de reproduccion (las '-' del nivel) con su superficie; el cabezal se desliza sobre ella entre playhead_from_x y playhead_to_x (centros, tiles) y en la ventana se para en un slot (window_slot en la fase 1; en las fases 2 y 3 salta a uno de seek_slots distinto del anterior: seek). playhead_box_px: caja del golpe al suelo [x, y, ancho, alto] desde el centro del cabezal (centro a playhead_lift_px sobre la superficie). conveyor: cinta de tarjetas que suben (MovingPlatform con vuelta, de una via): columnas [desde, hasta] de cada lado, superficie de abajo (bottom_row: la del suelo) y de arriba (top_row: Isak de pie no toca el techo), cards por columna repartidas a lo largo del recorrido (3 desde el paso 17: con 2 la espera a una tarjeta util llegaba a 3,95 s y la subida desde el suelo no cabia en la ventana de Caché), speed_tiles_s (x speed_scale de la fase). lanes: los dos carriles (suelo y barra); ningun clip barre los dos a la vez. anim_fps: los avisos se miden en cuadros a este ritmo (9 cuadros = 0,75 s; regla de 6-12).",
+	"_kernel_variants_notes": "VARIANTES DE KERNEL (2026-11-10, rehacer el jefe del M2 en Kernel como Alerta Mayor de Kernel: comportamientos nuevos, no solo numeros). Solo con kernel_variants en el objeto autoplay del nivel (2-bossk, como 1-bossk y 6-bossk); la arena 2-boss (tambien con --lap 2 sin el flag) y la tabla laps no cambian. Nucleo de siempre: Debug -> golpe al suelo sobre el cabezal (pausa) -> laser a la pantalla. hits_per_phase / mark_duration_s sustituyen a los de laps.2 (cuatro fases: la cuarta es el MODO KERNEL; la pausa dura menos). phases.<n>: claves que sustituyen a las de phase<n> (SIN PAUSA: huecos entre clips de 0,15-0,2 s y arranque mas corto; fase 1, clips con la MIRA, y ventana de 4 s). aim: la MIRA DE AVISO de la pantalla (WarningSign manual y sin cuerpo con estos valores; ojo en el centro de la pantalla + eye_px): es un clip mas (aim) que sigue a Isak track_s, se bloquea lock_s (6 cuadros) y dispara un rayo fino; las plataformas (la barra) no la tapan, el suelo si. summon: INVOCACIONES en las fases de summon.phases (clones de «Un video mas» que PERSIGUEN por la barra a chase_speed_px_s, punto REC): aviso de warn_frames con la flecha en su sitio (spots: [x, fila de la superficie] en tiles), como mucho max_alive vivos, nunca con la ventana ni en pausa; se van solos a los life_s; un golpe al suelo en la barra (sin el Debug vale) los borra a todos. phase4: MODO KERNEL (rotulo, glitch, sonido y linea; intro_s sin ataques, restart_intro_s al reaparecer) y despues ARENA CORRUPTA por turnos (turns de zones [col desde, col hasta, fila de la superficie]): cada turno avisa warn_s (tinte rojizo, senal de danado de BrokenMark y cuenta atras 3-2-1; parpadeo rapido los ultimos blink_frames) y dana active_s al pisarla (contact_damage x1,5), con aims_per_turn miras escalonadas; cada turns_per_window turnos, la ventana SIGUIENTE EN 3-2-1 (window_s; el cabezal salta a seek_slots y se mueve): si llega a 0 sin pausa suelta punish_clips seguidos (no cura); la pausa la cancela. texts: lineas propuestas (Eco por el jefe y la voz de Isak, repetida como mucho cada hint_repeat_s hasta el primer acierto). validation_model: el torpe de cuatro fases (solo para la arena con el flag). Valores PROPUESTOS, ajustar jugando.",
+	"kernel_variants": {
+		"hits_per_phase": [4, 4, 4, 3],
+		"mark_duration_s": 2.5,
+		"phases": {
+			"1": {"first_delay_s": 0.8, "clip_gap_s": 0.2, "window_s": 4.0, "clips": ["wave", "aim", "rays", "sweep_high", "aim"]},
+			"2": {"first_delay_s": 0.8, "clip_gap_s": 0.2},
+			"3": {"first_delay_s": 0.6, "clip_gap_s": 0.15}
+		},
+		"aim": {"track_s": 0.8, "lock_s": 0.5, "beam_s": 0.18, "beam_range_tiles": 14.0, "beam_half_width_px": 6.0, "hurt_inset_px": [10.0, 16.0], "beam_damage": 10.0, "sight_tiles": 16.0, "cooldown_s": 0.3},
+		"eye_px": [0.0, 40.0],
+		"summon": {"phases": [2], "every_s": 6.0, "first_s": 2.0, "max_alive": 2, "warn_frames": 9, "life_s": 12.0, "chase_speed_px_s": 130.0, "spots": [[5.5, 6], [14.5, 6]]},
+		"phase4": {
+			"first_delay_s": 0.0,
+			"clip_gap_s": 0.3,
+			"speed_scale": 1.0,
+			"seek": true,
+			"seek_slots": ["left", "center", "right"],
+			"seed": 4023,
+			"intro_s": 2.5,
+			"restart_intro_s": 1.0,
+			"zones": {"bar_left": [5, 9, 6], "bar_right": [10, 14, 6], "floor_left": [1, 8, 10], "floor_mid": [6, 13, 10], "floor_right": [11, 18, 10]},
+			"turns": [["bar_left", "floor_right"], ["bar_right", "floor_left"], ["floor_mid"]],
+			"warn_s": 3.0,
+			"blink_frames": 9,
+			"active_s": 2.4,
+			"gap_s": 0.6,
+			"contact_damage": 10.0,
+			"aims_per_turn": 2,
+			"aim_at_s": 1.6,
+			"aim_stagger_s": 0.6,
+			"turns_per_window": 2,
+			"window_s": 3.6,
+			"countdown_max": 3,
+			"clips": ["rays", "sweep_high"],
+			"punish_clips": ["rays", "sweep_high"]
+		},
+		"texts": {
+			"phase_lines": {"4": "Modo Kernel, {apodo}. Ya no hace falta que elijas el siguiente: lo elijo yo."},
+			"kernel_banner": "MODO KERNEL",
+			"screen_next": "Siguiente en %d",
+			"next_line": "¿Lo ves? Ha empezado otro. Y otro.",
+			"hint_aim": "La pantalla me apunta. Cuando la línea se queda quieta y parpadea, me aparto.",
+			"hint_summon": "Clones que me siguen por la barra. Un golpe al suelo en la barra los borra a todos.",
+			"hint_corrupt": "Lo rojo con números se rompe al llegar a cero. Me quedo donde no parpadea.",
+			"hint_next": "«Siguiente en 3». Si llega a cero, suelta otro video: pauso el cabezal antes.",
+			"hint_repeat_s": 8.0
+		},
+		"validation_model": {
+			"dashes_per_window": [1, 1, 2, 1],
+			"early_debug_s": [2.0, 2.0, 2.0, 2.0],
+			"heals": [0, 1, 0, 0],
+			"laps": {"2": {"debug_s": [4.0, 4.0, 4.5, 4.0], "windows": [[0, 1, 1, 1, 1], [0, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1], [0, 1, 1, 1]]}},
+			"min_safe_tiles": 4,
+			"safe_k": 2.0
+		}
+	},
 	"_validation_notes": "PELEA TORPE Y VENTANAS para tools/validate_boss.py (paso 17 de docs/propuesta-mundo-2.md §7.2, 2026-10-23; supuestos de §5.7: Debug por ventana, un laser fallado por ventana y una ventana perdida por fase). min_margin: pico de energia por ventana <= maximo - 20 en los tres accesos (barra base, tope del acceso y todo al maximo). window_k: las ventanas (fase 2: la cuenta) dan k veces lo que cuesta desde la peor celda de la BARRA llegar al cabezal, cargar el Debug y golpear (el primer laser va dentro de la pausa, que congela la ventana). climb_k y climb_required_laps: desde la peor celda del SUELO (cinta + espera a la tarjeta + salto + barra + Debug + golpe) cabe en la ventana en esos accesos (Caché); en Kernel y Raíz solo se informa (hay que esperar en la barra). laps.<n>: debug_s (s reales de Debug por ventana, por fase) y windows (golpes de cada ventana, por fase; 0 = ventana perdida, con early_debug_s de Debug de mas). heals: golpes que recupera la cuenta de la fase 2 en la pelea torpe (las ventanas de esa fase suman hits + heals). dashes_per_window por fase (la fase 3 a x2, dos). Con pause_hits (2026-10-23) cada ventana torpe da como mucho ese numero de golpes: 1, mas una ventana perdida por fase.",
 	"validation_model": {
 		"min_margin": 20.0,

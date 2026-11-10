@@ -83,6 +83,7 @@ metadata/help_id = "charger"
 [node name="autoplay" parent="Objects" instance=ExtResource("6_autoplay")]
 position = Vector2(384, 64)
 object_id = &"autoplay"
+kernel_variants = true
 
 [node name="Enemies" type="Node2D" parent="."]
 
