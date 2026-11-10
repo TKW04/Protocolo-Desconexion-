@@ -29,7 +29,7 @@ AUDIO_JSON = os.path.join(REPO, "data", "audio.json")
 AUDIO_DIR = os.path.join(REPO, "assets", "audio")
 MD_PATH = os.path.join(REPO, "docs", "lista-sonidos.md")
 CSV_PATH = os.path.join(REPO, "docs", "lista-sonidos.csv")
-DATE = "2026-11-06"
+DATE = "2026-11-10"
 
 # IDs con el sonido definitivo ya integrado en assets/audio/ (ninguno a 2026-11-04).
 FINAL: set[str] = set()
@@ -187,6 +187,11 @@ SOUNDS: dict[str, tuple[str, str, str]] = {
     "sfx_boss2_countdown": ("b2", "Tic de la «Cuenta atrás» de la fase 2", "0,1 s"),
     "sfx_boss2_pause": ("b2", "El golpe al suelo sobre el cabezal pausa a Autoplay", "0,25 s"),
     "sfx_boss2_resume": ("b2", "Autoplay vuelve a reproducir", "0,2 s"),
+    "sfx_boss2_kernel_mode": ("b2", "Kernel: Autoplay entra en «Modo Kernel» (cuarta fase; glitch de video que se rebobina y se corta)", "1,0-1,5 s"),
+    "sfx_boss2_summon": ("b2", "Kernel: la pantalla suelta un clon que persigue por la barra (fase 2; «pop» de video con un clic de REC)", "0,4 s"),
+    "sfx_boss2_corrupt_tick": ("b2", "Kernel: cuenta atrás de la arena corrupta (3, 2, 1; tic seco, un poco más agudo en el 1)", "0,1 s"),
+    "sfx_boss2_corrupt": ("b2", "Kernel: la barra o el suelo marcados se corrompen y dañan (chisporroteo de interferencia de video)", "0,5 s"),
+    "sfx_boss2_next_expired": ("b2", "Kernel: la cuenta «Siguiente en 3-2-1» llega a 0 sin pausa y empieza otro video (jingle de autoplay acelerado)", "0,5 s"),
     # Mundo 3
     "sfx_w3_like_collect": ("w3", "Recoger un corazón (like)", "0,1 s"),
     "sfx_w3_like_stolen": ("w3", "El Ladrón de likes roba", "0,2 s"),

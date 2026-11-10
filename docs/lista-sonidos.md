@@ -1,8 +1,8 @@
 # Lista de sonidos: SFX, ambientes, música, voces y UI
 
-**Actualizada el 2026-11-06.** Generada por `tools/gen_sound_list.py` desde `data/audio.json` (la fuente de verdad) y `assets/audio/`: no editar a mano (cambiar el script y regenerar). Hoja de cálculo con las mismas filas: `docs/lista-sonidos.csv`.
+**Actualizada el 2026-11-10.** Generada por `tools/gen_sound_list.py` desde `data/audio.json` (la fuente de verdad) y `assets/audio/`: no editar a mano (cambiar el script y regenerar). Hoja de cálculo con las mismas filas: `docs/lista-sonidos.csv`.
 
-**215 IDs** en el juego (218 archivos contando variantes): **170 provisionales por script**, **45 sin archivo** (hoy en silencio), **0 finales**. Además, §5 lista 122 sonidos planeados que todavía no tienen ID (no suenan aunque se entreguen).
+**220 IDs** en el juego (223 archivos contando variantes): **170 provisionales por script**, **50 sin archivo** (hoy en silencio), **0 finales**. Además, §5 lista 122 sonidos planeados que todavía no tienen ID (no suenan aunque se entreguen).
 
 ## 1. Guía para quien hace el audio
 
@@ -61,7 +61,7 @@
 | Jefe del Mundo 1: Alerta Mayor | 10 | 0 | 10 | 0 |
 | Jefes: sonidos comunes | 6 | 0 | 6 | 0 |
 | Mundo 2 «El Feed» (2-1, 2-2, 2-3) | 14 | 14 | 0 | 0 |
-| Jefe del Mundo 2: Autoplay | 6 | 6 | 0 | 0 |
+| Jefe del Mundo 2: Autoplay | 11 | 6 | 5 | 0 |
 | Mundo 3 «La Vitrina» (3-1, 3-2, 3-3) | 16 | 16 | 0 | 0 |
 | Jefe del Mundo 3: La Curadora | 4 | 4 | 0 | 0 |
 | Mundo 4 «El Chat» (4-1, 4-2, 4-3) | 18 | 18 | 0 | 0 |
@@ -72,7 +72,7 @@
 | Jefe del Mundo 6: Nodo Maestro | 9 | 9 | 0 | 0 |
 | Jefe final: Isak Optimizado (Caché) | 7 | 7 | 0 | 0 |
 | Música y stingers comunes (recuerdos, Eco, fin de nivel) | 5 | 0 | 5 | 0 |
-| **Total** | **215** | **170** | **45** | **0** |
+| **Total** | **220** | **170** | **50** | **0** |
 
 ## 4. Lista por zona
 
@@ -242,6 +242,11 @@ Columnas: archivo esperado (nombre = ID), ruta en el proyecto (para probar: carp
 | `sfx_boss2_countdown` | sfx_boss2_countdown.wav (o .ogg) | assets/audio/ | World | Efecto | Tic de la «Cuenta atrás» de la fase 2 | 0,1 s | Provisional (script) | Sí (señal sonora de ritmo) | del mundo (el Debug baja el tono) | Autoplay.countdown_tick |
 | `sfx_boss2_pause` | sfx_boss2_pause.wav (o .ogg) | assets/audio/ | World | Efecto | El golpe al suelo sobre el cabezal pausa a Autoplay | 0,25 s | Provisional (script) |  | del mundo (el Debug baja el tono) | Autoplay.pause_changed [0=True] |
 | `sfx_boss2_resume` | sfx_boss2_resume.wav (o .ogg) | assets/audio/ | World | Efecto | Autoplay vuelve a reproducir | 0,2 s | Provisional (script) |  | del mundo (el Debug baja el tono) | Autoplay.pause_changed [0=False] |
+| `sfx_boss2_kernel_mode` | sfx_boss2_kernel_mode.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: Autoplay entra en «Modo Kernel» (cuarta fase; glitch de video que se rebobina y se corta) | 1,0-1,5 s | Sin archivo |  | real | Autoplay.attack_started [0=kernel_mode] |
+| `sfx_boss2_summon` | sfx_boss2_summon.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: la pantalla suelta un clon que persigue por la barra (fase 2; «pop» de video con un clic de REC) | 0,4 s | Sin archivo |  | del mundo (el Debug baja el tono) | Autoplay.attack_started [0=summon] |
+| `sfx_boss2_corrupt_tick` | sfx_boss2_corrupt_tick.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: cuenta atrás de la arena corrupta (3, 2, 1; tic seco, un poco más agudo en el 1) | 0,1 s | Sin archivo |  | del mundo (el Debug baja el tono) | AutoplayKernel.countdown_tick |
+| `sfx_boss2_corrupt` | sfx_boss2_corrupt.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: la barra o el suelo marcados se corrompen y dañan (chisporroteo de interferencia de video) | 0,5 s | Sin archivo |  | del mundo (el Debug baja el tono) | Autoplay.attack_started [0=corrupt] |
+| `sfx_boss2_next_expired` | sfx_boss2_next_expired.wav (o .ogg) | assets/audio/ | World | Efecto | Kernel: la cuenta «Siguiente en 3-2-1» llega a 0 sin pausa y empieza otro video (jingle de autoplay acelerado) | 0,5 s | Sin archivo |  | del mundo (el Debug baja el tono) | AutoplayKernel.next_expired |
 
 ### Mundo 3 «La Vitrina» (3-1, 3-2, 3-3)
 
