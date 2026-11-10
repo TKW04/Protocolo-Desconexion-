@@ -470,6 +470,8 @@ func _on_window_opened(_duration_s: float) -> void:
 	_playhead_x = _slot_x(_slot)
 	_playhead_dir = 1.0
 	_place_playhead()
+	if _kernel != null:
+		_kernel.window_opened()
 	if is_next_window():
 		_kernel.phase4_window_opened()
 	attack_started.emit(ATTACK_WINDOW)

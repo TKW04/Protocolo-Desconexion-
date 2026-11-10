@@ -12,7 +12,8 @@
 ##   lista. Fase 4: dos escalonadas en cada turno.
 ## - INVOCACIONES (fases de summon.phases): clones de «Un video mas» (VideoClone) que PERSIGUEN por la barra
 ##   (chase_speed_px_s, punto REC), con la flecha de aviso warn_frames antes; como mucho max_alive vivos; nunca con
-##   la ventana ni en pausa; se van solos a los life_s; un golpe al suelo en la barra los borra a todos.
+##   la ventana ni en pausa; se van solos a los life_s y todos al abrirse la ventana (queda limpia); un golpe al suelo
+##   en la barra los borra a todos.
 ## - MODO KERNEL (fase 4): rotulo «MODO KERNEL», glitch de pantalla, sonido y linea al empezar (intro_s sin
 ##   ataques); despues la ARENA CORRUPTA por turnos (tinte rojizo, senal de danado de BrokenMark y cuenta atras
 ##   3-2-1; parpadeo rapido los ultimos blink_frames; dana active_s al pisarla) con dos miras escalonadas; cada
@@ -353,6 +354,16 @@ func phase4_window_closed(paused: bool) -> void:
 	_next_expired += 1
 	next_expired.emit()
 	_repeat_hint(HINT_NEXT)
+
+
+## Se abre una ventana (cualquier fase): los clones invocados se van (la ventana queda limpia, como en Alerta Mayor
+## de Kernel al bajar el jefe).
+func window_opened() -> void:
+	for c: VideoClone in get_clones():
+		_puffs.append({"at": c.get_body_rect().get_center(), "t": 0.0})
+		c.queue_free()
+	_summon_pending.clear()
+	_arrows.clear()
 
 
 ## Fase 4: se abre la ventana «Siguiente» (la pista la primera vez).

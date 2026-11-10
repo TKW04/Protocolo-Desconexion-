@@ -332,7 +332,10 @@ func test_phase2_no_summons_with_window_open() -> void:
 	await _arena(true, 2)
 	_place_isak(9, 9)
 	_to_phase(2)
+	assert_true(await _advance_until(func() -> bool: return not _kernel().get_clones().is_empty(), 5.0))
 	_boss.open_window(4.0)
+	_advance(DT * 2)
+	assert_eq(_kernel().get_clones().size(), 0, "Al abrirse la ventana los clones se van (queda limpia)")
 	_advance(3.9)
 	assert_eq(_kernel().get_pending_summons().size() + _kernel().get_clones().size(), 0, "Nada con la ventana")
 
