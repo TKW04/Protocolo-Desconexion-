@@ -171,9 +171,10 @@ func _ready() -> void:
 	_banner.set_physics_process(false)
 	_bell = BELL_SCENE.instantiate() as AlarmBell
 	_bell.name = "Ray"
-	add_child(_bell)
+	# Modo disparo antes de add_child (ver _ensure_ray_bells).
 	_bell.manual = true
 	_bell.draw_bell = false
+	add_child(_bell)
 	_bell.hit_player.connect(_on_child_hit)
 	_bell.set_physics_process(false)
 	_ensure_ray_bells()
@@ -549,9 +550,14 @@ func _ensure_ray_bells() -> void:
 	while _extra_bells.size() < ray_count - 1:
 		var bell := BELL_SCENE.instantiate() as AlarmBell
 		bell.name = "Ray%d" % (_extra_bells.size() + 2)
-		add_child(bell)
+		# Modo disparo ANTES de entrar al arbol: el reset_patrol de su _ready lo deja en reposo.
+		# Con manual despues de add_child nacia avisando (t = 0, sin armar) y, como en modo disparo
+		# solo avanza armado, se quedaba asi: las Copias de Feed de ola y cuenta (Kernel del Mundo 2,
+		# ray_count 3 sin rayo que las coloque) dibujaban para siempre su linea roja discontinua
+		# bajo la tarjeta (2026-11-12).
 		bell.manual = true
 		bell.draw_bell = false
+		add_child(bell)
 		bell.hit_player.connect(_on_child_hit)
 		bell.set_physics_process(false)
 		if _opt != null:

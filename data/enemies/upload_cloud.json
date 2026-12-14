@@ -1,0 +1,32 @@
+{
+	"_notes": "SUBIDA (upload_cloud), enemigo nuevo del M2 en Kernel (2026-11-12, pedido del usuario: el M2 Kernel «se siente vacio»; idea «lo que se sube al feed y cae»). Script scripts/enemies/upload_cloud.gd (UploadCloud), escena scenes/enemies/upload_cloud.tscn; arte provisional por codigo (_draw: nube blanca-gris con una flecha arriba y una barra de progreso, sin AutoSprite). Origen: pies de su celda E (abajo-centro); el cuerpo flota con su centro center_y_px por encima, quieto. Su reloj corre desde el inicio del nivel desplazado offset_s (ciclo = tiempo - offset_s, modulo interval_s; get_cycle_time(): 0 = empieza el aviso), como el Comentarista. Cada ciclo: AVISO warn_s (la barra «Subiendo…» se llena bajo la nube y una columna punteada marca desde la nube hasta el terreno); al llenarse SUELTA una publicacion (tarjeta cuadrada de post_size_px con el icono de una foto) desde el borde de abajo de la nube, en SU columna, que cae a fall_speed_px_s hasta fall_range_tiles o hasta el primer tile macizo ('#'; las plataformas de una via no la paran) y se rompe (shatter_s de pedazos, sin dano). La publicacion que cae quita contact_damage de Sync (x enemy_damage_scale de Kernel, GameState.apply_enemy_damage: 10 -> 15) si su caja corta la caja de Isak (el dash protege; una sola vez por publicacion: al dar se rompe). Para esquivarla: no estar en su columna cuando la barra se llena (cruzar su columna entre dos subidas). PULSO: la aturde stun_s (la publicacion en el aire se disuelve y no suelta otra mientras; el reloj SIGUE corriendo, asi la fase no cambia). LASER: vulnerable siempre (vida health 3); a 0 queda derrotada y suelta drops. El cuerpo no dana al contacto. Tiempo del mundo (el Debug lo ralentiza). Valores PROPUESTOS, ajustables jugando; el validador la modela como un proyectil del feed (tools/level_plan.py feed_data, kind shot, como la cuenta del video) y el bot espera su fase (wait_phase, clip_cycle_s).",
+	"help_id": "upload_cloud",
+	"center_y_px": 32.0,
+	"body_size": [72.0, 48.0],
+	"interval_s": 3.2,
+	"warn_s": 1.0,
+	"offset_s": 0.0,
+	"min_rest_s": 0.25,
+	"post_size_px": [48.0, 48.0],
+	"fall_speed_px_s": 480.0,
+	"fall_range_tiles": 10,
+	"shatter_s": 0.25,
+	"contact_damage": 10.0,
+	"stun_s": 3.0,
+	"health": 3,
+	"deflect_s": 0.25,
+	"anim_fps": 12.0,
+	"z_index_post": 40,
+	"damage_flash_s": 0.3,
+	"draw": {"_notes": "Solo dibujo provisional por codigo (UploadCloud._draw): barra «Subiendo…» bajo la nube, columna punteada del aviso, pedazos al romperse y chispas al derrotarla.", "bar_size_px": [64.0, 8.0], "bar_gap_px": 6.0, "warn_text": "Subiendo…", "font_size": 12, "column_dash_px": 8.0, "column_width_px": 2.0, "shard_count": 5, "shard_speed_px_s": 140.0, "defeat_fade_s": 0.5},
+	"drops": {"_notes": "+25 de energia al derrotarla (PROPUESTA, como el video en autoplay).", "debug_energy": 25.0},
+	"level_params": {
+		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params), con su rango [min, max] o sus valores.",
+		"interval_s": {"min": 2.0, "max": 8.0},
+		"warn_s": {"min": 0.5, "max": 2.0},
+		"offset_s": {"min": 0.0, "max": 8.0},
+		"fall_speed_px_s": {"min": 200, "max": 800},
+		"fall_range_tiles": {"min": 3, "max": 16, "int": true},
+		"health": {"min": 1, "max": 6, "int": true}
+	}
+}

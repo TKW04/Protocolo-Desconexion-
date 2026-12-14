@@ -385,6 +385,40 @@
 			"center_px": [0, -32],
 			"prompt_px": [0, -84]
 		},
+		"rec_recorder": {
+			"_notes": "Grabadora REC (rec_recorder), enemigo nuevo del M2 en Kernel (2026-11-12). Texto de Eco PROPUESTO por el agente, revisar al jugar.",
+			"category": "enemy",
+			"title": "Grabadora REC",
+			"text": "Cuando ese punto rojo parpadea te está grabando. Luego suelta tu repetición, más rápida que tú, por donde acabas de pasar. No te quedes quieto ni vuelvas sobre tus pasos; o atúrdela con un pulso antes de que termine.",
+			"first_level": "2-1k",
+			"world": 2,
+			"order": 12,
+			"radius_tiles": 6.0,
+			"center_px": [0, -40],
+			"prompt_px": [0, -92]
+		},
+		"upload_cloud": {
+			"_notes": "Subida (upload_cloud), enemigo nuevo del M2 en Kernel (2026-11-12). Texto de Eco PROPUESTO por el agente, revisar al jugar.",
+			"category": "enemy",
+			"title": "Subida",
+			"text": "Esa nube sube publicaciones sin parar. Cuando su barra se llena, suelta una que cae por su columna hasta el suelo. Cruza por debajo entre dos subidas, o atúrdela con un pulso.",
+			"first_level": "2-1k",
+			"world": 2,
+			"order": 13,
+			"center_px": [0, -32],
+			"prompt_px": [0, -84]
+		},
+		"refresh_spinner": {
+			"_notes": "Refresco (refresh_spinner), enemigo nuevo del M2 en Kernel (2026-11-12). Texto de Eco PROPUESTO por el agente, revisar al jugar.",
+			"category": "enemy",
+			"title": "Refresco",
+			"text": "Esa rueda refresca el feed bajo tus pies. Cuando gira rápido y las tarjetas de su lado parpadean, todo lo que hay encima se arrastra. Salta o sal de su banda justo entonces; un pulso la para un rato.",
+			"first_level": "2-2k",
+			"world": 2,
+			"order": 14,
+			"center_px": [0, -32],
+			"prompt_px": [0, -84]
+		},
 		"receiver_broken": {
 			"_notes": "Kernel M1 (2026-11-05, prueba del usuario: el puente del 2a del 1-1k «no funciona»): receptor con fails y su puente, con la senal de danado / bloqueado (BrokenMark). Lo usa el help_id propio de los dos objetos en el 1-1k. Texto de Eco PROPUESTO por el agente, revisar al jugar.",
 			"category": "object",

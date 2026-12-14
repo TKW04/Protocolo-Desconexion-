@@ -160,6 +160,7 @@ import world4_model  # noqa: E402
 import world5_model  # noqa: E402
 import world6_model  # noqa: E402
 import warning_model  # noqa: E402
+import rec_model  # noqa: E402
 
 DEFAULT_LIMIT = 0.85
 DEFAULT_JUMP_EFFICIENCY = 0.92
@@ -2431,7 +2432,8 @@ class Validator:
             return True
         if any(o["type"] in kinds for o in self.level.get("objects", [])):
             return True
-        if any(e["type"] in ("notification_badge", "spam_banner", "alarm_bell", "autoplay_video", "commenter")
+        if any(e["type"] in ("notification_badge", "spam_banner", "alarm_bell", "autoplay_video", "commenter",
+                             "upload_cloud", "refresh_spinner", "rec_recorder")
                for e in self.level.get("enemies", [])):
             return True
         if self.model.dash_possible:
@@ -3916,6 +3918,7 @@ def format_text(path, result):
     out.extend(world5_model.format_lines(result))
     out.extend(world6_model.format_lines(result))
     out.extend(warning_model.format_lines(result))
+    out.extend(rec_model.format_lines(result))
     out.extend(format_plan(result.get("plan")))
     for e in result["errors"]:
         out.append("  ERROR: " + e["message"])

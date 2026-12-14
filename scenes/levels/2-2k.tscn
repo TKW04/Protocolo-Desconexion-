@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/generated_level.gd" id="1_generated_level"]
 [ext_resource type="PackedScene" path="res://scenes/levels/world1_background.tscn" id="2_world1_background"]
@@ -21,10 +21,13 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/commenter.tscn" id="19_commenter"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/like_thief.tscn" id="20_like_thief"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/warning_sign.tscn" id="21_warning_sign"]
-[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="22_isak"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="23_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="24_eco_text_box"]
-[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="25_help_system"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/rec_recorder.tscn" id="22_rec_recorder"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/upload_cloud.tscn" id="23_upload_cloud"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/refresh_spinner.tscn" id="24_refresh_spinner"]
+[ext_resource type="PackedScene" path="res://scenes/player/isak.tscn" id="25_isak"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="26_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/eco_text_box.tscn" id="27_eco_text_box"]
+[ext_resource type="Script" path="res://scripts/levels/help_system.gd" id="28_help_system"]
 
 [node name="Level_2_2k" type="Node2D"]
 script = ExtResource("1_generated_level")
@@ -406,18 +409,38 @@ position = Vector2(224, 3072)
 metadata/params = {"facing": 1, "health": 3, "interval_s": 1.8}
 metadata/help_id = "commenter"
 
+[node name="grabadora_t3" parent="Enemies" instance=ExtResource("22_rec_recorder") groups=["help_target"]]
+position = Vector2(608, 5184)
+metadata/params = {}
+metadata/help_id = "rec_recorder"
+
+[node name="subida_cierre" parent="Enemies" instance=ExtResource("23_upload_cloud") groups=["help_target"]]
+position = Vector2(800, 320)
+metadata/params = {}
+metadata/help_id = "upload_cloud"
+
+[node name="refresco_cierre" parent="Enemies" instance=ExtResource("24_refresh_spinner") groups=["help_target"]]
+position = Vector2(544, 576)
+metadata/params = {"direction": 1}
+metadata/help_id = "refresh_spinner"
+
+[node name="grabadora_bucle" parent="Enemies" instance=ExtResource("22_rec_recorder") groups=["help_target"]]
+position = Vector2(608, 3904)
+metadata/params = {}
+metadata/help_id = "rec_recorder"
+
 [node name="Goal" type="Marker2D" parent="." groups=["goal"]]
 position = Vector2(928, 576)
 
-[node name="Isak" parent="." instance=ExtResource("22_isak")]
+[node name="Isak" parent="." instance=ExtResource("25_isak")]
 position = Vector2(224, 9536)
 camera_limits = Rect2i(0, 0, 1280, 9984)
 camera_mode = &"autoscroll"
 scroll_config = {"default_speed_tiles_s": 1.035, "safe_respawn": [Vector2(14, 152), Vector2(5, 148), Vector2(14, 146), Vector2(14, 144), Vector2(8, 142), Vector2(8, 140), Vector2(13, 138), Vector2(6, 136), Vector2(11, 134), Vector2(8, 132), Vector2(17, 130), Vector2(8, 128), Vector2(1, 126), Vector2(1, 124), Vector2(6, 120), Vector2(17, 121), Vector2(16, 119), Vector2(17, 117), Vector2(8, 115), Vector2(6, 113), Vector2(11, 111), Vector2(11, 109), Vector2(11, 107), Vector2(12, 105), Vector2(3, 101), Vector2(8, 99), Vector2(13, 97), Vector2(12, 95), Vector2(3, 91), Vector2(10, 89), Vector2(14, 87), Vector2(8, 85), Vector2(16, 83), Vector2(12, 82), Vector2(11, 80), Vector2(7, 78), Vector2(13, 76), Vector2(8, 74), Vector2(14, 72), Vector2(16, 70), Vector2(16, 68), Vector2(16, 66), Vector2(16, 64), Vector2(12, 62), Vector2(11, 60), Vector2(7, 58), Vector2(13, 56), Vector2(8, 54), Vector2(14, 52), Vector2(3, 47), Vector2(7, 45), Vector2(12, 43), Vector2(8, 41), Vector2(13, 39), Vector2(6, 37), Vector2(11, 35), Vector2(15, 33), Vector2(11, 31), Vector2(5, 29), Vector2(10, 27), Vector2(14, 25), Vector2(8, 23), Vector2(4, 21), Vector2(9, 19), Vector2(14, 17), Vector2(8, 15), Vector2(3, 13), Vector2(7, 11), Vector2(12, 9), Vector2(9, 8)], "stages": [{"speed_tiles_s": 0.862, "y_from": 136, "y_to": 155}, {"speed_tiles_s": 1.035, "y_from": 110, "y_to": 135}, {"speed_tiles_s": 0.862, "y_from": 88, "y_to": 109}, {"speed_tiles_s": 0.85, "y_from": 50, "y_to": 87}, {"speed_tiles_s": 1.0, "y_from": 35, "y_to": 49}, {"speed_tiles_s": 0.95, "y_from": 20, "y_to": 34}, {"speed_tiles_s": 1.1, "y_from": 0, "y_to": 19}], "start_resume_row": 146, "stops": [{"at_row": 88, "id": "sync_1", "respawn_only": true, "resume_row": 85}]}
 
-[node name="Hud" parent="." instance=ExtResource("23_hud")]
+[node name="Hud" parent="." instance=ExtResource("26_hud")]
 
-[node name="EcoTextBox" parent="." instance=ExtResource("24_eco_text_box")]
+[node name="EcoTextBox" parent="." instance=ExtResource("27_eco_text_box")]
 
 [node name="Help" type="Node" parent="."]
-script = ExtResource("25_help_system")
+script = ExtResource("28_help_system")

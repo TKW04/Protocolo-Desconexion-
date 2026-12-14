@@ -8,8 +8,9 @@
 # - El barrido nitido solo sale desde Kernel (room.piece_sharpen.from_lap de data/hub.json).
 # - Tanda K3 (paso 18): la fila 2-bossk (Autoplay con laps.2; tools/play_boss_bot.gd -- --boss autoplay --kernel)
 #   entrega boss_w2_l2, completa la carpeta M2 en Kernel, abre M3 y la pieza del Mundo 2 se enciende nitida.
-#   Desde el 2026-11-10 con las variantes de Kernel de Autoplay (kernel_variants): cuatro fases (la cuarta, el Modo
-#   Kernel) y el bot esquiva las miras y borra los clones (tests/test_autoplay_kernel.gd prueba cada ataque).
+#   Desde el 2026-11-12 con las variantes de Kernel «El feed manda» de Autoplay (kernel_variants): cuatro fases (la
+#   cuarta, el Modo Kernel con las Historias en directo) y el bot cambia de Historia, se aparta de la Repeticion y va
+#   al hueco de la Subida (tests/test_autoplay_kernel.gd prueba cada ataque).
 # - Tanda K4 (paso 22): la fila 3-bossk (La Curadora con laps.2; tools/play_boss_bot.gd -- --boss curator --kernel)
 #   entrega boss_w3_l2, completa la carpeta M3 en Kernel, abre M4 (sin acertijo: el upgrade del hub se conserva) y la
 #   pieza del Mundo 3 se enciende nitida.
@@ -133,7 +134,7 @@ func test_autoplay_bot_wins_2_bossk() -> void:
 	assert_eq(code, 0, "El bot de Autoplay en Kernel termina con 0:\n%s" % text.right(2000))
 	for piece: String in ["acceso Kernel (vuelta 2)", "2-bossk completado si", "recuerdo boss_w2_l2 sin guardar si",
 			"Mundo 3 desbloqueado si", "carpeta M2 completada en Kernel si", "pieza ambar encendida si",
-			"pieza nitida (barrido de Kernel) si", "golpes 0, muertes 0", "fase 4 a los", "KERNEL: miras esquivadas"]:
+			"pieza nitida (barrido de Kernel) si", "golpes 0, muertes 0", "fase 4 a los", "KERNEL: Historias caducadas"]:
 		assert_string_contains(text, piece)
 
 

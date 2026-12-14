@@ -27,19 +27,22 @@ import build_lap_level as blb  # noqa: E402
 LEVELS = {
     "2-1k": {
         "without": {"compress": "no hay camino", "pulse,ground_pound": "nodo de servidor nodo_salida_bucle"},
-        "types": {"small_frame", "server_node", "notification_badge", "warning_sign", "commenter"},
-        "enemies": 8,
+        "types": {"small_frame", "server_node", "notification_badge", "warning_sign", "commenter",
+                  "rec_recorder", "upload_cloud", "refresh_spinner"},
+        "enemies": 11,
     },
     "2-2k": {
         "without": {"combo": "ranura de precios ranura_pasillo", "debug": "sector_danado"},
-        "types": {"price_rail", "shutter", "like_thief", "memory_pickup", "warning_sign", "commenter"},
-        "enemies": 10,
+        "types": {"price_rail", "shutter", "like_thief", "memory_pickup", "warning_sign", "commenter",
+                  "rec_recorder", "upload_cloud", "refresh_spinner"},
+        "enemies": 14,
     },
     "2-3k": {
         # "allies=calc": sin la Linterna (en Kernel se conoce de serie), los pasos en tinta del tramo oscuro no existen.
         "without": {"pulse": "nodo de sesion sesion_pausa", "allies=calc": "no hay camino"},
-        "types": {"session_node", "airplane_switch", "dark_zone", "ink_only", "warning_sign", "commenter"},
-        "enemies": 8,
+        "types": {"session_node", "airplane_switch", "dark_zone", "ink_only", "warning_sign", "commenter",
+                  "rec_recorder", "upload_cloud", "refresh_spinner"},
+        "enemies": 11,
     },
 }
 

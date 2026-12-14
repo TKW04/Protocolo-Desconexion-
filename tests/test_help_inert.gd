@@ -206,6 +206,37 @@ func test_defeated_warning_sign_drops_help() -> void:
 			sign.on_laser_hit(1.0, null), "Aviso derrotado")
 
 
+## Enemigos nuevos del M2 en Kernel (2026-11-12): derrotados con el laser dejan de ayudar.
+func test_defeated_rec_recorder_drops_help() -> void:
+	var rec := (load("res://scenes/enemies/rec_recorder.tscn") as PackedScene).instantiate() as RecRecorder
+	rec.set_physics_process(false)
+	_place(rec, &"rec_recorder")
+	rec.drops = {}
+	await _assert_inert_drops_help(rec, func() -> void:
+		for i: int in 3:
+			rec.on_laser_hit(1.0, null), "Grabadora derrotada")
+
+
+func test_defeated_upload_cloud_drops_help() -> void:
+	var cloud := (load("res://scenes/enemies/upload_cloud.tscn") as PackedScene).instantiate() as UploadCloud
+	cloud.set_physics_process(false)
+	_place(cloud, &"upload_cloud")
+	cloud.drops = {}
+	await _assert_inert_drops_help(cloud, func() -> void:
+		for i: int in 3:
+			cloud.on_laser_hit(1.0, null), "Subida derrotada")
+
+
+func test_defeated_refresh_spinner_drops_help() -> void:
+	var sp := (load("res://scenes/enemies/refresh_spinner.tscn") as PackedScene).instantiate() as RefreshSpinner
+	sp.set_physics_process(false)
+	_place(sp, &"refresh_spinner")
+	sp.drops = {}
+	await _assert_inert_drops_help(sp, func() -> void:
+		for i: int in 3:
+			sp.on_laser_hit(1.0, null), "Refresco derrotado")
+
+
 func test_extended_bridge_keeps_helping() -> void:
 	var bridge := _scene("bridge_inactive") as PulseBridge
 	_place(bridge, &"bridge")
@@ -1080,7 +1111,9 @@ func test_every_help_type_is_covered() -> void:
 		&"master_node_boss", &"master_node_replica", &"master_node_mirror", &"master_node_sector",
 		&"isak_optimized", &"final_connector",
 		# Kernel M1 (2026-11-05): el receptor dañado sigue ayudando (no cambia nunca); el Aviso derrotado, no.
-		&"receiver_broken", &"warning_sign"]
+		&"receiver_broken", &"warning_sign",
+		# Kernel M2 (2026-11-12): Grabadora REC, Subida y Refresco derrotados no ayudan.
+		&"rec_recorder", &"upload_cloud", &"refresh_spinner"]
 	for id: StringName in HelpCatalog.shared().ids():
 		assert_true(covered.has(id), "Tipo %s sin prueba de «lo destruido no ayuda»" % id)
 

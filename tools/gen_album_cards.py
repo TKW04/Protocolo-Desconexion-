@@ -38,6 +38,11 @@ MAX = 64
 SOURCES = {
     "alert_bubble": ("assets/sprites/enemies/bubble_idle_00.png", None, 1),
     "warning_sign": ("assets/sprites/enemies/warning_sign/warning_sign_idle_00.png", None, 1),
+    # Enemigos nuevos del M2 en Kernel (2026-11-12): iconos de tools/gen_m2_kernel_enemy_icons.py (en el juego van
+    # por codigo).
+    "rec_recorder": ("assets/sprites/enemies/world2/rec_recorder_icon_00.png", None, 1),
+    "upload_cloud": ("assets/sprites/enemies/world2/upload_cloud_icon_00.png", None, 1),
+    "refresh_spinner": ("assets/sprites/enemies/world2/refresh_spinner_icon_00.png", None, 1),
     "attention_point": ("assets/sprites/ui/hud_attention.png", None, 2),
     "receiver": ("assets/sprites/tiles/mundo1_receiver.png", (0, 0, 64, 64), 1),
     # Kernel M1 (2026-11-05): el receptor que falla usa el dibujo del receptor (en el juego, con el tinte

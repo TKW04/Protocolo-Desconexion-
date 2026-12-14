@@ -1,5 +1,5 @@
 {
-	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-2.json + data/levels/kernel/2-2k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-2k (paso 16 de docs/propuesta-kernel.md §8, §2.4 y §4.1). Ruta alterada: el reproductor arranca hecho (con el golpe al suelo ya obtenido es inerte: fuera) y su sala guarda el «Sector dañado» bajo el suelo; el pasillo largo del Tramo 1 (filas 125-128) se corta con un foso de 4 tiles (columnas 9-12) bajo una ranura de precios (M5, filas 125-128, ranura en la fila 127): solo un Filo la cruza (--without combo falla); quien cae vuelve por la sala de abajo. Componente 2: persiana de pared (M5) a la salida de la segunda sala del enjambre (columna 11, filas 87-89, sobre la tarjeta de la fila 90, maciza en las columnas 10-12 (la caida de la Embestida necesita suelo), y encima de la zona de clones): solo una Embestida la rompe (--without combo). Secreto nuevo «Sector dañado» bajo el nivel (filas 150-154, columnas 1-11, bajo la sala del reproductor): una tarjeta fragil oculta del suelo de la sala (columnas 6-7) que solo se ve con el Debug y solo rompe el golpe al suelo (--without debug: no se alcanza); 1 punto y el fragmento 2 del mensaje sellado (msg_6_boss_f2, sin Q: Eco no lo ve); se vuelve por una escalera de una via (columnas 1-2). El scroll no ha arrancado bajo la sala (arranca al subir a la fila 146), asi que la sala no es una trampa. Enemigos: una Copia de Feed (M6, ola, 3 tiles antes) en el Tramo 4 y un Ladron de likes (M3, vida 3, x1,15) en el pasillo del Tramo 1. Desvio: la sala del reproductor no se cierra (una sala cerrada no añade nada y bajo el scroll seria la trampa prohibida); el cambio de ruta es la ranura del pasillo. Los dos videos de rayo del bucle arrancan 3 tiles antes de entrar en la vista (pre_trigger_tiles): con el scroll +15 % el bot llegaba a su espera con el video aun parado y el rayo le daba despues. 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): scroll_rule propia (x1,5 sobre Caché x1,15, minimo 0,85 tiles/s, sin paradas), con el Tramo 3 del bucle a 0,85 (mas rapido, el camino queda a menos de 2 tiles del borde en la salida del bucle) y los tres tramos de arriba a 1,0 / 0,95 / 1,1 (mas rapido, los rayos del par de videos del Tramo 4 apuntan a la columna de Isak y el camino no llega); objetivo 340 s; cartel «Sin pausa»;; un Aviso en el Tramo 1 y un Comentarista en el Tramo 4. La Copia de Feed añadida en K3 al Tramo 4 (17, 29) se quita: con el scroll rapido el bot no encuentra la fase de su ola en la fila 29 y el borde lo alcanza (ahora todos los videos de ola y cuenta del nivel son Copias). Del par de videos de rayo del Tramo 4 queda uno, de cuenta (abanico de 3) y normal (world_rules_skip): como par de rayos (o de cuentas) el camino espera 7-9 s su fase en la fila 29 y el borde alcanza al bot; como Copias, el bot llega con el clip en reposo y espera un ciclo de mas.",
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-2.json + data/levels/kernel/2-2k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-2k (paso 16 de docs/propuesta-kernel.md §8, §2.4 y §4.1). Ruta alterada: el reproductor arranca hecho (con el golpe al suelo ya obtenido es inerte: fuera) y su sala guarda el «Sector dañado» bajo el suelo; el pasillo largo del Tramo 1 (filas 125-128) se corta con un foso de 4 tiles (columnas 9-12) bajo una ranura de precios (M5, filas 125-128, ranura en la fila 127): solo un Filo la cruza (--without combo falla); quien cae vuelve por la sala de abajo. Componente 2: persiana de pared (M5) a la salida de la segunda sala del enjambre (columna 11, filas 87-89, sobre la tarjeta de la fila 90, maciza en las columnas 10-12 (la caida de la Embestida necesita suelo), y encima de la zona de clones): solo una Embestida la rompe (--without combo). Secreto nuevo «Sector dañado» bajo el nivel (filas 150-154, columnas 1-11, bajo la sala del reproductor): una tarjeta fragil oculta del suelo de la sala (columnas 6-7) que solo se ve con el Debug y solo rompe el golpe al suelo (--without debug: no se alcanza); 1 punto y el fragmento 2 del mensaje sellado (msg_6_boss_f2, sin Q: Eco no lo ve); se vuelve por una escalera de una via (columnas 1-2). El scroll no ha arrancado bajo la sala (arranca al subir a la fila 146), asi que la sala no es una trampa. Enemigos: una Copia de Feed (M6, ola, 3 tiles antes) en el Tramo 4 y un Ladron de likes (M3, vida 3, x1,15) en el pasillo del Tramo 1. Desvio: la sala del reproductor no se cierra (una sala cerrada no añade nada y bajo el scroll seria la trampa prohibida); el cambio de ruta es la ranura del pasillo. Los dos videos de rayo del bucle arrancan 3 tiles antes de entrar en la vista (pre_trigger_tiles): con el scroll +15 % el bot llegaba a su espera con el video aun parado y el rayo le daba despues. 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): scroll_rule propia (x1,5 sobre Caché x1,15, minimo 0,85 tiles/s, sin paradas), con el Tramo 3 del bucle a 0,85 (mas rapido, el camino queda a menos de 2 tiles del borde en la salida del bucle) y los tres tramos de arriba a 1,0 / 0,95 / 1,1 (mas rapido, los rayos del par de videos del Tramo 4 apuntan a la columna de Isak y el camino no llega); objetivo 340 s; cartel «Sin pausa»;; un Aviso en el Tramo 1 y un Comentarista en el Tramo 4. La Copia de Feed añadida en K3 al Tramo 4 (17, 29) se quita: con el scroll rapido el bot no encuentra la fase de su ola en la fila 29 y el borde lo alcanza (ahora todos los videos de ola y cuenta del nivel son Copias). Del par de videos de rayo del Tramo 4 queda uno, de cuenta (abanico de 3) y normal (world_rules_skip): como par de rayos (o de cuentas) el camino espera 7-9 s su fase en la fila 29 y el borde alcanza al bot; como Copias, el bot llega con el clip en reposo y espera un ciclo de mas. 2026-11-12 (enemigos nuevos del M2 Kernel, pedido del usuario: «se siente vacío»): Grabadora REC grabadora_t3 en (9, 80); Subida subida_cierre en (12, 4), en el Cierre como en el 2-1k y el 2-3k (en el Enjambre, (8, 97), su espera de fase cambiaba el compas de las Historias y los clones y un clon alcanzaba al bot; en el pasillo del bucle, (7, 60), la espera de fase dejaba al camino sin margen de scroll a la salida del bucle); Refresco refresco_cierre en (8, 8) (banda en la fila 8, columnas 9-13, sobre el suelo de una via de la fila 9 que se cruza hacia la terminal; en (15, 35) y en (4, 11), tramos con el scroll en marcha, su espera de fase dejaba al camino sin margen o desfasaba al bot en el cruce de los videos); en (15, 35) se sumaba a la region con tiempo de la pareja de videos de la fila 41 y el bot, desfasado en ese cruce de 5 s, acababa fuera de la tarjeta al esquivarlo). La Grabadora grabadora_t3 (9, 80) cae en las 12 filas que repiten la banda del bucle, asi que la fila 60 lleva su gemela grabadora_bucle (9, 60) (el esquema exige que la repeticion sea igual). En (9, 80) ve a Isak solo en la espera del scroll de (11, 80) (el pulso la alcanza de cara a ella) y la tarjeta de la fila 79 le tapa la espera de fase de (10, 78): asi el pulso del camino no cae dentro de esa espera ni mueve a Isak antes del cruce de los rayos del bucle.",
 	"id": "2-2k",
 	"name": "Un video más",
 	"base_level": "2-2",
@@ -600,6 +600,36 @@
 				"health": 3,
 				"interval_s": 1.8
 			}
+		},
+		{
+			"id": "grabadora_t3",
+			"type": "rec_recorder",
+			"x": 9,
+			"y": 80,
+			"params": {}
+		},
+		{
+			"id": "subida_cierre",
+			"type": "upload_cloud",
+			"x": 12,
+			"y": 4,
+			"params": {}
+		},
+		{
+			"id": "refresco_cierre",
+			"type": "refresh_spinner",
+			"x": 8,
+			"y": 8,
+			"params": {
+				"direction": 1
+			}
+		},
+		{
+			"id": "grabadora_bucle",
+			"type": "rec_recorder",
+			"x": 9,
+			"y": 60,
+			"params": {}
 		}
 	],
 	"objects": [
@@ -924,11 +954,11 @@
 		"#..................#",
 		"#..................#",
 		"#..................#",
+		"#...........E......#",
 		"#..................#",
 		"#..................#",
 		"#..................#",
-		"#..................#",
-		"#......o......G....#",
+		"#......oE.....G....#",
 		"#------------------#",
 		"#.........------...#",
 		"#..................#",
@@ -980,7 +1010,7 @@
 		"#...#......------..#",
 		"#--.#..............#",
 		"#..o#------........#",
-		"#.--#..............#",
+		"#.--#....E.........#",
 		"#...#....------....#",
 		"#--.#..............#",
 		"#...####...####....#",
@@ -1000,7 +1030,7 @@
 		"#...#......------..#",
 		"#--.#..............#",
 		"#...#------........#",
-		"#.--#..............#",
+		"#.--#....E.........#",
 		"#...#....------....#",
 		"#--.#..............#",
 		"#...####...####....#",

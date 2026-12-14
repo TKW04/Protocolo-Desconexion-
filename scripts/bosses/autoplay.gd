@@ -26,11 +26,12 @@
 ## esos cuadros, vuelve a los *_placeholder.png. El pie, el cabezal y las
 ## tarjetas siguen por script (tools/gen_boss_autoplay.py, *_placeholder.png);
 ## textos de la pantalla y miniaturas por codigo. Tiempo del mundo (advance).
-## VARIANTES DE KERNEL (2026-11-10; solo con kernel_variants, que pone el nivel 2-bossk): AutoplayKernel
-## (scripts/bosses/autoplay_kernel.gd) anade la mira de la pantalla (clip «aim»), los clones que persiguen por la
-## barra, la cuarta fase «Modo Kernel» con la arena corrupta y la ventana «Siguiente en 3-2-1», y kernel_variants de
-## su JSON cambia golpes, pausa y huecos (phase_data). Sin el flag (2-boss, tambien con --lap 2) nada de esto existe y
-## todo va igual que antes.
+## VARIANTES DE KERNEL «El feed manda» (rehechas el 2026-11-12; solo con kernel_variants, que pone el nivel 2-bossk):
+## AutoplayKernel (scripts/bosses/autoplay_kernel.gd) anade las Historias de la barra que caducan (clip «expire» y,
+## en la cuarta fase «Modo Kernel», las Historias en directo), el REC con su Repeticion (clip «rec»), la Subida de
+## publicaciones que caen (clip «upload») y la ventana «Siguiente en 3-2-1»; kernel_variants de su JSON cambia golpes,
+## pausa, huecos y listas de clips (phase_data). Sin el flag (2-boss, tambien con --lap 2) nada de esto existe y todo
+## va igual que antes.
 class_name Autoplay
 extends BossBase
 
@@ -64,9 +65,11 @@ const CLIP_WAVE: StringName = &"wave"
 const CLIP_RAYS: StringName = &"rays"
 const CLIP_SWEEP_HIGH: StringName = &"sweep_high"
 const CLIP_COUNTDOWN: StringName = &"countdown_shots"
-## Kernel: la mira de la pantalla como clip (AutoplayKernel).
-const CLIP_AIM: StringName = &"aim"
-## Kernel, fase 4: los turnos de la arena corrupta (AutoplayKernel lleva el tiempo).
+## Kernel (AutoplayKernel): Historias que caducan, REC con Repeticion y Subida de publicaciones, como clips.
+const CLIP_EXPIRE: StringName = &"expire"
+const CLIP_REC: StringName = &"rec"
+const CLIP_UPLOAD: StringName = &"upload"
+## Kernel, fase 4: la intro del Modo Kernel sin ataques (AutoplayKernel lleva el tiempo); despues, clips normales.
 const ATTACK_KERNEL: StringName = &"kernel"
 const ATTACK_WINDOW: StringName = &"window"
 const ATTACK_PAUSED: StringName = &"paused"
@@ -439,10 +442,13 @@ func _on_advance(dt: float) -> void:
 		_advance_window_playhead(dt)
 		_tick_countdown()
 	elif _clip == ATTACK_KERNEL:
-		# Kernel, fase 4: el cabezal no para y los turnos siguen hasta la ventana «Siguiente».
+		# Kernel, fase 4: la intro del Modo Kernel; al acabar, los clips de la fase con las Historias en directo.
 		_advance_clip_playhead(dt, scale_x)
-		if _kernel.phase4_step(dt):
-			open_window(float(phase_data(4).get("window_s", 3.6)))
+		if _kernel.intro_step(dt):
+			var p4: Dictionary = phase_data(4)
+			_clip = ATTACK_GAP
+			_gap_left = float(p4.get("first_delay_s", 0.6))
+			_clips_left = int(p4.get("clips_per_cycle", 2))
 	elif _clip == ATTACK_GAP:
 		_gap_left -= dt
 		_advance_clip_playhead(dt, scale_x)
@@ -480,7 +486,7 @@ func _on_window_opened(_duration_s: float) -> void:
 func _on_window_closed() -> void:
 	var p: Dictionary = phase_data(get_phase())
 	if _kernel != null and get_phase() == 4:
-		# «Siguiente en 3-2-1»: a 0 sin pausa suelta otro video (no cura); con pausa, siguen los turnos.
+		# «Siguiente en 3-2-1»: a 0 sin pausa suelta otro video (no cura); con pausa, siguen los clips y el directo.
 		_kernel.phase4_window_closed(_countdown_stopped)
 		if not _countdown_stopped:
 			for kind: Variant in p.get("punish_clips", []):
@@ -488,7 +494,7 @@ func _on_window_closed() -> void:
 			var line: String = _kernel.text("next_line")
 			if not line.is_empty():
 				say_line(line, false, Callable(), &"heal")
-		_clips_left = 0
+		_clips_left = int(p.get("clips_per_cycle", 2))
 		_gap_left = 0.0
 		_clip = ATTACK_GAP
 		return
@@ -582,12 +588,9 @@ func _stop_music() -> void:
 # --- Linea de tiempo de los clips ---
 
 func _next_clip_or_window() -> void:
-	if _kernel != null and get_phase() == 4:
-		if not _punish.is_empty():
-			start_clip(_punish.pop_front())
-		else:
-			_clip = ATTACK_KERNEL
-			_kernel.phase4_resume()
+	if not _punish.is_empty():
+		# Kernel, fase 4: los videos de castigo del «Siguiente» van antes de los de la fase.
+		start_clip(_punish.pop_front())
 		return
 	if _clips_left <= 0:
 		var duration: float = float(phase_data(get_phase()).get("window_s", 5.0))
@@ -623,9 +626,15 @@ func start_clip(kind: StringName) -> void:
 			_ray_volley_t = 0.0
 		CLIP_COUNTDOWN:
 			_shots_fired = false
-		CLIP_AIM:
+		CLIP_EXPIRE:
 			if _kernel != null:
-				_kernel.start_aim(0)
+				_kernel.start_expire()
+		CLIP_REC:
+			if _kernel != null:
+				_kernel.start_rec()
+		CLIP_UPLOAD:
+			if _kernel != null:
+				_kernel.start_upload()
 	attack_started.emit(kind)
 
 
@@ -667,8 +676,12 @@ func _advance_clip(dt: float, scale_x: float) -> void:
 					_fire_fan(shots, scale_x)
 					_shots_fired = true
 			done = _shots_fired and get_shots().is_empty()
-		CLIP_AIM:
-			done = _kernel == null or not _kernel.is_aiming()
+		CLIP_EXPIRE:
+			done = _kernel == null or not _kernel.is_expire_busy()
+		CLIP_REC:
+			done = _kernel == null or not _kernel.is_rec_busy()
+		CLIP_UPLOAD:
+			done = _kernel == null or not _kernel.is_upload_busy()
 	if done:
 		_untag_clips()
 		_clip = ATTACK_GAP
@@ -802,8 +815,6 @@ func _step_attacks(dt: float, _scale_x: float) -> void:
 	for shot: NotificationShot in get_shots():
 		shot.step(dt)
 	_shots = get_shots()
-	if _kernel != null:
-		_kernel.step_attacks(real)
 
 
 ## Las olas, barridos y rayos solo llevan su ayuda (autoplay_clip) mientras
@@ -1054,6 +1065,10 @@ func _refresh_screen() -> void:
 				text = String(_texts.get("screen_next", "A continuación…"))
 		elif _clip == CLIP_COUNTDOWN and not _shots_fired:
 			text = str(maxi(_last_count, 1))
+		elif _kernel != null and _clip == CLIP_REC and _kernel.is_recording():
+			text = _kernel.text("screen_rec", "REC")
+		elif _kernel != null and _clip == CLIP_UPLOAD and _kernel.is_upload_warning():
+			text = _kernel.text("screen_upload", "Subiendo…")
 		elif get_phase() == 3:
 			text = String(_texts.get("screen_x2", "x2"))
 	_screen_label.text = text
@@ -1072,7 +1087,7 @@ func get_art_anim() -> String:
 		return "countdown"
 	if get_phase() == 3:
 		return "x2"
-	if _clip in [CLIP_WAVE, CLIP_RAYS, CLIP_SWEEP_HIGH, CLIP_COUNTDOWN, CLIP_AIM]:
+	if _clip in [CLIP_WAVE, CLIP_RAYS, CLIP_SWEEP_HIGH, CLIP_COUNTDOWN, CLIP_EXPIRE, CLIP_REC, CLIP_UPLOAD]:
 		return "clip_cast"
 	return "idle"
 
@@ -1231,13 +1246,25 @@ class ScreenFx extends Node2D:
 				draw_rect(Rect2(box.position + Vector2(0.0, box.size.y * 0.4), Vector2(box.size.x, 10.0)), thumb)
 			Autoplay.CLIP_COUNTDOWN:
 				draw_rect(Rect2(box.position, box.size), Color(warn, 0.35))
-			Autoplay.CLIP_AIM:
-				# Kernel: una mira (circulo y cruz) en la miniatura.
+			Autoplay.CLIP_EXPIRE:
+				# Kernel: el anillo de una Historia que se vacia.
 				var c: Vector2 = box.get_center()
 				var rad: float = minf(box.size.x, box.size.y) * 0.32
-				draw_arc(c, rad, 0.0, TAU, 20, warn, 3.0)
-				draw_line(c - Vector2(rad + 6.0, 0.0), c + Vector2(rad + 6.0, 0.0), warn, 2.0)
-				draw_line(c - Vector2(0.0, rad + 6.0), c + Vector2(0.0, rad + 6.0), warn, 2.0)
+				draw_arc(c, rad, 0.0, TAU, 20, Color(thumb, 0.3), 3.0)
+				draw_arc(c, rad, -PI * 0.5, PI * 0.9, 20, Color.html("#ffa858"), 4.0)
+			Autoplay.CLIP_REC:
+				# Kernel: el punto REC.
+				var c: Vector2 = box.get_center()
+				draw_circle(c, minf(box.size.x, box.size.y) * 0.2, warn)
+				draw_rect(Rect2(box.position, box.size), Color(warn, 0.9), false, 2.0)
+			Autoplay.CLIP_UPLOAD:
+				# Kernel: la nube con la flecha de subida y su barra.
+				var c: Vector2 = box.get_center()
+				var w: float = minf(box.size.x, box.size.y) * 0.35
+				draw_line(c + Vector2(0.0, w * 0.6), c - Vector2(0.0, w * 0.6), thumb, 4.0)
+				draw_line(c - Vector2(0.0, w * 0.6), c + Vector2(-w * 0.5, 0.0), thumb, 4.0)
+				draw_line(c - Vector2(0.0, w * 0.6), c + Vector2(w * 0.5, 0.0), thumb, 4.0)
+				draw_rect(Rect2(box.position.x + 4.0, box.end.y - 10.0, box.size.x - 8.0, 6.0), Color(thumb, 0.4))
 		if boss.is_paused():
 			draw_rect(Rect2(r.position + Vector2(12.0, 12.0), r.size - Vector2(24.0, 24.0)), Color(0.0, 0.0, 0.0, 0.25))
 

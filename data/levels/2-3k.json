@@ -1,5 +1,5 @@
 {
-	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-3.json + data/levels/kernel/2-3k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-3k (paso 17 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la inversion del scroll llega antes (la arma la caida por la fragil del primer piso de la bajada, fila 103, no el suelo del segundo piso, filas 104-105; armarla en el primer piso deja el borde de arriba a 1,1 tiles al romper la segunda fragil, por debajo del minimo de 2) y la Pausa (parada sync_1) se cierra con un nodo de sesion (M6, columna 14, filas 120-122; el suelo de la derecha, columnas 14-18 de la fila 123, macizo): solo se cierra dentro de la zona sin señal del interruptor Modo Avion (M6, columna 11, a 3 tiles) y sin pulsarlo (--without pulse falla: sin pulso el interruptor no se enciende). Componente 2: tramo a oscuras (Modo oscuro, M4) en el Tramo 4 (columnas 1-13, filas 28-36) con la tarjeta de la fila 33 cambiada por pasos en tinta (solo se pisan bajo la Linterna; sin la Linterna, --allies calc, no hay camino) y la de la fila 31 por una fragil (columnas 9-11, fuera de la vertical de los pasos: una fragil que se pisa es maciza y no deja estar de pie debajo). Enemigos: una Copia de Feed (M6, ola corta de 3 tiles, 3 tiles antes) junto a la pared derecha del Tramo 1 (con la ola de 8 tiles su fase, distinta de la de video_rafagas, cortaba la subida). 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): sin paradas (la Pausa del nodo de sesion y el muro «Cargando más…» se hacen con el scroll en marcha); el tramo de la bajada (filas 100-125) a 0,9 tiles/s (mas rapido, el borde alcanza a Isak al bajar por las fragiles); objetivo 330 s; cartel «Sin pausa»; «Historias en directo»: cada Historia del Tramo 3 va mas rapida que la de abajo (3,0 / 2,6 / 2,3 / 2,0 s, encendida la mitad) con su cartel; un Aviso en el Tramo 1, un Comentarista en el Tramo 1 y un punto rojo en el Tramo 3.",
+	"_notes": "GENERADO por tools/build_lap_level.py (paso 3 de docs/propuesta-kernel.md) desde data/levels/2-3.json + data/levels/kernel/2-3k.patch.json y el perfil de la vuelta 2 de data/lap_profiles.json. NO editar a mano: cambia el parche y vuelve a generar. Notas del parche: 2-3k (paso 17 de docs/propuesta-kernel.md §8, §2.4). Ruta alterada: la inversion del scroll llega antes (la arma la caida por la fragil del primer piso de la bajada, fila 103, no el suelo del segundo piso, filas 104-105; armarla en el primer piso deja el borde de arriba a 1,1 tiles al romper la segunda fragil, por debajo del minimo de 2) y la Pausa (parada sync_1) se cierra con un nodo de sesion (M6, columna 14, filas 120-122; el suelo de la derecha, columnas 14-18 de la fila 123, macizo): solo se cierra dentro de la zona sin señal del interruptor Modo Avion (M6, columna 11, a 3 tiles) y sin pulsarlo (--without pulse falla: sin pulso el interruptor no se enciende). Componente 2: tramo a oscuras (Modo oscuro, M4) en el Tramo 4 (columnas 1-13, filas 28-36) con la tarjeta de la fila 33 cambiada por pasos en tinta (solo se pisan bajo la Linterna; sin la Linterna, --allies calc, no hay camino) y la de la fila 31 por una fragil (columnas 9-11, fuera de la vertical de los pasos: una fragil que se pisa es maciza y no deja estar de pie debajo). Enemigos: una Copia de Feed (M6, ola corta de 3 tiles, 3 tiles antes) junto a la pared derecha del Tramo 1 (con la ola de 8 tiles su fase, distinta de la de video_rafagas, cortaba la subida). 2026-11-10 (Kernel M2 rehecho tras la prueba del usuario): sin paradas (la Pausa del nodo de sesion y el muro «Cargando más…» se hacen con el scroll en marcha); el tramo de la bajada (filas 100-125) a 0,9 tiles/s (mas rapido, el borde alcanza a Isak al bajar por las fragiles); objetivo 330 s; cartel «Sin pausa»; «Historias en directo»: cada Historia del Tramo 3 va mas rapida que la de abajo (3,0 / 2,6 / 2,3 / 2,0 s, encendida la mitad) con su cartel; un Aviso en el Tramo 1, un Comentarista en el Tramo 1 y un punto rojo en el Tramo 3. 2026-11-12 (enemigos nuevos del M2 Kernel, pedido del usuario: «se siente vacío»): Refresco refresco_pausa en (15, 122) (banda en la fila 122, columnas 10-14, el paseo del nodo de sesion al pozo derecho; en (9, 88) se sumaba a la region con tiempo de la Copia de Feed de la fila 82 y en (14, 102) la espera de fase dejaba al camino sin margen de scroll en la inversion); en (9, 88) se sumaba a la region con tiempo de la Copia de Feed de la fila 82 y el cruce de 6 s desfasaba al bot); Grabadora REC grabadora_t3 en (12, 84); Subida subida_cierre en (10, 4).",
 	"id": "2-3k",
 	"name": "Scroll infinito",
 	"base_level": "2-3",
@@ -708,6 +708,29 @@
 				"recover_s": 0.3,
 				"wake_radius_px": 512.0
 			}
+		},
+		{
+			"id": "refresco_pausa",
+			"type": "refresh_spinner",
+			"x": 15,
+			"y": 122,
+			"params": {
+				"direction": -1
+			}
+		},
+		{
+			"id": "grabadora_t3",
+			"type": "rec_recorder",
+			"x": 12,
+			"y": 84,
+			"params": {}
+		},
+		{
+			"id": "subida_cierre",
+			"type": "upload_cloud",
+			"x": 10,
+			"y": 4,
+			"params": {}
 		}
 	],
 	"objects": [
@@ -1019,7 +1042,7 @@
 		"#..................#",
 		"#..................#",
 		"#..................#",
-		"#..................#",
+		"#.........E........#",
 		"#..................#",
 		"#..................#",
 		"#..................#",
@@ -1099,7 +1122,7 @@
 		"#..-----.......#...#",
 		"#E.............#h..#",
 		"#......-----.......#",
-		"#.................h#",
+		"#...........E.....h#",
 		"#.........-----#...#",
 		"#..............#####",
 		"#.....------...#####",
@@ -1137,7 +1160,7 @@
 		"#############..----#",
 		"#..................#",
 		"#..............--..#",
-		"#.......C..........#",
+		"#.......C......E...#",
 		"#-------------######",
 		"#..................#",
 		"#..........------..#",

@@ -47,6 +47,7 @@ import world3_model
 import world5_model
 import world6_model
 import warning_model
+import rec_model
 
 DT = 1.0 / 60.0
 EPS = 1e-6
@@ -664,6 +665,8 @@ class Planner:
         steps = world3_model.plan_enemies(self, steps)
         # Aviso (Kernel M1, 2026-11-05; tools/warning_model.py): pulsos que lo aturden si su rayo daria.
         steps = warning_model.plan(self, steps)
+        # Grabadora REC (Kernel M2, 2026-11-12; tools/rec_model.py): pulsos o esperas si su Repeticion daria.
+        steps = rec_model.plan(self, steps)
         if self.m.w4 is not None:
             # Mundo 4 (paso 9; tools/world4_model.py): zonas «Visto», burbujas, enemigos y ola.
             steps = self.m.w4.plan(self, steps)
@@ -1681,6 +1684,22 @@ class Planner:
             d = nd
         return range_px
 
+    def post_travel(self, origin, probe_dy, range_px):
+        """Distancia (px) que cae la publicacion de una Subida (Kernel M2): hasta range_px o hasta que su borde de
+        abajo (centro + probe_dy) entra en terreno macizo ('#') o en una plataforma de una via ('-'; en el juego la
+        para la consulta de punto sobre la capa del mundo). Las plataformas ocultas y las tarjetas (objetos) no la
+        paran en el plan: conservador."""
+        grid = self.m.grid
+        d = 0.0
+        while d < range_px:
+            nd = min(d + SHOT_PROBE_PX, range_px)
+            px, py = origin[0], origin[1] + nd + probe_dy
+            c, r = int(math.floor(px / self.T)), int(math.floor(py / self.T))
+            if not (0 <= r < len(grid) and 0 <= c < len(grid[r])) or grid[r][c] in "#-":
+                return nd
+            d = nd
+        return range_px
+
     def shot_item(self, eid, kind_of, warn, interval, phase, origin, vel, speed, size, travel):
         hw, hh = size[0] * 0.5, size[1] * 0.5
         end = (origin[0] + vel[0] * travel, origin[1] + vel[1] * travel)
@@ -1773,6 +1792,43 @@ class Planner:
                 # Su reloj corre desde el inicio del nivel, desplazado offset_s (ciclo = tiempo - offset_s).
                 out.append(self.shot_item(enemy["id"], "commenter", warn, interval, -float(p.get("offset_s", 0.0)),
                                           origin, (0.0, -1.0), speed, size, travel))
+            elif enemy["type"] == "upload_cloud":
+                # Kernel M2 (2026-11-12): la Subida suelta una publicacion que cae por su columna desde el borde de
+                # abajo de la nube hasta fall_range_tiles o el terreno ('#'; en el juego tambien la paran las
+                # plataformas de una via: el plan es conservador). Reloj libre desde el inicio del nivel (offset_s),
+                # como el Comentarista.
+                p = dict(self.v.enemy_data("upload_cloud"))
+                p.update(enemy.get("params", {}))
+                x, y = int(enemy["x"]), int(enemy["y"])
+                warn = float(p["warn_s"])
+                interval = max(float(p["interval_s"]), warn + float(p.get("min_rest_s", 0.25)))
+                size = (float(p["post_size_px"][0]), float(p["post_size_px"][1]))
+                cy = (y + 1) * T - float(p["center_y_px"]) + float(p["body_size"][1]) * 0.5
+                origin = ((x + 0.5) * T, cy + size[1] * 0.5)
+                speed = float(p["fall_speed_px_s"])
+                travel = self.post_travel(origin, size[1] * 0.5, float(p["fall_range_tiles"]) * T)
+                out.append(self.shot_item(enemy["id"], "upload_cloud", warn, interval, -float(p.get("offset_s", 0.0)),
+                                          origin, (0.0, 1.0), speed, size, travel))
+            elif enemy["type"] == "refresh_spinner":
+                # Kernel M2 (2026-11-12): el Refresco arrastra su banda (band_tiles celdas hacia direction en su fila
+                # y band_rows - 1 por encima) push_s tras el aviso: franja fija con tiempo, como un proyectil sin
+                # velocidad. Reloj libre desde el inicio del nivel (offset_s).
+                p = dict(self.v.enemy_data("refresh_spinner"))
+                p.update(enemy.get("params", {}))
+                x, y = int(enemy["x"]), int(enemy["y"])
+                direction = 1 if int(p["direction"]) >= 0 else -1
+                warn = float(p["warn_s"])
+                push = float(p["push_s"])
+                interval = max(float(p["interval_s"]), warn + push + float(p.get("min_rest_s", 0.25)))
+                rows = int(p["band_rows"])
+                tiles = int(p["band_tiles"])
+                x0 = (x + 1) * T if direction > 0 else (x - tiles) * T
+                band = (x0, (y + 1 - rows) * T, x0 + tiles * T, (y + 1) * T)
+                size = (band[2] - band[0], band[3] - band[1])
+                origin = ((band[0] + band[2]) * 0.5, (band[1] + band[3]) * 0.5)
+                out.append(self.shot_item(enemy["id"], "refresh_spinner", warn, interval,
+                                          -float(p.get("offset_s", 0.0)), origin, (float(direction), 0.0), 1.0, size,
+                                          push))
         return out
 
     def feed_rects(self, h, t, zs):

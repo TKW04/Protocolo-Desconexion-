@@ -467,6 +467,21 @@ func test_feed_copy_drops_three_rays_at_once() -> void:
 	assert_eq(cols, [18, 20, 22], "La columna de Isak y dos a 2 columnas")
 
 
+## Bug (2026-11-12, Kernel del Mundo 2): los rayos de mas de una Copia de Feed de ola o de cuenta (ray_count 3,
+## nunca colocados por un rayo) nacian avisando (modo disparo puesto tras add_child) y dibujaban para siempre su
+## linea roja discontinua bajo la tarjeta («4 lineas rojas» del 2-1k, 2-2k y 2-3k). Ahora nacen en reposo.
+func test_feed_copy_extra_rays_start_at_rest() -> void:
+	for clip: String in ["wave", "count"]:
+		var copy := _add(VIDEO_SCENE, 14.0, true) as AutoplayVideo
+		copy.clip = clip
+		var bells: Array[AlarmBell] = copy.get_ray_bells()
+		assert_eq(bells.size(), 3, "La copia de %s: tres rayos" % clip)
+		_steps(copy, 0.5)
+		for bell: AlarmBell in bells:
+			assert_false(bell.is_combat_active(), "Rayo %s de la copia de %s en reposo sin clip" % [bell.name, clip])
+		copy.queue_free()
+
+
 func test_vitrine_copy_flashes_twice_before_cooling_down() -> void:
 	var copy := _add(INFLUENCER_SCENE, 6.0, true) as InfluencerBot
 	copy.facing = -1

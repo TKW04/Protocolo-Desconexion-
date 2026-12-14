@@ -177,6 +177,10 @@ func _clip_time(node: Node) -> float:
 	if node is Commenter:
 		var t: Variant = node.get(&"_cycle_t")
 		return float(t) if t != null and float(t) >= 0.0 else -1.0
+	if node is UploadCloud or node is RefreshSpinner:
+		# Enemigos nuevos del M2 en Kernel (2026-11-12): reloj libre desde el inicio del nivel (0 = empieza el aviso),
+		# el mismo que exporta el camino en clip_cycle_s (tools/cloud_bot.gd solo conoce los videos: devuelve -1).
+		return float(node.call(&"get_cycle_time"))
 	return super._clip_time(node)
 
 
@@ -374,6 +378,8 @@ func _check_completed() -> bool:
 		return ok
 	_note("FEED: repeticiones de bucle %d, pulsos a clones %d, golpes al suelo %d, compresiones %d" % [_loop_wraps,
 		_clone_pulses, _pounds, _pinches])
+	_note("FEED KERNEL: pulsos a Grabadoras %d, esquivas de Repeticiones %d, esquivas de publicaciones %d, esquivas de refrescos %d, golpes de los tres %d" % [
+		_rec_pulses, _rec_dodges, _post_dodges, _band_dodges, _m2_hit_total])
 	if ok and _loop_wraps > 0:
 		return _fail("un bucle se repite %d vez/veces (el camino lo resuelve a la primera)" % _loop_wraps)
 	return ok
@@ -421,6 +427,7 @@ func _wait_phase(s: Dictionary) -> bool:
 		return true
 	var started: int = _frame
 	var idle: Array[bool] = [false]
+	var rushed: Array[bool] = [false]
 	var ok: bool = await _wait_until(func() -> bool:
 		if not _ceiling_ok(need):
 			return false
@@ -431,12 +438,25 @@ func _wait_phase(s: Dictionary) -> bool:
 				idle[0] = true
 				return true
 			return false
+		if ref is UploadCloud or ref is RefreshSpinner:
+			# Enemigos nuevos del M2 en Kernel (2026-11-12): el bot llega a los tramos altos unos segundos tarde
+			# respecto al camino (esperas del scroll ya pasadas, replanificaciones) y una espera de fase con el borde
+			# encima lo alcanza; con el borde a menos de FEED_IDLE_EDGE_TILES sigue sin esperar y la defensa
+			# (deslizar, salto) se encarga de la publicacion o del refresco.
+			var camera: ScrollCamera = _scroll_camera()
+			if camera != null and not camera.is_parked() \
+					and (camera.get_bottom() - _isak.global_position.y) / TILE < FEED_IDLE_EDGE_TILES:
+				rushed[0] = true
+				return true
 		var r: float = fposmod(ref_t - t, period)
 		if r > period - LATE_TOL_S:
 			r -= period
 		return r <= 0.0, period * 4.0 + shift + 4.0)
 	if idle[0]:
 		_note("paso %d: %s aun fuera de la vista (parado): sigue sin esperar su fase" % [_step_index, ref.name])
+	elif rushed[0]:
+		_note("paso %d: el borde del scroll esta encima: sigue sin esperar la fase de %s (%s)" % [_step_index, ref.name,
+			_where()])
 	elif _verbose or not ok:
 		_note("fase de los clips en el paso %d tras %.2f s%s" % [_step_index, (_frame - started) / 60.0,
 			" (junta la espera del scroll de %.2f s)" % shift if shift > 0.0 else ""])
@@ -552,10 +572,184 @@ func _enemy_in_dash(dir: float) -> bool:
 	return false
 
 
+# --- Enemigos nuevos del M2 en Kernel (2026-11-12): Grabadora REC, Subida y Refresco ---
+
+const REC_DODGE_S: float = 0.25
+const POST_DODGE_S: float = 0.3
+## Salto 0,2 s antes del refresco: con la banda de 1 fila los pies estan > 64 px por encima entre los 0,075 y los
+## 0,68 s del salto, y el refresco dura 0,4 s (de 0,2 a 0,6).
+const BAND_DODGE_S: float = 0.2
+var _rec_pulses: int = 0
+var _rec_dodges: int = 0
+var _post_dodges: int = 0
+var _band_dodges: int = 0
+var _m2_hit_total: int = 0
+var _m2_hits: Dictionary = {}
+var _rec_seen: Dictionary = {}
+
+
+## Golpes recibidos de los tres (se apuntan en el log al cambiar).
+func _watch_m2_hits() -> void:
+	for node: Node in _enemies():
+		if not (node is RecRecorder or node is UploadCloud or node is RefreshSpinner):
+			continue
+		var hits: int = int(node.call(&"get_hit_count"))
+		if hits != int(_m2_hits.get(node.name, 0)):
+			_m2_hits[node.name] = hits
+			_m2_hit_total += 1
+			_note("%s LE DA a Isak (%s)" % [node.name, _where()])
+
+
+## Deslizar hacia `dir` si se puede (invulnerable 0,3 s desde el primer cuadro).
+func _dodge_dash(dir: float, why: String) -> bool:
+	if dir == 0.0 or _isak.is_dashing() or _isak.get_dash_cooldown_left() > 0.0 or GameState.debug_energy < 10.0 \
+			or DebugMode.is_engaged() or _isak.is_compressed() or not _isak.is_on_floor():
+		return false
+	if _enemy_in_dash(dir):
+		return false
+	_tap(A_DASH)
+	_guard_lock = 3
+	_note("esquiva %s deslizandose (%s)" % [why, _where()])
+	return true
+
+
+## Grabadora REC: los pulsos que la aturden mientras graba los pone el camino (tools/rec_model.py); un pulso de mas
+## al final de una espera de fase retrasaria la salida (la pose del pulso) y rompia el cruce de los rayos del Tramo 2
+## del 2-1k. La defensa solo actua con la Repeticion en marcha (o a punto de salir) cerca de Isak: pulso si esta al
+## alcance; si no, se desliza alejandose de ella.
+func _guard_recorders() -> bool:
+	var me: Rect2 = LevelLookup.isak_body_rect(_isak)
+	for node: Node in get_tree().get_nodes_in_group(RecRecorder.TYPE_GROUP):
+		var rec := node as RecRecorder
+		if rec == null or rec.is_defeated() or rec.is_stunned():
+			continue
+		if rec.is_recording() and not _rec_seen.has(rec.name):
+			_rec_seen[rec.name] = true
+			_note("Grabadora %s graba a Isak (%s)" % [rec.name, _where()])
+		if rec.is_recording() and _in_wait_step() and _can_pulse_now() and _isak.is_on_floor() \
+				and _in_pulse_range(rec.get_body_rect(), 0.9, _isak.facing):
+			# Quieto en una espera y grabado: pulso ya (lo que hace el camino; el bot llega a la espera con otro
+			# desfase y la Repeticion le saldria antes del paso de pulso).
+			_tap(A_PULSE)
+			_guard_lock = 4
+			_rec_pulses += 1
+			_note("defensa: pulso a la Grabadora %s que graba la espera (%s)" % [rec.name, _where()])
+			return true
+		if not rec.is_playing():
+			continue
+		var ghost: Rect2 = rec.get_ghost_rect()
+		var vel: Vector2 = rec.get_ghost_velocity()
+		if ghost.size == Vector2.ZERO:
+			# Aun no se mueve («▶» en el punto de inicio): la amenaza es ese punto, si sale en menos de 0,6 s.
+			var points: PackedVector2Array = rec.get_record_points()
+			if points.is_empty() or rec.get_play_left() > 0.6:
+				continue
+			ghost = Rect2(points[0] - Vector2(20.0, 36.0), Vector2(40.0, 72.0))
+			vel = Vector2.ZERO
+		var ahead: Rect2 = Rect2(ghost.position + vel * REC_DODGE_S, ghost.size).merge(ghost)
+		if not ahead.grow(TILE).intersects(me):
+			continue
+		if _can_pulse_now() and _isak.is_on_floor() and _in_pulse_range(rec.get_body_rect(), 0.9, _isak.facing):
+			_tap(A_PULSE)
+			_guard_lock = 4
+			_rec_pulses += 1
+			_note("defensa: pulso a la Grabadora %s con su Repeticion encima (%s)" % [rec.name, _where()])
+			return true
+		if not ahead.grow(8.0).intersects(me):
+			continue
+		var away: float = signf(me.get_center().x - ghost.get_center().x)
+		if away == 0.0:
+			away = -signf(vel.x) if vel.x != 0.0 else signf(_isak.facing)
+		# Solo si el dash no lo saca de la repisa (2-3k: caia de la tarjeta de la fila 85 y la Repeticion le daba).
+		var feet: Vector2 = _isak.global_position
+		if _walkable(feet.x, feet.x + away * DASH_PX, feet.y) \
+				and _dodge_dash(away, "la Repeticion de la Grabadora %s" % rec.name):
+			_rec_dodges += 1
+			return true
+	return false
+
+
+const DASH_PX: float = 192.0
+
+
+## El paso en curso es una espera (quieto en su celda).
+func _in_wait_step() -> bool:
+	if _step_index < 0 or _step_index >= _steps.size():
+		return false
+	return String(_steps[_step_index].get("action", "")).begins_with("wait")
+
+
+## Subida: una publicacion que cae sobre la columna de Isak y llega en POST_DODGE_S -> deslizar hacia donde va.
+func _guard_uploads() -> bool:
+	var me: Rect2 = LevelLookup.isak_body_rect(_isak)
+	for node: Node in get_tree().get_nodes_in_group(UploadCloud.TYPE_GROUP):
+		var cloud := node as UploadCloud
+		if cloud == null or not cloud.is_post_falling():
+			continue
+		var post: Rect2 = cloud.get_post_rect()
+		if post.size == Vector2.ZERO or post.end.x < me.position.x - 4.0 or post.position.x > me.end.x + 4.0:
+			continue
+		if post.end.y > me.position.y + 4.0:
+			continue
+		var gap: float = me.position.y - post.end.y
+		var speed: float = maxf(cloud.get_post_velocity().y, 1.0)
+		if gap / speed > POST_DODGE_S:
+			continue
+		var dir: float = signf(_isak.velocity.x) if absf(_isak.velocity.x) > 40.0 else signf(_isak.facing)
+		if _dodge_dash(dir, "la publicacion de la Subida %s" % cloud.name) \
+				or _dodge_dash(-dir, "la publicacion de la Subida %s (al reves)" % cloud.name):
+			_post_dodges += 1
+			return true
+	return false
+
+
+## Refresco: de pie en su banda con el refresco a punto de empezar -> deslizar hacia el borde mas cercano si queda a
+## un dash (3 tiles); si no, un salto (sale de la banda en la cumbre).
+func _guard_refreshes() -> bool:
+	var me: Rect2 = LevelLookup.isak_body_rect(_isak)
+	for node: Node in get_tree().get_nodes_in_group(RefreshSpinner.TYPE_GROUP):
+		var sp := node as RefreshSpinner
+		if sp == null or sp.is_defeated() or sp.is_stunned() or not sp.is_warning():
+			continue
+		var band: Rect2 = sp.get_band_rect()
+		if not band.intersects(me):
+			continue
+		var left: float = sp.get_warn_left()
+		if left > BAND_DODGE_S or left <= 0.0:
+			continue
+		var to_left: float = me.end.x - band.position.x
+		var to_right: float = band.end.x - me.position.x
+		# Primero hacia donde va (o mira): un dash hacia atras lo saca de la tarjeta (2-2k, Tramo 4).
+		var going: float = signf(_isak.velocity.x) if absf(_isak.velocity.x) > 40.0 else signf(_isak.facing)
+		for dir: float in [going, -going]:
+			var dist: float = to_right if dir > 0.0 else to_left
+			if dist <= TILE * 3.0 and _dodge_dash(dir, "el refresco de %s" % sp.name):
+				_band_dodges += 1
+				return true
+		if _isak.is_on_floor() and _isak.can_jump():
+			_tap(A_JUMP)
+			_guard_lock = 3
+			_band_dodges += 1
+			_note("salta ante el refresco de %s (%s)" % [sp.name, _where()])
+			return true
+	return false
+
+
+func _pulse_done(kind: String, node: Node, s: Dictionary) -> bool:
+	if kind == "rec_recorder":
+		return node is RecRecorder and ((node as RecRecorder).is_stunned() or (node as RecRecorder).is_defeated())
+	return super._pulse_done(kind, node, s)
+
+
 ## Defensa del enjambre: un clon peligroso que se acerca por la fila de Isak al alcance del pulso -> pulso.
 func _guard() -> void:
+	if _kernel_world == 2 and is_instance_valid(_level):
+		_watch_m2_hits()
 	if _guard_lock == 0 and _guard_warnings():
 		return
+	if _kernel_world == 2 and _has_control() and is_instance_valid(_level) and _guard_lock == 0:
+		if _guard_recorders() or _guard_uploads() or _guard_refreshes():
+			return
 	if _kernel_world == 2 and _has_control() and _can_pulse_now() and is_instance_valid(_level) and _guard_lock == 0:
 		for zone: Node in _level.get_node(^"Objects").get_children():
 			if not zone is CloneZone:

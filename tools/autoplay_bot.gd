@@ -43,10 +43,11 @@
 ## la pieza ambar encendida. Usa user://bot_save.json (borrado al empezar).
 ## Lo lanza tools/play_boss_bot.gd -- --boss autoplay (o tools/play_autoplay_bot.gd);
 ## lo ejecuta tests/test_autoplay_bot.gd.
-## --kernel (2-bossk con las variantes de Kernel de Autoplay desde el 2026-11-10; AutoplayKernel): ademas esquiva
-## las miras de la pantalla (un paso si le da tiempo; si no, Deslizar justo antes del disparo), borra con un golpe
-## al suelo los clones que le persiguen por la barra y en la cuarta fase se queda en la parte segura de la barra (o
-## del suelo) durante los turnos de la arena corrupta; la ventana «Siguiente en 3-2-1» la juega como las demas.
+## --kernel (2-bossk con las variantes de Kernel «El feed manda» de Autoplay, 2026-11-12; AutoplayKernel): ademas
+## se cambia a una Historia viva de la barra cuando la suya caduca (salta los huecos si hace falta), se aparta del
+## sitio donde nace la Repeticion del REC y de su recorrido (que se conoce de antemano), va al hueco de la Subida (el
+## de la barra o el del suelo mas cercano) y en la cuarta fase se queda en la Historia que acaba de volver (detras del
+## hueco que se desliza); la ventana «Siguiente en 3-2-1» la juega como las demas.
 extends Node
 
 signal finished(code: int)
@@ -101,11 +102,13 @@ const POUND_TOL_PX: float = 14.0
 const POUND_FLIGHT_S: float = 0.2
 ## Margen (px) a los extremos de la barra al esperar o esquivar en ella.
 const BAR_EDGE_PX: float = 30.0
-## Kernel: velocidad corriendo de Isak (px/s) para decidir si un paso le saca de la mira; aterrizaje del dash.
+## Kernel: velocidad corriendo de Isak (px/s) para saber si llega a una Historia viva antes de que caduque la suya.
 const RUN_PX_S: float = 330.0
-const DASH_LAND_PX: float = 192.0
-## Kernel: distancia (px) a la que un clon de la barra merece un golpe al suelo.
-const CLONE_POUND_PX: float = 300.0
+## Kernel: distancia horizontal (px) a la que se aparta de la Repeticion (o de donde va a nacer) y alcance vertical.
+const GHOST_KEEP_PX: float = 120.0
+const GHOST_DY_PX: float = 90.0
+## Kernel: margen (px) a los lados de una columna de la Subida.
+const POST_MARGIN_PX: float = 12.0
 
 var _profile: String = "ideal"
 var _lap: int = 1
@@ -203,8 +206,10 @@ var _was_debug_active: bool = false
 var _last_phase: int = 0
 var _last_counter: String = ""
 # Kernel.
-var _aim_walks: int = 0
-var _aim_dodges: int = 0
+var _story_moves: int = 0
+var _hole_jumps: int = 0
+var _ghost_steps: int = 0
+var _gap_runs: int = 0
 var _phase4_at: float = -1.0
 ## Kernel: lo que cuenta AutoplayKernel, copiado en el golpe final (despues la arena se libera).
 var _kstats: Array = []
@@ -407,20 +412,19 @@ func _on_hurt() -> void:
 		_isak.global_position.x, _isak.global_position.y, GameState.sync_rate, _kernel_hurt_source()])
 
 
-## Kernel: que le ha dado (clon, mira o zona), para el informe.
+## Kernel: que le ha dado (la Repeticion o una publicacion), para el informe.
 func _kernel_hurt_source() -> String:
 	var k: AutoplayKernel = _boss.get_kernel() if _boss != null else null
 	if k == null:
 		return ""
 	var body: Rect2 = LevelLookup.isak_body_rect(_isak).grow(6.0)
-	for c: VideoClone in k.get_clones():
-		if c.get_damage_rect().intersects(body):
-			return " [clon]"
-	for a: WarningSign in k.get_aims():
-		if not a.get_beam().is_empty():
-			return " [mira]"
-	if not k.zone_at(_isak.global_position, true, 20.0).is_empty():
-		return " [zona]"
+	if k.get_fade_rect().has_area() or k.get_ghost_rect().intersects(body):
+		return " [Repeticion]"
+	for p: Dictionary in k.get_posts():
+		if (p["rect"] as Rect2).grow(6.0).intersects(body):
+			return " [publicacion]"
+	if k.is_upload_busy():
+		return " [subida]"
 	return ""
 
 
@@ -477,8 +481,9 @@ func _on_attack(attack: StringName) -> void:
 func _on_final_blow() -> void:
 	var k: AutoplayKernel = _boss.get_kernel()
 	if k != null:
-		_kstats = [k.get_aim_fired() - k.get_aim_hits(), _aim_walks, _aim_dodges, k.get_aim_fired(), k.get_aim_hits(),
-			k.get_summons_cleared(), k.get_clone_hits(), k.get_corrupt_hits(), k.get_next_expired(), _phase4_at]
+		_kstats = [k.get_story_expires(), k.get_story_falls(), _story_moves, _hole_jumps, k.get_rec_count(),
+			k.get_replay_hits(), _ghost_steps, k.get_upload_count(), k.get_post_hits(), _gap_runs, k.get_next_expired(),
+			_phase4_at]
 	_defeated = true
 	_after_frames = 0
 	_debug_hold = false
@@ -537,20 +542,15 @@ func _fight(_delta: float) -> void:
 	if paused:
 		_pause_play()
 		return
-	if _kernel_reflexes():
-		return
 	if _reflexes():
 		_debug_want = DebugMode.is_engaged() and window
 		return
+	if _kernel_reflexes():
+		return
 	if window:
-		if _kernel_clones(true):
-			_want_debug(DebugMode.is_engaged())
-			return
 		_window_play()
 		return
-	if _kernel_clones(false):
-		return
-	if _phase4_turns():
+	if _phase4_live():
 		return
 	_between_windows()
 
@@ -718,8 +718,8 @@ func _recharge() -> void:
 			if c == null or not c.is_ready():
 				continue
 			var cx: float = c.global_position.x + _tile * 0.5
-			# Kernel, fase 4: nunca a un cargador en lo corrupto.
-			if _boss.get_kernel() != null and not _boss.get_kernel().zone_at(Vector2(cx, _floor_y), false, 40.0).is_empty():
+			# Kernel: nunca a un cargador bajo una columna de la Subida.
+			if _boss.get_kernel() != null and _boss.get_kernel().is_upload_busy() and _upload_column_at(cx, 40.0):
 				continue
 			var mine: bool = (cx < (_floor.x + _floor.y) * 0.5) == (_recharge_side == &"left")
 			if side_first and not mine:
@@ -805,11 +805,12 @@ func _moving_hazards() -> Array[Dictionary]:
 		out.append({"rect": shot.get_damage_rect(), "v": shot.heading.normalized() * shot.speed_px_s})
 	var k: AutoplayKernel = _boss.get_kernel()
 	if k != null:
-		# Kernel: los clones que persiguen (se atraviesan con el dash o se saltan como lo demas).
-		for c: VideoClone in k.get_clones():
-			if c.is_dangerous():
-				var vx: float = c.get_direction() * (c.chase_speed_px_s if c.is_chasing() else c.speed_px_s)
-				out.append({"rect": c.get_damage_rect(), "v": Vector2(vx, 0.0)})
+		# Kernel: la Repeticion en marcha (se atraviesa con el dash como lo demas) y las publicaciones que caen.
+		var g: Rect2 = k.get_ghost_rect()
+		if g.has_area():
+			out.append({"rect": g, "v": k.get_ghost_velocity()})
+		for p: Dictionary in k.get_posts():
+			out.append({"rect": p["rect"], "v": Vector2(0.0, float(p["vy"]))})
 	return out
 
 
@@ -1008,6 +1009,10 @@ func _go_bar(x: float) -> void:
 	if _boss.get_clip() == Autoplay.CLIP_RAYS or _boss.get_bells().any(func(b: AlarmBell) -> bool: return b.is_busy()):
 		_walk_to(clampf(ix, _floor.x + RAY_WALL_GAP_PX, _floor.y - RAY_WALL_GAP_PX), 12.0)
 		return
+	# Kernel: con la Subida en marcha tampoco (las publicaciones caen tambien sobre la cinta): al hueco del suelo.
+	if _boss.get_kernel() != null and _boss.get_kernel().is_upload_busy():
+		_walk_to(_gap_x(false), 10.0, true)
+		return
 	for card: Dictionary in _cards(side):
 		var h: float = _floor_y - float(card["surface_y"])
 		if bool(card["solid"]) and h >= CARD_FROM_FLOOR_PX.x and h <= CARD_FROM_FLOOR_PX.y:
@@ -1035,9 +1040,13 @@ func _go_floor(x: float) -> void:
 
 func _walk_to(x: float, tol: float, force_run: bool = false) -> bool:
 	var dx: float = x - _isak.global_position.x
-	# Kernel: no volver a la linea de una mira bloqueada.
-	if _beam_ahead(_isak.global_position.x + signf(dx) * 40.0):
-		_axis = 0.0
+	# Kernel: un hueco de la barra en el camino se salta corriendo (una Historia caducada son 2 tiles).
+	if _hole_ahead(_isak.global_position.x, signf(dx)):
+		if _isak.is_on_floor() and not _jumping:
+			_hole_jumps += 1
+			_start_jump(signf(dx))
+		_axis = signf(dx)
+		_run = true
 		return false
 	# No entrar en la columna de un rayo que avisa o suena.
 	if _band_ahead(_isak.global_position.x, _isak.global_position.x + signf(dx) * 28.0, true):
@@ -1357,7 +1366,7 @@ func _finish(ok: bool) -> void:
 			_pounds, _pauses, _lasers, _dashes, float(_debug_frames) / 60.0, _charges])
 		print("  FASES: " + "; ".join(phases))
 		if not _kstats.is_empty():
-			print("  KERNEL: miras esquivadas %d (apartandose %d, deslizando %d) de %d, rayos recibidos %d, clones borrados %d, golpes de clon %d, zona corrupta %d, «Siguiente» a 0 %d, fase 4 a los %.1f s" % _kstats)
+			print("  KERNEL: Historias caducadas %d (caidas %d; cambios de Historia %d, saltos de hueco %d), REC %d (golpes de la Repeticion %d; pasos para apartarse %d), Subidas %d (golpes de publicacion %d; carreras al hueco %d), «Siguiente» a 0 %d, fase 4 a los %.1f s" % _kstats)
 	finished.emit(0 if ok else 1)
 
 
@@ -1388,10 +1397,11 @@ func _all_nodes(root: Node) -> Array[Node]:
 	return out
 
 
-# --- Kernel (2-bossk, variantes de Kernel de Autoplay; 2026-11-10) ---
+# --- Kernel (2-bossk, variantes de Kernel «El feed manda» de Autoplay; 2026-11-12) ---
 
-## Esquiva la mira de la pantalla bloqueada cuyo rayo le daria (paso a un lado o dash justo antes del disparo).
-## Verdadero si este cuadro actua.
+## Reflejos de Kernel, por orden: (1) la Historia de Isak caduca: a la viva mas cercana a la que llega a tiempo
+## (saltando los huecos); (2) la Repeticion del REC nace o viene hacia el: se aparta; (3) la Subida avisa o cae: al
+## hueco de su superficie (la barra) o al mas cercano (el suelo). Verdadero si este cuadro actua.
 func _kernel_reflexes() -> bool:
 	var k: AutoplayKernel = _boss.get_kernel()
 	if k == null:
@@ -1399,61 +1409,180 @@ func _kernel_reflexes() -> bool:
 	if _isak.is_dashing():
 		_axis = 0.0
 		return true
-	var scale: float = maxf(WorldTime.scale(), 0.05)
-	for sign: WarningSign in k.get_aims():
-		if not sign.is_locked():
-			continue
-		var seg: Array = sign.get_beam_segment()
-		var half: float = sign.beam_half_width_px + 8.0
-		if not WarningSign.segment_hits_rect(seg[0], seg[1], half, sign.get_hurt_rect(_isak).grow(4.0)):
-			continue
-		var left: float = sign.get_fire_left() / scale
-		var run_px: float = RUN_PX_S * maxf(left - 0.06, 0.0)
-		# Una direccion por disparo (cambiarla cada cuadro le deja en la linea): la que antes le saca del rayo
-		# sin pisar lo corrupto ni salirse; si ninguna cabe, la que mas le aleja.
-		var shot_key: int = sign.get_shot_count()
-		var dir: float = 0.0
-		if int(sign.get_meta(&"bot_dir_shot", -1)) == shot_key:
-			dir = float(sign.get_meta(&"bot_dir", 0.0))
-		else:
-			dir = _aim_escape_dir(sign, seg, half, run_px)
-			sign.set_meta(&"bot_dir_shot", shot_key)
-			sign.set_meta(&"bot_dir", dir)
-			_aim_walks += 1
-			if _verbose:
-				_note("se aparta de la mira andando hacia %s (fase %d)" % ["la derecha" if dir > 0.0 else "la izquierda",
-					_boss.get_phase()])
-		if left <= 0.12 and not _x_safe(_isak.global_position.x + dir * 24.0):
-			for d: float in [dir, -dir]:
-				var land: float = _isak.global_position.x + d * DASH_LAND_PX
-				if _x_safe(land) and _try_dash(d):
-					_aim_dodges += 1
-					return true
-		_axis = dir if _x_safe(_isak.global_position.x + dir * 24.0) else 0.0
-		_run = true
+	# La Subida manda sobre las Historias: caer por un hueco no dana y el suelo bajo el hueco de la Subida es seguro.
+	if _upload_gap(k):
+		return true
+	if _ghost_avoid(k):
+		return true
+	if _story_exit(k):
 		return true
 	return false
 
 
-## Direcciones para salir de la linea del rayo: primero la que aleja a Isak del punto donde cae.
-func _dodge_dirs(seg: Array) -> Array[float]:
-	var a: Vector2 = seg[0]
-	var b: Vector2 = seg[1]
-	var x: float = _isak.global_position.x
-	var y: float = _isak.global_position.y - 40.0
-	var lx: float = b.x
-	if absf(b.y - a.y) > 1.0:
-		lx = a.x + (b.x - a.x) * clampf((y - a.y) / (b.y - a.y), 0.0, 1.0)
-	var away: float = signf(x - lx)
+## (1) En la barra, sobre una Historia que avisa o ya no esta: a la viva mas cercana (o a la que mas aguanta).
+func _story_exit(k: AutoplayKernel) -> bool:
+	if _surface() != &"bar":
+		return false
+	var mine: int = k.segment_at(_isak.global_position.x)
+	if mine < 0 or k.segment_state(mine) == AutoplayKernel.SEG_LIVE:
+		return false
+	var target: int = _best_story(k, mine)
+	if target < 0:
+		return false
+	if target != int(get_meta(&"story_target", -1)):
+		set_meta(&"story_target", target)
+		_story_moves += 1
+		if _verbose:
+			_note("su Historia %d caduca: a la %d (fase %d)" % [mine, target, _boss.get_phase()])
+	_walk_to(_story_x(k, target), 10.0, true)
+	return true
+
+
+## La Historia viva a la que mejor ir desde `mine`: la mas cercana que aguanta el viaje (viva, o avisando con
+## tiempo de sobra); si ninguna, la que mas tiempo aguanta. -1 si no hay otra.
+func _best_story(k: AutoplayKernel, mine: int) -> int:
+	var ix: float = _isak.global_position.x
+	var scale: float = maxf(WorldTime.scale(), 0.05)
+	var best: int = -1
+	var best_d: float = INF
+	var fallback: int = -1
+	var fallback_left: float = -INF
+	for s: Dictionary in k.get_segments():
+		var i: int = int(s["index"])
+		if i == mine or not k.is_segment_solid(i):
+			continue
+		var d: float = absf(float(s["cx"]) - ix)
+		var left: float = k.segment_solid_left(i) / scale
+		var travel: float = d / RUN_PX_S + 0.25
+		# En el directo, la siguiente en caducar no vale como destino.
+		var next_live: bool = k.is_live() and k.get_live_next() == i
+		if left > travel and not next_live and d < best_d:
+			best_d = d
+			best = i
+		if left > fallback_left:
+			fallback_left = left
+			fallback = i
+	return best if best >= 0 else fallback
+
+
+func _story_x(k: AutoplayKernel, i: int) -> float:
+	var s: Dictionary = k.get_segments()[i]
+	return clampf(float(s["cx"]), _bar.x + BAR_EDGE_PX, _bar.y - BAR_EDGE_PX)
+
+
+## Cruzar desde `x` hacia `dir` entra en una Historia que ya no esta (solo en la barra).
+func _hole_ahead(x: float, dir: float) -> bool:
+	var k: AutoplayKernel = _boss.get_kernel() if _boss != null else null
+	if k == null or dir == 0.0 or _surface() != &"bar":
+		return false
+	var here: int = k.segment_at(x)
+	var next: int = k.segment_at(x + dir * 40.0)
+	return next >= 0 and next != here and not k.is_segment_solid(next)
+
+
+## (2) La Repeticion: antes de moverse nace donde empezo la grabacion (si Isak esta ahi, un paso a un lado); en
+## marcha, si viene hacia el o esta cerca, se aparta de donde va a estar.
+func _ghost_avoid(k: AutoplayKernel) -> bool:
+	if not k.is_replaying():
+		return false
+	var isak_c: Vector2 = LevelLookup.isak_body_rect(_isak).get_center()
+	var danger: Vector2 = Vector2.INF
+	if not k.is_ghost_active():
+		danger = k.get_play_start()
+	else:
+		var now: Vector2 = k.get_ghost_rect().get_center()
+		var soon: Vector2 = k.ghost_center_in(0.3)
+		danger = now if now.distance_to(isak_c) < soon.distance_to(isak_c) else soon
+	if danger == Vector2.INF or absf(danger.y - isak_c.y) > GHOST_DY_PX or absf(danger.x - isak_c.x) > GHOST_KEEP_PX:
+		return false
+	if _surface() == &"air":
+		return false
+	var away: float = signf(isak_c.x - danger.x)
 	if away == 0.0:
-		away = 1.0
-	if not _x_safe(x + away * 96.0) and _x_safe(x - away * 96.0):
+		away = _roomy_dir()
+	# Hacia donde haya sitio seguro (dentro de la superficie, sin hueco ni columna de la Subida).
+	if not _x_safe(_isak.global_position.x + away * 72.0) and _x_safe(_isak.global_position.x - away * 72.0):
 		away = -away
-	var out: Array[float] = [away, -away]
-	return out
+	if int(get_meta(&"ghost_loop", -1)) != k.get_replay_loop():
+		set_meta(&"ghost_loop", k.get_replay_loop())
+		_ghost_steps += 1
+	_axis = away
+	_run = true
+	if _hole_ahead(_isak.global_position.x, away) and _isak.is_on_floor() and not _jumping:
+		_start_jump(away)
+	return true
 
 
-## `x` de la superficie de Isak esta dentro de ella y fuera de las zonas corruptas (avisando o activas).
+## (3) La Subida: al hueco. En la barra, el suyo; en el suelo, el mas cercano. Nada si las publicaciones ya pasaron
+## por debajo de Isak o si esta en una tarjeta (sube o baja con lo de siempre).
+func _upload_gap(k: AutoplayKernel) -> bool:
+	if not k.is_upload_busy():
+		return false
+	var s: StringName = _surface()
+	if s != &"bar" and s != &"floor":
+		return false
+	if _posts_passed(k):
+		return false
+	var target: float = _gap_x(s == &"bar")
+	if int(get_meta(&"gap_upload", -1)) != k.get_upload_count():
+		set_meta(&"gap_upload", k.get_upload_count())
+		_gap_runs += 1
+		if _verbose:
+			_note("Subida: al hueco en x %.0f desde %s (fase %d)" % [target, s, _boss.get_phase()])
+	var dx: float = target - _isak.global_position.x
+	if absf(dx) <= 10.0:
+		_axis = 0.0
+		return true
+	# Sin saltar huecos: si la Historia del hueco ha caducado, caer al suelo bajo el hueco es igual de seguro.
+	_axis = _approach_axis(dx)
+	_run = true
+	return true
+
+
+## Las publicaciones que caen ya estan por debajo de los pies de Isak (o se rompieron).
+func _posts_passed(k: AutoplayKernel) -> bool:
+	if k.is_upload_warning():
+		return false
+	var posts: Array[Dictionary] = k.get_posts()
+	if posts.is_empty():
+		return true
+	for p: Dictionary in posts:
+		if (p["rect"] as Rect2).position.y < _isak.global_position.y:
+			return false
+	return true
+
+
+## Centro (x) del hueco de la Subida: el de la barra (`bar`) o el mas cercano a Isak.
+func _gap_x(bar: bool) -> float:
+	var k: AutoplayKernel = _boss.get_kernel()
+	var best: float = _isak.global_position.x
+	var best_d: float = INF
+	for g: Array in k.get_upload_gaps():
+		var x0: float = float(g[0])
+		var x1: float = float(g[1])
+		var cx: float = (x0 + x1) * 0.5
+		if bar and (x0 < _bar.x - 1.0 or x1 > _bar.y + 1.0):
+			continue
+		var d: float = absf(cx - _isak.global_position.x)
+		if d < best_d:
+			best_d = d
+			best = cx
+	return best
+
+
+## Kernel: `x` (misma superficie) esta bajo una columna de la Subida (con margen).
+func _upload_column_at(x: float, half: float) -> bool:
+	var k: AutoplayKernel = _boss.get_kernel() if _boss != null else null
+	if k == null:
+		return false
+	for c: Array in k.get_upload_columns():
+		if x + half > float(c[0]) and x - half < float(c[1]):
+			return true
+	return false
+
+
+## `x` de la superficie de Isak esta dentro de ella, sobre una Historia que sostiene y fuera de las columnas de la
+## Subida mientras caen.
 func _x_safe(x: float) -> bool:
 	var r: Vector2 = _surface_range()
 	if x < r.x or x > r.y:
@@ -1461,162 +1590,78 @@ func _x_safe(x: float) -> bool:
 	var k: AutoplayKernel = _boss.get_kernel()
 	if k == null:
 		return true
-	var y: float = _bar_y if _surface() == &"bar" else _floor_y
-	return k.zone_at(Vector2(x, y), false, _isak.hitbox_size.x * 0.5 + 10.0).is_empty()
-
-
-## Clones invocados en la barra: con uno cerca, golpe al suelo (los borra a todos). `in_window`: solo si esta muy
-## cerca (en la ventana el golpe al cabezal ya los borra). Verdadero si este cuadro actua.
-func _kernel_clones(in_window: bool) -> bool:
-	var k: AutoplayKernel = _boss.get_kernel()
-	if k == null or _surface() != &"bar":
+	if _surface() == &"bar":
+		var seg: int = k.segment_at(x)
+		if seg < 0 or not k.is_segment_solid(seg):
+			return false
+	if k.is_upload_busy() and not _posts_passed(k) and _upload_column_at(x, _isak.hitbox_size.x * 0.5 + POST_MARGIN_PX):
 		return false
-	if _isak.is_ground_pounding():
-		_axis = 0.0
-		return true
-	var nearest: float = INF
-	for c: VideoClone in k.get_clones():
-		if c.is_dangerous():
-			nearest = minf(nearest, absf(c.global_position.x - _isak.global_position.x))
-	if nearest > (110.0 if in_window else CLONE_POUND_PX):
-		return false
-	if _isak.get_ground_pound_cooldown_left() > 0.0 or not _isak.is_on_floor():
-		return false
-	# El golpe (0,35 s en el suelo) no deja deslizarse: solo sin barrido, abanico ni rayo cerca.
-	if _bar_busy() or _in_ray_band(_isak.global_position.x, false):
-		return false
-	_axis = 0.0
-	_down = true
 	return true
 
 
-## Fase 4 (Modo Kernel), entre ventanas: en la parte segura de la barra (o del suelo, si esta abajo y no le da
-## tiempo a subir); recarga solo en cargadores fuera de lo corrupto. Verdadero si este cuadro actua.
-func _phase4_turns() -> bool:
+## Fase 4 (Modo Kernel), entre ventanas: en la Historia que acaba de volver (detras del hueco que se desliza), o la
+## viva mas lejana de la siguiente en caducar; recarga en el suelo como siempre. Verdadero si este cuadro actua.
+func _phase4_live() -> bool:
 	var k: AutoplayKernel = _boss.get_kernel()
-	if k == null or _boss.get_phase() != 4 or _boss.get_attack_state() != Autoplay.ATTACK_KERNEL:
+	if k == null or _boss.get_phase() != 4 or _boss.get_attack_state() == Autoplay.ATTACK_KERNEL:
+		return false
+	if not k.is_live():
 		return false
 	_debug_off()
-	var zones: bool = not k.get_zones().is_empty()
-	var s: StringName = _surface()
-	if not zones and _recharge_side != &"":
+	if GameState.debug_energy < RECHARGE_ALWAYS:
+		_start_recharge()
+	if _recharge_side != &"":
+		_recharge()
+		return true
+	var target: int = _live_wait_story(k)
+	if target < 0:
 		return false
-	if zones:
-		_recharge_side = &""
-	if s == &"floor" and zones:
-		if not _x_safe(_isak.global_position.x):
-			_walk_to(_safe_x(), 6.0, true)
-			return true
-		if _bar_safe_exists():
-			_go_bar(_safe_bar_x())
-		else:
-			_axis = 0.0
-		return true
-	if s == &"bar":
-		_walk_to(_safe_bar_x(), 8.0, true)
-		return true
-	_go_bar(_safe_bar_x())
+	var x: float = _story_x(k, target)
+	if _surface() == &"bar":
+		_walk_to(x, 12.0, true)
+	else:
+		_go_bar(x)
 	return true
 
 
-func _bar_safe_exists() -> bool:
-	var k: AutoplayKernel = _boss.get_kernel()
-	var x: float = _bar.x + 40.0
-	while x <= _bar.y - 40.0:
-		if k.zone_at(Vector2(x, _bar_y), false, 40.0).is_empty():
-			return true
-		x += 16.0
-	return false
-
-
-## x segura de la barra mas cercana al centro de la pantalla (donde empieza la ventana), con margen.
-func _safe_bar_x() -> float:
-	var k: AutoplayKernel = _boss.get_kernel()
-	var ref: float = _screen_center_x() + (-1.0 if _isak.global_position.x < _screen_center_x() else 1.0) * _tile
-	var best: float = ref
-	var best_d: float = INF
-	var x: float = _bar.x + 40.0
-	var half: float = _isak.hitbox_size.x * 0.5 + 24.0
-	while x <= _bar.y - 40.0:
-		if k.zone_at(Vector2(x, _bar_y), false, half).is_empty():
-			var d: float = absf(x - ref)
-			if d < best_d:
-				best_d = d
-				best = x
-		x += 16.0
+## La Historia donde esperar en el directo: la que acaba de volver (la anterior a la siguiente en caducar, en el
+## sentido del hueco) si esta viva; si no, la viva mas alejada de la siguiente que no sea ella.
+func _live_wait_story(k: AutoplayKernel) -> int:
+	var n: int = k.get_segments().size()
+	if n == 0:
+		return -1
+	var next: int = k.get_live_next()
+	var behind: int = next - k.get_live_direction()
+	if behind >= 0 and behind < n and k.segment_state(behind) == AutoplayKernel.SEG_LIVE:
+		return behind
+	var best: int = -1
+	var best_d: int = -1
+	for s: Dictionary in k.get_segments():
+		var i: int = int(s["index"])
+		if i == next or s["state"] != AutoplayKernel.SEG_LIVE:
+			continue
+		var d: int = absi(i - next)
+		if d > best_d:
+			best_d = d
+			best = i
 	return best
 
 
-## x segura mas cercana a Isak en su superficie.
-func _safe_x() -> float:
-	var r: Vector2 = _surface_range()
-	var best: float = _isak.global_position.x
-	var best_d: float = INF
-	var x: float = r.x + 24.0
-	while x <= r.y - 24.0:
-		if _x_safe(x) and _x_safe(x - 32.0) and _x_safe(x + 32.0):
-			var d: float = absf(x - _isak.global_position.x)
-			if d < best_d:
-				best_d = d
-				best = x
-		x += 16.0
-	return best
-
-
-## Kernel: en el suelo hay ola, rayos o abanico (en curso o avisando).
+## Kernel: en el suelo hay ola, rayos, abanico, Subida o la Repeticion (en curso o avisando).
 func _floor_busy() -> bool:
 	var floor_banner := _boss.get_banners().get("floor") as SpamBanner
 	if floor_banner != null and floor_banner.is_busy():
 		return true
 	if not _boss.get_shots().is_empty() or _boss.get_clip() in [Autoplay.CLIP_RAYS, Autoplay.CLIP_COUNTDOWN, Autoplay.CLIP_WAVE,
-			Autoplay.CLIP_AIM]:
+			Autoplay.CLIP_UPLOAD, Autoplay.CLIP_REC]:
 		return true
 	return _boss.get_bells().any(func(b: AlarmBell) -> bool: return b.is_busy())
 
 
-## Kernel: en la barra hay barrido o abanico (en curso o avisando).
+## Kernel: en la barra hay barrido, abanico o Subida (en curso o avisando).
 func _bar_busy() -> bool:
 	var bar_banner := _boss.get_banners().get("bar") as SpamBanner
 	if bar_banner != null and bar_banner.is_busy():
 		return true
-	return not _boss.get_shots().is_empty() or _boss.get_clip() in [Autoplay.CLIP_COUNTDOWN, Autoplay.CLIP_SWEEP_HIGH]
-
-
-## Kernel: en `x` (misma superficie) le daria el rayo de una mira bloqueada.
-func _beam_ahead(x: float) -> bool:
-	var k: AutoplayKernel = _boss.get_kernel() if _boss != null else null
-	if k == null:
-		return false
-	for sign: WarningSign in k.get_aims():
-		if not sign.is_locked():
-			continue
-		var seg: Array = sign.get_beam_segment()
-		var r: Rect2 = sign.get_hurt_rect(_isak).grow(8.0)
-		r.position.x += x - _isak.global_position.x
-		if WarningSign.segment_hits_rect(seg[0], seg[1], sign.beam_half_width_px + 8.0, r):
-			return true
-	return false
-
-
-## Kernel: hacia donde salir de la mira bloqueada: la direccion (dentro de la superficie y fuera de lo corrupto)
-## que antes deja el cuerpo fuera del rayo.
-func _aim_escape_dir(sign: WarningSign, seg: Array, half: float, run_px: float) -> float:
-	var best: float = 0.0
-	var best_px: float = INF
-	for dir: float in [1.0, -1.0]:
-		var px: float = 8.0
-		while px <= maxf(run_px, 8.0) + 160.0:
-			var x: float = _isak.global_position.x + dir * px
-			if not _x_safe(x):
-				break
-			var moved: Rect2 = sign.get_hurt_rect(_isak).grow(6.0)
-			moved.position.x += dir * px
-			if not WarningSign.segment_hits_rect(seg[0], seg[1], half, moved):
-				if px < best_px:
-					best_px = px
-					best = dir
-				break
-			px += 8.0
-	if best == 0.0:
-		best = _dodge_dirs(seg)[0]
-	return best
+	return not _boss.get_shots().is_empty() or _boss.get_clip() in [Autoplay.CLIP_COUNTDOWN, Autoplay.CLIP_SWEEP_HIGH,
+		Autoplay.CLIP_UPLOAD]

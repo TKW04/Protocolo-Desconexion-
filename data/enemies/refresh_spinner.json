@@ -1,0 +1,68 @@
+{
+	"_notes": "REFRESCO (refresh_spinner), enemigo nuevo del M2 en Kernel (2026-11-12, pedido del usuario: el M2 Kernel «se siente vacio»; idea «el feed se mueve bajo los pies»). Script scripts/enemies/refresh_spinner.gd (RefreshSpinner), escena scenes/enemies/refresh_spinner.tscn; arte provisional por codigo (_draw: rueda de carga magenta de «deslizar para refrescar» y flechas en la banda, sin AutoSprite). Origen: pies de su celda E (abajo-centro); el cuerpo flota con su centro center_y_px por encima, quieto. Su BANDA son las band_tiles celdas que siguen a su celda hacia direction (+1 derecha, -1 izquierda), en SU fila (la de sus pies; band_rows 1: la franja a ras del suelo que cubre los pies y las piernas de Isak de pie en ese suelo; un salto justo antes del refresco la salva, porque con los pies 64 px por encima ya no la toca; con 2 filas ni el salto bastaba frente a los 0,4 s del refresco). Su reloj corre desde el inicio del nivel desplazado offset_s (ciclo = tiempo - offset_s, modulo interval_s; get_cycle_time(): 0 = empieza el aviso), como el Comentarista. Cada ciclo: AVISO warn_s (la rueda gira rapido, la banda se perfila y sus tarjetas parpadean «Actualizando…» con flechas hacia direction); al acabar REFRESCA push_s: la banda se arrastra (rayas de movimiento hacia direction) y quien este dentro recibe contact_damage de Sync (x enemy_damage_scale de Kernel, GameState.apply_enemy_damage: 10 -> 15) y el empujon del dano (take_hit hacia direction); una sola vez por refresco (el dash protege). Para esquivarlo: no estar de pie en la banda cuando acaba el aviso (saltar o salir de ella). PULSO: lo aturde stun_s (no refresca mientras; el reloj SIGUE corriendo, asi la fase no cambia). LASER: vulnerable siempre (vida health 3); a 0 queda derrotado y suelta drops. El cuerpo no dana al contacto. Tiempo del mundo (el Debug lo ralentiza). Valores PROPUESTOS, ajustables jugando; el validador lo modela como una franja fija del feed con tiempo (tools/level_plan.py feed_data, kind shot sin velocidad) y el bot espera su fase (wait_phase, clip_cycle_s). Ajuste 2026-11-12 tras los bots: ciclo 3,4 s (0,8 de aviso + 0,4 de refresco: 2,2 s libres), banda de 5 tiles y 1 fila, para que el cruce tenga holgura frente al desfase del bot con el camino.",
+	"help_id": "refresh_spinner",
+	"center_y_px": 32.0,
+	"body_size": [
+		48.0,
+		48.0
+	],
+	"band_tiles": 5,
+	"band_rows": 1,
+	"direction": 1,
+	"interval_s": 3.4,
+	"warn_s": 0.8,
+	"push_s": 0.4,
+	"offset_s": 0.0,
+	"min_rest_s": 0.25,
+	"contact_damage": 10.0,
+	"stun_s": 3.0,
+	"health": 3,
+	"deflect_s": 0.25,
+	"anim_fps": 12.0,
+	"z_index_band": 39,
+	"damage_flash_s": 0.3,
+	"drops": {
+		"_notes": "+25 de energia al derrotarlo (PROPUESTA, como el video en autoplay).",
+		"debug_energy": 25.0
+	},
+	"level_params": {
+		"_notes": "Params por instancia que acepta el esquema del nivel (enemies[].params), con su rango [min, max] o sus valores.",
+		"band_tiles": {
+			"min": 2,
+			"max": 10,
+			"int": true
+		},
+		"direction": {
+			"values": [
+				-1,
+				1
+			]
+		},
+		"interval_s": {
+			"min": 2.0,
+			"max": 8.0
+		},
+		"warn_s": {
+			"min": 0.4,
+			"max": 2.0
+		},
+		"push_s": {
+			"min": 0.2,
+			"max": 1.5
+		},
+		"offset_s": {
+			"min": 0.0,
+			"max": 8.0
+		},
+		"health": {
+			"min": 1,
+			"max": 6,
+			"int": true
+		},
+		"band_rows": {
+			"min": 1,
+			"max": 2,
+			"int": true
+		}
+	}
+}

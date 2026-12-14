@@ -1443,25 +1443,30 @@ def _autoplay_window_rows(boss, phases, rules, T, conv, bar, slots, bar_reach, f
     return windows
 
 
-AUTOPLAY_CLIPS = ("wave", "rays", "sweep_high", "countdown_shots", "aim")
+AUTOPLAY_CLIPS = ("wave", "rays", "sweep_high", "countdown_shots", "expire", "rec", "upload")
 
 
 def _autoplay_kernel_checks(level, boss, arena, rules, upgrades, errors, report, root, conv, bar, slots, bar_reach,
                             floor_cells):
-    """Variantes de Kernel de Autoplay (Kernel M2 jefe, 2026-11-10, docs/propuesta-kernel.md §8.1), solo con
-    lap >= 2 y kernel_variants en el objeto autoplay del nivel (2-bossk): la arena de Caché no cambia.
-      KA. Mira de la pantalla (clip aim): el bloqueo (lock_s) dura de 6 a 12 cuadros y la mira entera al menos 6;
-          desde el bloqueo un paso corriendo saca a Isak del rayo y el dash es invulnerable mas que el rayo; los
-          clips de cada fase (phases.<n>.clips y phase4.clips / punish_clips) son conocidos.
-      KB. Invocaciones: sitios en celdas alcanzables de la barra (pies en su superficie), aviso de 6 a 12 cuadros,
-          tope de vivos <= sitios, clones mas lentos que Isak corriendo y vida > 0.
-      KC. Arena corrupta (fase 4): cada zona es una superficie de la arena ('#' o '-'); cada turno deja en el suelo
-          o en la barra un tramo seguro de min_safe_tiles seguidos como poco y desde cualquier celda de pie sobre lo
-          corrupto se llega a una segura en warn_s / safe_k; cuenta atras de 3 numeros de >= 0,5 s y parpadeo final
-          de 6 a 12 cuadros dentro del aviso; las dos miras del turno salen antes de que acabe el aviso + dano.
+    """Variantes de Kernel de Autoplay «El feed manda» (Kernel M2 jefe, rehechas el 2026-11-12,
+    docs/propuesta-kernel.md §8.1), solo con lap >= 2 y kernel_variants en el objeto autoplay del nivel (2-bossk):
+    la arena de Caché no cambia. Los clips de cada fase (phases.<n>.clips, phase4.clips y punish_clips) son
+    conocidos (AUTOPLAY_CLIPS).
+      KS. Historias: la barra se parte en Historias de segment_tiles; aviso >= parpadeo (de 6 a 12 cuadros);
+          cada clip expire deja al menos dos vivas; el directo de la fase 4 (live) deja como mucho un hueco a la
+          vez (off_s <= step_s); desde la peor celda de pie de la barra, con su Historia y las count-1 vecinas mas
+          cercanas caducando, se corre al centro de la Historia viva mas cercana en warn_s / safe_k.
+      KR. REC: record_s > 0, el «▶» de play_delay_s dura de 6 a 12 cuadros, loops_per_phase enteros >= 1 y un
+          paso corriendo saca a Isak de donde nace la Repeticion antes de que nazca.
+      KU. Subida: aviso de 6 cuadros a 2 s; el dash cubre una publicacion; parejas de pair_tiles en el suelo con
+          al menos una entera en la barra y otras fuera a cada lado; desde la peor celda de la barra al hueco de la
+          barra mas lejano y desde la peor celda del suelo al hueco mas cercano en la peor configuracion (hueco de
+          la barra + hueco del suelo en la mitad contraria) se llega (x gap_k) antes de que las publicaciones
+          lleguen a esa altura.
       KD. Ventanas de las cuatro fases (G y G2 con phases.<n> y phase4.window_s, «Siguiente en 3-2-1», desde la barra
           con el cabezal en marcha) y pausa de kernel_variants (H).
       KE. Energia torpe de cuatro fases (validation_model de kernel_variants, vuelta 2) con las tres barras."""
+    import itertools
     obj = next((o for o in level.get("objects", []) if o.get("type") == "autoplay"), {})
     if int(level.get("lap", 1)) < 2 or not (obj.get("params") or {}).get("kernel_variants"):
         return
@@ -1471,24 +1476,10 @@ def _autoplay_kernel_checks(level, boss, arena, rules, upgrades, errors, report,
     lo, hi = TELEGRAPH_FRAMES
     out = {}
     pre = "Kernel: "
-    # KA.
-    aim = kv.get("aim", {})
-    ws = load_json(os.path.join(root, "data", "enemies", "warning_sign.json"))
-    track = float(aim.get("track_s", ws.get("track_s", 0.8)))
-    lock = float(aim.get("lock_s", ws.get("lock_s", 0.35)))
-    half_w = float(aim.get("beam_half_width_px", ws.get("beam_half_width_px", 6.0)))
-    inset = aim.get("hurt_inset_px", ws.get("hurt_inset_px", [10.0, 16.0]))
-    if not (lo <= lock * fps + EPS and lock * fps <= hi + EPS):
-        _err(errors, pre + "el bloqueo de la mira dura %.1f cuadros (deben ser de %d a %d)" % (lock * fps, lo, hi))
-    if (track + lock) * fps + EPS < lo:
-        _err(errors, pre + "la mira entera dura %.1f cuadros (< %d)" % ((track + lock) * fps, lo))
-    step_px = rules.hitbox_w - 2.0 * float(inset[0]) + 2.0 * half_w + 8.0
-    step_s = step_px / rules.run_speed
-    if step_s > lock + EPS:
-        _err(errors, pre + "tras el bloqueo hacen falta %.2f s para salir del rayo y el bloqueo dura %.2f" % (step_s, lock))
-    if rules.dash_invulnerable_s + EPS < float(aim.get("beam_s", ws.get("beam_s", 0.18))):
-        _err(errors, pre + "el dash no cubre el rayo de la mira")
+    model = kv.get("validation_model", {})
     p4 = kv.get("phase4", {})
+    run = rules.run_speed
+    # Clips.
     clip_lists = {str(n): list(v.get("clips", boss.get("phase%s" % n, {}).get("clips", [])))
                   for n, v in kv.get("phases", {}).items()}
     clip_lists["4"] = list(p4.get("clips", [])) + list(p4.get("punish_clips", []))
@@ -1496,96 +1487,145 @@ def _autoplay_kernel_checks(level, boss, arena, rules, upgrades, errors, report,
         for name in names:
             if name not in AUTOPLAY_CLIPS:
                 _err(errors, pre + "fase %s: clip desconocido '%s'" % (n, name))
-    out["aim"] = {"lock_frames": round(lock * fps, 2), "aim_frames": round((track + lock) * fps, 2),
-                  "step_out_s": round(step_s, 3), "phases": sorted(n for n, v in clip_lists.items() if "aim" in v)
-                  + (["4"] if int(p4.get("aims_per_turn", 0)) > 0 else [])}
-    # KB.
-    sm = kv.get("summon", {})
-    spots = sm.get("spots", [])
-    if not lo <= float(sm.get("warn_frames", 0)) <= hi:
-        _err(errors, pre + "aviso de la invocacion de %s cuadros (de %d a %d)" % (sm.get("warn_frames"), lo, hi))
-    if int(sm.get("max_alive", 0)) > len(spots):
-        _err(errors, pre + "tope de %d clones y %d sitios" % (int(sm.get("max_alive", 0)), len(spots)))
-    bar_row = int(bar.get("surface_row", 6))
-    spot_cells = []
-    for sp in spots:
-        cell = (int(float(sp[0])), int(sp[1]) - 1)
-        if int(sp[1]) != bar_row or cell not in bar_reach:
-            _err(errors, pre + "el clon invocado en %s no nace en una celda alcanzable de la barra" % (sp,), cell[1], cell[0])
-        spot_cells.append(list(cell))
-    chase = float(sm.get("chase_speed_px_s", 0.0))
-    if chase >= rules.run_speed - EPS:
-        _err(errors, pre + "los clones persiguen a %g px/s y Isak corre a %g" % (chase, rules.run_speed))
-    if float(sm.get("life_s", 0.0)) <= 0.0:
-        _err(errors, pre + "los clones invocados necesitan life_s > 0")
-    out["summon"] = {"spots": spot_cells, "max_alive": int(sm.get("max_alive", 0)), "chase_px_s": chase,
-                     "phases": list(sm.get("phases", []))}
-    # KC.
-    model = kv.get("validation_model", {})
-    zones = p4.get("zones", {})
-    warn = float(p4.get("warn_s", 0.0))
-    active = float(p4.get("active_s", 0.0))
-    blink = float(p4.get("blink_frames", 0))
-    if warn / 3.0 + EPS < 0.5:
-        _err(errors, pre + "fase 4: la cuenta atras de %.2f s no da 3 numeros de 0,5 s" % warn)
-    if not lo <= blink <= hi or blink / fps > warn + EPS:
-        _err(errors, pre + "fase 4: parpadeo final de %s cuadros (de %d a %d y dentro del aviso)" % (blink, lo, hi))
-    last_aim = float(p4.get("aim_at_s", 0.0)) + float(p4.get("aim_stagger_s", 0.0)) * max(int(p4.get("aims_per_turn", 0)) - 1, 0)
-    if int(p4.get("aims_per_turn", 0)) > 0 and last_aim + track + lock > warn + active + EPS:
-        _err(errors, pre + "fase 4: la ultima mira del turno dispara a los %.2f s y el turno dura %.2f"
-             % (last_aim + track + lock, warn + active))
-    for zid, z in zones.items():
-        c0, c1, row = int(z[0]), int(z[1]), int(z[2])
-        if any(arena.grid[row][c] not in "#-" for c in range(c0, c1 + 1)):
-            _err(errors, pre + "fase 4: la zona %s no es una superficie de la arena" % zid, row, c0)
-    stands = sorted(arena.reachable)
-    surfaces = {}
-    for n in stands:
-        row = n[1] + 1
-        if arena.grid[row][n[0]] in "#-" and row in (int(arena.lanes["floor"]["surface_row"]), bar_row):
-            surfaces.setdefault(row, []).append(n)
-    min_safe = int(model.get("min_safe_tiles", 4))
-    k_safe = float(model.get("safe_k", 2.0))
-    turns_out = []
-    for i, turn in enumerate(p4.get("turns", [])):
-        bad = {}
-        for zid in turn:
-            if zid not in zones:
-                _err(errors, pre + "fase 4: el turno %d usa la zona desconocida %s" % (i, zid))
-                continue
-            c0, c1, row = int(zones[zid][0]), int(zones[zid][1]), int(zones[zid][2])
-            for c in range(c0, c1 + 1):
-                bad.setdefault(row, set()).add(c)
-        runs = []
-        for row, cells in sorted(surfaces.items()):
-            run = []
-            for n in sorted(cells):
-                if n[0] in bad.get(row, set()):
-                    if run:
-                        runs.append(run)
-                    run = []
-                    continue
-                if run and n[0] != run[-1][0] + 1:
-                    runs.append(run)
-                    run = []
-                run.append(n)
-            if run:
-                runs.append(run)
-        longest = max((len(r) for r in runs), default=0)
-        if longest < min_safe:
-            _err(errors, pre + "fase 4: el turno %d deja %d tiles seguidos seguros (< %d)" % (i, longest, min_safe))
-        targets = [n for r in runs if len(r) >= 2 for n in r]
+    # KS.
+    st = kv.get("stories", {})
+    b0, b1 = int(bar.get("from_col", 5)), int(bar.get("to_col", 14))
+    seg = int(st.get("segment_tiles", 0))
+    width = b1 - b0 + 1
+    stories = []
+    if seg < 1 or width % seg:
+        _err(errors, pre + "Historias de %d tiles en una barra de %d (deben partirla entera)" % (seg, width))
+    else:
+        stories = [(b0 + i * seg, b0 + (i + 1) * seg - 1) for i in range(width // seg)]
+    st_warn, st_off = float(st.get("warn_s", 0.0)), float(st.get("off_s", 0.0))
+    st_blink = float(st.get("blink_frames", 0))
+    if not lo <= st_blink <= hi:
+        _err(errors, pre + "Historias: parpadeo de %s cuadros (de %d a %d)" % (st.get("blink_frames"), lo, hi))
+    if st_warn + EPS < st_blink / fps:
+        _err(errors, pre + "Historias: el aviso de %.2f s no cabe el parpadeo de %.2f s" % (st_warn, st_blink / fps))
+    live = p4.get("live", {})
+    lv_step, lv_warn = float(live.get("step_s", 0.0)), float(live.get("warn_s", 0.0))
+    lv_off, lv_blink = float(live.get("off_s", 0.0)), float(live.get("blink_frames", 0))
+    if lv_off > lv_step + EPS:
+        _err(errors, pre + "fase 4: en directo cada Historia se va %.2f s y caduca otra cada %.2f s (debe haber como "
+                           "mucho un hueco a la vez)" % (lv_off, lv_step))
+    if not lo <= lv_blink <= hi or lv_warn + EPS < lv_blink / fps:
+        _err(errors, pre + "fase 4: en directo el parpadeo es de %s cuadros (de %d a %d y dentro del aviso de %.2f s)"
+             % (live.get("blink_frames"), lo, hi, lv_warn))
+    safe_k = float(model.get("safe_k", 1.5))
+    counts = list(st.get("count_per_phase", []))
+    worst_exit = {}
+    centers = [(a + b + 1) * 0.5 for a, b in stories]
+
+    def story_of(col):
+        return next((i for i, (a, b) in enumerate(stories) if a <= col <= b), None)
+
+    for p in (1, 2, 3, 4):
+        if p - 1 >= len(counts):
+            _err(errors, pre + "Historias: falta count_per_phase de la fase %d" % p)
+            continue
+        cnt = int(counts[p - 1])
+        if cnt > len(stories) - 2:
+            _err(errors, pre + "fase %d: caducan %d Historias de %d (siempre deben quedar al menos dos vivas)"
+                 % (p, cnt, len(stories)))
+            continue
+        if cnt < 1 or not stories:
+            continue
         worst = 0.0
-        for n in stands:
-            if n[0] not in bad.get(n[1] + 1, set()):
+        for n in bar_reach:
+            own = story_of(n[0])
+            if own is None:
                 continue
-            t = min((arena.travel_s(n, b) for b in targets), default=INF_S)
-            worst = max(worst, t)
-        if worst * k_safe > warn + EPS:
-            _err(errors, pre + "fase 4: en el turno %d hacen falta %.2f s para salir de lo corrupto (k = %g) y el aviso "
-                               "dura %.2f" % (i, worst * k_safe, k_safe, warn))
-        turns_out.append({"turn": i, "zones": list(turn), "safe_run_tiles": longest, "worst_exit_s": round(worst, 3)})
-    out["corrupt"] = {"warn_s": warn, "active_s": active, "turns": turns_out}
+            x = n[0] + 0.5
+            others = [i for i in range(len(stories)) if i != own]
+            for pick in itertools.combinations(others, cnt - 1):
+                rest = [i for i in others if i not in pick]
+                if pick and rest and max(abs(centers[i] - centers[own]) for i in pick) > \
+                        min(abs(centers[i] - centers[own]) for i in rest) + EPS:
+                    continue  # no son las vecinas mas cercanas
+                alive = [i for i in rest]
+                t = min(abs(centers[i] - x) * T / run for i in alive)
+                worst = max(worst, t)
+        worst_exit[p] = round(worst, 3)
+        warns = [("aviso", st_warn)] + ([("aviso en directo", lv_warn)] if p == 4 else [])
+        for label, w in warns:
+            if worst * safe_k > w + EPS:
+                _err(errors, pre + "fase %d: con %d Historias caducando hacen falta %.2f s para salir (safe_k = %g) y "
+                                   "el %s dura %.2f" % (p, cnt, worst * safe_k, safe_k, label, w))
+    out["stories"] = {"segments": len(stories), "warn_s": st_warn, "off_s": st_off, "worst_exit_s": worst_exit}
+    # KR.
+    rec = kv.get("rec", {})
+    rec_s, delay = float(rec.get("record_s", 0.0)), float(rec.get("play_delay_s", 0.0))
+    if rec_s <= 0.0:
+        _err(errors, pre + "REC: record_s debe ser > 0")
+    if not (lo <= delay * fps + EPS and delay * fps <= hi + EPS):
+        _err(errors, pre + "REC: el «▶» dura %.1f cuadros (deben ser de %d a %d)" % (delay * fps, lo, hi))
+    loops = rec.get("loops_per_phase", [])
+    if len(loops) < 4 or any(not isinstance(v, int) or isinstance(v, bool) or v < 1 for v in loops):
+        _err(errors, pre + "REC: loops_per_phase debe dar 4 enteros >= 1 (%s)" % (loops,))
+    ghost = [float(v) for v in rec.get("ghost_size_px", [0.0, 0.0])]
+    dodge = (ghost[0] * 0.5 + rules.hitbox_w * 0.5 + 8.0) / run
+    if dodge > delay + EPS:
+        _err(errors, pre + "REC: para apartarse de la Repeticion hacen falta %.2f s y el «▶» dura %.2f" % (dodge, delay))
+    out["rec"] = {"play_delay_frames": round(delay * fps, 2), "dodge_s": round(dodge, 3), "record_s": rec_s,
+                  "loops_per_phase": list(loops)}
+    # KU.
+    up = kv.get("upload", {})
+    up_warn = float(up.get("warn_s", 0.0))
+    post = [float(v) for v in up.get("post_size_px", [0.0, 0.0])]
+    fall = float(up.get("fall_speed_px_s", 0.0))
+    spawn_y = float(up.get("spawn_row", 1)) * T
+    pair_n = int(up.get("pair_tiles", 0))
+    if up_warn * fps + EPS < lo or up_warn > 2.0 + EPS:
+        _err(errors, pre + "Subida: aviso de %.2f s (%.1f cuadros; de %d cuadros a 2 s)" % (up_warn, up_warn * fps, lo))
+    if fall <= 0.0:
+        _err(errors, pre + "Subida: fall_speed_px_s debe ser > 0")
+        fall = 1.0
+    if rules.dash_invulnerable_s + EPS < (post[1] + 8.0) / fall:
+        _err(errors, pre + "Subida: el dash (%.2f s) no cubre una publicacion (%.2f s)"
+             % (rules.dash_invulnerable_s, (post[1] + 8.0) / fall))
+    fl = (getattr(arena, "lanes", {}) or {}).get("floor") or boss.get("arena", {}).get("lanes", {}).get("floor", {})
+    f0, f1 = int(fl.get("from_col", 1)), int(fl.get("to_col", 18))
+    pairs = []
+    if pair_n >= 1:
+        c = f0
+        while c + pair_n - 1 <= f1:
+            pairs.append((c, c + pair_n - 1))
+            c += pair_n
+    bar_pairs = [pr for pr in pairs if b0 <= pr[0] and pr[1] <= b1]
+    out_pairs = [pr for pr in pairs if pr not in bar_pairs]
+    pc = {pr: (pr[0] + pr[1] + 1) * 0.5 for pr in pairs}
+    if not bar_pairs:
+        _err(errors, pre + "Subida: ninguna pareja de %d columnas cabe entera en la barra" % pair_n)
+    if not any(pr[1] < b0 for pr in out_pairs) or not any(pr[0] > b1 for pr in out_pairs):
+        _err(errors, pre + "Subida: faltan parejas fuera de la barra a cada lado")
+    scr = boss.get("arena", {}).get("screen", [6, 1, 8, 4])
+    mid = float(scr[0]) + float(scr[2]) * 0.5
+    bar_y = float(bar.get("surface_row", 6)) * T
+    floor_y = float(fl.get("surface_row", 10)) * T
+    gap_k = float(model.get("gap_k", 1.3))
+    bar_budget = up_warn + (bar_y - spawn_y - post[1]) / fall
+    floor_budget = up_warn + (floor_y - spawn_y - post[1]) / fall
+    worst_bar = 0.0
+    for n in bar_reach:
+        for pr in bar_pairs:
+            worst_bar = max(worst_bar, abs(n[0] + 0.5 - pc[pr]) * T / run)
+    if worst_bar * gap_k > bar_budget + EPS:
+        _err(errors, pre + "Subida: desde la barra hacen falta %.2f s hasta el hueco (gap_k = %g) y las publicaciones "
+                           "llegan a la barra a los %.2f s" % (worst_bar * gap_k, gap_k, bar_budget))
+    worst_floor = 0.0
+    for g in bar_pairs:
+        side = [pr for pr in out_pairs if (pc[pr] > mid) == (pc[g] <= mid)] or out_pairs
+        for f in side:
+            for n in floor_cells:
+                x = n[0] + 0.5
+                worst_floor = max(worst_floor, min(abs(x - pc[g]), abs(x - pc[f])) * T / run)
+    if worst_floor * gap_k > floor_budget + EPS:
+        _err(errors, pre + "Subida: desde el suelo hacen falta %.2f s hasta un hueco (gap_k = %g) y las publicaciones "
+                           "llegan al suelo a los %.2f s" % (worst_floor * gap_k, gap_k, floor_budget))
+    out["upload"] = {"pairs": len(pairs), "bar_pairs": len(bar_pairs), "worst_bar_s": round(worst_bar, 3),
+                     "bar_budget_s": round(bar_budget, 3), "worst_floor_s": round(worst_floor, 3),
+                     "floor_budget_s": round(floor_budget, 3)}
     # KD.
     kboss = copy.deepcopy(boss)
     for n, over in kv.get("phases", {}).items():
@@ -1597,7 +1637,7 @@ def _autoplay_kernel_checks(level, boss, arena, rules, upgrades, errors, report,
     kboss["laps"] = {"2": lap2}
     vm = copy.deepcopy(boss.get("validation_model", {}))
     for key, value in model.items():
-        if key not in ("min_safe_tiles", "safe_k"):
+        if key not in ("safe_k", "gap_k"):
             vm[key] = value
     kboss["validation_model"] = vm
     kreport = {}
@@ -4294,17 +4334,17 @@ def format_text(path, result):
                     name, peaks, e["total_spend"], e["total_charges"]))
     apk = rep.get("autoplay_kernel") if rep else None
     if apk:
-        a = apk["aim"]
-        out.append("  Kernel, mira de la pantalla: bloqueo %g cuadros, mira %g cuadros, salir del rayo %g s; en las fases %s"
-                   % (a["lock_frames"], a["aim_frames"], a["step_out_s"], "/".join(a["phases"])))
-        sm = apk["summon"]
-        out.append("  Kernel, clones que persiguen por la barra: sitios %s, tope %d, %g px/s, fases %s" % (
-            " ".join("(%d,%d)" % tuple(c) for c in sm["spots"]), sm["max_alive"], sm["chase_px_s"],
-            "/".join(str(p) for p in sm["phases"])))
-        co = apk["corrupt"]
-        out.append("  Kernel, arena corrupta: aviso %g s, activa %g s; %s" % (co["warn_s"], co["active_s"], "; ".join(
-            "turno %d %s: tramo seguro %d tiles, salir %g s" % (t["turn"], "+".join(t["zones"]), t["safe_run_tiles"],
-                                                               t["worst_exit_s"]) for t in co["turns"])))
+        s = apk["stories"]
+        out.append("  Kernel, Historias: %d, aviso %g s, fuera %g s; salir en el peor caso %s" % (
+            s["segments"], s["warn_s"], s["off_s"],
+            ", ".join("fase %s %g s" % (p, t) for p, t in sorted(s["worst_exit_s"].items()))))
+        r = apk["rec"]
+        out.append("  Kernel, REC: «▶» %g cuadros, apartarse %g s, grabacion %g s, vueltas %s" % (
+            r["play_delay_frames"], r["dodge_s"], r["record_s"], "/".join(str(v) for v in r["loops_per_phase"])))
+        u = apk["upload"]
+        out.append("  Kernel, Subida: %d parejas (%d en la barra); hueco desde la barra %g s (llegan a %g s), desde el "
+                   "suelo %g s (llegan a %g s)" % (u["pairs"], u["bar_pairs"], u["worst_bar_s"], u["bar_budget_s"],
+                                                   u["worst_floor_s"], u["floor_budget_s"]))
         for w in apk.get("windows", []):
             out.append("  Kernel, ventana fase %d: %.2f s; desde la barra hacen falta %.2f (recorrido %.2f s)"
                        % (w["phase"], w["window_s"], w["need_bar_s"], w["travel_bar_s"]))
