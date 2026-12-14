@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "data/ability_notices.json": {
-    "mtime": 1793391268.9291835,
-    "seen": 1793391315.8253171,
-    "ast_hash": "4133d007c97ab27857a3224b9d3a32a6",
+    "mtime": 1793719714.7694495,
+    "seen": 1793719866.317246,
+    "ast_hash": "45bb6968cadc0fc6b1175f9272623013",
     "semantic_hash": ""
   },
   "data/calc_intro.json": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "data/eco_encounter.json": {
-    "mtime": 1793391568.927088,
-    "seen": 1793392292.0698109,
-    "ast_hash": "5a752561a84df434c259e98070e150fe",
+    "mtime": 1793719208.6664147,
+    "seen": 1793719283.7222521,
+    "ast_hash": "e3b3ecf478514f76f2b0346ef8f0b579",
     "semantic_hash": ""
   },
   "data/eco_guides.json": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "data/eco_text_box.json": {
-    "mtime": 1793285201.1432157,
-    "seen": 1793285592.702042,
-    "ast_hash": "e01be00979a28d3fc919f70272ee994d",
+    "mtime": 1793773962.394202,
+    "seen": 1793775280.044857,
+    "ast_hash": "ec82f5aef64928c8148d1232700e3b47",
     "semantic_hash": ""
   },
   "data/enemies/alarm_bell.json": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "data/enemies/notification_badge.json": {
-    "mtime": 1792281407.2822144,
-    "seen": 1792467567.6082869,
-    "ast_hash": "9bdf8e27d009eb3c9037863c40d74e7a",
+    "mtime": 1793909521.141872,
+    "seen": 1793973628.8774369,
+    "ast_hash": "1d736b1a24d09f061f4af24f328738ee",
     "semantic_hash": ""
   },
   "data/enemies/spam_banner.json": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "data/game_over.json": {
-    "mtime": 1792130820.79062,
-    "seen": 1792467567.608289,
-    "ast_hash": "833dc1ce3ba3d0dd64c0873e0dfae1c0",
+    "mtime": 1793771224.2057817,
+    "seen": 1793773019.164243,
+    "ast_hash": "73c7928af9d33b3eb4903cfe220f0d29",
     "semantic_hash": ""
   },
   "data/hazards.json": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "data/help.json": {
-    "mtime": 1793451865.3084965,
-    "seen": 1793452206.380904,
-    "ast_hash": "2e70601f11bcc8cabf616563110d927e",
+    "mtime": 1793909087.6856706,
+    "seen": 1793973628.8774478,
+    "ast_hash": "1680b46e356ba3a08afbc97545482da1",
     "semantic_hash": ""
   },
   "data/hide_mode.json": {
@@ -108,15 +108,15 @@
     "semantic_hash": ""
   },
   "data/hub.json": {
-    "mtime": 1793320103.9639654,
-    "seen": 1793320574.716056,
-    "ast_hash": "15daa4af226a015f2b0d92a54e2077e5",
+    "mtime": 1793882745.3364856,
+    "seen": 1793885502.0654368,
+    "ast_hash": "463bd9186e13758db051e1c7950fc0f4",
     "semantic_hash": ""
   },
   "data/hud.json": {
-    "mtime": 1793307334.9302647,
-    "seen": 1793308604.090085,
-    "ast_hash": "01d985924f2675a23ba61706268c5ba9",
+    "mtime": 1793773618.9229274,
+    "seen": 1793775280.0448818,
+    "ast_hash": "f42fae53662f04077d47df65bb43aaa8",
     "semantic_hash": ""
   },
   "data/isak_abilities.json": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "data/memories.json": {
-    "mtime": 1793390641.420251,
-    "seen": 1793391315.8254132,
-    "ast_hash": "ef1419f6559c8fdee53749d1cf6ad337",
+    "mtime": 1793845472.2987003,
+    "seen": 1793848541.501481,
+    "ast_hash": "adcde1d1955dc331d80b8fe7aa5cf3a1",
     "semantic_hash": ""
   },
   "data/nickname_entry.json": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "data/text_font.json": {
-    "mtime": 1793084312.473358,
-    "seen": 1793085320.717536,
-    "ast_hash": "d520ef21f6577f19030ae82bac4e205a",
+    "mtime": 1793826827.9817567,
+    "seen": 1793827447.312026,
+    "ast_hash": "81c30dd3962e7e09acff5ec8c9f6e0a7",
     "semantic_hash": ""
   },
   "data/tileset_mundo1.json": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "data/world1_objects.json": {
-    "mtime": 1793286478.9287953,
-    "seen": 1793288010.587795,
-    "ast_hash": "1c3e393dfc427d5f4e8066b6a808c838",
+    "mtime": 1793978384.8657393,
+    "seen": 1793982027.775414,
+    "ast_hash": "ffc2824106f7d52814939cfd2d1a10b7",
     "semantic_hash": ""
   },
   "tests/fixtures/climbs_1-2.json": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "tests/test_memories.py": {
-    "mtime": 1793390640.7610817,
-    "seen": 1793391315.82547,
-    "ast_hash": "397d532285e9cbcb0b35383f4af627cc",
+    "mtime": 1793845086.7728512,
+    "seen": 1793848541.501545,
+    "ast_hash": "817e7f7365e81a9f347f5df95e0b51df",
     "semantic_hash": ""
   },
   "tests/test_run_tests_guard.py": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "tools/build_level.py": {
-    "mtime": 1793162442.1983027,
-    "seen": 1793163037.7511811,
-    "ast_hash": "ecf401109b99339a3e80bf2c7e14b7e3",
+    "mtime": 1794320254.552327,
+    "seen": 1794340643.30417,
+    "ast_hash": "3dae63bb9a04af3e4bdc92e570d8ed34",
     "semantic_hash": ""
   },
   "tools/check_gut_log.sh": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "tools/gen_album_cards.py": {
-    "mtime": 1793319330.6716714,
-    "seen": 1793320574.716179,
-    "ast_hash": "fedf8a250a353101fc6669161e1c669b",
+    "mtime": 1793909087.6879456,
+    "seen": 1793973628.8776472,
+    "ast_hash": "284737b8469d465e162b75b3acb2aa9a",
     "semantic_hash": ""
   },
   "tools/gen_alert_bubble.py": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "tools/gen_hub_objects.py": {
-    "mtime": 1793287215.3770947,
-    "seen": 1793288010.5878541,
-    "ast_hash": "a58871640ed2dd8d560ae2faa515322d",
+    "mtime": 1793751550.183743,
+    "seen": 1793753561.603839,
+    "ast_hash": "a35dc2215e9d814abd313f4a1478c8dc",
     "semantic_hash": ""
   },
   "tools/gen_hud_assets.py": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "tools/gen_text_font.py": {
-    "mtime": 1793195763.398432,
-    "seen": 1793196545.707329,
-    "ast_hash": "c8524878ef6cb15184416efd5641138e",
+    "mtime": 1793826827.9622915,
+    "seen": 1793827447.312126,
+    "ast_hash": "aba1115b03fe0b123e6d27d22cf50a09",
     "semantic_hash": ""
   },
   "tools/gen_tileset_mundo1.py": {
@@ -546,15 +546,15 @@
     "semantic_hash": ""
   },
   "tools/level_climbs.py": {
-    "mtime": 1793390640.4576087,
-    "seen": 1793391315.8255339,
-    "ast_hash": "822fa0a5fbe98910421384e0763940d1",
+    "mtime": 1793826182.273022,
+    "seen": 1793827447.312161,
+    "ast_hash": "563bab67b10ba08d1a29c7d0febf15c0",
     "semantic_hash": ""
   },
   "tools/level_plan.py": {
-    "mtime": 1793451873.7090847,
-    "seen": 1793452206.381091,
-    "ast_hash": "09a6b6c13d7575ce1f5eb4a89653523c",
+    "mtime": 1794320393.5273027,
+    "seen": 1794340643.3042262,
+    "ast_hash": "4c208c9349de6430d0933b58e0d6bc04",
     "semantic_hash": ""
   },
   "tools/measure_tower_contrast.py": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "tools/run_tests.sh": {
-    "mtime": 1793391872.3273363,
-    "seen": 1793392292.070024,
-    "ast_hash": "34fb4e01b0cd34d507b3c5553e625d85",
+    "mtime": 1793826573.5537677,
+    "seen": 1793827447.3121762,
+    "ast_hash": "d7daef2276ea3f56d8b32bf019500550",
     "semantic_hash": ""
   },
   "tools/upgrade_catalog.py": {
@@ -648,21 +648,21 @@
     "semantic_hash": ""
   },
   "tools/validate_level.py": {
-    "mtime": 1793390640.402276,
-    "seen": 1793391315.825561,
-    "ast_hash": "38ff5e8371b50f5c637fd661f2c5683e",
+    "mtime": 1793909330.0046608,
+    "seen": 1793973628.8777301,
+    "ast_hash": "0ff17d6f2d7c9801c23d4c2778150aa8",
     "semantic_hash": ""
   },
   "tools/validate_level_schema.py": {
-    "mtime": 1793390640.3155775,
-    "seen": 1793391315.825561,
-    "ast_hash": "6f2d1a80307627cdb667c5adc5c2cba0",
+    "mtime": 1794321098.5092134,
+    "seen": 1794340643.304252,
+    "ast_hash": "c93145553daf78ca2d23c8dfc2c13abc",
     "semantic_hash": ""
   },
   "tools/validate_memories.py": {
-    "mtime": 1792682186.0216112,
-    "seen": 1792682716.336117,
-    "ast_hash": "b2908208760bb0c7d073a06139d93ac4",
+    "mtime": 1793845005.7109308,
+    "seen": 1793848541.501647,
+    "ast_hash": "c1365723092f47d5f03d67d3ef2ed66e",
     "semantic_hash": ""
   },
   "tools/validate_memory_pickup.py": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1793460438.860123,
-    "seen": 1793460444.968419,
-    "ast_hash": "921983a25fb08c807d5932988685960c",
+    "mtime": 1793818153.9728527,
+    "seen": 1793818160.520252,
+    "ast_hash": "95b8b3838f3de0a9d5b3abd79579fefb",
     "semantic_hash": ""
   },
   "docs/01-ficha-reglas.md": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "docs/guia-sprites-ia.md": {
-    "mtime": 1793390640.8218322,
-    "seen": 1793391315.8255901,
-    "ast_hash": "eac26491cf91388aa3aea618613678d0",
+    "mtime": 1793798836.4865546,
+    "seen": 1793798914.661282,
+    "ast_hash": "dc8d739c47809c70d791e00200e7bd04",
     "semantic_hash": ""
   },
   "docs/mundo-1-notificaciones.md": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "docs/preguntas.md": {
-    "mtime": 1793390641.1725214,
-    "seen": 1793391315.825601,
-    "ast_hash": "1e16e80a0df682e015bd5bec3ac2dd43",
+    "mtime": 1793823869.0403895,
+    "seen": 1793827447.312227,
+    "ast_hash": "c99150a4437ef95ff1d20dafe97935ef",
     "semantic_hash": ""
   },
   "docs/propuesta-1-1-ampliado.md": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "docs/propuesta-asistentes-y-vidas.md": {
-    "mtime": 1793380391.771433,
-    "seen": 1793380403.261255,
-    "ast_hash": "73e866a20435312a55baf984587c3aa5",
+    "mtime": 1793818153.9712958,
+    "seen": 1793818160.5202749,
+    "ast_hash": "dcb935116f6ac42a43065ab4becd0a4e",
     "semantic_hash": ""
   },
   "docs/propuesta-calc-encuentro.md": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "docs/propuesta-recuerdos.md": {
-    "mtime": 1792682694.8333309,
-    "seen": 1792682716.33616,
-    "ast_hash": "95fddce8af77b1e0108dac8b8332a3de",
+    "mtime": 1793774270.3942971,
+    "seen": 1793775280.045156,
+    "ast_hash": "5508c5dde79b6a05b8b5c035592946b6",
     "semantic_hash": ""
   },
   "data/levels/excepciones_test.json": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "docs/lista-sonidos.md": {
-    "mtime": 1793390640.8077161,
-    "seen": 1793391315.8255901,
-    "ast_hash": "00325ce02717458bc36851ba7e07ad17",
+    "mtime": 1794341794.4265916,
+    "seen": 1794344110.639124,
+    "ast_hash": "d0ee12cdecd3b3829b364176e53d591b",
     "semantic_hash": ""
   },
   "tests/fixtures/climbs_1-3.json": {
@@ -960,9 +960,9 @@
     "semantic_hash": ""
   },
   "data/audio.json": {
-    "mtime": 1793390660.9676292,
-    "seen": 1793391315.8253188,
-    "ast_hash": "dfe422c533b1d1daff265082938620c0",
+    "mtime": 1794341794.317669,
+    "seen": 1794344110.638777,
+    "ast_hash": "9ecedda5e12d94e1a3f092e8859eb9a5",
     "semantic_hash": ""
   },
   "tests/test_audio_catalog.py": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "tools/gen_audio_placeholders.py": {
-    "mtime": 1793390640.4457006,
-    "seen": 1793391315.82549,
-    "ast_hash": "f96fb139b0ddfd742760251427b3341e",
+    "mtime": 1793909451.8119054,
+    "seen": 1793973628.8776488,
+    "ast_hash": "f9eb4870faa64d4072e3ad05637df1ea",
     "semantic_hash": ""
   },
   "tools/validate_audio.py": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "data/bosses/alert_major.json": {
-    "mtime": 1792686878.3308098,
-    "seen": 1792687295.5572329,
-    "ast_hash": "dc4c4cd520f0a34431ac86adbc275db3",
+    "mtime": 1793979244.593683,
+    "seen": 1793982027.775265,
+    "ast_hash": "28fbb8dd4ca17d81037af29f74bac16f",
     "semantic_hash": ""
   },
   "data/bosses/boss_dummy.json": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "tests/test_boss_validator.py": {
-    "mtime": 1793319999.3126738,
-    "seen": 1793320574.716146,
-    "ast_hash": "f08b1cf4bf405cf2d06afdc8e4f7bf54",
+    "mtime": 1793771967.9375007,
+    "seen": 1793773019.164354,
+    "ast_hash": "0f22e17ddbd1c2785c97de359f103135",
     "semantic_hash": ""
   },
   "tools/gen_boss_alert_major.py": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "tools/validate_boss.py": {
-    "mtime": 1793390640.36055,
-    "seen": 1793391315.825553,
-    "ast_hash": "4b145addcc41721a44d6deaf8eb94a6f",
+    "mtime": 1794341538.794915,
+    "seen": 1794344110.639086,
+    "ast_hash": "99e0825aae93a04aa2bc5ed189e83696",
     "semantic_hash": ""
   },
   "data/boss_reward.json": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "tools/gen_memory_art.py": {
-    "mtime": 1792682401.8378768,
-    "seen": 1792682716.336084,
-    "ast_hash": "70594b22c250edaa3a1bdf3bb93b659b",
+    "mtime": 1793771184.049275,
+    "seen": 1793773019.164425,
+    "ast_hash": "1b5d7dd01f6e772384d1aea6b64b5535",
     "semantic_hash": ""
   },
   "tools/validate_memory_art.py": {
@@ -1104,9 +1104,9 @@
     "semantic_hash": ""
   },
   "data/world2_objects.json": {
-    "mtime": 1792789634.527122,
-    "seen": 1792789940.6020029,
-    "ast_hash": "1decc451910b36eba3d25bc87474c410",
+    "mtime": 1794341056.8027778,
+    "seen": 1794344110.638933,
+    "ast_hash": "e5eaa3f09b28322004474b80cbddbff9",
     "semantic_hash": ""
   },
   "tools/palette_mundo2_provisional.py": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "docs/propuesta-mundo-2.md": {
-    "mtime": 1792789668.9513774,
-    "seen": 1792789940.6021109,
-    "ast_hash": "5b799017e613487dba3168351e01b947",
+    "mtime": 1793726393.6406097,
+    "seen": 1793726399.829995,
+    "ast_hash": "8ac5f7463131b5d0aa634a003dfe76fd",
     "semantic_hash": ""
   },
   "data/camera_scroll.json": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "tools/level_catalog.py": {
-    "mtime": 1793040812.3324366,
-    "seen": 1793041211.728437,
-    "ast_hash": "205865c6e2a3e7ef694d261a296d0755",
+    "mtime": 1793826182.2603157,
+    "seen": 1793827447.31216,
+    "ast_hash": "ca915179fbb9925590adb680377b4111",
     "semantic_hash": ""
   },
   "data/levels/tarjetas_test.json": {
@@ -1170,15 +1170,15 @@
     "semantic_hash": ""
   },
   "tools/scroll_model.py": {
-    "mtime": 1792737581.0958145,
-    "seen": 1792742193.069831,
-    "ast_hash": "9357b1d180a4b86a3edc7e1bc52f4cba",
+    "mtime": 1794320237.6257954,
+    "seen": 1794340643.304242,
+    "ast_hash": "5bea602e3b98bf767f14920f3091200f",
     "semantic_hash": ""
   },
   "data/enemies/autoplay_video.json": {
-    "mtime": 1792709485.2506516,
-    "seen": 1792710987.59107,
-    "ast_hash": "3be10b94bc1871a764db21a68fe83bdc",
+    "mtime": 1793747578.754909,
+    "seen": 1793748172.999329,
+    "ast_hash": "9dbc9000021fd2644dfcc19f395ccfef",
     "semantic_hash": ""
   },
   "data/levels/autoplay_test.json": {
@@ -1278,27 +1278,27 @@
     "semantic_hash": ""
   },
   "data/levels/2-3.json": {
-    "mtime": 1792740300.9351673,
-    "seen": 1792742193.069746,
-    "ast_hash": "094a48a07ae288778f55a0453e9ca10c",
+    "mtime": 1793725938.9128048,
+    "seen": 1793726399.829754,
+    "ast_hash": "87f230f8fef5a1fb682bf90eecfc5e69",
     "semantic_hash": ""
   },
   "tests/fixtures/climbs_2-3.json": {
-    "mtime": 1792740364.053655,
-    "seen": 1792742193.0697799,
-    "ast_hash": "02f3709f3e07847135cb18dbee6d416a",
+    "mtime": 1793725938.943144,
+    "seen": 1793726399.82982,
+    "ast_hash": "120fc0b22770a0b2df447ece7ed37747",
     "semantic_hash": ""
   },
   "tests/test_level_2_3.py": {
-    "mtime": 1792739676.434812,
-    "seen": 1792742193.06979,
-    "ast_hash": "169ab283d5878df85a18885021f1b1d0",
+    "mtime": 1793725938.9456956,
+    "seen": 1793726399.829846,
+    "ast_hash": "1cefe6f48cfb32711513c62e742d28aa",
     "semantic_hash": ""
   },
   "data/bosses/autoplay.json": {
-    "mtime": 1792749387.1159701,
-    "seen": 1792749747.8435662,
-    "ast_hash": "590cf0842c459f139bf99f3956d07ff2",
+    "mtime": 1794343619.7273197,
+    "seen": 1794344110.6387808,
+    "ast_hash": "f44e1ce4d1ab5ad01a11466f035b8c63",
     "semantic_hash": ""
   },
   "data/levels/2-boss.json": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "docs/propuesta-mundo-3.md": {
-    "mtime": 1793390640.9913216,
-    "seen": 1793391315.825609,
-    "ast_hash": "dbe54695ca85b05f090ab6c0650c1771",
+    "mtime": 1793720907.9176474,
+    "seen": 1793720962.846733,
+    "ast_hash": "78b777b57c57cb77ac7d85098ffb44c6",
     "semantic_hash": ""
   },
   "data/levels/likes_test.json": {
@@ -1650,15 +1650,15 @@
     "semantic_hash": ""
   },
   "data/enemies/influencer_bot.json": {
-    "mtime": 1793115801.5378003,
-    "seen": 1793115925.300411,
-    "ast_hash": "007d0ec98c92b262ab25bb148b45c1de",
+    "mtime": 1793747578.7573211,
+    "seen": 1793748172.9993331,
+    "ast_hash": "3e8145bb3754f6b346e1ce08a14eee8c",
     "semantic_hash": ""
   },
   "data/enemies/like_thief.json": {
-    "mtime": 1793070278.7261615,
-    "seen": 1793070847.721979,
-    "ast_hash": "3db6274e9d3ca5e73935d0acfdfed3d3",
+    "mtime": 1793909451.8143387,
+    "seen": 1793973628.877436,
+    "ast_hash": "9d2f2014204be19387c8e3560e73b32a",
     "semantic_hash": ""
   },
   "data/levels/espejos_test.json": {
@@ -1686,9 +1686,9 @@
     "semantic_hash": ""
   },
   "data/enemies/false_reflection.json": {
-    "mtime": 1793070278.7280693,
-    "seen": 1793070847.721977,
-    "ast_hash": "ee7cd093083e839609ad55ed147be0aa",
+    "mtime": 1793877084.9728734,
+    "seen": 1793885502.065422,
+    "ast_hash": "0393089f832548733e3cef43f1313ba8",
     "semantic_hash": ""
   },
   "data/levels/reflejo_test.json": {
@@ -1698,15 +1698,15 @@
     "semantic_hash": ""
   },
   "tests/test_world3_validator.py": {
-    "mtime": 1793390640.7010894,
-    "seen": 1793391315.825481,
-    "ast_hash": "a5b6195cc2a8564faaefacadaada18de",
+    "mtime": 1793720880.0169551,
+    "seen": 1793720962.846612,
+    "ast_hash": "9a1d6f468969875f40fed297b460c170",
     "semantic_hash": ""
   },
   "tools/world3_model.py": {
-    "mtime": 1793390640.1401114,
-    "seen": 1793391315.8255758,
-    "ast_hash": "8a97c77b2e0c3306a081b9c3f5c2442d",
+    "mtime": 1793909464.7960138,
+    "seen": 1793973628.877747,
+    "ast_hash": "3c7026f5aab2df71801a1370c427d9ad",
     "semantic_hash": ""
   },
   "data/tileset_mundo3.json": {
@@ -1812,9 +1812,9 @@
     "semantic_hash": ""
   },
   "data/levels/3-3.json": {
-    "mtime": 1793390641.4965034,
-    "seen": 1793391315.8253708,
-    "ast_hash": "fd6f4e8fe4936fd240e2acc9dae12432",
+    "mtime": 1793719858.4654846,
+    "seen": 1793719866.317315,
+    "ast_hash": "837fcf697acc54852eddee6034c5f247",
     "semantic_hash": ""
   },
   "tests/fixtures/climbs_3-3.json": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "tests/test_level_3_3.py": {
-    "mtime": 1793083348.4175417,
-    "seen": 1793083728.115953,
-    "ast_hash": "868bc2333e896af7ba072f1d43716ff8",
+    "mtime": 1793720404.9593844,
+    "seen": 1793720962.846595,
+    "ast_hash": "2892602206f0df3ce4a0b34c61eed76c",
     "semantic_hash": ""
   },
   "tools/gen_world3_exit_frame.py": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "data/bosses/curator.json": {
-    "mtime": 1793390641.4581232,
-    "seen": 1793391315.825326,
-    "ast_hash": "0feecb56ca126c07f4ee22380e7841a6",
+    "mtime": 1793720193.4907784,
+    "seen": 1793720223.6758022,
+    "ast_hash": "61113e5f58e968544168aec2c8991521",
     "semantic_hash": ""
   },
   "data/levels/3-boss.json": {
@@ -2394,9 +2394,9 @@
     "semantic_hash": ""
   },
   "data/enemies/ghost.json": {
-    "mtime": 1793168572.2233627,
-    "seen": 1793170152.128362,
-    "ast_hash": "56bc33f14de39878242f6e6bf0033d04",
+    "mtime": 1793747578.759402,
+    "seen": 1793748172.9993322,
+    "ast_hash": "b0f5a8af7fb0f397751a6300f6e112f5",
     "semantic_hash": ""
   },
   "data/levels/fantasmas_test.json": {
@@ -3024,9 +3024,9 @@
     "semantic_hash": ""
   },
   "data/enemies/offer_sign.json": {
-    "mtime": 1793390618.3359215,
-    "seen": 1793391315.825346,
-    "ast_hash": "98f7f84280e9e977e2f7bb26c4266ce0",
+    "mtime": 1793747578.76132,
+    "seen": 1793748172.999336,
+    "ast_hash": "152ce86e6003f10eb269cd17b52040c7",
     "semantic_hash": ""
   },
   "data/levels/ofertas_test.json": {
@@ -3639,6 +3639,1200 @@
     "mtime": 1793451640.3258386,
     "seen": 1793451657.412042,
     "ast_hash": "93d83193e38f5214819a1d807d250052",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/01_pulso_teclado.png": {
+    "mtime": 1793719774.5543993,
+    "seen": 1793719866.317757,
+    "ast_hash": "cb55131b9fb45ed4c483176fddb7efaf",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/02_pulso_mando.png": {
+    "mtime": 1793719774.6361685,
+    "seen": 1793719866.3177578,
+    "ast_hash": "3f656f9f63ac14cf807ac5ac29f473c9",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/03_laser_teclado.png": {
+    "mtime": 1793719774.7192838,
+    "seen": 1793719866.317759,
+    "ast_hash": "2b07f12161f68c8cc7df11453a0b1406",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/04_laser_mando.png": {
+    "mtime": 1793719774.8028746,
+    "seen": 1793719866.31776,
+    "ast_hash": "6b7ba1f410578412cf8217efa03914f0",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/05_debug_teclado.png": {
+    "mtime": 1793719774.8862505,
+    "seen": 1793719866.317761,
+    "ast_hash": "eb690c5433e0d0058bbfbd8c70fbf673",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/06_debug_mando.png": {
+    "mtime": 1793719774.9693077,
+    "seen": 1793719866.3177621,
+    "ast_hash": "0e83d7535af535d34989f02e3f61bc38",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/07_deslizar_teclado.png": {
+    "mtime": 1793719775.0531433,
+    "seen": 1793719866.317763,
+    "ast_hash": "2dfe2f01635ae449b975e8306298d52e",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/08_deslizar_mando.png": {
+    "mtime": 1793719775.136214,
+    "seen": 1793719866.317764,
+    "ast_hash": "8efe910415ebf8c7b0fd931d8248951e",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/09_golpe_suelo_teclado.png": {
+    "mtime": 1793719775.2198164,
+    "seen": 1793719866.3177652,
+    "ast_hash": "16e9a4049d98eb76305fcdd3062847d4",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/10_golpe_suelo_mando.png": {
+    "mtime": 1793719775.3027923,
+    "seen": 1793719866.317766,
+    "ast_hash": "f4b176e2ea0bde673614a0bc0703fd77",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/11_comprimir_teclado.png": {
+    "mtime": 1793719775.4002755,
+    "seen": 1793719866.317767,
+    "ast_hash": "97e2d80c6f6720b2bdf7131751c44caf",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/12_comprimir_mando.png": {
+    "mtime": 1793719775.4860253,
+    "seen": 1793719866.3177679,
+    "ast_hash": "6e065fdc089ecd50aa56ca72d4e998da",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/13_ocultarte_teclado.png": {
+    "mtime": 1793719775.5690827,
+    "seen": 1793719866.317769,
+    "ast_hash": "b03125f9133427fbba9b84275875e5c0",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/14_ocultarte_mando.png": {
+    "mtime": 1793719775.6524541,
+    "seen": 1793719866.31777,
+    "ast_hash": "fa8b50713160bf246df933d3c1174834",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/15_combo_embestida_teclado.png": {
+    "mtime": 1793719775.736086,
+    "seen": 1793719866.317771,
+    "ast_hash": "387033021406590894a7bed1995ca159",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/16_combo_embestida_mando.png": {
+    "mtime": 1793719775.8196561,
+    "seen": 1793719866.3177722,
+    "ast_hash": "fd4b695eae432a4603f72e433a2d599c",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/17_combo_filo_teclado.png": {
+    "mtime": 1793719775.902587,
+    "seen": 1793719866.317773,
+    "ast_hash": "e1e13175d4f32501ed4f1983e43e3310",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/18_combo_filo_mando.png": {
+    "mtime": 1793719775.9858637,
+    "seen": 1793719866.317774,
+    "ast_hash": "826aa44e5081ff400d9b75653c27bb73",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/19_combo_sismo_teclado.png": {
+    "mtime": 1793719776.0695035,
+    "seen": 1793719866.317775,
+    "ast_hash": "57377505c681bbf684724f8d3f2b483c",
+    "semantic_hash": ""
+  },
+  "docs/capturas/avisos-habilidades-2026-11-03/20_combo_sismo_mando.png": {
+    "mtime": 1793719776.1528058,
+    "seen": 1793719866.317775,
+    "ast_hash": "a19c7c1a30522c320b0a8b4de80778c6",
+    "semantic_hash": ""
+  },
+  "docs/capturas/4-2-pinchos-2026-11-03/antes.png": {
+    "mtime": 1793733271.1807854,
+    "seen": 1793733357.437154,
+    "ast_hash": "3ba7f6e9324bd461951e76254d2efdc8",
+    "semantic_hash": ""
+  },
+  "docs/capturas/4-2-pinchos-2026-11-03/despues.png": {
+    "mtime": 1793733301.5546815,
+    "seen": 1793733357.437155,
+    "ast_hash": "4449dc58f65a4c7b29bf262f2698f1ab",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/3-2_pinchos_flash_influencer.png": {
+    "mtime": 1793734846.4333446,
+    "seen": 1793734945.909319,
+    "ast_hash": "ff2e496e40ca04534ff36d6220828ff2",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/4-1_pinchos_a_oscuras.png": {
+    "mtime": 1793734892.2492085,
+    "seen": 1793734945.9093199,
+    "ast_hash": "8ab43bb38698594765a50cea20d5a3a5",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/4-1_pinchos_cerca.png": {
+    "mtime": 1793734577.320508,
+    "seen": 1793734945.909321,
+    "ast_hash": "b285fa236b0fba30df74ed15cbfa1040",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/4-1_pinchos_sin_linterna.png": {
+    "mtime": 1793734606.5731883,
+    "seen": 1793734945.909322,
+    "ast_hash": "3e8a375245ec9cf195b03c4c653800dc",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/4-2_pinchos_oscuro.png": {
+    "mtime": 1793734906.1747615,
+    "seen": 1793734945.909322,
+    "ast_hash": "4449dc58f65a4c7b29bf262f2698f1ab",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/4-2_pinchos_sin_linterna.png": {
+    "mtime": 1793734912.7496953,
+    "seen": 1793734945.909323,
+    "ast_hash": "86d66764caf9d03dac620503c3e85e8d",
+    "semantic_hash": ""
+  },
+  "docs/capturas/pinchos-oscuros-2026-11-03/oscuro_test_pinchos.png": {
+    "mtime": 1793734918.3610108,
+    "seen": 1793734945.909324,
+    "ast_hash": "dd70e69caf650c06f617a2c4ece5db91",
+    "semantic_hash": ""
+  },
+  "data/levels/nodos_test.json": {
+    "mtime": 1793746979.8397434,
+    "seen": 1793747059.74135,
+    "ast_hash": "6ad1cdc6150aa188120968e2c85602b4",
+    "semantic_hash": ""
+  },
+  "data/world6_objects.json": {
+    "mtime": 1793882110.5513856,
+    "seen": 1793885502.065577,
+    "ast_hash": "cf8695872bccb45ad2250d7be5989699",
+    "semantic_hash": ""
+  },
+  "tests/test_palette_mundo6.py": {
+    "mtime": 1793740908.8062804,
+    "seen": 1793747059.74143,
+    "ast_hash": "fa82ee8f84cb0b16842ab8375810a284",
+    "semantic_hash": ""
+  },
+  "tools/palette_mundo6_provisional.py": {
+    "mtime": 1793740875.4748788,
+    "seen": 1793747059.7415092,
+    "ast_hash": "fb5606c1f56cb8f9410ec77c74b58380",
+    "semantic_hash": ""
+  },
+  "docs/propuesta-mundo-6.md": {
+    "mtime": 1793820161.127642,
+    "seen": 1793820539.2600691,
+    "ast_hash": "33e84f522b6559472a454f9d454dad0e",
+    "semantic_hash": ""
+  },
+  "data/levels/copias_test.json": {
+    "mtime": 1793749820.8081267,
+    "seen": 1793750465.5359302,
+    "ast_hash": "54e222747ae6e92c1f8e795a9269623b",
+    "semantic_hash": ""
+  },
+  "tests/test_world6_copies_schema.py": {
+    "mtime": 1793747932.3753154,
+    "seen": 1793748172.999477,
+    "ast_hash": "99b131ad8f4120821d3c450a16d26a64",
+    "semantic_hash": ""
+  },
+  "data/levels/galeria_test.json": {
+    "mtime": 1793748457.7991776,
+    "seen": 1793748772.999,
+    "ast_hash": "286e2e1ef1fe65a811ce2a4a8dc73a29",
+    "semantic_hash": ""
+  },
+  "tests/test_world6_gallery_schema.py": {
+    "mtime": 1793748730.2670064,
+    "seen": 1793748772.999089,
+    "ast_hash": "3af0e91e502a726648e7df43bc56f66a",
+    "semantic_hash": ""
+  },
+  "data/camera_sections.json": {
+    "mtime": 1793799503.070136,
+    "seen": 1793800141.021216,
+    "ast_hash": "e46234b07a752753a6e37bea0cacbdc5",
+    "semantic_hash": ""
+  },
+  "data/levels/secciones_test.json": {
+    "mtime": 1793749097.5571957,
+    "seen": 1793749326.9058602,
+    "ast_hash": "2f49f3d68308493c0387a7fc43a908fd",
+    "semantic_hash": ""
+  },
+  "tests/test_world6_validator.py": {
+    "mtime": 1793819623.272738,
+    "seen": 1793820539.259936,
+    "ast_hash": "4d159ad6fc71cb3a53f4aec798b9c2a8",
+    "semantic_hash": ""
+  },
+  "tools/gen_world6_objects.py": {
+    "mtime": 1793773394.3447676,
+    "seen": 1793775280.045069,
+    "ast_hash": "96a57a4147ce242556661b235586d92f",
+    "semantic_hash": ""
+  },
+  "tools/world6_model.py": {
+    "mtime": 1793876595.2869134,
+    "seen": 1793885502.0657961,
+    "ast_hash": "61e781779c8d71c505ba6768ccf07c68",
+    "semantic_hash": ""
+  },
+  "data/tileset_mundo6.json": {
+    "mtime": 1793750871.7375538,
+    "seen": 1793751100.087373,
+    "ast_hash": "95d860c4946ed199551d47622ff110a8",
+    "semantic_hash": ""
+  },
+  "data/world6_background.json": {
+    "mtime": 1793750949.060416,
+    "seen": 1793751100.087383,
+    "ast_hash": "2e6e8604cd677c678c41e02096cd6e10",
+    "semantic_hash": ""
+  },
+  "tools/gen_world6_background.py": {
+    "mtime": 1793750948.65527,
+    "seen": 1793751100.0874739,
+    "ast_hash": "a4139bcdc55b9bf5a8fba821ba04ad5e",
+    "semantic_hash": ""
+  },
+  "tools/gen_world6_tiles.py": {
+    "mtime": 1793750865.870402,
+    "seen": 1793751100.087475,
+    "ast_hash": "c7f06b19f4941377f061231053e47245",
+    "semantic_hash": ""
+  },
+  "tools/measure_world6_contrast.py": {
+    "mtime": 1793751003.381894,
+    "seen": 1793751100.087488,
+    "ast_hash": "b7f021a1e852f45bddf6c19203130902",
+    "semantic_hash": ""
+  },
+  "tools/validate_world6_tiles.py": {
+    "mtime": 1793750981.7057166,
+    "seen": 1793751100.0875242,
+    "ast_hash": "095f16a484945031058087123c60c555",
+    "semantic_hash": ""
+  },
+  "docs/capturas/mundo6-paso7-2026-11-03/copias_test_1.png": {
+    "mtime": 1793751014.904385,
+    "seen": 1793751100.087769,
+    "ast_hash": "c533b8800f24d7ae98b9c2f0b269a2ef",
+    "semantic_hash": ""
+  },
+  "docs/capturas/mundo6-paso7-2026-11-03/galeria_test_2.png": {
+    "mtime": 1793751019.7554016,
+    "seen": 1793751100.087769,
+    "ast_hash": "4ce0db7e05b30910005bc1052fac4f41",
+    "semantic_hash": ""
+  },
+  "docs/capturas/mundo6-paso7-2026-11-03/nodos_test_2.png": {
+    "mtime": 1793751011.5044444,
+    "seen": 1793751100.0877702,
+    "ast_hash": "b7919fe4189604ac6ebb748c77c582a0",
+    "semantic_hash": ""
+  },
+  "docs/capturas/mundo6-paso7-2026-11-03/secciones_test_1.png": {
+    "mtime": 1793751021.63775,
+    "seen": 1793751100.087771,
+    "ast_hash": "52f1a199681ed75fb30ad2ec577d13ed",
+    "semantic_hash": ""
+  },
+  "data/levels/6-1.json": {
+    "mtime": 1793806997.3779628,
+    "seen": 1793808649.6097229,
+    "ast_hash": "5f650f01154db249ad258300b827e7d9",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/climbs_6-1.json": {
+    "mtime": 1793802534.7766743,
+    "seen": 1793804128.675601,
+    "ast_hash": "0e28d3dad89d5e467ee5f24b7d21ab74",
+    "semantic_hash": ""
+  },
+  "tests/test_level_6_1.py": {
+    "mtime": 1793801699.700328,
+    "seen": 1793804128.675628,
+    "ast_hash": "be7650111e80289684c97b6c4fa94044",
+    "semantic_hash": ""
+  },
+  "data/levels/6-2.json": {
+    "mtime": 1793758812.0375202,
+    "seen": 1793759654.3437161,
+    "ast_hash": "b9df21ce70aa44e8a210b3f8a860bb55",
+    "semantic_hash": ""
+  },
+  "tests/test_level_6_2.py": {
+    "mtime": 1793767121.519368,
+    "seen": 1793768977.646034,
+    "ast_hash": "7b55b368f39686ff17f60bc7a2b60091",
+    "semantic_hash": ""
+  },
+  "data/levels/6-3.json": {
+    "mtime": 1793762569.7366776,
+    "seen": 1793764142.867645,
+    "ast_hash": "8c4bcd82f67f33b190bd3c98edff8841",
+    "semantic_hash": ""
+  },
+  "tests/test_level_6_3.py": {
+    "mtime": 1793767121.5207932,
+    "seen": 1793768977.646035,
+    "ast_hash": "3eb08f87b866c0ccb6f7c63668a84934",
+    "semantic_hash": ""
+  },
+  "data/bosses/master_node.json": {
+    "mtime": 1793882151.1420197,
+    "seen": 1793885502.065403,
+    "ast_hash": "579595c8d3b93cc366cc2082920d9fa6",
+    "semantic_hash": ""
+  },
+  "data/levels/6-boss.json": {
+    "mtime": 1793766075.0829802,
+    "seen": 1793768977.645944,
+    "ast_hash": "d45384dd21bb05532f982b5d1ba7ead7",
+    "semantic_hash": ""
+  },
+  "data/bosses/isak_optimized.json": {
+    "mtime": 1793773860.303721,
+    "seen": 1793775280.044842,
+    "ast_hash": "0f2993f17c3626fb5c3a56c2d2cb5b72",
+    "semantic_hash": ""
+  },
+  "data/levels/6-final.json": {
+    "mtime": 1793771953.278283,
+    "seen": 1793773019.164271,
+    "ast_hash": "719889fe39625f9b3bbe23014ab8b2fa",
+    "semantic_hash": ""
+  },
+  "tools/gen_world6_final.py": {
+    "mtime": 1793769836.131488,
+    "seen": 1793773019.164444,
+    "ast_hash": "76aec5ff140284b101912848d4c93355",
+    "semantic_hash": ""
+  },
+  "tools/prep_kneel_sheet.py": {
+    "mtime": 1793798653.7910314,
+    "seen": 1793798914.66124,
+    "ast_hash": "fe43b492bd0726c5d905b54b152046cf",
+    "semantic_hash": ""
+  },
+  "docs/plan-arte-mundo-6.md": {
+    "mtime": 1793804919.9041033,
+    "seen": 1793804935.029173,
+    "ast_hash": "da0a3501d7f61d9c5025f81265a9d758",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/isak_pose_rodillas.png": {
+    "mtime": 1793798842.6811786,
+    "seen": 1793798914.661377,
+    "ast_hash": "1c13ed3ae55f4f6d1ff57830d47728a4",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/isak_rodillas_hoja.png": {
+    "mtime": 1793798842.6880796,
+    "seen": 1793798914.6613781,
+    "ast_hash": "62e4eefdb0aadeb3bb2928e04571281e",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/juego_isak_rodillas.png": {
+    "mtime": 1793798842.694199,
+    "seen": 1793798914.661379,
+    "ast_hash": "7a8c3dd5c44146d7741863d964f2222a",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/nodo_maestro_base_fallido.png": {
+    "mtime": 1793798842.6744063,
+    "seen": 1793798914.661379,
+    "ast_hash": "4aebb26bfc64aa95841592013823a470",
+    "semantic_hash": ""
+  },
+  "tests/test_import_boss_master_node.py": {
+    "mtime": 1793799468.7904959,
+    "seen": 1793800141.021347,
+    "ast_hash": "acc7a9e4cae3d383cdcd5281c19885e9",
+    "semantic_hash": ""
+  },
+  "tools/gen_master_node_base.py": {
+    "mtime": 1793798985.99742,
+    "seen": 1793800141.021405,
+    "ast_hash": "9b055265cbae255218b58851df7ff8ea",
+    "semantic_hash": ""
+  },
+  "tools/import_boss_master_node.py": {
+    "mtime": 1793804494.6787858,
+    "seen": 1793804935.029099,
+    "ast_hash": "6336c75cb309ff68ebae89ca1089aa1a",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/juego_nodo_maestro_fases.png": {
+    "mtime": 1793800066.0890827,
+    "seen": 1793800141.0215921,
+    "ast_hash": "03c2823b58eaf7dcaf5e5090cc6e1c45",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/juego_nodo_maestro_rack.png": {
+    "mtime": 1793800066.0711293,
+    "seen": 1793800141.021593,
+    "ast_hash": "d8d92a8f2992eb35aa21e6ce10d3cc8d",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/nodo_maestro_base_y_poses.png": {
+    "mtime": 1793800066.0659077,
+    "seen": 1793800141.0215979,
+    "ast_hash": "68498acad9f5d34d52874b9e2648f083",
+    "semantic_hash": ""
+  },
+  "docs/capturas/arte-autosprite-2026-11-04/nodo_maestro_cuadros.png": {
+    "mtime": 1793800066.0599802,
+    "seen": 1793800141.021599,
+    "ast_hash": "7b6abba84a351579e2814030d02970fd",
+    "semantic_hash": ""
+  },
+  "tests/test_sound_list.py": {
+    "mtime": 1793822020.9669611,
+    "seen": 1793822245.858259,
+    "ast_hash": "9a33021b06e0e58e6adef150177fa145",
+    "semantic_hash": ""
+  },
+  "tools/gen_sound_list.py": {
+    "mtime": 1794341794.3191502,
+    "seen": 1794344110.639033,
+    "ast_hash": "3345e667b6c412a32ea60f6c7cc98c7e",
+    "semantic_hash": ""
+  },
+  "data/lap_profiles.json": {
+    "mtime": 1794328514.3367355,
+    "seen": 1794340643.303981,
+    "ast_hash": "9498da16faebca42a91becde50e8055c",
+    "semantic_hash": ""
+  },
+  "tests/test_build_lap_level.py": {
+    "mtime": 1794327845.5691981,
+    "seen": 1794340643.304123,
+    "ast_hash": "2c0f2bf776c3d2032f032fe9bc8c6a99",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_validator.py": {
+    "mtime": 1793826542.877652,
+    "seen": 1793827447.312066,
+    "ast_hash": "51af4e02b1e32337fa9f3ebbcf90bbe3",
+    "semantic_hash": ""
+  },
+  "tools/build_lap_level.py": {
+    "mtime": 1794328514.33519,
+    "seen": 1794340643.304169,
+    "ast_hash": "a5378dc8e39b0c6aa11ff3375be2575e",
+    "semantic_hash": ""
+  },
+  "docs/propuesta-kernel.md": {
+    "mtime": 1794343954.3008761,
+    "seen": 1794344110.6391418,
+    "ast_hash": "d9a1793068c932768b737842ec516fe2",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-hub-2026-11-04/01_kernel_papelera_llena.png": {
+    "mtime": 1793827387.0532298,
+    "seen": 1793827447.312371,
+    "ast_hash": "a35c4d72cd81b1c84b1b7d2f478b20a1",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-hub-2026-11-04/02_kernel_rafaga_m1.png": {
+    "mtime": 1793827387.10659,
+    "seen": 1793827447.312372,
+    "ast_hash": "ccf364b41b4622fe345c91f9301c0932",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-hub-2026-11-04/03_kernel_m1_extrana.png": {
+    "mtime": 1793827387.4159825,
+    "seen": 1793827447.312372,
+    "ast_hash": "10942ce74c2573368b386ad4a9b1daa6",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-hub-2026-11-04/04_kernel_m2_sin_senal.png": {
+    "mtime": 1793827387.5035944,
+    "seen": 1793827447.312373,
+    "ast_hash": "cd01026c42f297741b6f2488ea0c0142",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-hub-2026-11-04/05_kernel_panel_m1.png": {
+    "mtime": 1793827387.6239731,
+    "seen": 1793827447.312374,
+    "ast_hash": "feb743d1a4e9538dffa85773fe2b7721",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-hub-2026-11-04/06_kernel_m1_estable.png": {
+    "mtime": 1793827388.2949405,
+    "seen": 1793827447.312374,
+    "ast_hash": "a5f218fe2df5bde13bd30c6a64c9682c",
+    "semantic_hash": ""
+  },
+  "data/levels/1-1k.json": {
+    "mtime": 1794320427.5938842,
+    "seen": 1794340643.3039842,
+    "ast_hash": "7b2717522f723ceecbd4601ea949f30b",
+    "semantic_hash": ""
+  },
+  "data/levels/1-2k.json": {
+    "mtime": 1794320427.6141515,
+    "seen": 1794340643.3039858,
+    "ast_hash": "420e3fa0082b7768a3c37697730e271c",
+    "semantic_hash": ""
+  },
+  "data/levels/1-3k.json": {
+    "mtime": 1794320427.6411147,
+    "seen": 1794340643.303988,
+    "ast_hash": "6b160bc672ca1616f3e1da75abd0febb",
+    "semantic_hash": ""
+  },
+  "data/levels/1-bossk.json": {
+    "mtime": 1794320427.6462617,
+    "seen": 1794340643.303989,
+    "ast_hash": "716d505edd16a29c5f1e2c71bd466ba4",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/1-1k.patch.json": {
+    "mtime": 1793911854.8887808,
+    "seen": 1793973628.877516,
+    "ast_hash": "2818b7431949f8b0567aa7a51f0e7948",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/1-2k.patch.json": {
+    "mtime": 1793911541.7332988,
+    "seen": 1793973628.877517,
+    "ast_hash": "29236fddd62eefe2aced0826822fb90f",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/1-3k.patch.json": {
+    "mtime": 1793912164.7755008,
+    "seen": 1793973628.877517,
+    "ast_hash": "742c5df5b50b77818d1812c810ca683f",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/1-bossk.patch.json": {
+    "mtime": 1793978396.9397635,
+    "seen": 1793982027.775368,
+    "ast_hash": "cdb221dfc8150b8b13e3c0c963abe840",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_world1.py": {
+    "mtime": 1793911690.382894,
+    "seen": 1793973628.877603,
+    "ast_hash": "d4ddf6a46b03097e35760b56ee0c487f",
+    "semantic_hash": ""
+  },
+  "tools/gen_memory_fragment.py": {
+    "mtime": 1793844902.7835171,
+    "seen": 1793848541.501586,
+    "ast_hash": "1a711d6c011a84f30274ce161fa54aa0",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/01_fragmento_1_1k_borde.png": {
+    "mtime": 1793846080.352545,
+    "seen": 1793848541.501834,
+    "ast_hash": "de431546537a891989a159d8ffa216c5",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/02_fragmento_aviso.png": {
+    "mtime": 1793846080.4210389,
+    "seen": 1793848541.501834,
+    "ast_hash": "cdce3a18b76abf6f4e0dd34f705ba686",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/03_panel_m1_fragmento.png": {
+    "mtime": 1793846081.8855789,
+    "seen": 1793848541.501835,
+    "ast_hash": "5341a0bad26a6b9c4557bfdf99e9422b",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/04_notas_mensaje_perdido.png": {
+    "mtime": 1793846082.0691032,
+    "seen": 1793848541.501836,
+    "ast_hash": "9802fbbfde30d531c9681ffffcaab09b",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/05_notas_ficha_tapada.png": {
+    "mtime": 1793846082.1190984,
+    "seen": 1793848541.501836,
+    "ast_hash": "83650d8ecf07435d79eff8226b002ec9",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/06_reunion_trozos.png": {
+    "mtime": 1793846083.111028,
+    "seen": 1793848541.501837,
+    "ast_hash": "198e71e16e4e4c219b087ed0f68c0ecd",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/07_reunion_sobre_eco.png": {
+    "mtime": 1793846083.2957268,
+    "seen": 1793848541.501838,
+    "ast_hash": "592de157a03762863bbc0b4f6d894542",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-fragmentos-2026-11-04/08_notas_recompuesto.png": {
+    "mtime": 1793846083.4318464,
+    "seen": 1793848541.501838,
+    "ast_hash": "e2fd63d118b95eb64e421d522bb6fb16",
+    "semantic_hash": ""
+  },
+  "data/levels/2-1k.json": {
+    "mtime": 1794328514.6345193,
+    "seen": 1794340643.303999,
+    "ast_hash": "f763d42a48d95693cbee5d3aaf5ec537",
+    "semantic_hash": ""
+  },
+  "data/levels/2-2k.json": {
+    "mtime": 1794337261.6116595,
+    "seen": 1794340643.304,
+    "ast_hash": "df56f6b0efbec991f1cf933da9e71d5e",
+    "semantic_hash": ""
+  },
+  "data/levels/2-3k.json": {
+    "mtime": 1794327756.1632285,
+    "seen": 1794340643.304002,
+    "ast_hash": "32b4c95078b61407af5b0daa4c0bbdf9",
+    "semantic_hash": ""
+  },
+  "data/levels/2-bossk.json": {
+    "mtime": 1794341065.5845046,
+    "seen": 1794344110.638837,
+    "ast_hash": "29d858298e8591284726dd28e820c38b",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/2-1k.patch.json": {
+    "mtime": 1794328514.3390102,
+    "seen": 1794340643.304051,
+    "ast_hash": "708432feb7b5e3c05050d05f7bf66e47",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/2-2k.patch.json": {
+    "mtime": 1794337261.3824036,
+    "seen": 1794340643.3040519,
+    "ast_hash": "fa19062715c45ccacf0f920ae47e666b",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/2-3k.patch.json": {
+    "mtime": 1794327755.8386195,
+    "seen": 1794340643.304053,
+    "ast_hash": "2c04262ce3c09b168ea89ed4923c313f",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/2-bossk.patch.json": {
+    "mtime": 1794341056.804114,
+    "seen": 1794344110.638889,
+    "ast_hash": "8f8779625be3cda4bf54053b0ae0cca6",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_world2.py": {
+    "mtime": 1794337244.8316357,
+    "seen": 1794340643.3041332,
+    "ast_hash": "70cae2e0d0e27638e35908dec852bf73",
+    "semantic_hash": ""
+  },
+  "data/levels/3-1k.json": {
+    "mtime": 1794320427.7264354,
+    "seen": 1794340643.3040051,
+    "ast_hash": "0ac9909e067c2e4e533b43e36a141132",
+    "semantic_hash": ""
+  },
+  "data/levels/3-2k.json": {
+    "mtime": 1794320427.7374551,
+    "seen": 1794340643.3040059,
+    "ast_hash": "3ee84cf40b159c5c78e25f14aca5dfcd",
+    "semantic_hash": ""
+  },
+  "data/levels/3-3k.json": {
+    "mtime": 1794320427.7495599,
+    "seen": 1794340643.304008,
+    "ast_hash": "4335ac1b565b2d51704065791296c1f6",
+    "semantic_hash": ""
+  },
+  "data/levels/3-bossk.json": {
+    "mtime": 1794320427.754453,
+    "seen": 1794340643.304009,
+    "ast_hash": "95395303ee8f04b18fb0c06ebeef4931",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/3-1k.patch.json": {
+    "mtime": 1793858646.1654954,
+    "seen": 1793861727.1646929,
+    "ast_hash": "b0ffecaa7142f4258a50a732c902cc4b",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/3-2k.patch.json": {
+    "mtime": 1793858867.378168,
+    "seen": 1793861727.164694,
+    "ast_hash": "754e8c775f71c20502543edca749ac78",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/3-3k.patch.json": {
+    "mtime": 1793859372.6547537,
+    "seen": 1793861727.164695,
+    "ast_hash": "d6c4b4c7af6b183dc6a6ddf998150441",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/3-bossk.patch.json": {
+    "mtime": 1793859806.6412735,
+    "seen": 1793861727.164695,
+    "ast_hash": "d58e5822b01432dfa7eae2db9098ebc2",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_world3.py": {
+    "mtime": 1793860029.6145747,
+    "seen": 1793861727.164758,
+    "ast_hash": "0b302bc7e0eabc3137d67d3df9c59800",
+    "semantic_hash": ""
+  },
+  "data/levels/4-1k.json": {
+    "mtime": 1794320427.7675064,
+    "seen": 1794340643.304011,
+    "ast_hash": "cd710c2c5c08083b5a364a46bdc1e133",
+    "semantic_hash": ""
+  },
+  "data/levels/4-2k.json": {
+    "mtime": 1794320427.79223,
+    "seen": 1794340643.304012,
+    "ast_hash": "a137044c8db9efe14ae672d7b8df290d",
+    "semantic_hash": ""
+  },
+  "data/levels/4-3k.json": {
+    "mtime": 1794320427.8043573,
+    "seen": 1794340643.304014,
+    "ast_hash": "1c36ab19f47cfafa8dea3784c2c42203",
+    "semantic_hash": ""
+  },
+  "data/levels/4-bossk.json": {
+    "mtime": 1794320427.8088064,
+    "seen": 1794340643.3040152,
+    "ast_hash": "a792d1c0a582f47cb42126034742b2f7",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/4-1k.patch.json": {
+    "mtime": 1793862710.922767,
+    "seen": 1793866831.5775092,
+    "ast_hash": "25dd90042fc2994b8dc20a9672bdb649",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/4-2k.patch.json": {
+    "mtime": 1793864822.9178143,
+    "seen": 1793866831.5775099,
+    "ast_hash": "666fe1708a2cfb3150f71e2f90e0faa7",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/4-3k.patch.json": {
+    "mtime": 1793865313.434008,
+    "seen": 1793866831.5775099,
+    "ast_hash": "dda5ff758a62d5851278577c6fa99f87",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/4-bossk.patch.json": {
+    "mtime": 1793865426.6649292,
+    "seen": 1793866831.5775108,
+    "ast_hash": "6bbc6e4d8211dc329e60c1dced4bf378",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_world4.py": {
+    "mtime": 1793865541.2936246,
+    "seen": 1793866831.5775821,
+    "ast_hash": "2bf44953390e526f6cf183a9d9798c7b",
+    "semantic_hash": ""
+  },
+  "data/levels/5-1k.json": {
+    "mtime": 1794320427.8260627,
+    "seen": 1794340643.304018,
+    "ast_hash": "67b2813dcb0223771903d4fe0aa55afd",
+    "semantic_hash": ""
+  },
+  "data/levels/5-2k.json": {
+    "mtime": 1794320427.8361301,
+    "seen": 1794340643.304019,
+    "ast_hash": "adc7cbc40f72148cc7f4e0473aa6ddad",
+    "semantic_hash": ""
+  },
+  "data/levels/5-3k.json": {
+    "mtime": 1794320427.846699,
+    "seen": 1794340643.304021,
+    "ast_hash": "f53976c44c86ef126fba70474304b2a4",
+    "semantic_hash": ""
+  },
+  "data/levels/5-bossk.json": {
+    "mtime": 1794320427.8500097,
+    "seen": 1794340643.304022,
+    "ast_hash": "93db0e2f1f0ffbfa0ad1e483881b4194",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/5-1k.patch.json": {
+    "mtime": 1793870503.5485113,
+    "seen": 1793875062.079247,
+    "ast_hash": "c5ea1fae3b913ab019eafe77490eed12",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/5-2k.patch.json": {
+    "mtime": 1793870427.968985,
+    "seen": 1793875062.079247,
+    "ast_hash": "74a0276e9a8294f927a741f7be928f59",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/5-3k.patch.json": {
+    "mtime": 1793873477.6532764,
+    "seen": 1793875062.079248,
+    "ast_hash": "66948649919fe352e1b117d9de4d1564",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/5-bossk.patch.json": {
+    "mtime": 1793869326.1518517,
+    "seen": 1793875062.079249,
+    "ast_hash": "d47cac0fd08edb3c48cab54c989c512b",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_world5.py": {
+    "mtime": 1793869444.3580816,
+    "seen": 1793875062.079314,
+    "ast_hash": "1b3417e797bb9fc63f6189f89c8de80d",
+    "semantic_hash": ""
+  },
+  "data/levels/6-1k.json": {
+    "mtime": 1794320427.8613646,
+    "seen": 1794340643.304024,
+    "ast_hash": "9d88356a550d6c9f048e4b01278eb039",
+    "semantic_hash": ""
+  },
+  "data/levels/6-2k.json": {
+    "mtime": 1794320427.8699725,
+    "seen": 1794340643.3040252,
+    "ast_hash": "10e706b55a363889d30a056a0a1ba949",
+    "semantic_hash": ""
+  },
+  "data/levels/6-3k.json": {
+    "mtime": 1794320427.8824728,
+    "seen": 1794340643.3040268,
+    "ast_hash": "b15206d1c3b36c744f4321723a7ab2e5",
+    "semantic_hash": ""
+  },
+  "data/levels/6-bossk.json": {
+    "mtime": 1794320427.8856752,
+    "seen": 1794340643.304029,
+    "ast_hash": "a55b095b61c6d881bf5a288f0a12346a",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/6-1k.patch.json": {
+    "mtime": 1793876361.4672618,
+    "seen": 1793885502.065521,
+    "ast_hash": "237fd401a15833cc4bc09ee35ee2e783",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/6-2k.patch.json": {
+    "mtime": 1793877100.0873501,
+    "seen": 1793885502.065522,
+    "ast_hash": "3f7e550eb3d532bd36dc9fd84b748da8",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/6-3k.patch.json": {
+    "mtime": 1793881358.1550307,
+    "seen": 1793885502.065523,
+    "ast_hash": "bcb123115bfe0b6a84539733fe59b8c1",
+    "semantic_hash": ""
+  },
+  "data/levels/kernel/6-bossk.patch.json": {
+    "mtime": 1793882125.044417,
+    "seen": 1793885502.0655239,
+    "ast_hash": "7b409f484170cdd3f3faf36e02e4ea53",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_world6.py": {
+    "mtime": 1793883064.4979634,
+    "seen": 1793885502.065635,
+    "ast_hash": "84cdbd856a8450d96e626df184c0ec44",
+    "semantic_hash": ""
+  },
+  "tests/test_kernel_damage.py": {
+    "mtime": 1793903228.9860616,
+    "seen": 1793905609.5839071,
+    "ast_hash": "698e013c171db118dd392bbfea573ed8",
+    "semantic_hash": ""
+  },
+  "data/enemies/warning_sign.json": {
+    "mtime": 1793909782.7020645,
+    "seen": 1793973628.877444,
+    "ast_hash": "7aecd3d7bb189840f56f418b5285a27f",
+    "semantic_hash": ""
+  },
+  "tests/test_warning_sign_art.py": {
+    "mtime": 1793908980.636627,
+    "seen": 1793973628.877632,
+    "ast_hash": "c027a588dc89fe29942e5364c37bc52f",
+    "semantic_hash": ""
+  },
+  "tools/gen_warning_sign.py": {
+    "mtime": 1793908990.702305,
+    "seen": 1793973628.877673,
+    "ast_hash": "5a9c301bdd47b8c2fb1a6714757693ae",
+    "semantic_hash": ""
+  },
+  "tools/validate_warning_sign.py": {
+    "mtime": 1793908980.6178718,
+    "seen": 1793973628.8777359,
+    "ast_hash": "833bc59ae15b8bfd522fe60e7e5ae636",
+    "semantic_hash": ""
+  },
+  "tools/warning_model.py": {
+    "mtime": 1793910145.1192393,
+    "seen": 1793973628.8777459,
+    "ast_hash": "cade291b15b37abecdf00d08f529d548",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-2026-11-05/01_aviso_apunta.png": {
+    "mtime": 1793971903.0325785,
+    "seen": 1793973628.877934,
+    "ast_hash": "804afd612fe33a0b1966ed87c66f7c92",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-2026-11-05/02_aviso_bloqueado.png": {
+    "mtime": 1793971903.28877,
+    "seen": 1793973628.877934,
+    "ast_hash": "06def91d159e3e5cce4d41babbc05741",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-2026-11-05/03_aviso_dispara.png": {
+    "mtime": 1793971903.424079,
+    "seen": 1793973628.8779352,
+    "ast_hash": "f8c1e4d9110f4ad90d3f54ab2ae0ed7b",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-2026-11-05/04_receptor_danado.png": {
+    "mtime": 1793971904.1724153,
+    "seen": 1793973628.8779361,
+    "ast_hash": "248f6c836b1b34e5fa4c6ca59d0f1217",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-2026-11-05/05_receptor_pulso.png": {
+    "mtime": 1793971904.229978,
+    "seen": 1793973628.8779368,
+    "ast_hash": "2c495a7e71bed8e32dd211a1b3ff1386",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-2026-11-05/06_ladron_zarpazo.png": {
+    "mtime": 1793971905.3161194,
+    "seen": 1793973628.877938,
+    "ast_hash": "053b46e6cc47b2b06434afea61d5574d",
+    "semantic_hash": ""
+  },
+  "tests/test_alert_major_kernel_validator.py": {
+    "mtime": 1793979271.9817033,
+    "seen": 1793982027.775433,
+    "ast_hash": "cc7eeb0bf956bd3945e6f7510772401f",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/01_fase1_mira_sigue.png": {
+    "mtime": 1793981905.8692455,
+    "seen": 1793982027.775764,
+    "ast_hash": "25c1b8c3d0f35031a8a182c8cd62129a",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/02_fase1_mira_bloqueada.png": {
+    "mtime": 1793981906.2001193,
+    "seen": 1793982027.775764,
+    "ast_hash": "efd9c08b1141b0e53206d731e6fa5599",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/03_fase1_rayo_y_voz_de_isak.png": {
+    "mtime": 1793981906.3875844,
+    "seen": 1793982027.775765,
+    "ast_hash": "c7b56a4a5a0f8268911de7ed33b9524f",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/04_fase2_invocacion_flecha.png": {
+    "mtime": 1793981907.8189857,
+    "seen": 1793982027.7757661,
+    "ast_hash": "b2c10b33eb6dfa76661bc84aded616aa",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/05_fase2_aviso_invocado_apunta.png": {
+    "mtime": 1793981908.8183274,
+    "seen": 1793982027.7757661,
+    "ast_hash": "b88af15d94ab9113fc07c357c576e779",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/06_modo_kernel_rotulo.png": {
+    "mtime": 1793981909.007383,
+    "seen": 1793982027.775767,
+    "ast_hash": "e19c9fda520234e11f5983d683aa0c19",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/07_arena_corrupta_cuenta_atras.png": {
+    "mtime": 1793981910.2385864,
+    "seen": 1793982027.775768,
+    "ast_hash": "a8f67294f00c3e19f2023ba7be2a20d8",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/08_arena_corrupta_parpadeo_final.png": {
+    "mtime": 1793981911.4135273,
+    "seen": 1793982027.775768,
+    "ast_hash": "71290017cd001f428cf11da836f0aecc",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/09_arena_corrupta_activa_dos_miras.png": {
+    "mtime": 1793981911.8364964,
+    "seen": 1793982027.775769,
+    "ast_hash": "7a8b3694ac5471dea484515efb2c4def",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/10_fase4_ventana.png": {
+    "mtime": 1793981916.8255565,
+    "seen": 1793982027.775769,
+    "ast_hash": "656377e59c667c83f3007ab6c52d622c",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m1-jefe-2026-11-06/11_arena_corrupta_otro_turno.png": {
+    "mtime": 1793981918.8299217,
+    "seen": 1793982027.7757702,
+    "ast_hash": "88776e06aa786afddc2ddf2967d50736",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-2026-11-10/01_sin_pausa.png": {
+    "mtime": 1794327384.7947662,
+    "seen": 1794340643.304458,
+    "ast_hash": "29a2fd3e69a224004cb7e76df32476ba",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-2026-11-10/02_clones_persiguen.png": {
+    "mtime": 1794327387.0032184,
+    "seen": 1794340643.304459,
+    "ast_hash": "60dcbabaf429fab057f48d4371dd71bc",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-2026-11-10/03_clones_se_giran.png": {
+    "mtime": 1794327387.1594837,
+    "seen": 1794340643.304459,
+    "ast_hash": "a9c2222e0aa6e3f0f14d4c8c069d9748",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-2026-11-10/04_historias_directo.png": {
+    "mtime": 1794327388.3531754,
+    "seen": 1794340643.30446,
+    "ast_hash": "844499fae135f4d85f6736907959ed87",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-2026-11-10/05_aviso_feed.png": {
+    "mtime": 1794327388.9862185,
+    "seen": 1794340643.30446,
+    "ast_hash": "cb78d20c4fc9bc1ec4f65df1bdfece68",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-2026-11-10/06_borde_15.png": {
+    "mtime": 1794327389.5685163,
+    "seen": 1794340643.304461,
+    "ast_hash": "e3389c1c1b7de6a069ea1cc38ab86f41",
+    "semantic_hash": ""
+  },
+  "tests/test_autoplay_kernel_validator.py": {
+    "mtime": 1794341558.5335324,
+    "seen": 1794344110.638955,
+    "ast_hash": "61aa8d96bcddbfb96a06994d5341d77b",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/01_fase1_mira_sigue.png": {
+    "mtime": 1794341857.7933004,
+    "seen": 1794344110.6393092,
+    "ast_hash": "2600bfbbf1712fb1f64ee2c513db8604",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/02_fase1_mira_bloqueada.png": {
+    "mtime": 1794341858.1162622,
+    "seen": 1794344110.6393101,
+    "ast_hash": "8c1dd2d99375d05b072667062e51e243",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/03_fase1_rayo_y_voz_de_isak.png": {
+    "mtime": 1794341858.2905455,
+    "seen": 1794344110.6393101,
+    "ast_hash": "641cd44c8ba47c231930fbf47076f019",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/04_fase1_sin_pausa_ola.png": {
+    "mtime": 1794341864.5577075,
+    "seen": 1794344110.639311,
+    "ast_hash": "26c27444af447c87d355a16eaa021e8b",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/05_fase2_clon_flecha.png": {
+    "mtime": 1794341865.7405448,
+    "seen": 1794344110.6393118,
+    "ast_hash": "95385bf4c581e45884f50211aec0a357",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/06_fase2_clon_persigue_rec.png": {
+    "mtime": 1794341866.411904,
+    "seen": 1794344110.6393118,
+    "ast_hash": "b45bd6d329492a91de7766d7e3dd62e8",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/07_fase2_golpe_al_suelo_borra.png": {
+    "mtime": 1794341866.4490607,
+    "seen": 1794344110.639313,
+    "ast_hash": "518086eab4c1ff09030de3e1c1fad57c",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/08_modo_kernel_rotulo.png": {
+    "mtime": 1794341866.5146785,
+    "seen": 1794344110.639313,
+    "ast_hash": "9f98b19f72b90200cfd11846a0a9ef5d",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/09_arena_corrupta_cuenta_atras.png": {
+    "mtime": 1794341866.818292,
+    "seen": 1794344110.639314,
+    "ast_hash": "a1bb69c81fd1140811ec583e83c4b1db",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/10_arena_corrupta_parpadeo_final.png": {
+    "mtime": 1794341953.2339451,
+    "seen": 1794344110.639315,
+    "ast_hash": "94edf93b34d3e74fae6ab18df6b664ba",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/11_arena_corrupta_activa_dos_miras.png": {
+    "mtime": 1794341953.316264,
+    "seen": 1794344110.639315,
+    "ast_hash": "ce8923ac1ecfb0c8df687d8cfda8a6d5",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/12_fase4_siguiente_en_3.png": {
+    "mtime": 1794341958.3777337,
+    "seen": 1794344110.639316,
+    "ast_hash": "699f6af2393a4c417d24dca857800d08",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/13_fase4_siguiente_a_cero_otro_video.png": {
+    "mtime": 1794341960.1698701,
+    "seen": 1794344110.639317,
+    "ast_hash": "720322dfe0834db02de554fc08d6faa5",
+    "semantic_hash": ""
+  },
+  "docs/capturas/kernel-m2-jefe-2026-11-10/14_arena_corrupta_otro_turno.png": {
+    "mtime": 1794341960.872812,
+    "seen": 1794344110.639317,
+    "ast_hash": "daa946efd8acf229d530e43115c9a2b6",
     "semantic_hash": ""
   }
 }
