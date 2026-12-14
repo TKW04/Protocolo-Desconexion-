@@ -13,3 +13,6 @@ export_presets.cfg
 # Python
 __pycache__/
 *.pyc
+
+# graphify (caché regenerable)
+graphify-out/cache/
